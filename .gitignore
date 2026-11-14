@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Production Build
+dist/
+build/
+
+# Temporary reference & guidance repos (will be removed when project is complete)
+_temp_guidance_repos/
+.tools_guidance/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS Files
+Thumbs.db
+.DS_Store
+
+# Scratch & temporary
+extracted_doc_text.txt
