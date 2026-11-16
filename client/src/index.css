@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Surfaces & Paper (Smoked Earth) */
+  --bg-app: #0f0e0d;           /* Root canvas: Smoked Walnut Charcoal */
+  --bg-sidebar: #151413;       /* Left-side navigation panel: Warm Espresso */
+  --bg-surface: #1c1a18;       /* Cards, tables, modals: Warm Stone */
+  --bg-surface-hover: #262320; /* Elevated hover surface */
+  --bg-input: #151413;         /* Form input wells */
+  
+  /* Borders & Hairlines */
+  --border-subtle: #2c2825;    /* 1px clean earthen hairline */
+  --border-focus: #c25e3e;     /* Focused inputs & active rings */
+  
+  /* Typography & Ink */
+  --text-primary: #f5f2ed;     /* Headings, high emphasis: Warm Milk Ivory */
+  --text-secondary: #a39e95;   /* Body text, labels: Sand Gray */
+  --text-muted: #706b63;       /* Metadata, footnotes: Muted Stone */
+  
+  /* Primary Brand Signal */
+  --color-primary: #c25e3e;    /* Primary brand action: Warm Burnt Terracotta */
+  --color-primary-hover: #b85433;
+  --color-accent: #d97757;     /* Soft Terracotta highlight */
+  
+  /* Floor Plan & Functional Status Indicators */
+  --status-available: #16a34a; /* Available booth: Muted Forest Green */
+  --status-pending: #c25e3e;   /* Reserved / Pending booth: Burnt Terracotta */
+  --status-occupied: #44403c;  /* Booked booth: Smoked Stone Neutral */
+  --status-danger: #dc2626;    /* Critical error / Rejection */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Custom hairline borders */
+.hairline-border {
+  border: 1px solid var(--border-subtle);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-app);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
