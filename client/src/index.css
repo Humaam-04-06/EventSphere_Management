@@ -1,150 +1,119 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* ============================================================
-     SHERYIANS DESIGN SYSTEM THEME (Active)
-     Deep Pitch/Mahogany Ground + Electric Flame Orange (#E8602E)
-     ============================================================ */
-  --bg-app: #050000;           /* Pitch Canvas */
-  --bg-sidebar: #0c0c0c;       /* Left-side Navigation Panel */
-  --bg-surface: #140d0a;       /* Deep Mahogany Surface */
-  --bg-surface-hover: #210b06; /* Elevated Hover State */
-  --bg-input: #0c0c0c;         /* Input wells */
-  
-  /* Borders & Dividers */
-  --border-subtle: #302c2a;    /* 1px clean hairline border */
-  --border-accent: #e8602e;    /* Flame Orange border */
-  --border-focus: #ff6900;     /* Active focus rings */
-  
-  /* Typography & Ink */
-  --text-primary: #ffffff;     /* Headings, high emphasis */
-  --text-secondary: #d7d7d7;   /* Body text, labels */
-  --text-muted: #9b9999;       /* Metadata, footnotes */
-  
-  /* Primary Brand Signal */
-  --color-primary: #e8602e;    /* Sheryians Flame Orange */
-  --color-primary-hover: #ff6900;
-  --color-accent: #ff703c;     /* Soft Flame highlight */
-  --color-accent-subtle: rgba(232, 96, 46, 0.13); /* #E8602E21 */
-  
-  /* Floor Plan & Functional Status Indicators */
-  --status-available: #008000; /* Available booth: Green */
-  --status-pending: #e8602e;   /* Reserved booth: Flame Orange */
-  --status-occupied: #4e4a48;  /* Booked booth: Slate Charcoal */
-  --status-danger: #dc2626;    /* Critical error / Danger */
-
-  /* Inset Glow & Shadows from Sheryians */
-  --shadow-sheryians: rgba(0, 0, 0, 0.05) 0px 4px 7px 0px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px, rgb(48, 44, 42) 0px 1px 68.7px 0px inset;
-
-  /* ============================================================
-     OPTION C BACKUP THEME (Can be restored in 1 line if requested)
-     --bg-app: #0f0e0d;
-     --bg-sidebar: #151413;
-     --bg-surface: #1c1a18;
-     --bg-surface-hover: #262320;
-     --border-subtle: #2c2825;
-     --color-primary: #c25e3e;
-     --color-primary-hover: #b85433;
-     --text-primary: #f5f2ed;
-     --text-secondary: #a39e95;
-     ============================================================ */
+/* Bundled Local WebFonts from Sheryians Design System */
+@font-face {
+  font-family: 'Manrope';
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/Manrope-VariableFont_wght.woff2') format('woff2');
 }
 
-* {
-  box-sizing: border-box;
+@font-face {
+  font-family: 'Neue Machina';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/NeueMachina-Light.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Neue Machina';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/NeueMachina-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Neue Machina';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/NeueMachina-Ultrabold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cavet Brush';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/assets/fonts/CaveatBrush-Regular.ttf') format('truetype');
+}
+
+:root {
+  --color-accent: #E8602E;
+  --color-accent-dark: #340E00;
+  --color-border-dark: #302C2A;
+  --color-border-mid: #4E4A48;
+  --color-surface-black: #000000;
+  --color-surface-dark: #0C0C0C;
+  --color-cream-bg: #FFF3EF;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #000000;
+  color: #ffffff;
 }
 
 body {
   margin: 0;
-  padding: 0;
-  background-color: var(--bg-app);
-  color: var(--text-primary);
-  font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  background-color: #000000;
+  color: #ffffff;
   overflow-x: hidden;
 }
 
-/* Sheryians Signature Corner Dot Utility */
-.corner-dot-tl {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 4px;
-  background-color: #ffffff;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-}
-.corner-dot-tr {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 4px;
-  height: 4px;
-  background-color: #ffffff;
-  transform: translate(50%, -50%);
-  z-index: 10;
-}
-.corner-dot-bl {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 4px;
-  height: 4px;
-  background-color: #ffffff;
-  transform: translate(-50%, 50%);
-  z-index: 10;
-}
-.corner-dot-br {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 4px;
-  height: 4px;
-  background-color: #ffffff;
-  transform: translate(50%, 50%);
-  z-index: 10;
+/* Sheryians Signature Gradient Text */
+.text-gradient-orange {
+  background: linear-gradient(rgb(255, 112, 60) 28.05%, rgb(153, 67, 36) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
 }
 
-/* Sheryians Inset Depth Card */
-.sheryians-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sheryians);
+/* Sheryians Signature Inset Bento Shadow */
+.sheryians-bento-shadow {
+  box-shadow: rgba(0, 0, 0, 0.05) 0px 4px 7px 0px,
+              rgba(0, 0, 0, 0.1) 0px 4px 4px 0px,
+              rgba(0, 0, 0, 0.05) 0px 4px 4px 0px,
+              rgb(48, 44, 42) 0px 1px 68.7px 0px inset;
 }
 
-/* Sheryians Gradient Shimmer Button */
-.sheryians-btn-primary {
-  background: linear-gradient(96.76deg, #e8602e 5.3%, #340e00 234.66%);
-  box-shadow: 0 0 25px rgba(232, 96, 46, 0.35);
-  transition: all 0.3s ease;
-}
-.sheryians-btn-primary:hover {
-  box-shadow: 0 0 40px rgba(232, 96, 46, 0.6);
-  transform: translateY(-1px);
+/* YouTube & Showcase Cards Glassmorphic Inset Shadow */
+.sheryians-card-glow {
+  box-shadow: rgba(255, 255, 255, 0.1) 0px 33.35px 67.61px 0px inset,
+              rgba(0, 0, 0, 0.05) 0px 3.61px 6.31px 0px,
+              rgba(0, 0, 0, 0.1) 0px 3.61px 3.61px 0px,
+              rgba(0, 0, 0, 0.05) 0px 3.61px 3.61px 0px;
+  backdrop-filter: blur(18px);
 }
 
-/* Custom scrollbars */
+/* Sheryians Glowing Button Gradient */
+.sheryians-btn-gradient {
+  background: linear-gradient(96.76deg, rgb(232, 96, 46) 5.3%, rgb(52, 14, 0) 234.66%) right center / 150% 100% border-box padding-box, border-box;
+  transition: background-position 300ms, box-shadow 300ms;
+}
+
+.sheryians-btn-gradient:hover {
+  box-shadow: 0 0px 40px 5px rgba(232, 96, 46, 0.5);
+  background-position: left center;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: var(--bg-app);
+  background: #000000;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
-  border-radius: 3px;
+  background: #302C2A;
+  border-radius: 4px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
+  background: #E8602E;
 }

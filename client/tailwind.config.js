@@ -7,50 +7,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        app: 'var(--bg-app)',
-        sidebar: 'var(--bg-sidebar)',
-        surface: {
-          DEFAULT: 'var(--bg-surface)',
-          hover: 'var(--bg-surface-hover)',
-          input: 'var(--bg-input)',
-        },
-        border: {
-          subtle: 'var(--border-subtle)',
-          accent: 'var(--border-accent)',
-          focus: 'var(--border-focus)',
-        },
-        ink: {
-          primary: 'var(--text-primary)',
-          secondary: 'var(--text-secondary)',
-          muted: 'var(--text-muted)',
-        },
-        brand: {
-          DEFAULT: 'var(--color-primary)',
-          hover: 'var(--color-primary-hover)',
-          accent: 'var(--color-accent)',
-          subtle: 'var(--color-accent-subtle)',
-        },
-        status: {
-          available: 'var(--status-available)',
-          pending: 'var(--status-pending)',
-          occupied: 'var(--status-occupied)',
-          danger: 'var(--status-danger)',
-        }
+        accent: '#E8602E',
+        'accent-dark': '#340E00',
+        'accent-soft': '#E8602E21',
+        'brand-orange': '#E35927',
+        'border-dark': '#302C2A',
+        'border-mid': '#4E4A48',
+        'surface-black': '#000000',
+        'surface-dark': '#0C0C0C',
+        'surface-card': '#180905',
+        'cream-bg': '#FFF3EF',
+        'cream-soft': '#FDEFEA',
       },
       fontFamily: {
-        sans: ['Manrope', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Oswald', 'Manrope', 'sans-serif'],
-        machina: ['Oswald', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        machina: ["'Neue Machina'", 'system-ui', '-apple-system', 'sans-serif'],
+        manrope: ["'Manrope'", 'system-ui', '-apple-system', 'sans-serif'],
+        caveat: ["'Cavet Brush'", 'cursive', 'sans-serif'],
       },
-      borderRadius: {
-        'sm': '6px',
-        'md': '9px',
-        'lg': '12px',
-        'xl': '18px',
-        '2xl': '24px',
-        'full': '9999px',
-      }
+      animation: {
+        'marquee-left': 'marquee-left 25s linear infinite',
+      },
+      keyframes: {
+        'marquee-left': {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+      },
     },
   },
   plugins: [],
