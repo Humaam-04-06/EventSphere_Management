@@ -69,32 +69,36 @@ export default function AgendaPreview() {
   const daySessions = SESSIONS.filter((s) => s.day === activeDay);
 
   return (
-    <section id="agenda" className="py-24 border-b border-[#2c2825] bg-[#0f0e0d]">
+    <section id="agenda" className="py-24 border-b border-[#302c2a] bg-[#050000]">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#1c1a18] border border-[#2c2825] text-xs font-mono text-[#c25e3e] uppercase tracking-wider mb-3">
+            <div className="relative w-fit inline-flex items-center gap-2 px-3.5 py-1 bg-[#e8602e21] border border-[#e8602e] text-xs font-mono text-[#e8602e] uppercase tracking-wider mb-3">
+              <span className="corner-dot-tl"></span>
+              <span className="corner-dot-tr"></span>
+              <span className="corner-dot-bl"></span>
+              <span className="corner-dot-br"></span>
               <Mic2 className="w-3.5 h-3.5" />
               <span>Multi-Track Schedule</span>
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold font-display text-[#f5f2ed] tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-bold font-display text-[#ffffff] tracking-tight">
               KEYNOTES, WORKSHOPS & PANELS
             </h2>
-            <p className="mt-3 text-sm md:text-base text-[#a39e95] max-w-2xl leading-relaxed">
+            <p className="mt-3 text-sm md:text-base text-[#d7d7d7] max-w-2xl leading-relaxed">
               Curate your personalized agenda. Bookmark sessions to sync with your attendee mobile pass and receive real-time stage alerts.
             </p>
           </div>
 
           {/* Day Filter Tabs */}
-          <div className="mt-6 md:mt-0 flex items-center gap-2 p-1 rounded bg-[#151413] border border-[#2c2825]">
+          <div className="mt-6 md:mt-0 flex items-center gap-2 p-1.5 rounded-xl bg-[#0c0c0c] border border-[#302c2a]">
             {["Day 01", "Day 02", "Day 03"].map((d) => (
               <button
                 key={d}
                 onClick={() => setActiveDay(d)}
-                className={`px-4 py-2 rounded text-xs font-mono uppercase tracking-wider transition-all ${
+                className={`px-4 py-2 rounded-lg text-xs font-mono uppercase tracking-wider transition-all cursor-pointer ${
                   activeDay === d
-                    ? "bg-[#c25e3e] text-[#f5f2ed] font-semibold"
-                    : "text-[#a39e95] hover:text-[#f5f2ed]"
+                    ? "bg-[#e8602e] text-white font-bold shadow-[0_0_15px_rgba(232,96,46,0.5)]"
+                    : "text-[#9b9999] hover:text-white"
                 }`}
               >
                 {d}
@@ -110,20 +114,20 @@ export default function AgendaPreview() {
             return (
               <div
                 key={idx}
-                className="rounded-lg border border-[#2c2825] bg-[#151413] p-6 lg:p-8 hover:border-[#3d3833] transition-all grid grid-cols-1 lg:grid-cols-12 gap-6 items-start shadow-md"
+                className="rounded-2xl border border-[#302c2a] bg-[#0c0c0c] p-6 lg:p-8 hover:border-[#4e4a48] transition-all grid grid-cols-1 lg:grid-cols-12 gap-6 items-start shadow-xl sheryians-card"
               >
                 {/* Time & Stage Column */}
-                <div className="lg:col-span-3 space-y-2 border-b lg:border-b-0 lg:border-r border-[#2c2825] pb-4 lg:pb-0 lg:pr-6">
-                  <div className="inline-flex items-center gap-2 text-xs font-mono text-[#c25e3e] font-semibold">
+                <div className="lg:col-span-3 space-y-2 border-b lg:border-b-0 lg:border-r border-[#302c2a] pb-4 lg:pb-0 lg:pr-6">
+                  <div className="inline-flex items-center gap-2 text-xs font-mono text-[#e8602e] font-bold">
                     <Clock className="w-3.5 h-3.5" />
                     <span>{s.time}</span>
                   </div>
-                  <div className="text-xs text-[#a39e95] flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#706b63]" />
+                  <div className="text-xs text-[#9b9999] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#797979]" />
                     <span>{s.stage}</span>
                   </div>
                   <div className="pt-2">
-                    <span className="px-2.5 py-1 rounded text-[11px] font-mono bg-[#1c1a18] text-[#a39e95] border border-[#2c2825]">
+                    <span className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-[#140d0a] text-[#ff9466] border border-[#302c2a]">
                       {s.track}
                     </span>
                   </div>
@@ -131,19 +135,19 @@ export default function AgendaPreview() {
 
                 {/* Session Details */}
                 <div className="lg:col-span-7">
-                  <h3 className="text-lg md:text-xl font-bold font-display text-[#f5f2ed] mb-2">
+                  <h3 className="text-lg md:text-xl font-bold font-display text-[#ffffff] mb-2">
                     {s.title}
                   </h3>
-                  <p className="text-xs md:text-sm text-[#a39e95] leading-relaxed mb-4">
+                  <p className="text-xs md:text-sm text-[#d7d7d7] leading-relaxed mb-4">
                     {s.desc}
                   </p>
                   <div className="flex items-center gap-3 text-xs">
-                    <div className="w-7 h-7 rounded-full bg-[#1c1a18] border border-[#2c2825] flex items-center justify-center text-[#c25e3e]">
+                    <div className="w-7 h-7 rounded-full bg-[#140d0a] border border-[#302c2a] flex items-center justify-center text-[#e8602e]">
                       <User className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-medium text-[#f5f2ed]">{s.speaker}</div>
-                      <div className="text-[11px] text-[#706b63]">{s.role}</div>
+                      <div className="font-semibold text-[#ffffff]">{s.speaker}</div>
+                      <div className="text-[11px] text-[#797979]">{s.role}</div>
                     </div>
                   </div>
                 </div>
@@ -152,10 +156,10 @@ export default function AgendaPreview() {
                 <div className="lg:col-span-2 flex justify-start lg:justify-end">
                   <button
                     onClick={() => toggleBookmark(s.title)}
-                    className={`px-4 py-2.5 rounded text-xs font-medium uppercase tracking-wider flex items-center gap-2 transition-all ${
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
                       isBookmarked
-                        ? "bg-[#16a34a]/20 text-[#86efac] border border-[#16a34a]"
-                        : "border border-[#2c2825] hover:border-[#a39e95] text-[#a39e95] hover:text-[#f5f2ed] bg-[#1c1a18]"
+                        ? "bg-[#008000]/20 text-[#86efac] border border-[#008000]"
+                        : "border border-[#302c2a] hover:border-[#e8602e] text-[#9b9999] hover:text-[#ffffff] bg-[#140d0a]"
                     }`}
                   >
                     {isBookmarked ? (

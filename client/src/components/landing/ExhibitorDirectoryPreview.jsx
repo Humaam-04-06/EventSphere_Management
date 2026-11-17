@@ -62,18 +62,22 @@ export default function ExhibitorDirectoryPreview() {
     : EXHIBITORS.filter((e) => e.category === activeCategory);
 
   return (
-    <section id="exhibitors" className="py-24 border-b border-[#2c2825] bg-[#151413]">
+    <section id="exhibitors" className="py-24 border-b border-[#302c2a] bg-[#0c0c0c]">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#1c1a18] border border-[#2c2825] text-xs font-mono text-[#c25e3e] uppercase tracking-wider mb-3">
+            <div className="relative w-fit inline-flex items-center gap-2 px-3.5 py-1 bg-[#e8602e21] border border-[#e8602e] text-xs font-mono text-[#e8602e] uppercase tracking-wider mb-3">
+              <span className="corner-dot-tl"></span>
+              <span className="corner-dot-tr"></span>
+              <span className="corner-dot-bl"></span>
+              <span className="corner-dot-br"></span>
               <Building2 className="w-3.5 h-3.5" />
               <span>Verified Trade Directory</span>
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold font-display text-[#f5f2ed] tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-bold font-display text-[#ffffff] tracking-tight">
               FEATURED GLOBAL EXHIBITORS
             </h2>
-            <p className="mt-3 text-sm md:text-base text-[#a39e95] max-w-2xl leading-relaxed">
+            <p className="mt-3 text-sm md:text-base text-[#d7d7d7] max-w-2xl leading-relaxed">
               Explore companies showcasing flagship innovations. Review booth coordinates, book 1-on-1 on-site demos, and inspect digital product catalogs.
             </p>
           </div>
@@ -83,10 +87,10 @@ export default function ExhibitorDirectoryPreview() {
               <button
                 key={c}
                 onClick={() => setActiveCategory(c)}
-                className={`px-3 py-1.5 rounded text-xs font-mono transition-colors ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-colors cursor-pointer ${
                   activeCategory === c
-                    ? "bg-[#c25e3e] text-[#f5f2ed]"
-                    : "bg-[#1c1a18] text-[#a39e95] hover:text-[#f5f2ed] border border-[#2c2825]"
+                    ? "bg-[#e8602e] text-white font-bold shadow-[0_0_12px_rgba(232,96,46,0.5)]"
+                    : "bg-[#140d0a] text-[#9b9999] hover:text-[#ffffff] border border-[#302c2a]"
                 }`}
               >
                 {c}
@@ -99,35 +103,35 @@ export default function ExhibitorDirectoryPreview() {
           {filtered.map((e, idx) => (
             <div
               key={idx}
-              className="rounded-lg border border-[#2c2825] bg-[#1c1a18] p-6 hover:border-[#3d3833] transition-all flex flex-col justify-between group shadow-lg"
+              className="rounded-2xl border border-[#302c2a] bg-[#140d0a] p-6 hover:border-[#4e4a48] transition-all flex flex-col justify-between group shadow-xl sheryians-card"
             >
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[#2c2825] mb-4">
-                  <div className="px-2.5 py-1 rounded bg-[#151413] border border-[#2c2825] text-xs font-mono font-bold text-[#c25e3e]">
+                <div className="flex items-center justify-between pb-4 border-b border-[#302c2a] mb-4">
+                  <div className="px-2.5 py-1 rounded-md bg-[#050000] border border-[#302c2a] text-xs font-mono font-bold text-[#e8602e]">
                     BOOTH {e.booth}
                   </div>
-                  <span className="text-[11px] font-mono text-[#16a34a] flex items-center gap-1">
+                  <span className="text-[11px] font-mono text-[#008000] flex items-center gap-1">
                     <CheckCircle className="w-3 h-3" />
                     <span>{e.status}</span>
                   </span>
                 </div>
 
-                <h3 className="text-xl font-bold font-display text-[#f5f2ed] group-hover:text-[#c25e3e] transition-colors">
+                <h3 className="text-xl font-bold font-display text-[#ffffff] group-hover:text-[#e8602e] transition-colors">
                   {e.name}
                 </h3>
-                <div className="text-[11px] font-mono text-[#706b63] mt-0.5 mb-3">
+                <div className="text-[11px] font-mono text-[#797979] mt-0.5 mb-3">
                   {e.origin} · {e.category}
                 </div>
-                <p className="text-xs text-[#a39e95] leading-relaxed">
+                <p className="text-xs text-[#d7d7d7] leading-relaxed">
                   {e.desc}
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#2c2825] flex items-center justify-between text-xs font-mono">
-                <span className="text-[#a39e95] hover:text-[#f5f2ed] cursor-pointer">
+              <div className="mt-6 pt-4 border-t border-[#302c2a] flex items-center justify-between text-xs font-mono">
+                <span className="text-[#9b9999] hover:text-[#ffffff] cursor-pointer">
                   View Digital Catalog
                 </span>
-                <button className="text-[#c25e3e] hover:text-[#b85433] flex items-center gap-1">
+                <button className="text-[#e8602e] hover:text-[#ff6900] flex items-center gap-1 font-bold cursor-pointer">
                   <span>Schedule Demo</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>

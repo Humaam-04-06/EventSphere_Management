@@ -16,6 +16,7 @@ export default {
         },
         border: {
           subtle: 'var(--border-subtle)',
+          accent: 'var(--border-accent)',
           focus: 'var(--border-focus)',
         },
         ink: {
@@ -27,6 +28,7 @@ export default {
           DEFAULT: 'var(--color-primary)',
           hover: 'var(--color-primary-hover)',
           accent: 'var(--color-accent)',
+          subtle: 'var(--color-accent-subtle)',
         },
         status: {
           available: 'var(--status-available)',
@@ -36,9 +38,18 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Oswald', 'Inter', 'sans-serif'],
+        sans: ['Manrope', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Oswald', 'Manrope', 'sans-serif'],
+        machina: ['Oswald', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '9px',
+        'lg': '12px',
+        'xl': '18px',
+        '2xl': '24px',
+        'full': '9999px',
       }
     },
   },

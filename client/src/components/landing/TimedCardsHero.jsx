@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Layers, Calendar, MapPin, ArrowRight, Bookmark, Search, User } from "lucide-react";
+import { Layers, MapPin, ArrowRight, Bookmark, User, Compass, Calendar, Sparkles } from "lucide-react";
 
 const EXPO_DATA = [
   {
@@ -158,7 +158,7 @@ export default function TimedCardsHero() {
             width: cardWidth,
             height: cardHeight,
             zIndex: 30,
-            borderRadius: 8,
+            borderRadius: 16,
           });
           gsap.set(getCardContent(i), {
             x: offsetLeft + 400 + index * (cardWidth + gap),
@@ -309,7 +309,7 @@ export default function TimedCardsHero() {
                 width: cardWidth,
                 height: cardHeight,
                 zIndex: 30,
-                borderRadius: 8,
+                borderRadius: 16,
                 scale: 1,
               });
               gsap.set(getCardContent(prv), {
@@ -445,7 +445,7 @@ export default function TimedCardsHero() {
               y: offsetTop,
               width: cardWidth,
               height: cardHeight,
-              borderRadius: 8,
+              borderRadius: 16,
               scale: 1,
               ease,
               delay: 0.08 * index,
@@ -523,46 +523,53 @@ export default function TimedCardsHero() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-screen overflow-hidden bg-[#0f0e0d] text-[#f5f2ed] font-sans select-none"
+      className="relative w-full h-screen overflow-hidden bg-[#050000] text-[#ffffff] font-sans select-none"
     >
-      {/* Top Progress Indicator in Option C Terracotta */}
-      <div className="indicator fixed left-0 right-0 top-0 h-[3px] z-[60] bg-[#c25e3e]" />
+      {/* Top Progress Indicator in Sheryians Flame Orange */}
+      <div className="indicator fixed left-0 right-0 top-0 h-[3px] z-[60] bg-[#e8602e] shadow-[0_0_12px_rgba(232,96,46,0.8)]" />
 
-      {/* Modern EventSphere Navbar */}
-      <nav className="fixed left-0 top-0 right-0 z-50 flex items-center justify-between px-8 py-5 border-b border-[#2c2825]/40 backdrop-blur-md bg-[#0f0e0d]/60 text-xs uppercase tracking-wider font-medium">
+      {/* Modern Sheryians-Style EventSphere Navbar */}
+      <nav className="fixed left-0 top-0 right-0 z-50 flex items-center justify-between px-8 py-5 border-b border-[#302c2a]/60 backdrop-blur-md bg-[#050000]/70 text-xs uppercase tracking-wider font-medium">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded bg-[#1c1a18] border border-[#2c2825] flex items-center justify-center text-[#c25e3e]">
-            <Layers className="w-4 h-4" />
+          <div className="w-9 h-9 rounded-xl bg-[#140d0a] border border-[#302c2a] flex items-center justify-center text-[#e8602e] shadow-sm">
+            <Layers className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-semibold text-sm text-[#f5f2ed] tracking-wide">EventSphere</div>
-            <div className="text-[10px] text-[#a39e95] lowercase tracking-normal -mt-0.5">trade & expo infrastructure</div>
+            <div className="font-bold text-sm text-[#ffffff] tracking-wide flex items-center gap-1.5">
+              <span>EventSphere</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#e8602e] animate-pulse" />
+            </div>
+            <div className="text-[10px] text-[#9b9999] lowercase tracking-normal -mt-0.5">trade & expo infrastructure</div>
           </div>
         </div>
 
-        <div className="hidden lg:flex items-center gap-8 text-[13px] text-[#a39e95]">
-          <a href="#expos" className="relative cursor-pointer text-[#f5f2ed] transition-colors after:content-[''] after:absolute after:-bottom-2.5 after:left-0 after:right-0 after:h-[2px] after:bg-[#c25e3e]">
+        <div className="hidden lg:flex items-center gap-8 text-[13px] text-[#9b9999]">
+          <a href="#expos" className="relative cursor-pointer text-[#ffffff] font-semibold transition-colors after:content-[''] after:absolute after:-bottom-2.5 after:left-0 after:right-0 after:h-[2px] after:bg-[#e8602e]">
             Expos & Summits
           </a>
-          <a href="#floorplan" className="cursor-pointer hover:text-[#f5f2ed] transition-colors">
+          <a href="#floorplan" className="cursor-pointer hover:text-[#ffffff] transition-colors">
             Interactive Floor Plan
           </a>
-          <a href="#portals" className="cursor-pointer hover:text-[#f5f2ed] transition-colors">
+          <a href="#portals" className="cursor-pointer hover:text-[#ffffff] transition-colors">
             For Exhibitors
           </a>
-          <a href="#agenda" className="cursor-pointer hover:text-[#f5f2ed] transition-colors">
+          <a href="#agenda" className="cursor-pointer hover:text-[#ffffff] transition-colors">
             Schedule & Keynotes
           </a>
         </div>
 
         <div className="flex items-center gap-4">
-          <button className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded text-xs text-[#a39e95] hover:text-[#f5f2ed] border border-[#2c2825] hover:border-[#3d3833] bg-[#1c1a18]/60 transition-colors">
-            <User className="w-3.5 h-3.5 text-[#c25e3e]" />
+          <button className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs text-[#9b9999] hover:text-[#ffffff] border border-[#302c2a] hover:border-[#4e4a48] bg-[#0c0c0c] transition-colors">
+            <User className="w-3.5 h-3.5 text-[#e8602e]" />
             <span>Sign In</span>
           </button>
-          <button className="px-4 py-2 rounded text-xs font-semibold uppercase tracking-wider bg-[#c25e3e] text-[#f5f2ed] hover:bg-[#b85433] active:scale-95 transition-all shadow-sm">
-            Book a Booth
-          </button>
+          
+          {/* Sheryians Gradient Shimmer Button */}
+          <div className="p-[0.5px] rounded-xl bg-gradient-to-b from-white/30 to-transparent">
+            <button className="px-5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#e8602e] to-[#c95326] text-white hover:shadow-[0_0_25px_rgba(232,96,46,0.6)] active:scale-95 transition-all">
+              Book a Booth
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -571,26 +578,26 @@ export default function TimedCardsHero() {
         {EXPO_DATA.map((item, index) => (
           <React.Fragment key={index}>
             <div
-              className="card absolute left-0 top-0 bg-center bg-cover shadow-2xl cursor-pointer transition-all duration-300 filter brightness-95"
+              className="card absolute left-0 top-0 bg-center bg-cover shadow-2xl cursor-pointer transition-all duration-300 filter brightness-90 border border-[#302c2a]/40"
               id={`card${index}`}
-              style={{ backgroundImage: `linear-gradient(to top, rgba(15,14,13,0.92) 0%, rgba(15,14,13,0.3) 50%, rgba(15,14,13,0.6) 100%), url(${item.image})` }}
+              style={{ backgroundImage: `linear-gradient(to top, rgba(5,0,0,0.95) 0%, rgba(5,0,0,0.4) 50%, rgba(5,0,0,0.7) 100%), url(${item.image})` }}
               onClick={() => cardClickHandlerRef.current?.(index)}
             />
             <div
-              className="card-content absolute left-0 top-0 text-[#f5f2ed] pl-4 pointer-events-none"
+              className="card-content absolute left-0 top-0 text-[#ffffff] pl-4 pointer-events-none"
               id={`card-content-${index}`}
             >
-              <div className="content-start w-6 h-[3px] rounded-full bg-[#c25e3e]" />
-              <div className="content-place mt-1 text-[11px] font-mono text-[#a39e95] tracking-tight">
+              <div className="content-start w-6 h-[3px] rounded-full bg-[#e8602e]" />
+              <div className="content-place mt-1 text-[11px] font-mono text-[#9b9999] tracking-tight">
                 {item.dates}
               </div>
-              <div className="content-title-1 font-semibold text-[18px] font-display text-[#f5f2ed]">
+              <div className="content-title-1 font-semibold text-[18px] font-display text-[#ffffff]">
                 {item.title}
               </div>
-              <div className="content-title-2 font-semibold text-[18px] font-display text-[#c25e3e]">
+              <div className="content-title-2 font-semibold text-[18px] font-display text-[#e8602e]">
                 {item.title2}
               </div>
-              <div className="text-[10px] text-[#a39e95] mt-0.5">
+              <div className="text-[10px] text-[#9b9999] mt-0.5">
                 {item.boothsAvailable} of {item.totalBooths} booths left
               </div>
             </div>
@@ -598,49 +605,65 @@ export default function TimedCardsHero() {
         ))}
       </div>
 
-      {/* Details Even Container */}
+      {/* Details Even Container (Sheryians Aesthetic) */}
       <div
-        className="details absolute top-[210px] left-[50px] md:left-[80px] z-[22] max-w-[560px]"
+        className="details absolute top-[210px] left-[50px] md:left-[80px] z-[22] max-w-[580px]"
         id="details-even"
       >
+        {/* Sheryians Technical Bracket Tag */}
         <div className="venue-box overflow-hidden mb-3">
-          <div className="venue-text inline-flex items-center gap-2 px-3 py-1 rounded bg-[#1c1a18]/90 border border-[#2c2825] text-[12px] text-[#a39e95] font-mono">
-            <MapPin className="w-3.5 h-3.5 text-[#c25e3e]" />
+          <div className="venue-text relative w-fit inline-flex items-center gap-2 px-3 py-1 bg-[#e8602e21] border border-[#e8602e] text-[12px] text-[#ffffff] font-mono">
+            <span className="corner-dot-tl"></span>
+            <span className="corner-dot-tr"></span>
+            <span className="corner-dot-bl"></span>
+            <span className="corner-dot-br"></span>
+            <MapPin className="w-3.5 h-3.5 text-[#e8602e]" />
             <span>{EXPO_DATA[0].venue}</span>
-            <span className="text-[#3d3833]">|</span>
-            <span className="dates-tag text-[#c25e3e] font-semibold">{EXPO_DATA[0].dates}</span>
+            <span className="text-[#4e4a48]">|</span>
+            <span className="dates-tag text-[#ff703c] font-bold">{EXPO_DATA[0].dates}</span>
           </div>
         </div>
 
         <div className="title-box-1 overflow-hidden">
-          <div className="title-1 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#f5f2ed]">
+          <div className="title-1 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#ffffff]">
             {EXPO_DATA[0].title}
           </div>
         </div>
 
         <div className="title-box-2 overflow-hidden mt-1">
-          <div className="title-2 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#c25e3e]">
+          <div className="title-2 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#e8602e]">
             {EXPO_DATA[0].title2}
           </div>
         </div>
 
-        <div className="mt-2 text-xs font-mono uppercase tracking-wider text-[#a39e95] category-tag">
+        <div className="mt-2 text-xs font-mono uppercase tracking-wider text-[#9b9999] category-tag">
           {EXPO_DATA[0].category}
         </div>
 
-        <div className="desc mt-4 text-[#a39e95] text-sm md:text-[15px] leading-relaxed">
+        <div className="desc mt-4 text-[#d7d7d7] text-sm md:text-[15px] leading-relaxed">
           {EXPO_DATA[0].description}
         </div>
 
-        <div className="cta mt-7 flex items-center gap-4">
-          <button className="px-6 py-3 rounded text-xs font-semibold uppercase tracking-wider bg-[#c25e3e] text-[#f5f2ed] hover:bg-[#b85433] transition-all flex items-center gap-2">
-            <span>Reserve Booth Space</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          <button className="px-5 py-3 rounded text-xs font-medium uppercase tracking-wider border border-[#2c2825] hover:border-[#a39e95] text-[#f5f2ed] hover:bg-white/5 transition-all">
+        <div className="cta mt-8 flex flex-wrap items-center gap-4">
+          {/* Sheryians Text-Roll Hover Primary Button */}
+          <div className="p-[0.5px] rounded-2xl bg-gradient-to-b from-white/40 to-transparent">
+            <button className="group relative overflow-hidden py-3.5 px-8 rounded-2xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#e8602e] to-[#340e00] hover:shadow-[0_0_35px_rgba(232,96,46,0.5)] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 transition-transform duration-300 ease-out group-hover:-translate-y-full">
+                <span>Reserve Booth Space</span>
+                <ArrowRight className="w-4 h-4" />
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center gap-2 translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0 text-white">
+                <span>Reserve Booth Space</span>
+                <ArrowRight className="w-4 h-4" />
+              </div>
+            </button>
+          </div>
+
+          <button className="px-6 py-3.5 rounded-2xl text-xs font-medium uppercase tracking-wider border border-[#302c2a] hover:border-[#e8602e] text-[#ffffff] bg-[#140d0a] hover:bg-[#210b06] transition-all">
             Explore Floor Plan
           </button>
-          <button className="w-10 h-10 rounded border border-[#2c2825] bg-[#1c1a18] text-[#a39e95] hover:text-[#c25e3e] grid place-items-center transition-colors">
+          
+          <button className="w-11 h-11 rounded-2xl border border-[#302c2a] bg-[#140d0a] text-[#9b9999] hover:text-[#e8602e] hover:border-[#e8602e] grid place-items-center transition-colors">
             <Bookmark className="w-4 h-4" />
           </button>
         </div>
@@ -648,47 +671,61 @@ export default function TimedCardsHero() {
 
       {/* Details Odd Container */}
       <div
-        className="details absolute top-[210px] left-[50px] md:left-[80px] z-[22] max-w-[560px]"
+        className="details absolute top-[210px] left-[50px] md:left-[80px] z-[22] max-w-[580px]"
         id="details-odd"
       >
         <div className="venue-box overflow-hidden mb-3">
-          <div className="venue-text inline-flex items-center gap-2 px-3 py-1 rounded bg-[#1c1a18]/90 border border-[#2c2825] text-[12px] text-[#a39e95] font-mono">
-            <MapPin className="w-3.5 h-3.5 text-[#c25e3e]" />
+          <div className="venue-text relative w-fit inline-flex items-center gap-2 px-3 py-1 bg-[#e8602e21] border border-[#e8602e] text-[12px] text-[#ffffff] font-mono">
+            <span className="corner-dot-tl"></span>
+            <span className="corner-dot-tr"></span>
+            <span className="corner-dot-bl"></span>
+            <span className="corner-dot-br"></span>
+            <MapPin className="w-3.5 h-3.5 text-[#e8602e]" />
             <span>{EXPO_DATA[0].venue}</span>
-            <span className="text-[#3d3833]">|</span>
-            <span className="dates-tag text-[#c25e3e] font-semibold">{EXPO_DATA[0].dates}</span>
+            <span className="text-[#4e4a48]">|</span>
+            <span className="dates-tag text-[#ff703c] font-bold">{EXPO_DATA[0].dates}</span>
           </div>
         </div>
 
         <div className="title-box-1 overflow-hidden">
-          <div className="title-1 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#f5f2ed]">
+          <div className="title-1 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#ffffff]">
             {EXPO_DATA[0].title}
           </div>
         </div>
 
         <div className="title-box-2 overflow-hidden mt-1">
-          <div className="title-2 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#c25e3e]">
+          <div className="title-2 font-bold text-[56px] md:text-[76px] font-display leading-[0.95] tracking-tight text-[#e8602e]">
             {EXPO_DATA[0].title2}
           </div>
         </div>
 
-        <div className="mt-2 text-xs font-mono uppercase tracking-wider text-[#a39e95] category-tag">
+        <div className="mt-2 text-xs font-mono uppercase tracking-wider text-[#9b9999] category-tag">
           {EXPO_DATA[0].category}
         </div>
 
-        <div className="desc mt-4 text-[#a39e95] text-sm md:text-[15px] leading-relaxed">
+        <div className="desc mt-4 text-[#d7d7d7] text-sm md:text-[15px] leading-relaxed">
           {EXPO_DATA[0].description}
         </div>
 
-        <div className="cta mt-7 flex items-center gap-4">
-          <button className="px-6 py-3 rounded text-xs font-semibold uppercase tracking-wider bg-[#c25e3e] text-[#f5f2ed] hover:bg-[#b85433] transition-all flex items-center gap-2">
-            <span>Reserve Booth Space</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          <button className="px-5 py-3 rounded text-xs font-medium uppercase tracking-wider border border-[#2c2825] hover:border-[#a39e95] text-[#f5f2ed] hover:bg-white/5 transition-all">
+        <div className="cta mt-8 flex flex-wrap items-center gap-4">
+          <div className="p-[0.5px] rounded-2xl bg-gradient-to-b from-white/40 to-transparent">
+            <button className="group relative overflow-hidden py-3.5 px-8 rounded-2xl text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#e8602e] to-[#340e00] hover:shadow-[0_0_35px_rgba(232,96,46,0.5)] transition-all cursor-pointer">
+              <div className="flex items-center gap-2 transition-transform duration-300 ease-out group-hover:-translate-y-full">
+                <span>Reserve Booth Space</span>
+                <ArrowRight className="w-4 h-4" />
+              </div>
+              <div className="absolute inset-0 flex items-center justify-center gap-2 translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0 text-white">
+                <span>Reserve Booth Space</span>
+                <ArrowRight className="w-4 h-4" />
+              </div>
+            </button>
+          </div>
+
+          <button className="px-6 py-3.5 rounded-2xl text-xs font-medium uppercase tracking-wider border border-[#302c2a] hover:border-[#e8602e] text-[#ffffff] bg-[#140d0a] hover:bg-[#210b06] transition-all">
             Explore Floor Plan
           </button>
-          <button className="w-10 h-10 rounded border border-[#2c2825] bg-[#1c1a18] text-[#a39e95] hover:text-[#c25e3e] grid place-items-center transition-colors">
+          
+          <button className="w-11 h-11 rounded-2xl border border-[#302c2a] bg-[#140d0a] text-[#9b9999] hover:text-[#e8602e] hover:border-[#e8602e] grid place-items-center transition-colors">
             <Bookmark className="w-4 h-4" />
           </button>
         </div>
@@ -702,7 +739,7 @@ export default function TimedCardsHero() {
         <button
           type="button"
           aria-label="Previous Slide"
-          className="w-11 h-11 rounded border border-[#2c2825] bg-[#1c1a18]/80 text-[#f5f2ed] hover:border-[#c25e3e] grid place-items-center cursor-pointer transition-all active:scale-95"
+          className="w-12 h-12 rounded-2xl border border-[#302c2a] bg-[#140d0a]/90 text-[#ffffff] hover:border-[#e8602e] grid place-items-center cursor-pointer transition-all active:scale-95 shadow-md"
           onClick={() => prevHandlerRef.current?.()}
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-5 h-5">
@@ -712,7 +749,7 @@ export default function TimedCardsHero() {
         <button
           type="button"
           aria-label="Next Slide"
-          className="w-11 h-11 rounded border border-[#2c2825] bg-[#1c1a18]/80 text-[#f5f2ed] hover:border-[#c25e3e] grid place-items-center cursor-pointer transition-all active:scale-95 ml-3"
+          className="w-12 h-12 rounded-2xl border border-[#302c2a] bg-[#140d0a]/90 text-[#ffffff] hover:border-[#e8602e] grid place-items-center cursor-pointer transition-all active:scale-95 ml-3 shadow-md"
           onClick={() => nextHandlerRef.current?.()}
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-5 h-5">
@@ -721,8 +758,8 @@ export default function TimedCardsHero() {
         </button>
 
         <div className="progress-sub-container ml-6 w-[340px] md:w-[480px] h-[40px] flex items-center">
-          <div className="progress-sub-background w-full h-[2px] bg-[#2c2825]">
-            <div className="progress-sub-foreground h-[2px] bg-[#c25e3e]" />
+          <div className="progress-sub-background w-full h-[2px] bg-[#302c2a]">
+            <div className="progress-sub-foreground h-[2px] bg-[#e8602e] shadow-[0_0_8px_rgba(232,96,46,0.8)]" />
           </div>
         </div>
 
@@ -733,7 +770,7 @@ export default function TimedCardsHero() {
           {EXPO_DATA.map((_, index) => (
             <div
               key={index}
-              className="item absolute top-0 left-0 w-[50px] h-[50px] grid place-items-center text-[#f5f2ed] font-display text-2xl font-bold"
+              className="item absolute top-0 left-0 w-[50px] h-[50px] grid place-items-center text-[#ffffff] font-display text-2xl font-bold"
               id={`slide-item-${index}`}
             >
               0{index + 1}
@@ -743,7 +780,7 @@ export default function TimedCardsHero() {
       </div>
 
       {/* Opening Curtain Cover */}
-      <div className="cover absolute left-0 top-0 w-screen h-screen bg-[#0f0e0d] z-[100] pointer-events-none" />
+      <div className="cover absolute left-0 top-0 w-screen h-screen bg-[#050000] z-[100] pointer-events-none" />
     </div>
   );
 }

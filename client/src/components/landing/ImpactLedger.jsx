@@ -18,7 +18,7 @@ export default function ImpactLedger() {
       icon: Users,
     },
     {
-      label: "Floor Space Allocation Efficiency",
+      label: "Floor Space Allocation Rate",
       value: "98.4",
       suffix: "%",
       subtext: "Zero double-booking via real-time sync",
@@ -34,26 +34,26 @@ export default function ImpactLedger() {
   ];
 
   return (
-    <section className="relative z-10 border-b border-[#2c2825] bg-[#151413]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x divide-[#2c2825]">
+    <section className="relative z-10 border-b border-[#302c2a] bg-[#0c0c0c]">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x divide-[#302c2a]">
           {metrics.map((m, idx) => {
             const Icon = m.icon;
             return (
               <div key={idx} className={`flex flex-col ${idx !== 0 ? "lg:pl-8" : ""} ${idx !== metrics.length - 1 ? "lg:pr-8" : ""}`}>
-                <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#a39e95] mb-2 tracking-wider">
-                  <Icon className="w-3.5 h-3.5 text-[#c25e3e]" />
+                <div className="flex items-center gap-2 text-xs font-mono uppercase text-[#9b9999] mb-2 tracking-wider">
+                  <Icon className="w-3.5 h-3.5 text-[#e8602e]" />
                   <span>{m.label}</span>
                 </div>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-4xl md:text-5xl font-bold font-display text-[#f5f2ed] tracking-tight tabular-nums">
+                  <span className="text-4xl md:text-5xl font-bold font-display text-[#ffffff] tracking-tight tabular-nums">
                     {m.value}
                   </span>
-                  <span className="text-2xl font-display text-[#c25e3e]">
+                  <span className="text-2xl font-display text-[#e8602e]">
                     {m.suffix}
                   </span>
                 </div>
-                <div className="mt-2 text-xs text-[#706b63] leading-relaxed">
+                <div className="mt-2 text-xs text-[#797979] leading-relaxed">
                   {m.subtext}
                 </div>
               </div>

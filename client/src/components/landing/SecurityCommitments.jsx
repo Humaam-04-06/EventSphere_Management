@@ -36,17 +36,21 @@ export default function SecurityCommitments() {
   ];
 
   return (
-    <section className="py-24 border-b border-[#2c2825] bg-[#0f0e0d]">
+    <section className="py-24 border-b border-[#302c2a] bg-[#050000]">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="max-w-2xl mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#1c1a18] border border-[#2c2825] text-xs font-mono text-[#c25e3e] uppercase tracking-wider mb-3">
+          <div className="relative w-fit inline-flex items-center gap-2 px-3.5 py-1 bg-[#e8602e21] border border-[#e8602e] text-xs font-mono text-[#e8602e] uppercase tracking-wider mb-3">
+            <span className="corner-dot-tl"></span>
+            <span className="corner-dot-tr"></span>
+            <span className="corner-dot-bl"></span>
+            <span className="corner-dot-br"></span>
             <Shield className="w-3.5 h-3.5" />
             <span>18-Point Security Architecture</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold font-display text-[#f5f2ed] tracking-tight">
+          <h2 className="text-3xl md:text-5xl font-bold font-display text-[#ffffff] tracking-tight">
             BUILT FOR ENTERPRISE INTEGRITY
           </h2>
-          <p className="mt-3 text-sm md:text-base text-[#a39e95] leading-relaxed">
+          <p className="mt-3 text-sm md:text-base text-[#d7d7d7] leading-relaxed">
             Trade shows manage sensitive vendor IP, commercial contracts, and attendee credentials. Our platform guarantees hardened defenses at every layer.
           </p>
         </div>
@@ -57,15 +61,15 @@ export default function SecurityCommitments() {
             return (
               <div
                 key={idx}
-                className="rounded-lg border border-[#2c2825] bg-[#151413] p-6 hover:border-[#3d3833] transition-colors"
+                className="rounded-2xl border border-[#302c2a] bg-[#0c0c0c] p-6 hover:border-[#4e4a48] transition-colors sheryians-card shadow-lg"
               >
-                <div className="w-10 h-10 rounded bg-[#1c1a18] border border-[#2c2825] flex items-center justify-center text-[#c25e3e] mb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#140d0a] border border-[#302c2a] flex items-center justify-center text-[#e8602e] mb-4 shadow-sm">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold font-display text-[#f5f2ed] mb-2">
+                <h3 className="text-base font-bold font-display text-[#ffffff] mb-2">
                   {item.title}
                 </h3>
-                <p className="text-xs text-[#a39e95] leading-relaxed">
+                <p className="text-xs text-[#d7d7d7] leading-relaxed">
                   {item.desc}
                 </p>
               </div>

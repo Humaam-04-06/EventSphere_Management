@@ -1,36 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Surfaces & Paper (Smoked Earth) */
-  --bg-app: #0f0e0d;           /* Root canvas: Smoked Walnut Charcoal */
-  --bg-sidebar: #151413;       /* Left-side navigation panel: Warm Espresso */
-  --bg-surface: #1c1a18;       /* Cards, tables, modals: Warm Stone */
-  --bg-surface-hover: #262320; /* Elevated hover surface */
-  --bg-input: #151413;         /* Form input wells */
+  /* ============================================================
+     SHERYIANS DESIGN SYSTEM THEME (Active)
+     Deep Pitch/Mahogany Ground + Electric Flame Orange (#E8602E)
+     ============================================================ */
+  --bg-app: #050000;           /* Pitch Canvas */
+  --bg-sidebar: #0c0c0c;       /* Left-side Navigation Panel */
+  --bg-surface: #140d0a;       /* Deep Mahogany Surface */
+  --bg-surface-hover: #210b06; /* Elevated Hover State */
+  --bg-input: #0c0c0c;         /* Input wells */
   
-  /* Borders & Hairlines */
-  --border-subtle: #2c2825;    /* 1px clean earthen hairline */
-  --border-focus: #c25e3e;     /* Focused inputs & active rings */
+  /* Borders & Dividers */
+  --border-subtle: #302c2a;    /* 1px clean hairline border */
+  --border-accent: #e8602e;    /* Flame Orange border */
+  --border-focus: #ff6900;     /* Active focus rings */
   
   /* Typography & Ink */
-  --text-primary: #f5f2ed;     /* Headings, high emphasis: Warm Milk Ivory */
-  --text-secondary: #a39e95;   /* Body text, labels: Sand Gray */
-  --text-muted: #706b63;       /* Metadata, footnotes: Muted Stone */
+  --text-primary: #ffffff;     /* Headings, high emphasis */
+  --text-secondary: #d7d7d7;   /* Body text, labels */
+  --text-muted: #9b9999;       /* Metadata, footnotes */
   
   /* Primary Brand Signal */
-  --color-primary: #c25e3e;    /* Primary brand action: Warm Burnt Terracotta */
-  --color-primary-hover: #b85433;
-  --color-accent: #d97757;     /* Soft Terracotta highlight */
+  --color-primary: #e8602e;    /* Sheryians Flame Orange */
+  --color-primary-hover: #ff6900;
+  --color-accent: #ff703c;     /* Soft Flame highlight */
+  --color-accent-subtle: rgba(232, 96, 46, 0.13); /* #E8602E21 */
   
   /* Floor Plan & Functional Status Indicators */
-  --status-available: #16a34a; /* Available booth: Muted Forest Green */
-  --status-pending: #c25e3e;   /* Reserved / Pending booth: Burnt Terracotta */
-  --status-occupied: #44403c;  /* Booked booth: Smoked Stone Neutral */
-  --status-danger: #dc2626;    /* Critical error / Rejection */
+  --status-available: #008000; /* Available booth: Green */
+  --status-pending: #e8602e;   /* Reserved booth: Flame Orange */
+  --status-occupied: #4e4a48;  /* Booked booth: Slate Charcoal */
+  --status-danger: #dc2626;    /* Critical error / Danger */
+
+  /* Inset Glow & Shadows from Sheryians */
+  --shadow-sheryians: rgba(0, 0, 0, 0.05) 0px 4px 7px 0px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px, rgb(48, 44, 42) 0px 1px 68.7px 0px inset;
+
+  /* ============================================================
+     OPTION C BACKUP THEME (Can be restored in 1 line if requested)
+     --bg-app: #0f0e0d;
+     --bg-sidebar: #151413;
+     --bg-surface: #1c1a18;
+     --bg-surface-hover: #262320;
+     --border-subtle: #2c2825;
+     --color-primary: #c25e3e;
+     --color-primary-hover: #b85433;
+     --text-primary: #f5f2ed;
+     --text-secondary: #a39e95;
+     ============================================================ */
 }
 
 * {
@@ -42,15 +63,71 @@ body {
   padding: 0;
   background-color: var(--bg-app);
   color: var(--text-primary);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Custom hairline borders */
-.hairline-border {
+/* Sheryians Signature Corner Dot Utility */
+.corner-dot-tl {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  background-color: #ffffff;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+.corner-dot-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 4px;
+  background-color: #ffffff;
+  transform: translate(50%, -50%);
+  z-index: 10;
+}
+.corner-dot-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  background-color: #ffffff;
+  transform: translate(-50%, 50%);
+  z-index: 10;
+}
+.corner-dot-br {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 4px;
+  height: 4px;
+  background-color: #ffffff;
+  transform: translate(50%, 50%);
+  z-index: 10;
+}
+
+/* Sheryians Inset Depth Card */
+.sheryians-card {
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sheryians);
+}
+
+/* Sheryians Gradient Shimmer Button */
+.sheryians-btn-primary {
+  background: linear-gradient(96.76deg, #e8602e 5.3%, #340e00 234.66%);
+  box-shadow: 0 0 25px rgba(232, 96, 46, 0.35);
+  transition: all 0.3s ease;
+}
+.sheryians-btn-primary:hover {
+  box-shadow: 0 0 40px rgba(232, 96, 46, 0.6);
+  transform: translateY(-1px);
 }
 
 /* Custom scrollbars */
