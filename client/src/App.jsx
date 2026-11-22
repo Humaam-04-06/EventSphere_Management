@@ -2,13 +2,16 @@ import React from 'react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
+import { LayoutTextFlip } from './components/ui/layout-text-flip';
+import { PointerHighlight } from './components/ui/pointer-highlight';
+import VenomButton from './components/originkit/ui/venom-button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCalendarDays,
   faLayerGroup,
-  faArrowRight,
   faCircleCheck,
   faShieldHalved,
+  faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function App() {
@@ -17,27 +20,28 @@ export default function App() {
       {/* 1. Fixed Top Header (Brand at Left, Login/Sign In at Right) */}
       <TopHeader />
 
-      {/* 2. Full-Screen Hero Section (100vh, 100% width) with Aceternity Background Cubes Grid */}
+      {/* 2. Full-Screen Hero Section (100vh, 100% width) */}
       <section
         id="home"
         className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden"
       >
-        {/* Background Cubes Grid (Interactive 3D Rippling Cubes) */}
+        {/* Aceternity 3D Perspective Cubes Grid (Half-size boxes, darkened terracotta wave, soothing ember glow) */}
         <BackgroundCubesGrid
           variant="perspective"
+          cubeSize={0.36}
+          gridSize={76}
+          gap={0.04}
           backgroundColor="#141517"
-          baseColor="#222428"
-          waveColor="#c86142"
-          glow={0.9}
-          amplitude={0.5}
+          baseColor="#1c1e22"
+          waveColor="#8c3b24"
+          glow={0.25}
+          amplitude={0.38}
           tilt={0.65}
-          gridSize={44}
-          gap={0.08}
           idleRipples={true}
           className="z-0"
         />
 
-        {/* Soft Radial Ambient Vignette */}
+        {/* Soft Radial Ambient Vignette for visual depth */}
         <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141517]/40 to-[#141517] pointer-events-none z-10" />
 
         {/* Hero Content (Centered) */}
@@ -50,48 +54,77 @@ export default function App() {
             </span>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.08] max-w-4xl">
-            The Modern Operating System for{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#d87253] to-[#f4f1eb]">
-              Global Expos & Trade Shows
-            </span>
+          {/* Main Headline with Aceternity Layout Text Flip */}
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.1] max-w-5xl flex flex-col items-center justify-center gap-3 sm:gap-4">
+            <span className="text-[#f4f1eb]">The Modern Operating System for</span>
+            <LayoutTextFlip
+              words={[
+                "Global Expos",
+                "Trade Shows",
+                "B2B Summits",
+                "Industry Pavilions",
+              ]}
+              duration={2800}
+            />
           </h1>
 
-          {/* Subtitle */}
-          <p className="mt-6 text-base sm:text-lg lg:text-xl text-[#a19d95] max-w-2xl font-normal leading-relaxed">
-            Unifying organizers, exhibitors, and attendees. Features interactive
-            2D visual floor plans, conflict-free booth reservations, and
-            synchronized multi-track agendas.
+          {/* Subtitle with Aceternity Pointer Highlight */}
+          <p className="mt-6 text-base sm:text-lg lg:text-xl text-[#a19d95] max-w-3xl font-normal leading-relaxed text-center">
+            Unifying organizers, exhibitors, and attendees with interactive 2D floor plans,{' '}
+            <PointerHighlight
+              rectangleClassName="border-[#c86142] bg-[#c86142]/15 rounded-md"
+              pointerClassName="text-[#c86142] fill-[#c86142]"
+              containerClassName="inline-block mx-1 font-semibold text-[#f4f1eb]"
+            >
+              conflict-free booth reservations
+            </PointerHighlight>
+            , and synchronized multi-track agendas.
           </p>
 
-          {/* CTA Button Group */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#expos"
-              className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#c86142] hover:bg-[#b85437] text-[#f4f1eb] font-semibold text-sm transition-all shadow-xl shadow-[#c86142]/25 active:scale-95 border border-[#d87253]/30"
-            >
-              <span>Explore Active Expos</span>
-              <FontAwesomeIcon
-                icon={faArrowRight}
-                className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"
+          {/* CTA Area with Originkit Venom Button and Secondary Floor Plan Action */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
+            {/* Originkit Venom Button (Interactive Symbiote Liquid Pill) */}
+            <div className="relative inline-flex items-center justify-center">
+              <VenomButton
+                label="Explore Active Expos"
+                size={54}
+                gooColor="#181a1e"
+                textColor="#f4f1eb"
+                background="transparent"
+                cursor="glove"
+                reach={110}
+                strands={7}
+                autoplay={true}
+                onClick={() => {
+                  const el = document.getElementById('expos');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                style={{
+                  minWidth: 0,
+                  minHeight: 0,
+                  width: '300px',
+                  height: '96px',
+                  background: 'transparent',
+                }}
               />
-            </a>
+            </div>
 
+            {/* Secondary Action: Interactive Floor Plan */}
             <a
               href="#floorplan"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95 h-[54px]"
             >
               <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-[#c86142]" />
               <span>Interactive Floor Plan</span>
+              <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-[#a19d95] ml-1" />
             </a>
           </div>
 
           {/* Feature Micro-Badges */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-[#a19d95] font-mono">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-[#a19d95] font-mono">
             <span className="inline-flex items-center gap-2">
               <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
-              Zero Booth Double-Booking
+              Zero Double-Booking Guarantee
             </span>
             <span className="inline-flex items-center gap-2">
               <FontAwesomeIcon icon={faShieldHalved} className="text-[#c86142]" />

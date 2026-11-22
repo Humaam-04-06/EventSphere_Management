@@ -1,0 +1,72 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { cn } from "@/lib/utils";
+
+export const LayoutTextFlip = ({
+  text,
+  words = ["Global Expos", "Trade Summits", "Industry Pavilions", "B2B Exhibitions"],
+  duration = 2800,
+  className,
+  textClassName,
+  pillClassName,
+}: {
+  text?: string;
+  words?: string[];
+  duration?: number;
+  className?: string;
+  textClassName?: string;
+  pillClassName?: string;
+}) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (!words || words.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % words.length);
+    }, duration);
+
+    return () => clearInterval(interval);
+  }, [words, duration]);
+
+  return (
+    <span className={cn("inline-flex items-center gap-3 flex-wrap justify-center", className)}>
+      {text && (
+        <motion.span
+          layoutId="subtext"
+          className={cn("text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#f4f1eb]", textClassName)}
+        >
+          {text}
+        </motion.span>
+      )}
+
+      <motion.span
+        layout
+        className={cn(
+          "relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-[#30343a] bg-[#1a1c1e]/90 px-4 py-1.5 sm:px-6 sm:py-2.5 font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f4f1eb] shadow-2xl shadow-black/60 ring-1 ring-[#c86142]/30 backdrop-blur-md",
+          pillClassName,
+        )}
+      >
+        <AnimatePresence mode="popLayout">
+          <motion.span
+            key={currentIndex}
+            initial={{ y: -30, opacity: 0, filter: "blur(6px)" }}
+            animate={{
+              y: 0,
+              opacity: 1,
+              filter: "blur(0px)",
+            }}
+            exit={{ y: 35, opacity: 0, filter: "blur(6px)" }}
+            transition={{
+              duration: 0.45,
+              ease: "easeInOut",
+            }}
+            className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#f4f1eb]"
+          >
+            {words[currentIndex]}
+          </motion.span>
+        </AnimatePresence>
+      </motion.span>
+    </span>
+  );
+};

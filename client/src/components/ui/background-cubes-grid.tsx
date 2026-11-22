@@ -460,8 +460,8 @@ function IsometricCubes({
 /* -------------------------------------------------------------------------- */
 
 const MAX_TRAIL = 128;
-const CUBE_WIDTH = 0.72;
-const CUBE_HEIGHT = 3;
+const DEFAULT_CUBE_WIDTH = 0.36; // Half of previous 0.72 for refined architectural density
+const CUBE_HEIGHT = 1.6;
 const CAMERA_RADIUS = 12;
 const ALPHA_RANGE = Math.PI * 0.03;
 const BETA_RANGE = Math.PI * 0.05;
@@ -481,6 +481,8 @@ export type PerspectiveCubesProps = {
   className?: string;
   /** Number of cubes per side. */
   gridSize?: number;
+  /** Cube dimension in world units (default: 0.36). */
+  cubeSize?: number;
   /** Space between cubes, in world units. */
   gap?: number;
   /** Cube color at rest. */
@@ -601,8 +603,10 @@ function createPerspectiveScene(
   container: HTMLDivElement,
   options: SceneOptions,
 ) {
-  const { gridSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idleRipples } =
+  const { gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idleRipples } =
     options;
+  const cubeWidth = cubeSize || DEFAULT_CUBE_WIDTH;
+  const cubeHeight = cubeWidth * 4.4;
   let width = container.clientWidth;
   let height = container.clientHeight;
   let pixelRatio = Math.min(window.devicePixelRatio, 2);
@@ -629,7 +633,7 @@ function createPerspectiveScene(
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.3;
+  renderer.toneMappingExposure = 1.15; // Refined exposure for architectural depth without glare
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setSize(width, height, false);
@@ -642,8 +646,9 @@ function createPerspectiveScene(
   composer.setSize(width, height);
   composer.setPixelRatio(pixelRatio);
 
-  scene.add(new THREE.AmbientLight("#ffffff", 0.35));
-  const keyLight = new THREE.DirectionalLight("#ffffff", 3.0);
+  scene.add(new THREE.AmbientLight("#ffffff", 0.3));
+  // Softened key light to prevent stinging brightness
+  const keyLight = new THREE.DirectionalLight("#ffffff", 1.8);
   keyLight.position.set(-20, 12, -6);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -656,11 +661,12 @@ function createPerspectiveScene(
   keyLight.shadow.camera.bottom = -22;
   keyLight.shadow.bias = 0.0001;
   scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(waveColor, 1.2);
+  // Gentle rim light tuned to the smoked terracotta palette
+  const rimLight = new THREE.DirectionalLight(waveColor, 0.45);
   rimLight.position.set(12, 4, 10);
   scene.add(rimLight);
 
-  const bounds = gridSize * (CUBE_WIDTH + gap);
+  const bounds = gridSize * (cubeWidth + gap);
   const maxHeight = amplitude;
 
   const trail: TrailPoint[] = [];
@@ -709,14 +715,14 @@ function createPerspectiveScene(
   });
 
   const count = gridSize * gridSize;
-  const geometry = new RoundedBoxGeometry(CUBE_WIDTH, CUBE_HEIGHT, CUBE_WIDTH, 2, 0.12);
+  const geometry = new RoundedBoxGeometry(cubeWidth, cubeHeight, cubeWidth, 2, Math.max(0.04, cubeWidth * 0.16));
   const offsetAttribute = new THREE.InstancedBufferAttribute(
     new Float32Array(count * 2),
     2,
   );
   geometry.setAttribute("aOffset", offsetAttribute);
 
-  const material = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 60 });
+  const material = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 45 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, waveUniforms(), {
       uColorBase: { value: new THREE.Color(baseColor) },
@@ -761,7 +767,7 @@ function createPerspectiveScene(
   scene.add(mesh);
 
   const dummy = new THREE.Object3D();
-  const spacing = CUBE_WIDTH + gap;
+  const spacing = cubeWidth + gap;
   const gridOffset = ((gridSize - 1) * spacing) / 2;
   for (let i = 0; i < gridSize; i++) {
     for (let j = 0; j < gridSize; j++) {
@@ -879,14 +885,15 @@ function createPerspectiveScene(
 
 function PerspectiveCubes({
   className,
-  gridSize = 44,
-  gap = 0.08,
-  baseColor = "#2a2a30",
-  waveColor = "#ff6a2b",
-  backgroundColor = "#0b0b0d",
-  glow = 0.9,
-  amplitude = 0.5,
-  tilt = 0.7,
+  gridSize = 72,
+  cubeSize = DEFAULT_CUBE_WIDTH,
+  gap = 0.04,
+  baseColor = "#1a1c1e",
+  waveColor = "#8c3b24",
+  backgroundColor = "#141517",
+  glow = 0.25,
+  amplitude = 0.4,
+  tilt = 0.65,
   idleRipples = true,
 }: PerspectiveCubesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -899,6 +906,7 @@ function PerspectiveCubes({
     if (!canvasRef.current || !containerRef.current) return;
     const { update, dispose } = createPerspectiveScene(canvasRef.current, containerRef.current, {
       gridSize,
+      cubeSize,
       gap,
       baseColor,
       waveColor,
@@ -913,7 +921,7 @@ function PerspectiveCubes({
       updateRef.current = null;
       dispose();
     };
-  }, [gridSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle]);
+  }, [gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle]);
 
   useAnimationFrame((_, delta) => {
     updateRef.current?.(Math.min(delta / 1000, 0.1));
