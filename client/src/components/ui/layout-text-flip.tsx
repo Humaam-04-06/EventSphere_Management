@@ -30,11 +30,11 @@ export const LayoutTextFlip = ({
   }, [words, duration]);
 
   return (
-    <span className={cn("inline-flex items-center gap-3 flex-wrap justify-center", className)}>
+    <span className={cn("inline-flex items-center gap-2 sm:gap-3 flex-wrap justify-center max-w-full", className)}>
       {text && (
         <motion.span
           layoutId="subtext"
-          className={cn("text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#f4f1eb]", textClassName)}
+          className={cn("text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#f4f1eb]", textClassName)}
         >
           {text}
         </motion.span>
@@ -43,20 +43,20 @@ export const LayoutTextFlip = ({
       <motion.span
         layout
         className={cn(
-          "relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-[#30343a] bg-[#1a1c1e]/90 px-4 py-1.5 sm:px-6 sm:py-2.5 font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f4f1eb] shadow-2xl shadow-black/60 ring-1 ring-[#c86142]/30 backdrop-blur-md",
+          "relative inline-flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl border border-[#30343a] bg-[#1a1c1e]/90 px-3 py-1 xs:px-4 xs:py-1.5 sm:px-6 sm:py-2.5 font-display text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f4f1eb] shadow-2xl shadow-black/60 ring-1 ring-[#c86142]/30 backdrop-blur-md max-w-full",
           pillClassName,
         )}
       >
         <AnimatePresence mode="popLayout">
           <motion.span
             key={currentIndex}
-            initial={{ y: -30, opacity: 0, filter: "blur(6px)" }}
+            initial={{ y: -26, opacity: 0, filter: "blur(6px)" }}
             animate={{
               y: 0,
               opacity: 1,
               filter: "blur(0px)",
             }}
-            exit={{ y: 35, opacity: 0, filter: "blur(6px)" }}
+            exit={{ y: 30, opacity: 0, filter: "blur(6px)" }}
             transition={{
               duration: 0.45,
               ease: "easeInOut",

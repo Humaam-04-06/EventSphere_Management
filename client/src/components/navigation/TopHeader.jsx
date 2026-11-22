@@ -1,45 +1,67 @@
 import React from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faShieldHalved } from '@fortawesome/free-solid-svg-icons';
+import VenomButton from '../originkit/ui/venom-button';
 
 export default function TopHeader() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-5 pointer-events-none">
-      {/* Top Left: Website Name */}
-      <div className="flex items-center gap-3 pointer-events-auto cursor-pointer select-none group">
-        <div className="w-10 h-10 rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-bold text-[#f4f1eb] shadow-md shadow-black/40 group-hover:border-[#c86142] transition-colors">
-          <span className="text-[#c86142] font-mono text-xl font-bold">E</span>
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-4 pointer-events-none backdrop-blur-sm sm:backdrop-blur-none bg-[#141517]/60 sm:bg-transparent border-b border-[#30343a]/40 sm:border-b-0 transition-all">
+      {/* Top Left: Website Name / Brand */}
+      <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group">
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-bold text-[#f4f1eb] shadow-md shadow-black/40 group-hover:border-[#c86142] transition-colors shrink-0">
+          <span className="text-[#c86142] font-mono text-base sm:text-xl font-bold">E</span>
         </div>
         <div className="flex flex-col">
-          <span className="text-xl md:text-2xl font-bold tracking-tight text-[#f4f1eb] flex items-center gap-1 font-display">
+          <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-[#f4f1eb] flex items-center gap-1 font-display leading-tight">
             EventSphere
-            <span className="inline-block w-2 h-2 rounded-full bg-[#c86142] animate-pulse"></span>
+            <span className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#c86142] animate-pulse"></span>
           </span>
-          <span className="text-[10px] tracking-widest uppercase font-semibold text-[#a19d95] -mt-1 font-mono">
+          <span className="hidden xs:block text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold text-[#a19d95] font-mono -mt-0.5">
             Expo Management OS
           </span>
         </div>
       </div>
 
-      {/* Top Right: Login & Sign Up CTA */}
-      <div className="flex items-center gap-4 pointer-events-auto">
+      {/* Top Right: Sign In + Book a Booth Venom Button */}
+      <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto">
         <a
           href="#login"
-          className="text-xs md:text-sm font-medium text-[#a19d95] hover:text-[#f4f1eb] px-3 py-2 rounded-lg transition-colors cursor-pointer select-none"
+          className="text-xs sm:text-sm font-medium text-[#a19d95] hover:text-[#f4f1eb] px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"
         >
           Sign In
         </a>
 
-        <a
-          href="#register"
-          className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs md:text-sm font-semibold text-[#f4f1eb] bg-[#c86142] hover:bg-[#b85437] transition-all shadow-lg shadow-[#c86142]/20 active:scale-95 cursor-pointer select-none border border-[#d87253]/30"
-        >
-          <span>Book a Booth</span>
-          <FontAwesomeIcon
-            icon={faArrowRight}
-            className="w-3 h-3 transition-transform group-hover:translate-x-0.5"
+        {/* Originkit Venom Button for 'Book a Booth' (Terracotta Symbiote Liquid Pill) */}
+        <div className="relative inline-flex items-center justify-center w-[125px] xs:w-[135px] sm:w-[155px] h-[36px] sm:h-[40px]">
+          <VenomButton
+            label="Book a Booth →"
+            size={36}
+            font={{ fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em' }}
+            gooColor="#c86142"
+            textColor="#f4f1eb"
+            background="transparent"
+            cursor="glove"
+            reach={65}
+            strands={6}
+            autoplay={false}
+            advanced={{ sense: 95, reach: 65 }}
+            onClick={() => {
+              const el = document.getElementById('register') || document.getElementById('exhibitors');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '210px',
+              height: '120px',
+              minWidth: 0,
+              minHeight: 0,
+              background: 'transparent',
+              overflow: 'visible',
+              pointerEvents: 'auto',
+            }}
           />
-        </a>
+        </div>
       </div>
     </header>
   );

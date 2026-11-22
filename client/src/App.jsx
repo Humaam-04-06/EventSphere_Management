@@ -17,13 +17,13 @@ import {
 export default function App() {
   return (
     <div className="relative min-h-screen w-full bg-[#141517] text-[#f4f1eb] overflow-x-hidden selection:bg-[#c86142] selection:text-white">
-      {/* 1. Fixed Top Header (Brand at Left, Login/Sign In at Right) */}
+      {/* 1. Fixed Top Header (Brand at Left, Sign In + Venom 'Book a Booth' at Right) */}
       <TopHeader />
 
-      {/* 2. Full-Screen Hero Section (100vh, 100% width) */}
+      {/* 2. Full-Screen Responsive Hero Section */}
       <section
         id="home"
-        className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden"
+        className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6"
       >
         {/* Aceternity 3D Perspective Cubes Grid (Half-size boxes, darkened terracotta wave, soothing ember glow) */}
         <BackgroundCubesGrid
@@ -44,18 +44,18 @@ export default function App() {
         {/* Soft Radial Ambient Vignette for visual depth */}
         <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141517]/40 to-[#141517] pointer-events-none z-10" />
 
-        {/* Hero Content (Centered) */}
-        <div className="relative z-20 max-w-5xl mx-auto px-6 text-center flex flex-col items-center">
+        {/* Hero Content (Centered, 100% responsive on all screen sizes) */}
+        <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center w-full px-2 sm:px-4">
           {/* Eyebrow Status Pill */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#222428]/80 border border-[#30343a] backdrop-blur-md mb-6 shadow-lg shadow-black/30">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#16a34a] animate-pulse" />
-            <span className="text-xs font-mono text-[#a19d95]">
+          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#222428]/85 border border-[#30343a] backdrop-blur-md mb-4 sm:mb-6 shadow-lg shadow-black/30 max-w-[92vw]">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#16a34a] animate-pulse shrink-0" />
+            <span className="text-[11px] sm:text-xs font-mono text-[#a19d95] truncate">
               Real-Time Concurrency OS • Socket.io Engine Live
             </span>
           </div>
 
           {/* Main Headline with Aceternity Layout Text Flip */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.1] max-w-5xl flex flex-col items-center justify-center gap-3 sm:gap-4">
+          <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.14] sm:leading-[1.1] max-w-5xl flex flex-col items-center justify-center gap-2 sm:gap-4 text-center px-1">
             <span className="text-[#f4f1eb]">The Modern Operating System for</span>
             <LayoutTextFlip
               words={[
@@ -69,12 +69,12 @@ export default function App() {
           </h1>
 
           {/* Subtitle with Aceternity Pointer Highlight */}
-          <p className="mt-6 text-base sm:text-lg lg:text-xl text-[#a19d95] max-w-3xl font-normal leading-relaxed text-center">
+          <p className="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg lg:text-xl text-[#a19d95] max-w-3xl font-normal leading-relaxed text-center px-2 sm:px-4">
             Unifying organizers, exhibitors, and attendees with interactive 2D floor plans,{' '}
             <PointerHighlight
               rectangleClassName="border-[#c86142] bg-[#c86142]/15 rounded-md"
               pointerClassName="text-[#c86142] fill-[#c86142]"
-              containerClassName="inline-block mx-1 font-semibold text-[#f4f1eb]"
+              containerClassName="inline-block mx-0.5 sm:mx-1 font-semibold text-[#f4f1eb]"
             >
               conflict-free booth reservations
             </PointerHighlight>
@@ -82,9 +82,9 @@ export default function App() {
           </p>
 
           {/* CTA Area with Originkit Venom Button and Secondary Floor Plan Action */}
-          <div className="relative z-20 mt-8 flex flex-wrap items-center justify-center gap-6">
-            {/* Originkit Venom Button Container (Slot-sized in DOM flow, expanded unclipped canvas for hover) */}
-            <div className="relative inline-flex items-center justify-center w-[270px] h-[54px]">
+          <div className="relative z-20 mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 w-full max-w-xs sm:max-w-none">
+            {/* Originkit Venom Button (Interactive Symbiote Liquid Pill) */}
+            <div className="relative inline-flex items-center justify-center w-[260px] sm:w-[270px] h-[52px] sm:h-[54px]">
               <VenomButton
                 label="Explore Active Expos"
                 size={54}
@@ -105,7 +105,7 @@ export default function App() {
                   top: '50%',
                   left: '50%',
                   transform: 'translate(-50%, -50%)',
-                  width: '380px',
+                  width: 'min(360px, 92vw)',
                   height: '220px',
                   minWidth: 0,
                   minHeight: 0,
@@ -119,7 +119,7 @@ export default function App() {
             {/* Secondary Action: Interactive Floor Plan */}
             <a
               href="#floorplan"
-              className="relative z-30 inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95 h-[54px]"
+              className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-xs sm:text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto"
             >
               <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-[#c86142]" />
               <span>Interactive Floor Plan</span>
@@ -127,17 +127,17 @@ export default function App() {
             </a>
           </div>
 
-          {/* Feature Micro-Badges (Comfortable breathing room, no collision with hover glove) */}
-          <div className="relative z-10 mt-16 sm:mt-20 flex flex-wrap items-center justify-center gap-6 text-xs text-[#a19d95] font-mono">
-            <span className="inline-flex items-center gap-2">
+          {/* Feature Micro-Badges (Comfortable breathing room, fully responsive wraps) */}
+          <div className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-[11px] sm:text-xs text-[#a19d95] font-mono px-2">
+            <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[#1a1c1e]/60 border border-[#30343a]/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
               <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
               Zero Double-Booking Guarantee
             </span>
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[#1a1c1e]/60 border border-[#30343a]/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
               <FontAwesomeIcon icon={faShieldHalved} className="text-[#c86142]" />
               18-Point Security Hardening
             </span>
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[#1a1c1e]/60 border border-[#30343a]/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
               <FontAwesomeIcon icon={faCalendarDays} className="text-[#d87253]" />
               QR Digital Attendee Badges
             </span>
@@ -145,7 +145,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* 3. Floating Apple-Style Magnification Dock (Navigation Links) */}
+      {/* 3. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
       <DockNavbar />
     </div>
   );
