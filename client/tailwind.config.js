@@ -4,36 +4,44 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        accent: '#E8602E',
-        'accent-dark': '#340E00',
-        'accent-soft': '#E8602E21',
-        'brand-orange': '#E35927',
-        'border-dark': '#302C2A',
-        'border-mid': '#4E4A48',
-        'surface-black': '#000000',
-        'surface-dark': '#0C0C0C',
-        'surface-card': '#180905',
-        'cream-bg': '#FFF3EF',
-        'cream-soft': '#FDEFEA',
+        app: "var(--bg-app)",
+        sidebar: "var(--bg-sidebar)",
+        surface: {
+          DEFAULT: "var(--bg-surface)",
+          hover: "var(--bg-surface-hover)",
+          input: "var(--bg-input)",
+        },
+        border: {
+          subtle: "var(--border-subtle)",
+          focus: "var(--border-focus)",
+        },
+        ink: {
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
+        },
+        brand: {
+          DEFAULT: "var(--color-primary)",
+          hover: "var(--color-primary-hover)",
+          accent: "var(--color-accent)",
+        },
+        status: {
+          available: "var(--status-available)",
+          pending: "var(--status-pending)",
+          occupied: "var(--status-occupied)",
+          danger: "var(--status-danger)",
+        },
       },
       fontFamily: {
-        machina: ["'Neue Machina'", 'system-ui', '-apple-system', 'sans-serif'],
-        manrope: ["'Manrope'", 'system-ui', '-apple-system', 'sans-serif'],
-        caveat: ["'Cavet Brush'", 'cursive', 'sans-serif'],
-      },
-      animation: {
-        'marquee-left': 'marquee-left 25s linear infinite',
-      },
-      keyframes: {
-        'marquee-left': {
-          '0%': { transform: 'translateX(0%)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
+        sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Plus Jakarta Sans", "Inter", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
     },
   },
   plugins: [],
-}
+};

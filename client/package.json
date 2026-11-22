@@ -10,12 +10,22 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
+    "animejs": "^4.5.0",
+    "canvas-confetti": "^1.9.4",
+    "clsx": "^2.1.1",
     "framer-motion": "^14.14.0",
     "gsap": "^3.15.1",
+    "locomotive-scroll": "^5.1.1",
     "lucide-react": "^1.73.0",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

@@ -2,118 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Bundled Local WebFonts from Sheryians Design System */
-@font-face {
-  font-family: 'Manrope';
-  font-weight: 300 800;
-  font-style: normal;
-  font-display: swap;
-  src: url('/assets/fonts/Manrope-VariableFont_wght.woff2') format('woff2');
-}
+@layer base {
+  :root {
+    /* Palette 3: Charcoal + Smoked Terracotta (Warm Architectural) */
+    --bg-app: #141517;           /* Deep Charcoal Slate */
+    --bg-sidebar: #1a1c1e;       /* Smoked Charcoal Panel */
+    --bg-surface: #222428;       /* Warm Ash Charcoal Cards & Modals */
+    --bg-surface-hover: #2c2f35; /* Elevated Surface Hover */
+    --bg-input: #1a1c1e;         /* Form input wells */
 
-@font-face {
-  font-family: 'Neue Machina';
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-  src: url('/assets/fonts/NeueMachina-Light.woff2') format('woff2');
-}
+    /* Hairline Borders */
+    --border-subtle: #30343a;    /* Earthen 1px hairline boundary */
+    --border-focus: #c86142;     /* Active focus border (Terracotta) */
 
-@font-face {
-  font-family: 'Neue Machina';
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url('/assets/fonts/NeueMachina-Regular.woff2') format('woff2');
-}
+    /* Typography / Ink */
+    --text-primary: #f4f1eb;     /* Linen White (Headings & High Emphasis) */
+    --text-secondary: #a19d95;   /* Sand Ash (Body text & labels) */
+    --text-muted: #716d66;       /* Muted Sand (Footnotes, metadata) */
 
-@font-face {
-  font-family: 'Neue Machina';
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src: url('/assets/fonts/NeueMachina-Ultrabold.woff2') format('woff2');
-}
+    /* Brand Primary (Smoked Terracotta) */
+    --color-primary: #c86142;    /* Smoked Terracotta (Primary Action) */
+    --color-primary-hover: #b85437;
+    --color-accent: #d87253;     /* Warm Clay / Terracotta Highlight */
 
-@font-face {
-  font-family: 'Cavet Brush';
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-  src: url('/assets/fonts/CaveatBrush-Regular.ttf') format('truetype');
-}
+    /* Floor Plan & Operations Status */
+    --status-available: #16a34a; /* Available booth (Muted Forest Green) */
+    --status-pending: #c86142;   /* Reserved / Pending booth (Terracotta) */
+    --status-occupied: #474747;  /* Booked booth (Muted Charcoal Neutral) */
+    --status-danger: #dc2626;    /* Error / Cancelled */
+  }
 
-:root {
-  --color-accent: #E8602E;
-  --color-accent-dark: #340E00;
-  --color-border-dark: #302C2A;
-  --color-border-mid: #4E4A48;
-  --color-surface-black: #000000;
-  --color-surface-dark: #0C0C0C;
-  --color-cream-bg: #FFF3EF;
-}
-
-html {
-  scroll-behavior: smooth;
-  background-color: #000000;
-  color: #ffffff;
-}
-
-body {
-  margin: 0;
-  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
-  background-color: #000000;
-  color: #ffffff;
-  overflow-x: hidden;
-}
-
-/* Sheryians Signature Gradient Text */
-.text-gradient-orange {
-  background: linear-gradient(rgb(255, 112, 60) 28.05%, rgb(153, 67, 36) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
-}
-
-/* Sheryians Signature Inset Bento Shadow */
-.sheryians-bento-shadow {
-  box-shadow: rgba(0, 0, 0, 0.05) 0px 4px 7px 0px,
-              rgba(0, 0, 0, 0.1) 0px 4px 4px 0px,
-              rgba(0, 0, 0, 0.05) 0px 4px 4px 0px,
-              rgb(48, 44, 42) 0px 1px 68.7px 0px inset;
-}
-
-/* YouTube & Showcase Cards Glassmorphic Inset Shadow */
-.sheryians-card-glow {
-  box-shadow: rgba(255, 255, 255, 0.1) 0px 33.35px 67.61px 0px inset,
-              rgba(0, 0, 0, 0.05) 0px 3.61px 6.31px 0px,
-              rgba(0, 0, 0, 0.1) 0px 3.61px 3.61px 0px,
-              rgba(0, 0, 0, 0.05) 0px 3.61px 3.61px 0px;
-  backdrop-filter: blur(18px);
-}
-
-/* Sheryians Glowing Button Gradient */
-.sheryians-btn-gradient {
-  background: linear-gradient(96.76deg, rgb(232, 96, 46) 5.3%, rgb(52, 14, 0) 234.66%) right center / 150% 100% border-box padding-box, border-box;
-  transition: background-position 300ms, box-shadow 300ms;
-}
-
-.sheryians-btn-gradient:hover {
-  box-shadow: 0 0px 40px 5px rgba(232, 96, 46, 0.5);
-  background-position: left center;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-::-webkit-scrollbar-thumb {
-  background: #302C2A;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #E8602E;
+  body {
+    @apply bg-app text-ink-primary font-sans antialiased selection:bg-brand selection:text-white;
+    margin: 0;
+    min-height: 100vh;
+  }
 }
