@@ -82,9 +82,9 @@ export default function App() {
           </p>
 
           {/* CTA Area with Originkit Venom Button and Secondary Floor Plan Action */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
-            {/* Originkit Venom Button (Interactive Symbiote Liquid Pill) */}
-            <div className="relative inline-flex items-center justify-center">
+          <div className="relative z-20 mt-8 flex flex-wrap items-center justify-center gap-6">
+            {/* Originkit Venom Button Container (Slot-sized in DOM flow, expanded unclipped canvas for hover) */}
+            <div className="relative inline-flex items-center justify-center w-[270px] h-[54px]">
               <VenomButton
                 label="Explore Active Expos"
                 size={54}
@@ -92,19 +92,26 @@ export default function App() {
                 textColor="#f4f1eb"
                 background="transparent"
                 cursor="glove"
-                reach={110}
+                reach={95}
                 strands={7}
-                autoplay={true}
+                autoplay={false}
+                advanced={{ sense: 160, reach: 95 }}
                 onClick={() => {
                   const el = document.getElementById('expos');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }}
                 style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: '380px',
+                  height: '220px',
                   minWidth: 0,
                   minHeight: 0,
-                  width: '300px',
-                  height: '96px',
                   background: 'transparent',
+                  overflow: 'visible',
+                  pointerEvents: 'auto',
                 }}
               />
             </div>
@@ -112,7 +119,7 @@ export default function App() {
             {/* Secondary Action: Interactive Floor Plan */}
             <a
               href="#floorplan"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95 h-[54px]"
+              className="relative z-30 inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95 h-[54px]"
             >
               <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-[#c86142]" />
               <span>Interactive Floor Plan</span>
@@ -120,8 +127,8 @@ export default function App() {
             </a>
           </div>
 
-          {/* Feature Micro-Badges */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-[#a19d95] font-mono">
+          {/* Feature Micro-Badges (Comfortable breathing room, no collision with hover glove) */}
+          <div className="relative z-10 mt-16 sm:mt-20 flex flex-wrap items-center justify-center gap-6 text-xs text-[#a19d95] font-mono">
             <span className="inline-flex items-center gap-2">
               <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
               Zero Double-Booking Guarantee

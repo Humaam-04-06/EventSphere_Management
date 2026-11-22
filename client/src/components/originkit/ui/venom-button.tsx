@@ -377,7 +377,7 @@ export default function VenomButton(props: Props) {
         strands = 7,
         reach = 140,
         cursor = "glove",
-        autoplay = true,
+        autoplay = false,
         onClick,
         style,
     } = props
@@ -783,8 +783,8 @@ export default function VenomButton(props: Props) {
 
             // a lifted finger keeps hold for a moment, then lets go
             if (ptr.touch && !ptr.down && ptr.inside && now - ptr.upAt > num(A.lingerMs, 1700, 0, 10000)) { ptr.inside = false; ptr.last = now }
-            const ghostOn = !!L.autoplay || onCanvas
-            const ghost = ghostOn && !reduced && !ptr.down && (!touched || (!ptr.inside && now - ptr.last > num(A.ghostDelayMs, 2500, 0, 30000)))
+            const ghostOn = Boolean(L.autoplay) && !reduced
+            const ghost = ghostOn && !ptr.down && (!touched || (!ptr.inside && now - ptr.last > num(A.ghostDelayMs, 2500, 0, 30000)))
             let present = ptr.inside
             if (ghost) { hand = ghostAt(time); present = true } else hand = { x: ptr.x, y: ptr.touch ? ptr.y - num(A.fingerLift, 52, 0, 200) : ptr.y }
             const stageCursor = drawn && !ghost && present ? "none" : ""
