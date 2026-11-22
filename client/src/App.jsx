@@ -1,6 +1,7 @@
 import React from 'react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
+import TelemetryAndPartnersSection from './components/sections/TelemetryAndPartnersSection';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -145,7 +146,10 @@ export default function App() {
         </div>
       </section>
 
-      {/* 3. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
+      {/* 3. Section 2: Live Platform Telemetry & Partner Marquee (Aceternity Lamp + Cover + InfiniteSlider) */}
+      <TelemetryAndPartnersSection />
+
+      {/* 4. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
       <DockNavbar />
     </div>
   );
