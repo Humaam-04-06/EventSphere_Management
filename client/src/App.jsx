@@ -1,18 +1,112 @@
-import KineticGrid from "./components/originkit/ui/kineticgrid";
+import React from 'react';
+import TopHeader from './components/navigation/TopHeader';
+import DockNavbar from './components/navigation/DockNavbar';
+import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faCalendarDays,
+  faLayerGroup,
+  faArrowRight,
+  faCircleCheck,
+  faShieldHalved,
+} from '@fortawesome/free-solid-svg-icons';
 
 export default function App() {
   return (
-    <main className="w-screen h-screen flex items-center justify-center bg-[#141517] overflow-hidden select-none">
-      <KineticGrid
-        background="#141517"
-        dotColor="#a19d95"
-        lineColor="#c86142"
-        trailColor="#c86142"
-        spacing={32}
-        radius={260}
-        strength={4}
-        trail={false}
-      />
-    </main>
+    <div className="relative min-h-screen w-full bg-[#141517] text-[#f4f1eb] overflow-x-hidden selection:bg-[#c86142] selection:text-white">
+      {/* 1. Fixed Top Header (Brand at Left, Login/Sign In at Right) */}
+      <TopHeader />
+
+      {/* 2. Full-Screen Hero Section (100vh, 100% width) with Aceternity Background Cubes Grid */}
+      <section
+        id="home"
+        className="relative w-full h-screen min-h-[640px] flex items-center justify-center overflow-hidden"
+      >
+        {/* Background Cubes Grid (Interactive 3D Rippling Cubes) */}
+        <BackgroundCubesGrid
+          variant="perspective"
+          backgroundColor="#141517"
+          baseColor="#222428"
+          waveColor="#c86142"
+          glow={0.9}
+          amplitude={0.5}
+          tilt={0.65}
+          gridSize={44}
+          gap={0.08}
+          idleRipples={true}
+          className="z-0"
+        />
+
+        {/* Soft Radial Ambient Vignette */}
+        <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141517]/40 to-[#141517] pointer-events-none z-10" />
+
+        {/* Hero Content (Centered) */}
+        <div className="relative z-20 max-w-5xl mx-auto px-6 text-center flex flex-col items-center">
+          {/* Eyebrow Status Pill */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#222428]/80 border border-[#30343a] backdrop-blur-md mb-6 shadow-lg shadow-black/30">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#16a34a] animate-pulse" />
+            <span className="text-xs font-mono text-[#a19d95]">
+              Real-Time Concurrency OS • Socket.io Engine Live
+            </span>
+          </div>
+
+          {/* Main Headline */}
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.08] max-w-4xl">
+            The Modern Operating System for{' '}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#d87253] to-[#f4f1eb]">
+              Global Expos & Trade Shows
+            </span>
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mt-6 text-base sm:text-lg lg:text-xl text-[#a19d95] max-w-2xl font-normal leading-relaxed">
+            Unifying organizers, exhibitors, and attendees. Features interactive
+            2D visual floor plans, conflict-free booth reservations, and
+            synchronized multi-track agendas.
+          </p>
+
+          {/* CTA Button Group */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="#expos"
+              className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#c86142] hover:bg-[#b85437] text-[#f4f1eb] font-semibold text-sm transition-all shadow-xl shadow-[#c86142]/25 active:scale-95 border border-[#d87253]/30"
+            >
+              <span>Explore Active Expos</span>
+              <FontAwesomeIcon
+                icon={faArrowRight}
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"
+              />
+            </a>
+
+            <a
+              href="#floorplan"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95"
+            >
+              <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-[#c86142]" />
+              <span>Interactive Floor Plan</span>
+            </a>
+          </div>
+
+          {/* Feature Micro-Badges */}
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-[#a19d95] font-mono">
+            <span className="inline-flex items-center gap-2">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+              Zero Booth Double-Booking
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <FontAwesomeIcon icon={faShieldHalved} className="text-[#c86142]" />
+              18-Point Security Hardening
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <FontAwesomeIcon icon={faCalendarDays} className="text-[#d87253]" />
+              QR Digital Attendee Badges
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Floating Apple-Style Magnification Dock (Navigation Links) */}
+      <DockNavbar />
+    </div>
   );
 }
