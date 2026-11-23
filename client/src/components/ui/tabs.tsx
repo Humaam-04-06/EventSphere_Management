@@ -44,7 +44,7 @@ export const Tabs = ({
     <>
       <div
         className={cn(
-          "flex flex-row items-center justify-center [perspective:1000px] relative overflow-x-auto no-scrollbar max-w-full w-full gap-2 p-1.5 rounded-full bg-[#16181b]/60 backdrop-blur-2xl border border-white/[0.08]",
+          "flex flex-wrap sm:flex-nowrap items-center justify-center relative max-w-full w-full gap-1.5 sm:gap-2 p-1.5 rounded-2xl sm:rounded-full bg-[#16181b]/70 backdrop-blur-2xl border border-white/[0.08] no-scrollbar overflow-hidden",
           containerClassName
         )}
       >
@@ -57,7 +57,7 @@ export const Tabs = ({
               onMouseEnter={() => setHovering(true)}
               onMouseLeave={() => setHovering(false)}
               className={cn(
-                "relative px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none whitespace-nowrap flex items-center gap-2",
+                "relative px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none whitespace-nowrap flex items-center gap-1.5 sm:gap-2",
                 isSelected
                   ? "text-[#f4f1eb]"
                   : "text-[#a19d95] hover:text-[#f4f1eb]",

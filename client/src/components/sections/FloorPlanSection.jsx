@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from '@/components/ui/tabs';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
+import { BackgroundGradientAnimation } from '@/components/ui/background-gradient-animation';
+import { CanvasText } from '@/components/ui/canvas-text';
+import { LampContainer } from '@/components/ui/lamp';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faLayerGroup,
@@ -432,45 +435,77 @@ export default function FloorPlanSection() {
     <section
       id="floorplan"
       ref={sectionRef}
-      className="relative w-full bg-[#141517] overflow-hidden border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-24 sm:pb-32"
+      className="relative w-full bg-[#141517] overflow-hidden border-t border-[#30343a]/40 pt-10 sm:pt-16 pb-24 sm:pb-32"
     >
-      {/* Background Subtle Spatial Blueprint Grid */}
-      <div className="absolute inset-0 pointer-events-none opacity-25">
-        <div className="w-full h-full bg-[radial-gradient(#30343a_1px,transparent_1px)] [background-size:28px_28px]" />
+      {/* 1. Aceternity Background Gradient Animation (Dynamic Shifting Ambience) */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden opacity-40">
+        <BackgroundGradientAnimation
+          gradientBackgroundStart="rgb(20, 21, 23)"
+          gradientBackgroundEnd="rgb(26, 28, 32)"
+          firstColor="200, 97, 66"
+          secondColor="14, 165, 233"
+          thirdColor="140, 59, 36"
+          fourthColor="99, 102, 241"
+          fifthColor="44, 47, 53"
+          pointerColor="200, 97, 66"
+          size="65%"
+          blendingValue="screen"
+          containerClassName="w-full h-full absolute inset-0"
+        />
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6">
+      {/* Soft Vignette Overlay for Crisp Contrast */}
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141517]/40 to-[#141517]/90 pointer-events-none z-[1]" />
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6">
         
-        {/* 1. Header Area */}
-        <div ref={headerRef} className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428]/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <span className="w-2 h-2 rounded-full bg-[#16a34a] animate-pulse" />
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-              Real-Time Concurrency Engine • Zero Race Conditions
-            </span>
-          </div>
+        {/* 2. Aceternity Lamp Effect (Downwards Overhead Radiance over Canvas Text Heading) */}
+        <LampContainer className="pt-4 sm:pt-8 pb-4 sm:pb-8 bg-transparent -mb-28 sm:-mb-36">
+          <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto px-2">
+            
+            {/* Eyebrow Status Pill */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428]/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
+              <span className="w-2 h-2 rounded-full bg-[#16a34a] animate-pulse" />
+              <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+                Real-Time Concurrency Engine • Zero Race Conditions
+              </span>
+            </div>
 
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.15]">
-            Interactive 2D Visual Floor Plan
-          </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#a19d95] max-w-2xl leading-relaxed">
-            Live hall map with sub-second distributed Redis mutex locks. Select any booth to inspect square footage, power feeds, and lock reservations in real time.
-          </p>
+            {/* Aceternity Canvas Text Heading (Flowing Gradient Curves inside Letters) */}
+            <div className="my-2 max-w-4xl flex justify-center w-full overflow-hidden">
+              <CanvasText
+                text="Interactive 2D Visual Floor Plan"
+                className="text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.15]"
+                backgroundClassName="bg-[#141517]"
+                colors={["#c86142", "#e27d5d", "#38bdf8", "#f4f1eb", "#8c3b24", "#16a34a"]}
+                animationDuration={6}
+                curveIntensity={45}
+                lineWidth={2}
+                lineGap={8}
+              />
+            </div>
 
-          {/* Aceternity Animated Hall Switcher Tabs */}
-          <div className="mt-8 w-full max-w-2xl flex justify-center">
-            <Tabs
-              tabs={hallTabs}
-              onTabChange={(tab) => {
-                setActiveHallKey(tab.value);
-                const firstBooth = hallsState[tab.value].booths[0];
-                setSelectedBooth(firstBooth);
-                setIsHolding(false);
-                setCountdown(120);
-              }}
-            />
+            {/* Descriptive Paragraph below Heading under the Lamp Beam */}
+            <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl leading-relaxed">
+              Live hall map with sub-second distributed Redis mutex locks. Select any booth to inspect square footage, power feeds, and lock reservations in real time.
+            </p>
+
+            {/* Aceternity Animated Hall Switcher Tabs (100% Responsive, Zero Scrollbar) */}
+            <div className="mt-8 w-full max-w-full sm:max-w-2xl mx-auto flex justify-center px-2">
+              <Tabs
+                tabs={hallTabs}
+                onTabChange={(tab) => {
+                  setActiveHallKey(tab.value);
+                  const firstBooth = hallsState[tab.value].booths[0];
+                  setSelectedBooth(firstBooth);
+                  setIsHolding(false);
+                  setCountdown(120);
+                }}
+              />
+            </div>
+
           </div>
-        </div>
+        </LampContainer>
 
         {/* 2. Main Floor Plan Architecture: Side-by-side Map Canvas & Reservation Drawer */}
         <div ref={mainGridRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
