@@ -17,6 +17,7 @@ build/
 # Temporary reference & guidance repos (will be removed when project is complete)
 _temp_guidance_repos/
 .tools_guidance/
+weppy-project-sync/
 
 # Logs
 npm-debug.log*

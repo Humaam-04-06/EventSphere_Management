@@ -8,6 +8,8 @@ export const TypewriterEffect = ({
   words,
   className,
   cursorClassName,
+  triggerKey,
+  active = true,
 }: {
   words: {
     text: string;
@@ -15,6 +17,8 @@ export const TypewriterEffect = ({
   }[];
   className?: string;
   cursorClassName?: string;
+  triggerKey?: number | string;
+  active?: boolean;
 }) => {
   // split text inside of words into array of characters
   const wordsArray = words.map((word) => {
@@ -25,9 +29,33 @@ export const TypewriterEffect = ({
   });
 
   const [scope, animate] = useAnimate();
-  const isInView = useInView(scope);
+
   useEffect(() => {
-    if (isInView) {
+    if (!active) {
+      animate(
+        "span",
+        {
+          display: "none",
+          opacity: 0,
+          width: "0px",
+        },
+        { duration: 0 }
+      );
+      return;
+    }
+
+    // Reset all characters first so re-trigger starts cleanly
+    animate(
+      "span",
+      {
+        display: "none",
+        opacity: 0,
+        width: "0px",
+      },
+      { duration: 0 }
+    );
+
+    const timer = setTimeout(() => {
       animate(
         "span",
         {
@@ -36,13 +64,15 @@ export const TypewriterEffect = ({
           width: "fit-content",
         },
         {
-          duration: 0.3,
-          delay: stagger(0.1),
+          duration: 0.22,
+          delay: stagger(0.06),
           ease: "easeInOut",
         }
       );
-    }
-  }, [isInView]);
+    }, 120);
+
+    return () => clearTimeout(timer);
+  }, [triggerKey, active]);
 
   const renderWords = () => {
     return (

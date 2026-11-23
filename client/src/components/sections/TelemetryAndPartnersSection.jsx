@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { InfiniteSlider } from '@/components/motion-primitives/infinite-slider';
-import { LampContainer } from '@/components/ui/lamp';
+import KineticGrid from '@/components/originkit/ui/kineticgrid';
 import { Cover } from '@/components/ui/cover';
 import { TypewriterEffect } from '@/components/ui/typewriter-effect';
 import { WobbleCard } from '@/components/ui/wobble-card';
@@ -17,12 +17,22 @@ import {
   faQrcode,
   faBolt,
   faShieldHalved,
-  faServer,
-  faArrowRight,
   faFingerprint,
 } from '@fortawesome/free-solid-svg-icons';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function TelemetryAndPartnersSection() {
+  const sectionRef = useRef(null);
+  const marqueeRef = useRef(null);
+  const headerRef = useRef(null);
+  const cardsRef = useRef(null);
+
+  const [scrollTriggerKey, setScrollTriggerKey] = useState(0);
+  const [isSectionActive, setIsSectionActive] = useState(false);
+
   const venues = [
     { name: 'Dubai World Trade Centre', location: 'Dubai, UAE', icon: faBuildingColumns },
     { name: 'ExCeL London', location: 'London, UK', icon: faLandmark },
@@ -50,83 +60,166 @@ export default function TelemetryAndPartnersSection() {
     { text: "zero.", className: "text-[#c86142] font-bold" },
   ];
 
+  // GSAP ScrollTrigger Integration: Animate when entering Section 2, and re-trigger on entry
+  useEffect(() => {
+    if (!sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top 78%",
+        end: "bottom 15%",
+        onEnter: () => {
+          setIsSectionActive(true);
+          setScrollTriggerKey((prev) => prev + 1);
+
+          if (marqueeRef.current) {
+            gsap.fromTo(
+              marqueeRef.current,
+              { opacity: 0, y: 30 },
+              { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }
+            );
+          }
+
+          if (headerRef.current) {
+            gsap.fromTo(
+              headerRef.current,
+              { opacity: 0, y: 35 },
+              { opacity: 1, y: 0, duration: 0.9, delay: 0.1, ease: "power3.out" }
+            );
+          }
+
+          if (cardsRef.current) {
+            gsap.fromTo(
+              cardsRef.current.children,
+              { opacity: 0, y: 45, scale: 0.96 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.8,
+                stagger: 0.15,
+                delay: 0.25,
+                ease: "back.out(1.2)",
+              }
+            );
+          }
+        },
+        onEnterBack: () => {
+          // Re-trigger animations when user scrolls back down into Section 2
+          setIsSectionActive(true);
+          setScrollTriggerKey((prev) => prev + 1);
+        },
+        onLeaveBack: () => {
+          // Reset so scrolling back down triggers the animation again
+          setIsSectionActive(false);
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="telemetry" className="relative w-full bg-[#141517] overflow-hidden border-t border-[#30343a]/40 pt-16 sm:pt-20">
-      {/* 1. Global Venues Infinite Marquee (Slows on Hover) */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 mb-12 sm:mb-16">
-        <div className="text-center mb-6">
-          <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#a19d95]">
-            Trusted by Premier International Expo Centers & Trade Authorities
-          </span>
-        </div>
-
-        {/* Infinite Slider: speed 45, speedOnHover 15 (Slows down smoothly on hover) */}
-        <div className="relative w-full overflow-hidden">
-          {/* Subtle lateral gradient edge masks */}
-          <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#141517] to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#141517] to-transparent z-10 pointer-events-none" />
-
-          <InfiniteSlider
-            gap={20}
-            speed={45}
-            speedOnHover={15}
-            className="py-2"
-          >
-            {venues.map((venue, idx) => (
-              <div
-                key={idx}
-                className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-[#1a1c1e]/90 hover:bg-[#222428] border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 transition-all duration-300 cursor-pointer select-none shrink-0"
-              >
-                <div className="w-8 h-8 rounded-lg bg-[#222428] border border-[#30343a] flex items-center justify-center text-[#c86142] group-hover:scale-105 transition-transform">
-                  <FontAwesomeIcon icon={venue.icon} className="w-3.5 h-3.5" />
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-xs sm:text-sm font-semibold text-[#f4f1eb] tracking-tight group-hover:text-white transition-colors">
-                    {venue.name}
-                  </span>
-                  <span className="text-[10px] text-[#a19d95] font-mono -mt-0.5">
-                    {venue.location}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </InfiniteSlider>
-        </div>
+    <section
+      id="telemetry"
+      ref={sectionRef}
+      className="relative w-full bg-[#141517] overflow-hidden border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-24 sm:pb-32"
+    >
+      {/* Originkit Kinetic Grid Background (Terracotta dots & grid tension physics, 0 trail) */}
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-85">
+        <KineticGrid
+          background="transparent"
+          dotColor="#c86142"
+          lineColor="#8c3b24"
+          trailColor="#c86142"
+          spacing={42}
+          radius={260}
+          strength={4.8}
+          trail={false}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        />
       </div>
 
-      {/* 2. Aceternity Lamp Section Header (Terracotta Overhead Beam + Cover Highlight) */}
-      <LampContainer className="pt-6 sm:pt-10 pb-16 sm:pb-24">
-        {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428]/90 border border-[#30343a] backdrop-blur-md mb-6 shadow-lg shadow-black/40">
-          <FontAwesomeIcon icon={faBolt} className="w-3 h-3 text-[#c86142]" />
-          <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-            High-Concurrency Telemetry
-          </span>
+      {/* Soft Ambient Radial Vignette so text & cards remain crisp and readable */}
+      <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141517]/50 to-[#141517]/90 pointer-events-none z-[1]" />
+
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6">
+        
+        {/* 1. Global Venues Infinite Marquee (Slows smoothly on Hover) */}
+        <div ref={marqueeRef} className="w-full mb-14 sm:mb-20">
+          <div className="text-center mb-6">
+            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.25em] text-[#a19d95]">
+              Trusted by Premier International Expo Centers & Trade Authorities
+            </span>
+          </div>
+
+          <div className="relative w-full overflow-hidden">
+            <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#141517] to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#141517] to-transparent z-10 pointer-events-none" />
+
+            <InfiniteSlider gap={20} speed={45} speedOnHover={15} className="py-2">
+              {venues.map((venue, idx) => (
+                <div
+                  key={idx}
+                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-[#1a1c1e]/90 hover:bg-[#222428] border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 transition-all duration-300 cursor-pointer select-none shrink-0"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#222428] border border-[#30343a] flex items-center justify-center text-[#c86142] group-hover:scale-105 transition-transform">
+                    <FontAwesomeIcon icon={venue.icon} className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs sm:text-sm font-semibold text-[#f4f1eb] tracking-tight group-hover:text-white transition-colors">
+                      {venue.name}
+                    </span>
+                    <span className="text-[10px] text-[#a19d95] font-mono -mt-0.5">
+                      {venue.location}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </InfiniteSlider>
+          </div>
         </div>
 
-        {/* Section Heading with Aceternity Cover Component */}
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#f4f1eb] text-center font-display leading-[1.15] max-w-4xl px-2">
-          Enterprise Scale for Global Expos at{' '}
-          <Cover className="text-[#f4f1eb]">
-            Warp Speed
-          </Cover>
-        </h2>
+        {/* 2. Section Header: Eyebrow + Aceternity Cover + Typewriter Paragraph */}
+        <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-12 sm:mb-16">
+          {/* Eyebrow Status Pill */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428]/90 border border-[#30343a] backdrop-blur-md mb-6 shadow-lg shadow-black/40">
+            <FontAwesomeIcon icon={faBolt} className="w-3 h-3 text-[#c86142]" />
+            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+              High-Concurrency Telemetry
+            </span>
+          </div>
 
-        {/* 3. Typewriter Effect Paragraph Above Stats Cards */}
-        <div className="mt-6 max-w-3xl mx-auto px-4 flex flex-col items-center">
-          <TypewriterEffect
-            words={typewriterWords}
-            className="text-base sm:text-lg md:text-xl text-[#f4f1eb] font-normal leading-relaxed text-center"
-            cursorClassName="bg-[#c86142] h-4 sm:h-5 md:h-6"
-          />
-          <p className="mt-2 text-xs sm:text-sm text-[#a19d95] text-center max-w-2xl leading-relaxed">
-            Eliminating booth allocation latency and conflict disputes across 32 international convention centers.
-          </p>
+          {/* Section Heading with Aceternity Cover Component */}
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#f4f1eb] text-center font-display leading-[1.15] max-w-4xl px-2">
+            Enterprise Scale for Global Expos at{' '}
+            <Cover className="text-[#f4f1eb]">
+              Warp Speed
+            </Cover>
+          </h2>
+
+          {/* 3. Typewriter Effect Paragraph (Driven by GSAP ScrollTrigger) */}
+          <div className="mt-6 max-w-3xl mx-auto px-4 flex flex-col items-center">
+            <TypewriterEffect
+              key={`typewriter-${scrollTriggerKey}`}
+              words={typewriterWords}
+              triggerKey={scrollTriggerKey}
+              active={isSectionActive}
+              className="text-base sm:text-lg md:text-xl text-[#f4f1eb] font-normal leading-relaxed text-center"
+              cursorClassName="bg-[#c86142] h-4 sm:h-5 md:h-6"
+            />
+            <p className="mt-2 text-xs sm:text-sm text-[#a19d95] text-center max-w-2xl leading-relaxed">
+              Eliminating booth allocation latency and conflict disputes across 32 international convention centers.
+            </p>
+          </div>
         </div>
 
-        {/* 4. Aceternity Wobble Cards Bento Grid with Aceternity Following Pointer */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 w-full max-w-6xl mx-auto mt-10 sm:mt-14 px-2 sm:px-4">
-          
+        {/* 4. Aceternity Wobble Cards Bento Grid with Following Pointer */}
+        <div
+          ref={cardsRef}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 w-full max-w-6xl mx-auto px-2 sm:px-4"
+        >
           {/* Card 1: 14,250+ Booths & 128 Global Expos (Span 2 cols on lg) */}
           <div className="col-span-1 lg:col-span-2">
             <FollowerPointerCard
@@ -139,7 +232,7 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-[#1c1e22] min-h-[340px] sm:min-h-[320px] border border-[#30343a] hover:border-[#c86142]/60 transition-colors"
+                containerClassName="h-full bg-[#1c1e22]/95 min-h-[340px] sm:min-h-[320px] border border-[#30343a] hover:border-[#c86142]/60 transition-colors backdrop-blur-sm"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
@@ -154,7 +247,7 @@ export default function TelemetryAndPartnersSection() {
                   </div>
 
                   <div className="text-4xl sm:text-5xl font-bold font-display text-[#f4f1eb] tracking-tight flex items-baseline gap-1">
-                    <AnimatedNumber value={14250} />
+                    <AnimatedNumber key={`num-booths-${scrollTriggerKey}`} value={14250} />
                     <span className="text-[#c86142]">+</span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-[#f4f1eb] mt-1 font-display">
@@ -165,7 +258,6 @@ export default function TelemetryAndPartnersSection() {
                   </p>
                 </div>
 
-                {/* Micro Telemetry Widget */}
                 <div className="mt-6 pt-4 border-t border-[#30343a]/70 grid grid-cols-3 gap-3 text-[11px] font-mono">
                   <div className="bg-[#222428]/80 p-2.5 rounded-xl border border-[#30343a]/60">
                     <span className="text-[#a19d95] block text-[10px]">HOSTED EXPOS</span>
@@ -196,7 +288,7 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-[#222428] min-h-[340px] sm:min-h-[320px] border border-[#30343a] hover:border-[#16a34a]/60 transition-colors"
+                containerClassName="h-full bg-[#222428]/95 min-h-[340px] sm:min-h-[320px] border border-[#30343a] hover:border-[#16a34a]/60 transition-colors backdrop-blur-sm"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
@@ -210,7 +302,7 @@ export default function TelemetryAndPartnersSection() {
                   </div>
 
                   <div className="text-4xl sm:text-5xl font-bold font-display text-[#16a34a] tracking-tight flex items-baseline gap-1">
-                    <AnimatedNumber value={0} />
+                    <AnimatedNumber key={`num-zero-${scrollTriggerKey}`} value={0} />
                     <span className="text-xs font-mono text-[#a19d95] uppercase tracking-wider ml-1">Conflicts</span>
                   </div>
                   <h3 className="text-lg font-bold text-[#f4f1eb] mt-1 font-display">
@@ -241,7 +333,7 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-[#1a1c1e] min-h-[300px] lg:min-h-[320px] border border-[#30343a] hover:border-[#c86142]/60 transition-colors"
+                containerClassName="h-full bg-[#1a1c1e]/95 min-h-[300px] lg:min-h-[320px] border border-[#30343a] hover:border-[#c86142]/60 transition-colors backdrop-blur-sm"
                 className="py-6 px-6 sm:px-8"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -254,7 +346,7 @@ export default function TelemetryAndPartnersSection() {
                     </div>
 
                     <div className="text-4xl sm:text-5xl font-bold font-display text-[#f4f1eb] tracking-tight flex items-baseline gap-1">
-                      <AnimatedNumber value={480000} />
+                      <AnimatedNumber key={`num-passes-${scrollTriggerKey}`} value={480000} />
                       <span className="text-[#c86142]">+</span>
                     </div>
                     <h3 className="text-lg sm:text-2xl font-bold text-[#f4f1eb] mt-1 font-display">
@@ -285,7 +377,6 @@ export default function TelemetryAndPartnersSection() {
                     <div className="w-full max-w-xs p-4 rounded-xl bg-[#222428]/90 border border-[#30343a] shadow-xl shadow-black/60 relative overflow-hidden group/badge">
                       <div className="absolute top-0 right-0 w-24 h-24 bg-[#c86142]/10 rounded-full blur-xl pointer-events-none" />
                       
-                      {/* Badge Top Header */}
                       <div className="flex items-center justify-between pb-3 border-b border-[#30343a]/70">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-md bg-[#1c1e22] border border-[#30343a] flex items-center justify-center text-[#c86142] text-[10px] font-bold font-mono">
@@ -299,7 +390,6 @@ export default function TelemetryAndPartnersSection() {
                         </span>
                       </div>
 
-                      {/* Mock QR & Details */}
                       <div className="py-3 flex items-center gap-3.5">
                         <div className="w-16 h-16 rounded-lg bg-[#141517] border border-[#30343a] flex items-center justify-center text-[#f4f1eb] p-1.5 shrink-0 group-hover/badge:border-[#c86142] transition-colors">
                           <FontAwesomeIcon icon={faQrcode} className="w-11 h-11 text-[#f4f1eb]" />
@@ -312,7 +402,6 @@ export default function TelemetryAndPartnersSection() {
                         </div>
                       </div>
 
-                      {/* Badge Footer */}
                       <div className="pt-2 border-t border-[#30343a]/70 flex items-center justify-between text-[9px] font-mono text-[#a19d95]">
                         <span>SCAN LATENCY</span>
                         <span className="text-[#16a34a] font-bold">142ms • CLEARED</span>
@@ -326,7 +415,8 @@ export default function TelemetryAndPartnersSection() {
           </div>
 
         </div>
-      </LampContainer>
+
+      </div>
     </section>
   );
 }

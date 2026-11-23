@@ -5,15 +5,16 @@ import { useRef, useEffect, type CSSProperties } from "react"
 const useIsStaticRenderer = () => false
 
 interface KineticGridProps {
-    background: string
-    dotColor: string
-    lineColor: string
-    trailColor: string
-    spacing: number // grid spacing in px
-    radius: number // cursor attraction radius in px
-    strength: number // 1-10 attraction strength
-    trail: boolean // show cursor trail line
+    background?: string
+    dotColor?: string
+    lineColor?: string
+    trailColor?: string
+    spacing?: number // grid spacing in px
+    radius?: number // cursor attraction radius in px
+    strength?: number // 1-10 attraction strength
+    trail?: boolean // show cursor trail line
     style?: CSSProperties
+    className?: string
 }
 
 /**
@@ -37,7 +38,8 @@ export default function KineticGrid(props: KineticGridProps) {
         spacing = 50,
         radius = 200,
         strength = 4,
-        trail = true,
+        trail = false,
+        className,
     } = props
 
     const hostRef = useRef<HTMLDivElement>(null)
@@ -174,6 +176,14 @@ export default function KineticGrid(props: KineticGridProps) {
         }
 
         const onMove = (e: MouseEvent) => setMouse(e.clientX, e.clientY)
+        const onWindowMove = (e: MouseEvent) => {
+            const r = canvas.getBoundingClientRect()
+            if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+                setMouse(e.clientX, e.clientY)
+            } else if (mouseRef.current.active) {
+                onLeave()
+            }
+        }
         const onLeave = () => {
             mouseRef.current.active = false
             mouseRef.current.x = -9999
@@ -188,6 +198,7 @@ export default function KineticGrid(props: KineticGridProps) {
         host.addEventListener("mouseleave", onLeave)
         host.addEventListener("touchmove", onTouch, { passive: true })
         host.addEventListener("touchend", onLeave)
+        window.addEventListener("mousemove", onWindowMove, { passive: true })
 
         let raf = 0
         const frame = () => {
@@ -299,6 +310,7 @@ export default function KineticGrid(props: KineticGridProps) {
             host.removeEventListener("mouseleave", onLeave)
             host.removeEventListener("touchmove", onTouch)
             host.removeEventListener("touchend", onLeave)
+            window.removeEventListener("mousemove", onWindowMove)
         }
     }, [
         background,
@@ -315,6 +327,7 @@ export default function KineticGrid(props: KineticGridProps) {
     return (
         <div
             ref={hostRef}
+            className={className}
             style={{
                 position: "relative",
                 width: "100%",
@@ -343,7 +356,7 @@ const COMPONENT_DEFAULTS = {
     background: "#000000",
     dotColor: "#FFFFFF",
     lineColor: "#80ACFF",
-    trail: true,
+    trail: false,
     trailColor: "#2664EB",
     spacing: 30,
     radius: 400,
