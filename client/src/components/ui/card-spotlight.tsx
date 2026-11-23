@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const CardSpotlight = ({
   children,
-  radius = 320,
+  radius = 350,
   color = "#c86142",
   className,
   ...props
@@ -31,25 +31,59 @@ export const CardSpotlight = ({
   return (
     <div
       className={cn(
-        "group/spotlight relative p-6 sm:p-8 rounded-2xl border border-white/[0.08] bg-[#16181b]/55 backdrop-blur-2xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.1)] transition-all duration-300",
+        "group/spotlight relative p-6 sm:p-8 rounded-2xl border border-white/[0.08] hover:border-white/[0.18] bg-[#16181b]/70 backdrop-blur-2xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300",
         className
       )}
       onMouseMove={handleMouseMove}
       {...props}
     >
+      {/* Background Architectural Dot Grid */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-20"
+        style={{
+          backgroundImage: `radial-gradient(rgba(244, 241, 235, 0.15) 1px, transparent 1px)`,
+          backgroundSize: "20px 20px",
+        }}
+      />
+
+      {/* Dynamic Cursor Spotlight Radial Glow */}
       <motion.div
         className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-300 group-hover/spotlight:opacity-100 z-0"
         style={{
           background: useMotionTemplate`
             radial-gradient(
               ${radius}px circle at ${mouseX}px ${mouseY}px,
-              ${color}28,
-              transparent 70%
+              ${color}30,
+              transparent 75%
             )
           `,
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+
+      {/* Dynamic Cursor Spotlight Dot Matrix Highlight */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/spotlight:opacity-100 z-0"
+        style={{
+          backgroundImage: `radial-gradient(${color} 1.4px, transparent 1.4px)`,
+          backgroundSize: "20px 20px",
+          WebkitMaskImage: useMotionTemplate`
+            radial-gradient(
+              ${radius * 0.85}px circle at ${mouseX}px ${mouseY}px,
+              black 0%,
+              transparent 100%
+            )
+          `,
+          maskImage: useMotionTemplate`
+            radial-gradient(
+              ${radius * 0.85}px circle at ${mouseX}px ${mouseY}px,
+              black 0%,
+              transparent 100%
+            )
+          `,
+        }}
+      />
+
+      <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
     </div>
   );
 };

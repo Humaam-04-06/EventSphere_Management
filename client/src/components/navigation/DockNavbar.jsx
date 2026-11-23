@@ -16,16 +16,28 @@ import {
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 
-export default function DockNavbar({ activeSection, onNavigate }) {
-  const items = [
-    { id: 'home', label: 'Home', icon: faHouse, href: '#home' },
-    { id: 'expos', label: 'Expos & Summits', icon: faCompass, href: '#expos' },
-    { id: 'floorplan', label: 'Floor Plan', icon: faLayerGroup, href: '#floorplan' },
-    { id: 'passports', label: 'Passports & Badges', icon: faIdBadge, href: '#passports' },
-    { id: 'exhibitors', label: 'Exhibitor Hub', icon: faStore, href: '#exhibitors' },
-    { id: 'schedule', label: 'Schedule', icon: faClock, href: '#schedule' },
-    { id: 'security', label: 'Security OS', icon: faShieldHalved, href: '#security' },
+export default function DockNavbar({ activeRoute = '/', onNavigate }) {
+  // Multi-Page Routes for the MERN Stack EventSphere Architecture
+  const navPages = [
+    { id: 'home', label: 'Home', icon: faHouse, path: '/' },
+    { id: 'expos', label: 'Expos & Summits', icon: faCompass, path: '/expos' },
+    { id: 'floorplan', label: 'Floor Plan', icon: faLayerGroup, path: '/floor-plan' },
+    { id: 'passports', label: 'Passports & Badges', icon: faIdBadge, path: '/passports' },
+    { id: 'exhibitors', label: 'Exhibitor Hub', icon: faStore, path: '/exhibitors' },
+    { id: 'schedule', label: 'Schedule', icon: faClock, path: '/schedule' },
+    { id: 'security', label: 'Security OS', icon: faShieldHalved, path: '/security' },
   ];
+
+  const handlePageClick = (page) => {
+    if (onNavigate) {
+      onNavigate(page.path);
+    } else {
+      // Multi-page navigation (without section anchor jumps)
+      if (window.location.pathname !== page.path) {
+        window.history.pushState({}, '', page.path);
+      }
+    }
+  };
 
   return (
     <div className="fixed bottom-2.5 sm:bottom-6 left-0 right-0 z-50 flex items-center justify-center pointer-events-none px-2 sm:px-4">
@@ -36,24 +48,26 @@ export default function DockNavbar({ activeSection, onNavigate }) {
           magnification={60}
           distance={100}
         >
-          {items.map((item) => (
-            <DockItem
-              key={item.id}
-              onClick={() => {
-                if (onNavigate) onNavigate(item.id);
-                const el = document.querySelector(item.href);
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="group cursor-pointer rounded-lg sm:rounded-xl hover:bg-white/[0.08] active:bg-white/[0.14] transition-colors p-1 sm:p-2"
-            >
-              <DockLabel className="hidden sm:block bg-[#16181b]/85 backdrop-blur-2xl text-[#f4f1eb] border border-white/[0.12] text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-mono">
-                {item.label}
-              </DockLabel>
-              <DockIcon className="flex items-center justify-center text-[#a19d95] group-hover:text-[#c86142] transition-colors">
-                <FontAwesomeIcon icon={item.icon} className="w-4 h-4 sm:w-5 sm:h-5" />
-              </DockIcon>
-            </DockItem>
-          ))}
+          {navPages.map((page) => {
+            const isActive = activeRoute === page.path;
+
+            return (
+              <DockItem
+                key={page.id}
+                onClick={() => handlePageClick(page)}
+                className={`group cursor-pointer rounded-lg sm:rounded-xl hover:bg-white/[0.08] active:bg-white/[0.14] transition-colors p-1 sm:p-2 ${
+                  isActive ? 'bg-white/[0.08]' : ''
+                }`}
+              >
+                <DockLabel className="hidden sm:block bg-[#16181b]/90 backdrop-blur-2xl text-[#f4f1eb] border border-white/[0.12] text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-mono whitespace-nowrap">
+                  {page.label}
+                </DockLabel>
+                <DockIcon className="flex items-center justify-center text-[#a19d95] group-hover:text-[#c86142] transition-colors">
+                  <FontAwesomeIcon icon={page.icon} className="w-4 h-4 sm:w-5 sm:h-5" />
+                </DockIcon>
+              </DockItem>
+            );
+          })}
         </Dock>
       </div>
     </div>
