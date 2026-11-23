@@ -100,30 +100,57 @@ export const TypewriterEffect = ({
     );
   };
   return (
-    <div
-      className={cn(
-        "text-base sm:text-xl md:text-3xl lg:text-5xl font-bold text-center",
-        className
-      )}
-    >
-      {renderWords()}
-      <motion.span
-        initial={{
-          opacity: 0,
-        }}
-        animate={{
-          opacity: 1,
-        }}
-        transition={{
-          duration: 0.8,
-          repeat: Infinity,
-          repeatType: "reverse",
-        }}
+    <div className="relative w-full max-w-full">
+      {/* Invisible Ghost Text: Reserves 100% of the final height, width, and line wrapping upfront so page content never shifts down */}
+      <div
         className={cn(
-          "inline-block rounded-sm w-[4px] h-4 md:h-6 lg:h-8 bg-[#c86142]",
-          cursorClassName
+          "invisible pointer-events-none select-none opacity-0 text-base sm:text-xl md:text-3xl lg:text-5xl font-bold text-center w-full",
+          className
         )}
-      ></motion.span>
+        aria-hidden="true"
+      >
+        {words.map((word, idx) => (
+          <div key={`ghost-word-${idx}`} className="inline-block">
+            <span className={cn(word.className)}>{word.text}</span>
+            &nbsp;
+          </div>
+        ))}
+        <span
+          className={cn(
+            "inline-block rounded-sm w-[4px] h-4 md:h-6 lg:h-8",
+            cursorClassName
+          )}
+        />
+      </div>
+
+      {/* Animated Typing Layer: Positioned over the reserved space */}
+      <div className="absolute inset-0">
+        <div
+          className={cn(
+            "text-base sm:text-xl md:text-3xl lg:text-5xl font-bold text-center w-full",
+            className
+          )}
+        >
+          {renderWords()}
+          <motion.span
+            initial={{
+              opacity: 0,
+            }}
+            animate={{
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.8,
+              repeat: Infinity,
+              repeatType: "reverse",
+            }}
+            className={cn(
+              "inline-block rounded-sm w-[4px] h-4 md:h-6 lg:h-8 bg-[#c86142]",
+              cursorClassName
+            )}
+          ></motion.span>
+        </div>
+      </div>
     </div>
   );
 };

@@ -199,8 +199,8 @@ export default function TelemetryAndPartnersSection() {
             </Cover>
           </h2>
 
-          {/* 3. Typewriter Effect Paragraph (Driven by GSAP ScrollTrigger) */}
-          <div className="mt-6 max-w-3xl mx-auto px-4 flex flex-col items-center">
+          {/* 3. Typewriter Effect Paragraph (Driven by GSAP ScrollTrigger with Zero Layout Shift) */}
+          <div className="mt-6 max-w-3xl w-full mx-auto px-4 flex flex-col items-center">
             <TypewriterEffect
               key={`typewriter-${scrollTriggerKey}`}
               words={typewriterWords}
