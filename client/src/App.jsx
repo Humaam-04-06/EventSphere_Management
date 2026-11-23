@@ -4,10 +4,12 @@ import DockNavbar from './components/navigation/DockNavbar';
 import TelemetryAndPartnersSection from './components/sections/TelemetryAndPartnersSection';
 import FloorPlanSection from './components/sections/FloorPlanSection';
 import PassportsAndBadgesSection from './components/sections/PassportsAndBadgesSection';
+import ConferenceAgendaSection from './components/sections/ConferenceAgendaSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
 import PassportsSectionSkeleton from './components/skeletons/PassportsSectionSkeleton';
+import AgendaSectionSkeleton from './components/skeletons/AgendaSectionSkeleton';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -115,6 +117,7 @@ export default function App() {
           <TelemetrySectionSkeleton />
           <FloorPlanSectionSkeleton />
           <PassportsSectionSkeleton />
+          <AgendaSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -266,8 +269,11 @@ export default function App() {
           {/* 4. Section 3: Interactive 2D Visual Floor Plan Simulator (Aceternity Tabs + CardSpotlight + Mutex Hold) */}
           <FloorPlanSection />
 
-          {/* 5. Section 4: Multi-Tier Smart Passports & Dynamic Badge Engine (Aceternity GlareCard + 3D Card + Turnstiles) */}
+          {/* 5. Section 4: Multi-Tier Smart Passports & Turnstiles (Aceternity HeroHighlight + FocusCards + CardSpotlight) */}
           <PassportsAndBadgesSection />
+
+          {/* 6. Section 5: Synchronized Multi-Track Conference Agenda & Speaker Engine (Aceternity Timeline + Animated Tooltip) */}
+          <ConferenceAgendaSection />
         </>
       )}
 
