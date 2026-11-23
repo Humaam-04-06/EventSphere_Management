@@ -4,6 +4,8 @@ import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { BackgroundGradientAnimation } from '@/components/ui/background-gradient-animation';
 import { CanvasText } from '@/components/ui/canvas-text';
 import { LampContainer } from '@/components/ui/lamp';
+import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
+import { LinkPreview } from '@/components/ui/link-preview';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faLayerGroup,
@@ -294,12 +296,56 @@ export default function FloorPlanSection() {
   const [isHolding, setIsHolding] = useState(false);
   const [countdown, setCountdown] = useState(120);
 
-  // Live Simulated Concurrency Ticker
+  // Live Simulated Concurrency Ticker with Aceternity Link Preview metadata
   const [liveEvents, setLiveEvents] = useState([
-    { id: 1, company: 'Google DeepMind', booth: 'Pavilion A-02', time: '18s ago', action: 'Confirmed Booking' },
-    { id: 2, company: 'Databricks', booth: 'Booth B-04', time: '42s ago', action: '120s Mutex Acquired' },
-    { id: 3, company: 'Stripe', booth: 'Booth B-02', time: '1m ago', action: 'Booth Selected' },
-    { id: 4, company: 'Anthropic', booth: 'Pavilion P-01', time: '2m ago', action: 'Contract Signed' },
+    {
+      id: 1,
+      company: 'Google DeepMind',
+      companyUrl: 'https://deepmind.google',
+      companyImage: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=400&q=80',
+      booth: 'Pavilion A-02',
+      boothUrl: '#A-02',
+      boothImage: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80',
+      time: '18s ago',
+      action: 'Confirmed Booking',
+      status: 'booked',
+    },
+    {
+      id: 2,
+      company: 'Databricks',
+      companyUrl: 'https://www.databricks.com',
+      companyImage: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=400&q=80',
+      booth: 'Booth B-04',
+      boothUrl: '#B-04',
+      boothImage: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=400&q=80',
+      time: '42s ago',
+      action: '120s Mutex Acquired',
+      status: 'held',
+    },
+    {
+      id: 3,
+      company: 'Stripe',
+      companyUrl: 'https://stripe.com',
+      companyImage: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=400&q=80',
+      booth: 'Booth B-02',
+      boothUrl: '#B-02',
+      boothImage: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=400&q=80',
+      time: '1m ago',
+      action: 'Booth Selected',
+      status: 'available',
+    },
+    {
+      id: 4,
+      company: 'Anthropic',
+      companyUrl: 'https://www.anthropic.com',
+      companyImage: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=400&q=80',
+      booth: 'Pavilion P-01',
+      boothUrl: '#P-01',
+      boothImage: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=400&q=80',
+      time: '2m ago',
+      action: 'Contract Signed',
+      status: 'booked',
+    },
   ]);
 
   // Countdown Timer for Mutex Hold
@@ -357,9 +403,14 @@ export default function FloorPlanSection() {
       {
         id: Date.now(),
         company: 'Your Organization',
+        companyUrl: '#floorplan',
+        companyImage: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=400&q=80',
         booth: selectedBooth.id,
+        boothUrl: `#${selectedBooth.id}`,
+        boothImage: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80',
         time: 'Just now',
         action: '120s Mutex Lock Active',
+        status: 'held',
       },
       ...prev.slice(0, 4),
     ]);
@@ -564,17 +615,31 @@ export default function FloorPlanSection() {
               <span>NORTH MAIN ATRIUM & REGISTRATION ENTRANCE</span>
             </div>
 
-            {/* 2D Booths Interactive Architectural Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 min-h-[380px] p-2 sm:p-3 rounded-xl bg-[#141517]/70 border border-white/[0.04]">
+            {/* Aceternity Bento Grid for 2D Booths Interactive Architectural Grid */}
+            <BentoGrid className="grid-cols-1 sm:grid-cols-2 md:grid-cols-3 auto-rows-[13.5rem] sm:auto-rows-[14.5rem] gap-3.5 sm:gap-4 p-1">
               {currentHall.booths.map((booth) => {
                 const isSelected = selectedBooth.id === booth.id;
                 const isAvail = booth.status === 'available';
                 const isHeld = booth.status === 'held';
                 const isBooked = booth.status === 'booked';
 
+                // Bento layout spans: centerpiece pavilions and corner islands span 2 columns
+                const isWide =
+                  booth.tier.includes('Pavilion') ||
+                  booth.tier.includes('Island') ||
+                  booth.colSpan.includes('col-span-2');
+                const bentoSpan = isWide ? 'col-span-1 sm:col-span-2 md:col-span-2' : 'col-span-1';
+
                 return (
-                  <button
+                  <BentoGridItem
                     key={booth.id}
+                    className={cn(
+                      bentoSpan,
+                      isAvail && 'hover:border-[#16a34a]/60',
+                      isHeld && 'border-[#c86142]/60 hover:border-[#c86142] animate-pulse',
+                      isBooked && 'border-white/[0.08] opacity-85'
+                    )}
+                    isSelected={isSelected}
                     onClick={() => {
                       setSelectedBooth(booth);
                       if (booth.status !== 'held') {
@@ -582,78 +647,108 @@ export default function FloorPlanSection() {
                         setCountdown(120);
                       }
                     }}
-                    className={cn(
-                      'group relative rounded-xl p-3 sm:p-4 transition-all duration-300 text-left flex flex-col justify-between cursor-pointer border select-none',
-                      booth.colSpan,
-                      booth.rowSpan,
-                      isSelected
-                        ? 'ring-2 ring-[#c86142] shadow-xl shadow-[#c86142]/20 scale-[1.01]'
-                        : 'hover:scale-[1.01]',
-                      isAvail &&
-                        'bg-[#16a34a]/10 hover:bg-[#16a34a]/20 border-[#16a34a]/40 hover:border-[#16a34a]',
-                      isHeld &&
-                        'bg-[#c86142]/15 hover:bg-[#c86142]/25 border-[#c86142]/50 hover:border-[#c86142] animate-pulse',
-                      isBooked &&
-                        'bg-[#1f2227]/70 hover:bg-[#25282f] border-white/[0.08] opacity-75'
-                    )}
-                  >
-                    {/* Top Row: Booth ID & Status Icon */}
-                    <div className="flex items-center justify-between w-full mb-2">
-                      <span className="font-mono font-bold text-xs sm:text-sm text-[#f4f1eb] tracking-tight">
-                        {booth.id}
-                      </span>
-                      {isAvail && (
-                        <FontAwesomeIcon
-                          icon={faCircleCheck}
-                          className="w-3.5 h-3.5 text-[#16a34a]"
-                        />
-                      )}
-                      {isHeld && (
-                        <div className="flex items-center gap-1 text-[10px] font-mono text-[#c86142] font-bold">
-                          <FontAwesomeIcon icon={faLock} className="w-3 h-3 text-[#c86142]" />
-                          <span>{countdown}s</span>
+                    header={
+                      <div className="flex flex-1 w-full h-full min-h-[5.5rem] rounded-lg bg-gradient-to-br from-[#121316] to-[#1c1e23] border border-white/[0.06] p-2.5 relative overflow-hidden flex-col justify-between group-hover/bento:border-white/[0.14] transition-colors">
+                        {/* Architectural blueprint grid pattern overlay */}
+                        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:12px_12px] pointer-events-none" />
+                        
+                        {/* Header Top: ID badge & Dimensions */}
+                        <div className="relative z-10 flex items-center justify-between">
+                          <span className="font-mono font-bold text-xs text-[#f4f1eb] bg-[#222428]/90 px-2 py-0.5 rounded border border-white/[0.08]">
+                            {booth.id}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#a19d95]">
+                            {booth.dimensions}
+                          </span>
                         </div>
-                      )}
-                      {isBooked && (
-                        <FontAwesomeIcon
-                          icon={faShieldHalved}
-                          className="w-3.5 h-3.5 text-[#a19d95]"
-                        />
-                      )}
-                    </div>
 
-                    {/* Middle: Tier & Dimensions */}
-                    <div className="my-1">
-                      <span className="block text-[11px] sm:text-xs font-semibold text-[#f4f1eb] truncate">
-                        {booth.tier}
-                      </span>
-                      <span className="block text-[10px] text-[#a19d95] font-mono">
-                        {booth.dimensions} • {booth.sqft} sq ft
-                      </span>
-                      {isBooked && (
-                        <span className="block text-[10px] text-[#c86142] font-semibold truncate mt-1">
-                          {booth.company}
-                        </span>
-                      )}
-                    </div>
+                        {/* Header Center Schematic: Centerpiece Pavilion pulse or Corner Island beacon */}
+                        <div className="relative z-10 flex items-center justify-center my-auto">
+                          {booth.tier.includes('Pavilion') ? (
+                            <div className="flex items-center gap-2 py-1 px-3 rounded-full bg-[#c86142]/15 border border-[#c86142]/35 text-[10px] font-mono text-[#f4f1eb]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#c86142] animate-ping" />
+                              <span className="font-semibold">{booth.company || 'Centerpiece Pavilion'}</span>
+                            </div>
+                          ) : booth.tier.includes('Island') ? (
+                            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#f4f1eb]/90 bg-[#222428]/70 px-2.5 py-0.5 rounded-full border border-white/[0.08]">
+                              <FontAwesomeIcon icon={faExpand} className="text-[#c86142] w-2.5 h-2.5" />
+                              <span>Dual-Aisle Corner • {booth.sqft} sq ft</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#a19d95]">
+                              <FontAwesomeIcon icon={faPlug} className="text-[#16a34a] w-2.5 h-2.5" />
+                              <span>Turnkey Inline • {booth.sqft} sq ft</span>
+                            </div>
+                          )}
+                        </div>
 
-                    {/* Bottom Row: Price or Reserved Tag */}
-                    <div className="mt-2 pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono">
-                      {isBooked ? (
-                        <span className="text-[10px] text-[#a19d95] uppercase">Reserved</span>
-                      ) : (
-                        <span className="font-bold text-[#f4f1eb]">
-                          ${booth.price.toLocaleString()}
+                        {/* Header Bottom: Pricing or Reserved & Status indicator */}
+                        <div className="relative z-10 flex items-center justify-between pt-1 border-t border-white/[0.05] text-[10px] font-mono">
+                          <span className="font-bold text-[#f4f1eb]">
+                            {isBooked ? (
+                              <span className="text-[#a19d95] uppercase">Reserved</span>
+                            ) : (
+                              `$${booth.price.toLocaleString()}`
+                            )}
+                          </span>
+                          <span className={cn(
+                            "font-semibold",
+                            isAvail && "text-[#16a34a]",
+                            isHeld && "text-[#c86142]",
+                            isBooked && "text-[#a19d95]"
+                          )}>
+                            {isAvail ? 'Available' : isHeld ? `${countdown}s Mutex` : 'Booked'}
+                          </span>
+                        </div>
+                      </div>
+                    }
+                    icon={
+                      <div className="flex items-center justify-between w-full text-xs font-mono">
+                        <span className="text-[#c86142] font-semibold flex items-center gap-1.5">
+                          <FontAwesomeIcon icon={faLayerGroup} className="w-3 h-3" />
+                          {booth.tier}
                         </span>
-                      )}
-                      <span className="text-[10px] text-[#a19d95] group-hover:text-[#c86142] transition-colors">
-                        Inspect →
-                      </span>
-                    </div>
-                  </button>
+                        {isAvail && (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-[#16a34a] font-bold">
+                            <FontAwesomeIcon icon={faCircleCheck} className="w-3 h-3" />
+                            Ready
+                          </span>
+                        )}
+                        {isHeld && (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-[#c86142] font-bold">
+                            <FontAwesomeIcon icon={faLock} className="w-3 h-3" />
+                            {countdown}s Hold
+                          </span>
+                        )}
+                        {isBooked && (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-[#a19d95]">
+                            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3" />
+                            Allocated
+                          </span>
+                        )}
+                      </div>
+                    }
+                    title={
+                      <div className="flex items-center justify-between">
+                        <span>{booth.title}</span>
+                      </div>
+                    }
+                    description={
+                      <div>
+                        {isBooked && booth.company && (
+                          <span className="block text-[#c86142] font-semibold truncate mb-0.5">
+                            Exhibitor: {booth.company}
+                          </span>
+                        )}
+                        <span className="block text-[#a19d95] text-[10px] font-mono truncate">
+                          {booth.amenities.slice(0, 2).join(' • ')}
+                        </span>
+                      </div>
+                    }
+                  />
                 );
               })}
-            </div>
+            </BentoGrid>
 
             {/* Bottom Emergency & South Boulevard Indicator */}
             <div className="mt-4 flex flex-wrap items-center justify-between text-[10px] font-mono text-[#a19d95] pt-3 border-t border-white/[0.08]">
@@ -815,26 +910,48 @@ export default function FloorPlanSection() {
 
         </div>
 
-        {/* 3. Real-Time Concurrency Event Stream Ticker (Bottom Bar) */}
-        <div className="mt-8 sm:mt-12 p-3 sm:p-4 rounded-xl bg-[#16181b]/55 backdrop-blur-2xl border border-white/[0.08] shadow-lg">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-[#16a34a] animate-ping" />
+        {/* 3. Real-Time Concurrency Event Stream Ticker (Bottom Bar with Aceternity Link Preview) */}
+        <div className="mt-8 sm:mt-12 p-3.5 sm:p-4 rounded-xl bg-[#16181b]/60 backdrop-blur-2xl border border-white/[0.08] shadow-lg relative overflow-visible z-20">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] animate-ping" />
               <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#f4f1eb]">
                 Live Concurrency Stream
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 overflow-visible">
               {liveEvents.map((evt) => (
                 <div
                   key={evt.id}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#222428]/70 border border-white/[0.06] text-xs font-mono shrink-0"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#222428]/85 border border-white/[0.08] text-xs font-mono shrink-0 shadow-md hover:border-[#c86142]/40 transition-colors"
                 >
-                  <span className="text-[#f4f1eb] font-semibold">{evt.company}</span>
-                  <span className="text-[#c86142]">[{evt.booth}]</span>
-                  <span className="text-[#a19d95] text-[10px]">{evt.action}</span>
-                  <span className="text-[#a19d95]/70 text-[9px]">• {evt.time}</span>
+                  {/* Highlighted Company Link with Hover Image Preview */}
+                  <LinkPreview
+                    url={evt.companyUrl || '#floorplan'}
+                    imageSrc={evt.companyImage || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80'}
+                    title={evt.company}
+                    description="Official Exhibitor • Live Floor Allocation"
+                    badge="Partner"
+                    className="text-[#f4f1eb] font-semibold underline decoration-[#c86142]/60 hover:text-[#c86142] underline-offset-4 decoration-1 transition-colors"
+                  >
+                    {evt.company}
+                  </LinkPreview>
+
+                  {/* Highlighted Booth Link with Hover Image Preview */}
+                  <LinkPreview
+                    url={evt.boothUrl || '#floorplan'}
+                    imageSrc={evt.boothImage || 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=400&q=80'}
+                    title={evt.booth}
+                    description={`${currentHall.name} • ${evt.action}`}
+                    badge={evt.booth}
+                    className="text-[#c86142] font-semibold underline decoration-[#c86142]/60 hover:text-[#e27d5d] underline-offset-4 decoration-1 transition-colors"
+                  >
+                    [{evt.booth}]
+                  </LinkPreview>
+
+                  <span className="text-[#a19d95] text-[11px]">{evt.action}</span>
+                  <span className="text-[#a19d95]/70 text-[10px] font-mono">• {evt.time}</span>
                 </div>
               ))}
             </div>
