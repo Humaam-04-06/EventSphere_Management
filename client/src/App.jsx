@@ -3,9 +3,11 @@ import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import TelemetryAndPartnersSection from './components/sections/TelemetryAndPartnersSection';
 import FloorPlanSection from './components/sections/FloorPlanSection';
+import PassportsAndBadgesSection from './components/sections/PassportsAndBadgesSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
+import PassportsSectionSkeleton from './components/skeletons/PassportsSectionSkeleton';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -112,6 +114,7 @@ export default function App() {
           <HeroSectionSkeleton />
           <TelemetrySectionSkeleton />
           <FloorPlanSectionSkeleton />
+          <PassportsSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -262,6 +265,9 @@ export default function App() {
 
           {/* 4. Section 3: Interactive 2D Visual Floor Plan Simulator (Aceternity Tabs + CardSpotlight + Mutex Hold) */}
           <FloorPlanSection />
+
+          {/* 5. Section 4: Multi-Tier Smart Passports & Dynamic Badge Engine (Aceternity GlareCard + 3D Card + Turnstiles) */}
+          <PassportsAndBadgesSection />
         </>
       )}
 
