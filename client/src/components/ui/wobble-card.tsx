@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { LiquidGlass } from "./liquid-glass";
 
 export const WobbleCard = ({
   children,
@@ -38,30 +39,42 @@ export const WobbleCard = ({
         transition: "transform 0.1s ease-out",
       }}
       className={cn(
-        "mx-auto w-full relative rounded-2xl overflow-hidden backdrop-blur-2xl border border-white/[0.08] shadow-[0_12px_40px_rgba(0,0,0,0.5)]",
+        "mx-auto w-full relative rounded-2xl overflow-hidden shadow-[0_16px_48px_rgba(0,0,0,0.6)]",
         containerClassName
       )}
     >
-      <div
-        className="relative h-full [background-image:radial-gradient(88%_100%_at_top,rgba(255,255,255,0.08),rgba(255,255,255,0))] sm:mx-0 sm:rounded-2xl overflow-hidden"
+      <LiquidGlass
+        radius={20}
+        scale={44}
+        aberration={12}
+        bevelDepth={28}
+        frost={0.35}
+        tint={0.06}
+        className="w-full h-full border border-white/[0.14] hover:border-[#c86142]/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-colors duration-300"
         style={{
-          boxShadow:
-            "0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
+          backgroundColor: "rgba(20, 21, 23, 0.45)",
         }}
       >
-        <motion.div
+        <div
+          className="relative h-full [background-image:radial-gradient(88%_100%_at_top,rgba(255,255,255,0.06),rgba(255,255,255,0))] sm:mx-0 sm:rounded-2xl overflow-hidden"
           style={{
-            transform: isHovering
-              ? `translate3d(${-mousePosition.x}px, ${-mousePosition.y}px, 0) scale3d(1.02, 1.02, 1)`
-              : "translate3d(0px, 0px, 0) scale3d(1, 1, 1)",
-            transition: "transform 0.1s ease-out",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.12)",
           }}
-          className={cn("h-full px-4 py-8 sm:px-8 sm:py-10", className)}
         >
-          <Noise />
-          {children}
-        </motion.div>
-      </div>
+          <motion.div
+            style={{
+              transform: isHovering
+                ? `translate3d(${-mousePosition.x}px, ${-mousePosition.y}px, 0) scale3d(1.02, 1.02, 1)`
+                : "translate3d(0px, 0px, 0) scale3d(1, 1, 1)",
+              transition: "transform 0.1s ease-out",
+            }}
+            className={cn("h-full px-4 py-8 sm:px-8 sm:py-10", className)}
+          >
+            <Noise />
+            {children}
+          </motion.div>
+        </div>
+      </LiquidGlass>
     </motion.section>
   );
 };
