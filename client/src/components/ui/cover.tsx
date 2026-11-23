@@ -38,7 +38,10 @@ export const Cover = ({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       ref={ref}
-      className="relative hover:bg-[#1a1c1e] group/cover inline-block bg-[#222428]/90 border border-[#30343a] px-3 py-1 sm:px-4 sm:py-1.5 transition duration-200 rounded-lg shadow-lg shadow-black/40"
+      className={cn(
+        "relative group/cover inline-block bg-[#1c1e22]/70 hover:bg-[#222428]/90 border border-[#30343a] hover:border-[#c86142] px-3.5 py-1 sm:px-4 sm:py-1.5 transition-all duration-300 rounded-lg shadow-lg shadow-black/40 backdrop-blur-md overflow-hidden",
+        className
+      )}
     >
       <AnimatePresence>
         {hovered && (
@@ -101,9 +104,9 @@ export const Cover = ({
       <motion.span
         key={String(hovered)}
         animate={{
-          scale: hovered ? 0.8 : 1,
-          x: hovered ? [0, -30, 30, -30, 30, 0] : 0,
-          y: hovered ? [0, 30, -30, 30, -30, 0] : 0,
+          scale: hovered ? 1.02 : 1,
+          x: 0,
+          y: 0,
         }}
         exit={{
           filter: "none",
@@ -112,26 +115,11 @@ export const Cover = ({
           y: 0,
         }}
         transition={{
-          duration: 0.2,
-          x: {
-            duration: 0.2,
-            repeat: Infinity,
-            repeatType: "loop",
-          },
-          y: {
-            duration: 0.2,
-            repeat: Infinity,
-            repeatType: "loop",
-          },
-          scale: {
-            duration: 0.2,
-          },
-          filter: {
-            duration: 0.2,
-          },
+          duration: 0.25,
+          ease: "easeOut",
         }}
         className={cn(
-          "text-[#f4f1eb] inline-block relative z-20 group-hover/cover:text-white transition duration-200",
+          "text-[#f4f1eb] inline-block relative z-20 group-hover/cover:text-white transition duration-200 drop-shadow-[0_0_12px_rgba(200,97,66,0.35)]",
           className
         )}
       >

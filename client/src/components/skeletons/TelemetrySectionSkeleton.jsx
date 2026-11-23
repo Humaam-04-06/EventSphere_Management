@@ -41,7 +41,7 @@ export default function TelemetrySectionSkeleton() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 w-full max-w-6xl mx-auto px-3 sm:px-4">
         {/* Card 1 (Span 2) */}
         <div className="col-span-1 lg:col-span-2">
-          <div className="h-full bg-[#1a1c1e] min-h-[340px] rounded-2xl border border-[#30343a] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="h-full bg-[#16181b]/55 backdrop-blur-2xl min-h-[340px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
             <div>
               <div className="flex justify-between items-center mb-6">
                 <Skeleton className="w-36 h-6 rounded-full" />
@@ -52,7 +52,7 @@ export default function TelemetrySectionSkeleton() {
               <Skeleton className="w-full h-4 rounded mb-2" />
               <Skeleton className="w-4/5 h-4 rounded" />
             </div>
-            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-[#30343a]/60 mt-6">
+            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-white/[0.08] mt-6">
               <Skeleton className="h-14 rounded-xl" />
               <Skeleton className="h-14 rounded-xl" />
               <Skeleton className="h-14 rounded-xl" />
@@ -62,7 +62,7 @@ export default function TelemetrySectionSkeleton() {
 
         {/* Card 2 (Span 1) */}
         <div className="col-span-1">
-          <div className="h-full bg-[#1a1c1e] min-h-[340px] rounded-2xl border border-[#30343a] p-6 sm:p-8 flex flex-col justify-between">
+          <div className="h-full bg-[#16181b]/55 backdrop-blur-2xl min-h-[340px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
             <div>
               <div className="flex justify-between items-center mb-6">
                 <Skeleton className="w-10 h-10 rounded-xl" />
@@ -73,7 +73,7 @@ export default function TelemetrySectionSkeleton() {
               <Skeleton className="w-full h-4 rounded mb-2" />
               <Skeleton className="w-3/4 h-4 rounded" />
             </div>
-            <div className="pt-4 border-t border-[#30343a]/60 mt-6 flex justify-between">
+            <div className="pt-4 border-t border-white/[0.08] mt-6 flex justify-between">
               <Skeleton className="w-20 h-4 rounded" />
               <Skeleton className="w-28 h-4 rounded" />
             </div>
@@ -82,7 +82,7 @@ export default function TelemetrySectionSkeleton() {
 
         {/* Card 3 (Span 3) */}
         <div className="col-span-1 lg:col-span-3">
-          <div className="h-full bg-[#1a1c1e] min-h-[300px] rounded-2xl border border-[#30343a] p-6 sm:p-8">
+          <div className="h-full bg-[#16181b]/55 backdrop-blur-2xl min-h-[300px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-7">
                 <Skeleton className="w-56 h-6 rounded-full mb-4" />

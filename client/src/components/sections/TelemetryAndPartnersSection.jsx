@@ -162,9 +162,9 @@ export default function TelemetryAndPartnersSection() {
               {venues.map((venue, idx) => (
                 <div
                   key={idx}
-                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-[#1a1c1e]/90 hover:bg-[#222428] border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 transition-all duration-300 cursor-pointer select-none shrink-0"
+                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-[#16181b]/50 hover:bg-[#1f2227]/70 backdrop-blur-2xl border border-white/[0.08] hover:border-[#c86142]/60 shadow-[0_8px_30px_rgba(0,0,0,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300 cursor-pointer select-none shrink-0"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#222428] border border-[#30343a] flex items-center justify-center text-[#c86142] group-hover:scale-105 transition-transform">
+                  <div className="w-8 h-8 rounded-lg bg-[#222428]/60 border border-white/[0.08] flex items-center justify-center text-[#c86142] group-hover:scale-105 transition-transform backdrop-blur-md">
                     <FontAwesomeIcon icon={venue.icon} className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex flex-col text-left">
@@ -232,12 +232,12 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-[#1c1e22]/95 min-h-[340px] sm:min-h-[320px] border border-[#30343a] hover:border-[#c86142]/60 transition-colors backdrop-blur-sm"
+                containerClassName="h-full bg-[#16181b]/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-white/[0.08] hover:border-[#c86142]/60 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428] border border-[#30343a] text-xs font-mono text-[#a19d95]">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428]/60 border border-white/[0.08] backdrop-blur-md text-xs font-mono text-[#a19d95]">
                       <FontAwesomeIcon icon={faGlobe} className="w-3.5 h-3.5 text-[#c86142]" />
                       <span>Global Telemetry OS</span>
                     </div>
@@ -258,16 +258,16 @@ export default function TelemetryAndPartnersSection() {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#30343a]/70 grid grid-cols-3 gap-3 text-[11px] font-mono">
-                  <div className="bg-[#222428]/80 p-2.5 rounded-xl border border-[#30343a]/60">
+                <div className="mt-6 pt-4 border-t border-white/[0.08] grid grid-cols-3 gap-3 text-[11px] font-mono">
+                  <div className="bg-[#1f2227]/40 backdrop-blur-md p-2.5 rounded-xl border border-white/[0.06]">
                     <span className="text-[#a19d95] block text-[10px]">HOSTED EXPOS</span>
                     <span className="text-[#f4f1eb] font-bold text-xs sm:text-sm">128 Summits</span>
                   </div>
-                  <div className="bg-[#222428]/80 p-2.5 rounded-xl border border-[#30343a]/60">
+                  <div className="bg-[#1f2227]/40 backdrop-blur-md p-2.5 rounded-xl border border-white/[0.06]">
                     <span className="text-[#a19d95] block text-[10px]">COVERAGE</span>
                     <span className="text-[#f4f1eb] font-bold text-xs sm:text-sm">32 Countries</span>
                   </div>
-                  <div className="bg-[#222428]/80 p-2.5 rounded-xl border border-[#30343a]/60">
+                  <div className="bg-[#1f2227]/40 backdrop-blur-md p-2.5 rounded-xl border border-white/[0.06]">
                     <span className="text-[#a19d95] block text-[10px]">SOCKET LATENCY</span>
                     <span className="text-[#16a34a] font-bold text-xs sm:text-sm">&lt; 18ms Ping</span>
                   </div>
@@ -288,12 +288,12 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-[#222428]/95 min-h-[340px] sm:min-h-[320px] border border-[#30343a] hover:border-[#16a34a]/60 transition-colors backdrop-blur-sm"
+                containerClassName="h-full bg-[#16181b]/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-white/[0.08] hover:border-[#16a34a]/60 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#1c1e22] border border-[#30343a] flex items-center justify-center text-[#16a34a]">
+                    <div className="w-10 h-10 rounded-xl bg-[#222428]/60 border border-white/[0.08] backdrop-blur-md flex items-center justify-center text-[#16a34a]">
                       <FontAwesomeIcon icon={faCircleCheck} className="w-4 h-4" />
                     </div>
                     <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30">
@@ -313,7 +313,7 @@ export default function TelemetryAndPartnersSection() {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-[#30343a]/70 flex items-center justify-between text-xs font-mono">
+                <div className="mt-6 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs font-mono">
                   <span className="text-[#a19d95]">Lock Engine</span>
                   <span className="text-[#16a34a] font-semibold">100% Guaranteed</span>
                 </div>
@@ -333,14 +333,14 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-[#1a1c1e]/95 min-h-[300px] lg:min-h-[320px] border border-[#30343a] hover:border-[#c86142]/60 transition-colors backdrop-blur-sm"
+                containerClassName="h-full bg-[#16181b]/55 min-h-[300px] lg:min-h-[320px] backdrop-blur-2xl border border-white/[0.08] hover:border-[#c86142]/60 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300"
                 className="py-6 px-6 sm:px-8"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                   
                   {/* Left Column: Stat Details */}
                   <div className="lg:col-span-7">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428] border border-[#30343a] text-xs font-mono text-[#a19d95] mb-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428]/60 border border-white/[0.08] backdrop-blur-md text-xs font-mono text-[#a19d95] mb-3">
                       <FontAwesomeIcon icon={faQrcode} className="w-3.5 h-3.5 text-[#c86142]" />
                       <span>Cryptographic Gatekeeper Validation</span>
                     </div>
@@ -374,12 +374,12 @@ export default function TelemetryAndPartnersSection() {
 
                   {/* Right Column: Interactive Digital Pass Preview Widget */}
                   <div className="lg:col-span-5 flex justify-center lg:justify-end">
-                    <div className="w-full max-w-xs p-4 rounded-xl bg-[#222428]/90 border border-[#30343a] shadow-xl shadow-black/60 relative overflow-hidden group/badge">
+                    <div className="w-full max-w-xs p-4 rounded-xl bg-[#1f2227]/55 backdrop-blur-2xl border border-white/[0.1] shadow-2xl shadow-black/80 relative overflow-hidden group/badge">
                       <div className="absolute top-0 right-0 w-24 h-24 bg-[#c86142]/10 rounded-full blur-xl pointer-events-none" />
                       
-                      <div className="flex items-center justify-between pb-3 border-b border-[#30343a]/70">
+                      <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-[#1c1e22] border border-[#30343a] flex items-center justify-center text-[#c86142] text-[10px] font-bold font-mono">
+                          <div className="w-6 h-6 rounded-md bg-[#16181b]/80 border border-white/[0.08] backdrop-blur-md flex items-center justify-center text-[#c86142] text-[10px] font-bold font-mono">
                             ES
                           </div>
                           <span className="text-xs font-bold text-[#f4f1eb] font-display">VIP ACCESS PASS</span>
@@ -391,7 +391,7 @@ export default function TelemetryAndPartnersSection() {
                       </div>
 
                       <div className="py-3 flex items-center gap-3.5">
-                        <div className="w-16 h-16 rounded-lg bg-[#141517] border border-[#30343a] flex items-center justify-center text-[#f4f1eb] p-1.5 shrink-0 group-hover/badge:border-[#c86142] transition-colors">
+                        <div className="w-16 h-16 rounded-lg bg-[#141517]/80 backdrop-blur-md border border-white/[0.08] flex items-center justify-center text-[#f4f1eb] p-1.5 shrink-0 group-hover/badge:border-[#c86142] transition-colors">
                           <FontAwesomeIcon icon={faQrcode} className="w-11 h-11 text-[#f4f1eb]" />
                         </div>
                         <div className="flex flex-col text-left font-mono">
@@ -402,7 +402,7 @@ export default function TelemetryAndPartnersSection() {
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-[#30343a]/70 flex items-center justify-between text-[9px] font-mono text-[#a19d95]">
+                      <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[9px] font-mono text-[#a19d95]">
                         <span>SCAN LATENCY</span>
                         <span className="text-[#16a34a] font-bold">142ms • CLEARED</span>
                       </div>
