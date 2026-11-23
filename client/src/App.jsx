@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import TelemetryAndPartnersSection from './components/sections/TelemetryAndPartnersSection';
+import FloorPlanSection from './components/sections/FloorPlanSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
+import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -109,6 +111,7 @@ export default function App() {
         <div className="w-full">
           <HeroSectionSkeleton />
           <TelemetrySectionSkeleton />
+          <FloorPlanSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -256,6 +259,9 @@ export default function App() {
 
           {/* 3. Section 2: Live Platform Telemetry & Partner Marquee (Originkit KineticGrid + GSAP ScrollTrigger) */}
           <TelemetryAndPartnersSection />
+
+          {/* 4. Section 3: Interactive 2D Visual Floor Plan Simulator (Aceternity Tabs + CardSpotlight + Mutex Hold) */}
+          <FloorPlanSection />
         </>
       )}
 

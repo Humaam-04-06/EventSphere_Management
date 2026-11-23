@@ -1,12 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import { InfiniteSlider } from '@/components/motion-primitives/infinite-slider';
 import KineticGrid from '@/components/originkit/ui/kineticgrid';
 import { Cover } from '@/components/ui/cover';
 import { TypewriterEffect } from '@/components/ui/typewriter-effect';
 import { WobbleCard } from '@/components/ui/wobble-card';
 import { FollowerPointerCard } from '@/components/ui/following-pointer';
-import { LiquidGlass } from '@/components/ui/liquid-glass';
 import { AnimatedNumber } from '@/components/core/animated-number';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -216,43 +214,6 @@ export default function TelemetryAndPartnersSection() {
             </p>
           </div>
         </div>
-
-        {/* 3.5 Aceternity Liquid Glass Refraction Lens ("The Circle" from demo - draggable to bend light) */}
-        <motion.div
-          drag
-          dragConstraints={sectionRef}
-          dragElastic={0.08}
-          whileHover={{ scale: 1.05 }}
-          whileDrag={{ scale: 1.1 }}
-          className="absolute z-30 cursor-grab active:cursor-grabbing touch-none select-none hidden lg:block"
-          style={{
-            width: 190,
-            height: 190,
-            top: '32%',
-            right: '6%',
-          }}
-          title="Drag this Liquid Glass circle to refract the text and Kinetic Grid!"
-        >
-          <LiquidGlass
-            radius={95}
-            scale={48}
-            aberration={14}
-            bevelDepth={37}
-            frost={0.4}
-            tint={0.12}
-            className="w-full h-full rounded-full shadow-[0_16px_48px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.4)] border border-white/20 flex flex-col items-center justify-center p-3 pointer-events-auto"
-          >
-            <div className="flex flex-col items-center pointer-events-none select-none text-center">
-              <span className="w-2 h-2 rounded-full bg-[#c86142] animate-ping mb-1.5" />
-              <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#f4f1eb]">
-                Liquid Glass
-              </span>
-              <span className="text-[9px] font-mono text-[#a19d95]">
-                Drag to Refract
-              </span>
-            </div>
-          </LiquidGlass>
-        </motion.div>
 
         {/* 4. Aceternity Wobble Cards Bento Grid with Following Pointer */}
         <div
