@@ -386,26 +386,42 @@ export default function FloorPlanSection() {
   useEffect(() => {
     if (!sectionRef.current) return;
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top 75%',
-        onEnter: () => {
-          if (headerRef.current) {
-            gsap.fromTo(
-              headerRef.current,
-              { opacity: 0, y: 35 },
-              { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }
-            );
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 85%',
+              toggleActions: 'play none none none',
+            },
           }
-          if (mainGridRef.current) {
-            gsap.fromTo(
-              mainGridRef.current,
-              { opacity: 0, y: 40, scale: 0.98 },
-              { opacity: 1, y: 0, scale: 1, duration: 0.9, delay: 0.2, ease: 'power2.out' }
-            );
+        );
+      }
+      if (mainGridRef.current) {
+        gsap.fromTo(
+          mainGridRef.current,
+          { opacity: 0, y: 40, scale: 0.98 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.9,
+            delay: 0.15,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 75%',
+              toggleActions: 'play none none none',
+            },
           }
-        },
-      });
+        );
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -460,8 +476,8 @@ export default function FloorPlanSection() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6">
         
         {/* 2. Aceternity Lamp Effect (Downwards Overhead Radiance over Canvas Text Heading) */}
-        <LampContainer className="pt-4 sm:pt-8 pb-4 sm:pb-8 bg-transparent -mb-28 sm:-mb-36">
-          <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto px-2">
+        <LampContainer className="pt-2 sm:pt-6 pb-2 sm:pb-4 bg-transparent">
+          <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto px-4">
             
             {/* Eyebrow Status Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428]/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
@@ -490,22 +506,22 @@ export default function FloorPlanSection() {
               Live hall map with sub-second distributed Redis mutex locks. Select any booth to inspect square footage, power feeds, and lock reservations in real time.
             </p>
 
-            {/* Aceternity Animated Hall Switcher Tabs (100% Responsive, Zero Scrollbar) */}
-            <div className="mt-8 w-full max-w-full sm:max-w-2xl mx-auto flex justify-center px-2">
-              <Tabs
-                tabs={hallTabs}
-                onTabChange={(tab) => {
-                  setActiveHallKey(tab.value);
-                  const firstBooth = hallsState[tab.value].booths[0];
-                  setSelectedBooth(firstBooth);
-                  setIsHolding(false);
-                  setCountdown(120);
-                }}
-              />
-            </div>
-
           </div>
         </LampContainer>
+
+        {/* 3. Aceternity Animated Hall Switcher Tabs (Spacious, Fully Responsive matching tabs-demo) */}
+        <div className="mt-4 mb-10 sm:mb-14 w-full flex justify-center px-4 sm:px-6">
+          <Tabs
+            tabs={hallTabs}
+            onTabChange={(tab) => {
+              setActiveHallKey(tab.value);
+              const firstBooth = hallsState[tab.value].booths[0];
+              setSelectedBooth(firstBooth);
+              setIsHolding(false);
+              setCountdown(120);
+            }}
+          />
+        </div>
 
         {/* 2. Main Floor Plan Architecture: Side-by-side Map Canvas & Reservation Drawer */}
         <div ref={mainGridRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">

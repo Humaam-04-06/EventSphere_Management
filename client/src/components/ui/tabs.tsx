@@ -44,7 +44,7 @@ export const Tabs = ({
     <>
       <div
         className={cn(
-          "flex flex-wrap sm:flex-nowrap items-center justify-center relative max-w-full w-full gap-1.5 sm:gap-2 p-1.5 rounded-2xl sm:rounded-full bg-[#16181b]/70 backdrop-blur-2xl border border-white/[0.08] no-scrollbar overflow-hidden",
+          "flex flex-wrap sm:flex-nowrap items-center justify-center [perspective:1000px] relative max-w-full gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-[#181a1e]/85 backdrop-blur-2xl border border-white/[0.1] shadow-2xl shadow-black/60 overflow-x-auto sm:overflow-visible no-scrollbar",
           containerClassName
         )}
       >
@@ -52,24 +52,27 @@ export const Tabs = ({
           const isSelected = active.value === tab.value;
           return (
             <button
-              key={tab.value}
+              key={tab.value || tab.title}
               onClick={() => selectTab(idx)}
               onMouseEnter={() => setHovering(true)}
               onMouseLeave={() => setHovering(false)}
               className={cn(
-                "relative px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none whitespace-nowrap flex items-center gap-1.5 sm:gap-2",
+                "relative px-5 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none whitespace-nowrap flex items-center justify-center gap-2",
                 isSelected
                   ? "text-[#f4f1eb]"
                   : "text-[#a19d95] hover:text-[#f4f1eb]",
                 tabClassName
               )}
+              style={{
+                transformStyle: "preserve-3d",
+              }}
             >
               {isSelected && (
                 <motion.div
                   layoutId="clickedbutton"
-                  transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
+                  transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
                   className={cn(
-                    "absolute inset-0 bg-[#c86142] rounded-full shadow-lg shadow-[#c86142]/30",
+                    "absolute inset-0 bg-[#c86142] rounded-full shadow-lg shadow-[#c86142]/40",
                     activeTabClassName
                   )}
                 />
@@ -80,10 +83,10 @@ export const Tabs = ({
                 {tab.badge && (
                   <span
                     className={cn(
-                      "text-[10px] font-mono px-2 py-0.5 rounded-full",
+                      "text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold transition-colors ml-1",
                       isSelected
-                        ? "bg-black/30 text-white"
-                        : "bg-[#222428] text-[#a19d95]"
+                        ? "bg-black/35 text-white shadow-sm"
+                        : "bg-white/[0.08] text-[#a19d95]"
                     )}
                   >
                     {tab.badge}
@@ -101,7 +104,7 @@ export const Tabs = ({
           active={active}
           key={active.value}
           hovering={hovering}
-          className={cn("mt-8", contentClassName)}
+          className={cn("mt-10", contentClassName)}
         />
       )}
     </>
@@ -111,23 +114,39 @@ export const Tabs = ({
 export const FadeInDiv = ({
   className,
   tabs,
+  active,
+  hovering,
 }: {
   className?: string;
+  key?: string;
   tabs: Tab[];
   active: Tab;
   hovering?: boolean;
 }) => {
-  const activeTab = tabs[0];
+  const isActive = (tab: Tab) => {
+    return tab.value === active.value;
+  };
   return (
-    <motion.div
-      key={activeTab.value}
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      className={cn("w-full", className)}
-    >
-      {activeTab.content}
-    </motion.div>
+    <div className="relative w-full h-full">
+      {tabs.map((tab, idx) => (
+        <motion.div
+          key={tab.value}
+          layoutId={tab.value}
+          style={{
+            scale: 1 - idx * 0.1,
+            top: idx * 50,
+            zIndex: -idx,
+            opacity: idx < 3 ? 1 - idx * 0.1 : 0,
+          }}
+          animate={{
+            y: isActive(tab) ? [0, 40, 0] : 0,
+          }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className={cn("absolute top-0 left-0 w-full h-full", className)}
+        >
+          {tab.content}
+        </motion.div>
+      ))}
+    </div>
   );
 };

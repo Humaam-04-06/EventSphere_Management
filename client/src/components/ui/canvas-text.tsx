@@ -197,12 +197,18 @@ export function CanvasText({
         )}
         aria-hidden="true"
       />
-      <span ref={textRef} className="invisible inline-block" aria-hidden="true">
+      <span
+        ref={textRef}
+        className={cn(
+          "inline-block text-[#f4f1eb]",
+          className
+        )}
+      >
         {text}
       </span>
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute top-0 left-0"
+        className="pointer-events-none absolute top-0 left-0 mix-blend-screen opacity-90"
         style={{
           width: dimensions.width || "auto",
           height: dimensions.height || "auto",
