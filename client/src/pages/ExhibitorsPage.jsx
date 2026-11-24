@@ -12,19 +12,110 @@ import {
   faBolt,
   faXmark,
   faHandshake,
+  faGlobe,
+  faMicrochip,
+  faRobot,
+  faIndustry,
+  faFilePdf,
+  faFileArrowDown,
+  faVideo,
+  faClock,
+  faDollarSign,
+  faBuilding,
+  faCheck,
+  faEnvelope,
+  faPhone,
+  faCertificate,
+  faChartLine,
 } from '@fortawesome/free-solid-svg-icons';
+
+const PAVILIONS_DATA = [
+  {
+    id: 'pav-all',
+    name: 'All Delegations',
+    region: 'Global',
+    boothCount: '340+ Rigs',
+    hall: 'Halls A, B & Mezzanine',
+  },
+  {
+    id: 'pav-sv',
+    name: 'Silicon Valley AI Vanguard',
+    region: 'United States',
+    boothCount: '48 Exhibitors',
+    hall: 'Hall A • Central Atrium',
+  },
+  {
+    id: 'pav-jp',
+    name: 'Japan Advanced Robotics',
+    region: 'Japan',
+    boothCount: '36 Exhibitors',
+    hall: 'Hall A • East Quad',
+  },
+  {
+    id: 'pav-de',
+    name: 'German Automation Consortium',
+    region: 'Germany / EU',
+    boothCount: '42 Exhibitors',
+    hall: 'Hall B • Heavy Machinery',
+  },
+  {
+    id: 'pav-uk',
+    name: 'UK & Nordic DeepTech',
+    region: 'United Kingdom & Nordics',
+    boothCount: '28 Exhibitors',
+    hall: 'Hall B • Innovation Zone',
+  },
+];
+
+const LIVE_DEMOS = [
+  {
+    time: '10:00 AM',
+    company: 'Figure AI',
+    rig: 'Figure 02 Bipedal',
+    location: 'Demo Cage Alpha (Hall A)',
+    topic: 'Sub-millimeter sheet metal pick & assembly cycle',
+  },
+  {
+    time: '11:30 AM',
+    company: 'Boston Dynamics',
+    rig: 'Electric Atlas',
+    location: 'Main Arena Ring (Hall A)',
+    topic: 'Full 360-degree high-torque torso rotation & heavy crate stacking',
+  },
+  {
+    time: '01:45 PM',
+    company: 'Unitree Robotics',
+    rig: 'Unitree H1 & Go2',
+    location: 'Obstacle Course (Hall B)',
+    topic: 'Extreme terrain navigation, 3.3m/s sprint & dynamic balance',
+  },
+  {
+    time: '03:15 PM',
+    company: 'KUKA Robotics AG',
+    rig: 'KR QUANTEC Cell',
+    location: 'Heavy Cage Beta (Hall B)',
+    topic: 'Synchronized multi-arm automotive chassis spot-welding',
+  },
+];
 
 const EXHIBITORS_DATA = [
   {
     id: 'ex-01',
     name: 'Unitree Robotics Inc.',
     category: 'Humanoid & Quadruped Robotics',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-jp',
+    pavilionName: 'Japan & APAC Robotics',
     booth: 'Hall A • Booth A-03 (Grand Island)',
     floorPlanId: 'A-03',
     city: 'Hangzhou & San Jose, CA',
+    country: 'United States / APAC',
     description:
-      'Pioneering mass-market bipedal humanoids (H1 & G1) and quadruped robotic platforms for industrial inspection, logistics, and emergency response.',
-    products: ['Unitree H1 Humanoid v2', 'Go2 Industrial Quadruped', 'B2 Heavy Payload Carrier'],
+      'Pioneering mass-market bipedal humanoids (H1 & G1) and quadruped robotic platforms for industrial perimeter inspection, agile logistics, and extreme hazard response.',
+    products: ['Unitree H1 Humanoid v2', 'Go2 Industrial Quadruped', 'B2 Heavy Payload Carrier (120kg)'],
+    certifications: ['ISO 10218-1 Industrial Safety', 'CE Machine Directive', 'IP67 Ingress Rated'],
+    demoSlot: '11:15 AM Daily • Demo Cage Alpha',
+    specSheetFile: 'Unitree-H1-Industrial-SpecSheet-v2.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
     accent: '#c86142',
   },
@@ -32,12 +123,19 @@ const EXHIBITORS_DATA = [
     id: 'ex-02',
     name: 'Figure AI Corporation',
     category: 'Autonomous AI Workers',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-sv',
+    pavilionName: 'Silicon Valley AI Vanguard',
     booth: 'Hall A • Booth A-07 (Centerpiece Rig)',
     floorPlanId: 'A-07',
     city: 'Sunnyvale, CA',
+    country: 'United States',
     description:
-      'Autonomous humanoid workforce designed for initial commercial deployment in manufacturing, warehousing, and logistics assembly plants.',
-    products: ['Figure 02 Production Model', 'Helix Neural Manipulation Engine', 'Fleet Telemetry Hub'],
+      'Autonomous humanoid workforce designed for initial commercial deployment in commercial manufacturing, logistics assembly, and end-of-line fulfillment facilities.',
+    products: ['Figure 02 Production Model', 'Helix Neural Manipulation Engine', 'Fleet Telemetry Enterprise OS'],
+    certifications: ['ANSI/RIA R15.08 Type 2', 'SOC 2 Type II Certified', 'UL 1740 Compliance Pending'],
+    demoSlot: '10:00 AM Daily • Demo Cage Alpha',
+    specSheetFile: 'Figure-02-Commercial-Deployment-Guide.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
     accent: '#0ea5e9',
   },
@@ -45,12 +143,19 @@ const EXHIBITORS_DATA = [
     id: 'ex-03',
     name: 'NVIDIA Robotics & Omniverse Labs',
     category: 'Silicon & Spatial Computing',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-sv',
+    pavilionName: 'Silicon Valley AI Vanguard',
     booth: 'Hall A • Booth A-14 (Island Pavilion)',
     floorPlanId: 'A-14',
     city: 'Santa Clara, CA',
+    country: 'United States',
     description:
-      'Hardware acceleration platforms for physical AI, Isaac Sim synthetic data pipelines, and Jetson Thor edge computing modules.',
-    products: ['Jetson Thor Edge Modules', 'Isaac Lab Reinforcement Learning', 'Project GR00T Foundation Models'],
+      'Full-stack hardware acceleration platforms for physical AI, Isaac Sim synthetic data pipelines, Jetson Thor 2,000 TFLOPS edge compute modules, and Project GR00T foundation models.',
+    products: ['Jetson Thor Embedded Edge Rig', 'Isaac Lab Reinforcement Pipeline', 'Project GR00T Foundation Weights'],
+    certifications: ['AEC-Q100 Automotive Grade', 'ISO 26262 ASIL-D Ready', 'FCC Class B Commercial'],
+    demoSlot: '01:00 PM Daily • Omniverse Stage',
+    specSheetFile: 'NVIDIA-Jetson-Thor-Architecture-Brief.pdf',
     leadStatus: 'VIP Meeting Suite Active',
     accent: '#16a34a',
   },
@@ -58,12 +163,19 @@ const EXHIBITORS_DATA = [
     id: 'ex-04',
     name: 'Boston Dynamics',
     category: 'Mobile Manipulation Systems',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-sv',
+    pavilionName: 'Silicon Valley AI Vanguard',
     booth: 'Hall A • Booth A-22 (Island Pavilion)',
     floorPlanId: 'A-22',
     city: 'Waltham, MA',
+    country: 'United States',
     description:
-      'All-electric Atlas humanoid and Spot fleet automation delivering real-world industrial autonomy in automotive manufacturing plants.',
-    products: ['Electric Atlas Prototype', 'Spot Enterprise Robot', 'Orbit Fleet Manager'],
+      'All-electric Atlas humanoid and Spot fleet automation delivering real-world industrial autonomy in automotive manufacturing plants, petrochemical facilities, and nuclear decommissioning.',
+    products: ['Electric Atlas Industrial Prototype', 'Spot Enterprise Robot v4.2', 'Orbit Fleet Management Cloud'],
+    certifications: ['ISO 3691-4 Industrial Autonomous Vehicles', 'ATEX Zone 2 Certified', 'CE Machinery Directive'],
+    demoSlot: '11:30 AM Daily • Main Arena Ring',
+    specSheetFile: 'Electric-Atlas-Field-Evaluation-Report.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
     accent: '#f59e0b',
   },
@@ -71,12 +183,19 @@ const EXHIBITORS_DATA = [
     id: 'ex-05',
     name: 'Agility Robotics',
     category: 'Warehouse Bipedal Systems',
+    tier: 'Gold Pavilion',
+    pavilionId: 'pav-sv',
+    pavilionName: 'Silicon Valley AI Vanguard',
     booth: 'Hall A • Booth A-31 (Standard Inline)',
     floorPlanId: 'A-31',
     city: 'Corvallis, OR',
+    country: 'United States',
     description:
-      'Digit humanoid logistics robots operating in active distribution centers, moving totes from shelf to autonomous mobile robots (AMRs).',
-    products: ['Digit v4 Commercial Unit', 'Agility Arc Cloud Fleet Director'],
+      'Digit humanoid logistics robots operating in active commercial distribution centers, moving totes from vertical shelf to autonomous mobile robots (AMRs) with zero infrastructure retooling.',
+    products: ['Digit v4 Commercial Unit', 'Agility Arc Cloud Fleet Director', 'Dock-to-Rack Autonomous Pipeline'],
+    certifications: ['OSHA Compliant Collaborative Operation', 'UL 3100 Certified', 'CE Compliant'],
+    demoSlot: '02:00 PM Daily • Concourse Logistics Deck',
+    specSheetFile: 'Agility-Digit-v4-Logistics-TCO-Analysis.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
     accent: '#c86142',
   },
@@ -84,32 +203,179 @@ const EXHIBITORS_DATA = [
     id: 'ex-06',
     name: 'Sanctuary Cognitive Systems',
     category: 'General Purpose Tele-Humanoids',
+    tier: 'Gold Pavilion',
+    pavilionId: 'pav-sv',
+    pavilionName: 'Silicon Valley AI Vanguard',
     booth: 'Hall A • Booth A-44 (Corner Pavilion)',
     floorPlanId: 'A-44',
     city: 'Vancouver, Canada',
+    country: 'Canada',
     description:
-      'Phoenix humanoid robot equipped with carbon-fiber dexterous hands with 20 degrees of freedom, piloted via telepresence and imitation learning.',
-    products: ['Phoenix Gen 7 Humanoid', 'Carbon Robotic Hands', 'Imitation AI Pipeline'],
+      'Phoenix humanoid robot equipped with carbon-fiber dexterous hands with 20 degrees of freedom, piloted via telepresence and imitation learning with sub-15ms haptic force feedback.',
+    products: ['Phoenix Gen 7 Humanoid', 'Carbon Robotic Hands (20 DoF)', 'Imitation AI Synthetic Tele-Pipeline'],
+    certifications: ['ISO 13482 Personal Care Robot Safety', 'CSA Certified', 'IEEE Haptics Standard Compliant'],
+    demoSlot: '03:45 PM Daily • Sanctuary Tele-Booth',
+    specSheetFile: 'Sanctuary-Phoenix-Dexterous-Hands-Spec.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
+    accent: '#0ea5e9',
+  },
+  {
+    id: 'ex-07',
+    name: 'KUKA Robotics AG',
+    category: 'Heavy Industrial & Automotive',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-de',
+    pavilionName: 'German Automation Consortium',
+    booth: 'Hall B • Booth B-04 (Heavy Machinery Island)',
+    floorPlanId: 'B-04',
+    city: 'Augsburg, Germany',
+    country: 'Germany',
+    description:
+      'World leader in industrial automation, flexible production cells, high-payload robotic articulated arms, and automated guided vehicles for tier-1 automotive manufacturing plants.',
+    products: ['KR QUANTEC 300kg Articulated Arm', 'KMP 1500P Autonomous Heavy Carrier', 'iiQKA.OS Ecosystem'],
+    certifications: ['DIN EN ISO 9001 / 14001', 'TÜV Rheinland Safety Integrity SIL 3', 'CE Machinery Directive'],
+    demoSlot: '03:15 PM Daily • Heavy Cage Beta',
+    specSheetFile: 'KUKA-KR-QUANTEC-Heavy-Series-Technical.pdf',
+    leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
+    accent: '#c86142',
+  },
+  {
+    id: 'ex-08',
+    name: 'Fanuc Corporation',
+    category: 'Collaborative & Articulated Robotics',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-jp',
+    pavilionName: 'Japan Advanced Robotics',
+    booth: 'Hall A • Booth A-18 (Grand Pavilion)',
+    floorPlanId: 'A-18',
+    city: 'Yamanashi, Japan',
+    country: 'Japan',
+    description:
+      'Pioneering ultra-reliable CNC machines, yellow articulated industrial robot arms, and collaborative CRX series capable of 8 years zero maintenance in harsh fabrication environments.',
+    products: ['CRX-25iA Collaborative Robot', 'M-2000iA/2300 Super Heavy Lifter', 'FANUC ZDT (Zero Down Time) Cloud'],
+    certifications: ['JIS B 8433-1 Safety Standards', 'ISO 13849-1 Category 4 PLe', 'CE Certified'],
+    demoSlot: '10:45 AM Daily • Fanuc Precision Arena',
+    specSheetFile: 'Fanuc-CRX-25iA-Collaborative-Brochure.pdf',
+    leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
+    accent: '#f59e0b',
+  },
+  {
+    id: 'ex-09',
+    name: '1X Technologies',
+    category: 'Humanoid & Quadruped Robotics',
+    tier: 'Gold Pavilion',
+    pavilionId: 'pav-uk',
+    pavilionName: 'UK & Nordic DeepTech',
+    booth: 'Hall B • Booth B-12 (Corner Pavilion)',
+    floorPlanId: 'B-12',
+    city: 'Moss, Norway & Sunnyvale, CA',
+    country: 'Norway / USA',
+    description:
+      'Developer of NEO, the lightweight bio-inspired bipedal humanoid engineered with soft organic actuators, designed to operate safely directly alongside human workers.',
+    products: ['NEO Commercial Bipedal Humanoid', 'EVE Wheeled Manipulation Rig', 'Tendon Direct-Drive Motors'],
+    certifications: ['ISO 13482 Human Interactive Robot Safety', 'CE Compliant', 'RoHS Green Material'],
+    demoSlot: '02:30 PM Daily • Nordic Tech Pavilion',
+    specSheetFile: '1X-NEO-Bio-Inspired-Biped-Overview.pdf',
+    leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
+    accent: '#0ea5e9',
+  },
+  {
+    id: 'ex-10',
+    name: 'Siemens Industrial Edge',
+    category: 'Silicon & Spatial Computing',
+    tier: 'Platinum Anchor',
+    pavilionId: 'pav-de',
+    pavilionName: 'German Automation Consortium',
+    booth: 'Hall B • Booth B-08 (Centerpiece Island)',
+    floorPlanId: 'B-08',
+    city: 'Munich, Germany',
+    country: 'Germany',
+    description:
+      'Industrial IoT architecture, SINUMERIK ONE digital twin controllers, and edge AI runtime layers integrating real-time telemetry from shop-floor robots to enterprise ERPs.',
+    products: ['Industrial Edge Runtime v3.4', 'SINUMERIK ONE Digital Twin', 'SIMATIC IPC520A AI Edge Gateway'],
+    certifications: ['IEC 62443 Industrial Cybersecurity', 'ISO 27001 Certified', 'UL 61010 Industrial Safety'],
+    demoSlot: '01:30 PM Daily • Siemens Automation Lab',
+    specSheetFile: 'Siemens-Edge-AI-Controller-Datasheet.pdf',
+    leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
+    accent: '#16a34a',
+  },
+  {
+    id: 'ex-11',
+    name: 'Apptronik Inc.',
+    category: 'Autonomous AI Workers',
+    tier: 'Gold Pavilion',
+    pavilionId: 'pav-sv',
+    pavilionName: 'Silicon Valley AI Vanguard',
+    booth: 'Hall A • Booth A-28 (Standard Inline)',
+    floorPlanId: 'A-28',
+    city: 'Austin, TX',
+    country: 'United States',
+    description:
+      'Creators of Apollo, a general-purpose humanoid designed to work in human-designed spaces with modular payloads, hot-swappable batteries, and force-controlled actuators.',
+    products: ['Apollo Humanoid Commercial Rig', 'Modular Swappable Battery Cart', 'Perception Stack SDK'],
+    certifications: ['ANSI/RIA R15.08 Industrial Standard', 'FCC Class A Certified', 'CE Mark Applied'],
+    demoSlot: '04:00 PM Daily • Demo Cage Alpha',
+    specSheetFile: 'Apptronik-Apollo-Humanoid-Datasheet.pdf',
+    leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
+    accent: '#c86142',
+  },
+  {
+    id: 'ex-12',
+    name: 'Oxford Quantum Circuits & BioRobotics',
+    category: 'Silicon & Spatial Computing',
+    tier: 'Innovation Vanguard',
+    pavilionId: 'pav-uk',
+    pavilionName: 'UK & Nordic DeepTech',
+    booth: 'Hall B • Booth B-21 (Vanguard Hub)',
+    floorPlanId: 'B-21',
+    city: 'Oxford, United Kingdom',
+    country: 'United Kingdom',
+    description:
+      'Coaxial quantum computing architectures and micro-fluidic robotic sample manipulators for molecular crystallography and real-time drug candidate optimization.',
+    products: ['Toshiko 32-Qubit Cryogenic Rig', 'Quantum-Classical Hybrid Co-Processor', 'Ultra-Cold Micromanipulator'],
+    certifications: ['ISO 9001 Quality Management', 'UKAS Calibration Accredited', 'CE Certified'],
+    demoSlot: '12:00 PM Daily • DeepTech Arena',
+    specSheetFile: 'OQC-Quantum-Robotics-Whitepaper-2026.pdf',
+    leadStatus: 'VIP Meeting Suite Active',
     accent: '#0ea5e9',
   },
 ];
 
-const CATEGORIES = ['All Categories', 'Humanoid & Quadruped Robotics', 'Autonomous AI Workers', 'Silicon & Spatial Computing', 'Warehouse Bipedal Systems'];
+const CATEGORIES = [
+  'All Categories',
+  'Humanoid & Quadruped Robotics',
+  'Autonomous AI Workers',
+  'Silicon & Spatial Computing',
+  'Heavy Industrial & Automotive',
+  'Warehouse Bipedal Systems',
+];
 
 export default function ExhibitorsPage() {
+  const [selectedPavilion, setSelectedPavilion] = useState('pav-all');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMeetingExhibitor, setActiveMeetingExhibitor] = useState(null);
   const [meetingBooked, setMeetingBooked] = useState(false);
 
+  // RFP state
+  const [activeRfpExhibitor, setActiveRfpExhibitor] = useState(null);
+  const [rfpSubmitted, setRfpSubmitted] = useState(false);
+  const [rfpBudget, setRfpBudget] = useState('$500K - $2M');
+  const [rfpTimeline, setRfpTimeline] = useState('Q1 2027 Commercial Pilot');
+
+  // Spec Sheet state
+  const [activeSpecModal, setActiveSpecModal] = useState(null);
+  const [downloadSuccessMessage, setDownloadSuccessMessage] = useState('');
+
   const filteredExhibitors = EXHIBITORS_DATA.filter((ex) => {
+    const matchesPavilion = selectedPavilion === 'pav-all' || ex.pavilionId === selectedPavilion;
     const matchesCat = selectedCategory === 'All Categories' || ex.category === selectedCategory;
     const matchesSearch =
       ex.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       ex.booth.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      ex.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
       ex.products.some((p) => p.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCat && matchesSearch;
+    return matchesPavilion && matchesCat && matchesSearch;
   });
 
   const handleBookMeeting = () => {
@@ -117,34 +383,206 @@ export default function ExhibitorsPage() {
     setTimeout(() => {
       setActiveMeetingExhibitor(null);
       setMeetingBooked(false);
-    }, 2200);
+    }, 2400);
+  };
+
+  const handleSubmitRfp = (e) => {
+    e.preventDefault();
+    setRfpSubmitted(true);
+    setTimeout(() => {
+      setActiveRfpExhibitor(null);
+      setRfpSubmitted(false);
+    }, 2800);
+  };
+
+  const handleDownloadSpecSheet = (exhibitor) => {
+    // Generate simulated PDF file download
+    const dummyContent = `EVENTSPHERE MANAGEMENT - TECHNICAL SPECIFICATION SHEET
+================================================================================
+EXHIBITOR: ${exhibitor.name}
+LOCATION: ${exhibitor.booth} (${exhibitor.city})
+DELEGATION: ${exhibitor.pavilionName}
+TIER: ${exhibitor.tier}
+
+PRODUCTS & ROBOTIC RIGS:
+${exhibitor.products.map((p, i) => `  ${i + 1}. ${p}`).join('\n')}
+
+CERTIFICATIONS & INDUSTRIAL COMPLIANCE:
+${exhibitor.certifications.map((c) => `  * ${c}`).join('\n')}
+
+LIVE DEMO SCHEDULE:
+  Daily Slot: ${exhibitor.demoSlot}
+
+LEAD RETRIEVAL COMPATIBILITY:
+  * NFC ISO/IEC 14443 Type A
+  * QR Code TOTP Revolving Tokens
+  * Sub-180ms Handshake
+
+CONFIDENTIALITY NOTICE:
+This technical prospectus is released strictly under World Robotics Summit 2026
+Accreditation and B2B Trade Agreement NDA.
+================================================================================`;
+
+    const blob = new Blob([dummyContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = exhibitor.specSheetFile || `${exhibitor.name.replace(/\s+/g, '_')}_SpecSheet.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setDownloadSuccessMessage(`Downloaded official spec package for ${exhibitor.name}`);
+    setTimeout(() => setDownloadSuccessMessage(''), 3500);
   };
 
   return (
     <div className="min-h-screen w-full bg-[#141517] text-[#f4f1eb] pt-24 pb-28 px-4 sm:px-6 lg:px-8">
       {/* Background ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[360px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
+
+      {/* Toast notification for downloads */}
+      {downloadSuccessMessage && (
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#1c1a18] border border-[#16a34a] text-white shadow-2xl backdrop-blur-md animate-fade-in">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+          <span className="text-xs font-mono">{downloadSuccessMessage}</span>
+        </div>
+      )}
 
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-10">
+        <div className="flex flex-col items-center text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428] border border-[#30343a] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
             <FontAwesomeIcon icon={faStore} className="w-3.5 h-3.5 text-[#c86142]" />
             <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-              Exhibitor Directory & B2B Matchmaking Hub
+              Exhibitor Directory & Global Trade Pavilions
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-[#f4f1eb] tracking-tight">
             Exhibitor Marketplace &{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#f4f1eb]">
-              Trade Directory
+              Hardware Roster
             </span>
           </h1>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl mx-auto font-normal">
-            Directly connect with 340+ verified manufacturers, roboticists, and silicon partners. Book high-priority B2B meetings and locate booths on the 2D floor plan.
+          <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-3xl mx-auto font-normal leading-relaxed">
+            Directly connect with 340+ verified manufacturers, bipedal roboticists, and silicon foundry partners across 4 international pavilions. Download technical spec sheets, submit direct RFPs, and book private executive briefings.
           </p>
+        </div>
+
+        {/* Global Macro Telemetry Counters */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
+          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+              <span>Verified Exhibitors</span>
+              <FontAwesomeIcon icon={faBuilding} className="text-[#c86142]" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-bold font-display text-white">340+ Rigs</div>
+            <div className="text-[11px] font-mono text-[#16a34a] mt-1 flex items-center gap-1">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-[10px]" /> 100% Floor Space Sold Out
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+              <span>Trade Pavilions</span>
+              <FontAwesomeIcon icon={faGlobe} className="text-[#0ea5e9]" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-bold font-display text-white">4 National</div>
+            <div className="text-[11px] font-mono text-[#a19d95] mt-1">
+              USA, Japan, Germany & Nordics
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+              <span>B2B Pipeline</span>
+              <FontAwesomeIcon icon={faChartLine} className="text-[#16a34a]" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-bold font-display text-white">$1.42B Est.</div>
+            <div className="text-[11px] font-mono text-[#c86142] mt-1">
+              Direct Bilateral Contracts
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+              <span>NFC Lead Capture</span>
+              <FontAwesomeIcon icon={faBolt} className="text-[#f59e0b]" />
+            </div>
+            <div className="text-2xl sm:text-3xl font-bold font-display text-white">&lt; 1.0s Tap</div>
+            <div className="text-[11px] font-mono text-[#0ea5e9] mt-1">
+              1-Tap Encrypted Exchange
+            </div>
+          </div>
+        </div>
+
+        {/* Live Hardware Demo Schedule Ribbon */}
+        <div className="mb-8 p-4 rounded-2xl bg-[#1a1c20]/90 border border-[#30343a]/80 shadow-xl backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3 mb-3 border-b border-[#30343a]/50 pb-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] animate-pulse" />
+              <span className="text-xs font-mono uppercase tracking-wider text-white font-bold">
+                Concourse Live Demo Cages — Today's Schedule
+              </span>
+            </div>
+            <span className="text-[11px] font-mono text-[#c86142]">4 Live Demonstrations Scheduled</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {LIVE_DEMOS.map((demo, idx) => (
+              <div
+                key={idx}
+                className="p-3 rounded-xl bg-[#141517] border border-[#30343a]/60 hover:border-[#c86142]/50 transition-colors"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#a19d95] mb-1">
+                  <span className="text-[#c86142] font-bold">{demo.time}</span>
+                  <span className="text-[10px] bg-[#222428] px-1.5 py-0.5 rounded text-[#0ea5e9]">
+                    {demo.location}
+                  </span>
+                </div>
+                <div className="text-xs font-bold text-white font-display">{demo.company}</div>
+                <div className="text-[11px] font-mono text-[#f4f1eb]">{demo.rig}</div>
+                <div className="text-[10px] text-[#a19d95] mt-1 line-clamp-1">{demo.topic}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* International Pavilions Selector Tabs */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95] flex items-center gap-2">
+              <FontAwesomeIcon icon={faGlobe} className="text-[#c86142]" />
+              Filter by Pavilion Delegation:
+            </span>
+            <span className="text-xs font-mono text-[#a19d95]">
+              Showing {filteredExhibitors.length} Rigs
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            {PAVILIONS_DATA.map((pav) => (
+              <button
+                key={pav.id}
+                onClick={() => setSelectedPavilion(pav.id)}
+                className={`p-3 rounded-xl text-left transition-all border cursor-pointer ${
+                  selectedPavilion === pav.id
+                    ? 'bg-[#222428] border-[#c86142] text-white shadow-lg shadow-[#c86142]/10 ring-1 ring-[#c86142]'
+                    : 'bg-[#181a1e] border-[#30343a]/70 text-[#a19d95] hover:text-white hover:border-[#30343a]'
+                }`}
+              >
+                <div className="text-xs font-bold font-display text-white truncate">{pav.name}</div>
+                <div className="text-[10px] font-mono text-[#c86142] mt-0.5">{pav.region}</div>
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mt-1 pt-1 border-t border-white/[0.05]">
+                  <span>{pav.boothCount}</span>
+                  <span className="truncate max-w-[80px]">{pav.hall.split('•')[0]}</span>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Filter and Search Bar */}
@@ -153,14 +591,14 @@ export default function ExhibitorsPage() {
             <FontAwesomeIcon icon={faSearch} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a19d95] w-3.5 h-3.5" />
             <input
               type="text"
-              placeholder="Search by company, product, or booth..."
+              placeholder="Search by company, product, city, or booth..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs sm:text-sm text-white placeholder-[#a19d95]/70 focus:outline-none focus:border-[#c86142] font-mono"
             />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar pb-1 md:pb-0">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -182,69 +620,164 @@ export default function ExhibitorsPage() {
           {filteredExhibitors.map((ex) => (
             <div
               key={ex.id}
-              className="rounded-2xl bg-[#181a1e]/90 border border-[#30343a]/70 hover:border-[#c86142]/60 p-6 shadow-xl flex flex-col justify-between transition-all duration-200"
+              className="rounded-2xl bg-[#181a1e]/95 border border-[#30343a]/80 hover:border-[#c86142]/60 p-6 shadow-xl flex flex-col justify-between transition-all duration-200 group"
             >
               <div>
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3 mb-4">
+                {/* Header & Badges */}
+                <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-[#222428] border border-white/[0.08] flex items-center justify-center font-bold font-display text-lg text-white">
+                    <div className="w-12 h-12 rounded-xl bg-[#222428] border border-white/[0.08] flex items-center justify-center font-bold font-display text-lg text-white group-hover:border-[#c86142]/40 transition-colors">
                       {ex.name.charAt(0)}
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold font-display text-white">{ex.name}</h3>
-                      <span className="text-[11px] font-mono text-[#c86142] block">{ex.city}</span>
+                      <h3 className="text-lg font-bold font-display text-white group-hover:text-[#c86142] transition-colors">
+                        {ex.name}
+                      </h3>
+                      <span className="text-[11px] font-mono text-[#a19d95] block">{ex.city}</span>
                     </div>
                   </div>
+
+                  <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                    ex.tier === 'Platinum Anchor'
+                      ? 'bg-[#c86142]/15 border-[#c86142] text-[#c86142]'
+                      : ex.tier === 'Gold Pavilion'
+                      ? 'bg-[#f59e0b]/15 border-[#f59e0b] text-[#f59e0b]'
+                      : 'bg-[#0ea5e9]/15 border-[#0ea5e9] text-[#0ea5e9]'
+                  }`}>
+                    {ex.tier}
+                  </span>
                 </div>
 
-                <div className="inline-block px-2.5 py-1 rounded-md bg-[#222428] text-[10px] font-mono text-[#0ea5e9] border border-white/[0.08] mb-3">
-                  {ex.booth}
+                {/* Booth & Pavilion info */}
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <Link
+                    to="/floor-plan"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#222428] hover:bg-[#2e3137] text-[10px] font-mono text-[#0ea5e9] border border-white/[0.08] transition-colors"
+                  >
+                    <FontAwesomeIcon icon={faLayerGroup} className="text-[#0ea5e9]" />
+                    <span>{ex.booth}</span>
+                  </Link>
+
+                  <span className="inline-block px-2 py-1 rounded-md bg-[#141517] text-[10px] font-mono text-[#a19d95] border border-white/[0.05]">
+                    {ex.pavilionName}
+                  </span>
                 </div>
 
-                <p className="text-xs text-[#a19d95] leading-relaxed mb-4 font-normal">
+                {/* Description */}
+                <p className="text-xs text-[#a19d95] leading-relaxed mb-4 font-normal line-clamp-3">
                   {ex.description}
                 </p>
 
-                {/* Products */}
-                <div className="space-y-1.5 mb-6">
-                  <span className="text-[10px] font-mono text-[#a19d95] uppercase tracking-wider block">Featured Rigs:</span>
+                {/* Featured Rigs & Hardware */}
+                <div className="space-y-1.5 mb-4">
+                  <span className="text-[10px] font-mono text-[#a19d95] uppercase tracking-wider block">
+                    Featured Hardware Rigs:
+                  </span>
                   <div className="flex flex-wrap gap-1.5">
                     {ex.products.map((prod, idx) => (
-                      <span key={idx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141517] text-[#f4f1eb] border border-white/[0.05]">
+                      <span
+                        key={idx}
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141517] text-[#f4f1eb] border border-white/[0.05]"
+                      >
                         {prod}
                       </span>
                     ))}
                   </div>
                 </div>
+
+                {/* Industrial Certifications */}
+                <div className="space-y-1 mb-5">
+                  <span className="text-[10px] font-mono text-[#a19d95] uppercase tracking-wider block">
+                    Compliance & Certifications:
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {ex.certifications.map((cert, idx) => (
+                      <span
+                        key={idx}
+                        className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#222428] text-[#16a34a] border border-[#16a34a]/30 flex items-center gap-1"
+                      >
+                        <FontAwesomeIcon icon={faCertificate} className="text-[8px]" />
+                        {cert}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live Demo Slot */}
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-[#141517] border border-white/[0.05] text-[10px] font-mono text-[#a19d95] mb-5">
+                  <FontAwesomeIcon icon={faVideo} className="text-[#c86142]" />
+                  <span>Demo: <strong className="text-white">{ex.demoSlot}</strong></span>
+                </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-[#30343a]/50 flex items-center justify-between gap-3">
-                <Link
-                  to="/floor-plan"
-                  className="inline-flex items-center gap-1.5 text-xs font-mono text-[#a19d95] hover:text-[#c86142]"
-                >
-                  <FontAwesomeIcon icon={faLayerGroup} className="text-[#c86142]" />
-                  <span>Locate Booth</span>
-                </Link>
+              {/* Action Buttons Row */}
+              <div className="pt-4 border-t border-[#30343a]/50 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => handleDownloadSpecSheet(ex)}
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[#a19d95] hover:text-[#c86142] transition-colors cursor-pointer"
+                    title="Download Technical Spec Sheet"
+                  >
+                    <FontAwesomeIcon icon={faFilePdf} className="text-[#c86142]" />
+                    <span>Spec Sheet (.PDF)</span>
+                  </button>
 
-                <button
-                  onClick={() => setActiveMeetingExhibitor(ex)}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#222428] hover:bg-[#c86142] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
-                >
-                  <FontAwesomeIcon icon={faHandshake} />
-                  <span>Book B2B Meeting</span>
-                </button>
+                  <button
+                    onClick={() => setActiveRfpExhibitor(ex)}
+                    className="inline-flex items-center gap-1 text-xs font-mono text-[#0ea5e9] hover:underline cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faDollarSign} />
+                    <span>Direct RFP</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to="/floor-plan"
+                    className="py-2 px-3 rounded-lg bg-[#222428] hover:bg-[#2e3137] text-[#f4f1eb] text-center font-mono text-xs transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <FontAwesomeIcon icon={faLayerGroup} className="text-[#c86142]" />
+                    <span>Floor Plan</span>
+                  </Link>
+
+                  <button
+                    onClick={() => setActiveMeetingExhibitor(ex)}
+                    className="py-2 px-3 rounded-lg bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-[#c86142]/20"
+                  >
+                    <FontAwesomeIcon icon={faHandshake} />
+                    <span>Book B2B</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}
         </div>
+
+        {/* Empty Search Result */}
+        {filteredExhibitors.length === 0 && (
+          <div className="p-12 text-center rounded-2xl bg-[#181a1e] border border-[#30343a] max-w-md mx-auto my-8">
+            <FontAwesomeIcon icon={faStore} className="text-3xl text-[#a19d95] mb-3" />
+            <h3 className="text-lg font-bold font-display text-white">No Exhibitors Found</h3>
+            <p className="text-xs text-[#a19d95] mt-1 font-mono">
+              Try adjusting your pavilion filter or search keywords.
+            </p>
+            <button
+              onClick={() => {
+                setSelectedPavilion('pav-all');
+                setSelectedCategory('All Categories');
+                setSearchQuery('');
+              }}
+              className="mt-4 px-4 py-2 rounded-lg bg-[#c86142] text-white text-xs font-mono cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Meeting Request Modal */}
+      {/* B2B Executive Meeting Request Modal */}
       {activeMeetingExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-[#1c1e22] border border-[#30343a] p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveMeetingExhibitor(null)}
@@ -258,43 +791,61 @@ export default function ExhibitorsPage() {
                 <div className="w-14 h-14 rounded-full bg-[#16a34a]/20 border border-[#16a34a] flex items-center justify-center text-[#16a34a] mb-4 text-2xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
-                <h3 className="text-xl font-bold font-display text-white">Meeting Scheduled!</h3>
-                <p className="text-xs text-[#a19d95] mt-2 font-mono">
-                  Your executive briefing with {activeMeetingExhibitor.name} at {activeMeetingExhibitor.booth} has been confirmed on the calendar.
+                <h3 className="text-xl font-bold font-display text-white">Executive Briefing Confirmed!</h3>
+                <p className="text-xs text-[#a19d95] mt-2 font-mono max-w-sm">
+                  Your bilateral executive briefing with {activeMeetingExhibitor.name} at {activeMeetingExhibitor.booth} has been synchronized to your passport calendar.
                 </p>
+                <div className="mt-4 px-3 py-1.5 rounded bg-[#141517] text-[11px] font-mono text-[#0ea5e9] border border-white/[0.05]">
+                  Protocol ID: B2B-2026-CONF-{Math.floor(1000 + Math.random() * 9000)}
+                </div>
               </div>
             ) : (
               <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#c86142] font-bold">
+                    B2B Bilateral Matchmaking
+                  </span>
+                </div>
                 <h3 className="text-xl font-bold font-display text-white mb-1">
-                  Book B2B Meeting with {activeMeetingExhibitor.name}
+                  Book Executive Briefing with {activeMeetingExhibitor.name}
                 </h3>
                 <p className="text-xs text-[#a19d95] mb-6 font-mono">
-                  {activeMeetingExhibitor.booth}
+                  Location: {activeMeetingExhibitor.booth} ({activeMeetingExhibitor.pavilionName})
                 </p>
 
                 <div className="space-y-4 mb-6">
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Your Full Name & Title</label>
+                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Delegate Name & Title</label>
                     <input
                       type="text"
-                      defaultValue="Dr. Elena Vance • Principal Tech Lead"
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]"
+                      defaultValue="Dr. Marcus Sterling • Head of Autonomous Systems Procurement"
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Preferred Time Slot</label>
-                    <select className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]">
-                      <option>Day 1: 02:00 PM - 02:30 PM (Private Hospitality Suite)</option>
-                      <option>Day 1: 04:00 PM - 04:30 PM (Booth Rig Area)</option>
-                      <option>Day 2: 11:30 AM - 12:00 PM (Executive Lounge)</option>
+                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Corporate Organization / Fund</label>
+                    <input
+                      type="text"
+                      defaultValue="North American Logistics Alliance / Apex Heavy Industries"
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Preferred Time Slot & Venue</label>
+                    <select className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]">
+                      <option>Day 1 (Oct 14): 02:00 PM - 02:30 PM (Private Hospitality Suite)</option>
+                      <option>Day 1 (Oct 14): 04:30 PM - 05:00 PM (Booth Rig Area)</option>
+                      <option>Day 2 (Oct 15): 10:30 AM - 11:00 AM (Executive Mezzanine Lounge)</option>
+                      <option>Day 2 (Oct 15): 03:00 PM - 03:30 PM (Private Hospitality Suite)</option>
+                      <option>Day 3 (Oct 16): 11:00 AM - 11:30 AM (B2B Closing Concourse)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Brief Agenda / Discussion Topic</label>
+                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Meeting Objective / Agenda Scope</label>
                     <textarea
                       rows="3"
-                      defaultValue="Discussing fleet procurement of humanoid bipedal units for automated warehouse pilots."
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]"
+                      defaultValue="Fleet procurement inquiry for 25 bipedal manipulation units for commercial warehouse pilot deployment."
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
                 </div>
@@ -308,12 +859,130 @@ export default function ExhibitorsPage() {
                   </button>
                   <button
                     onClick={handleBookMeeting}
-                    className="px-5 py-2.5 rounded-lg bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-lg bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                   >
-                    Submit Meeting Invitation
+                    <FontAwesomeIcon icon={faHandshake} />
+                    <span>Confirm B2B Invitation</span>
                   </button>
                 </div>
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Direct RFP (Request for Proposal) Modal */}
+      {activeRfpExhibitor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+          <div className="relative w-full max-w-lg rounded-2xl bg-[#1c1e22] border border-[#30343a] p-6 sm:p-8 shadow-2xl">
+            <button
+              onClick={() => setActiveRfpExhibitor(null)}
+              className="absolute top-5 right-5 text-[#a19d95] hover:text-white cursor-pointer"
+            >
+              <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
+            </button>
+
+            {rfpSubmitted ? (
+              <div className="py-8 text-center flex flex-col items-center">
+                <div className="w-14 h-14 rounded-full bg-[#0ea5e9]/20 border border-[#0ea5e9] flex items-center justify-center text-[#0ea5e9] mb-4 text-2xl">
+                  <FontAwesomeIcon icon={faCircleCheck} />
+                </div>
+                <h3 className="text-xl font-bold font-display text-white">RFP Tender Dispatched!</h3>
+                <p className="text-xs text-[#a19d95] mt-2 font-mono max-w-sm">
+                  Your formal Request for Proposal has been routed directly to the Vice President of Commercial Sales at {activeRfpExhibitor.name}.
+                </p>
+                <div className="mt-4 px-3 py-1.5 rounded bg-[#141517] text-[11px] font-mono text-[#16a34a] border border-white/[0.05]">
+                  Tender Reference: RFP-2026-EXP-{Math.floor(10000 + Math.random() * 90000)}
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitRfp}>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#0ea5e9] font-bold">
+                    Official Procurement Tender
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold font-display text-white mb-1">
+                  Submit RFP to {activeRfpExhibitor.name}
+                </h3>
+                <p className="text-xs text-[#a19d95] mb-5 font-mono">
+                  Target Systems: {activeRfpExhibitor.products.join(', ')}
+                </p>
+
+                <div className="space-y-4 mb-6">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-mono text-[#a19d95] mb-1">Procurement Budget</label>
+                      <select
+                        value={rfpBudget}
+                        onChange={(e) => setRfpBudget(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                      >
+                        <option>$100,000 - $500,000</option>
+                        <option>$500,000 - $2,000,000</option>
+                        <option>$2,000,000 - $10,000,000</option>
+                        <option>Enterprise ($10,000,000+)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-mono text-[#a19d95] mb-1">Deployment Timeline</label>
+                      <select
+                        value={rfpTimeline}
+                        onChange={(e) => setRfpTimeline(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                      >
+                        <option>Immediate (Q4 2026)</option>
+                        <option>Q1 2027 Commercial Pilot</option>
+                        <option>Q2-Q3 2027 Scale-Up</option>
+                        <option>Long-term R&D Framework</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Procurement Officer / Contact</label>
+                    <input
+                      type="text"
+                      defaultValue="Dr. Elena Vance (elena.vance@deeptechventures.org)"
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Technical Scope & SLA Requirements</label>
+                    <textarea
+                      rows="3"
+                      defaultValue="Looking for 50-node fleet with sub-10ms optical interconnect telemetry, 99.98% uptime SLA, and on-site integration support."
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#141517] border border-white/[0.05]">
+                    <FontAwesomeIcon icon={faCertificate} className="text-[#16a34a] text-xs" />
+                    <span className="text-[10px] font-mono text-[#a19d95]">
+                      Direct NDA & mutual non-disclosure automatically bound via EventSphere Zero-Knowledge protocol.
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/50">
+                  <button
+                    type="button"
+                    onClick={() => setActiveRfpExhibitor(null)}
+                    className="px-4 py-2 rounded-lg text-xs font-mono text-[#a19d95] hover:text-white cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-lg bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                  >
+                    <FontAwesomeIcon icon={faDollarSign} />
+                    <span>Submit Formal RFP</span>
+                  </button>
+                </div>
+              </form>
             )}
           </div>
         </div>
