@@ -1,5 +1,5 @@
 import React from 'react';
-import { JuiceEffect } from '@/components/originkit/ui/juice-effect';
+import MorphingGlyphCloud from '@/components/originkit/ui/morphing-glyph-cloud';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShieldHalved,
@@ -21,14 +21,23 @@ export default function FooterSection() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* 1. Originkit Juice Effect: Liquid Gooey Particles Fusing & Scattering on Cursor */}
-        <div className="mb-12 w-full flex flex-col items-center justify-center border-b border-[#30343a]/40 pb-10">
-          <JuiceEffect
-            text="EVENTSPHERE"
-            color="#f4f1eb"
-            bubbleColor="#c86142"
-            subtext="ORIGINKIT JUICE EFFECT • MOVE CURSOR TO SCATTER ORGANIC LIQUID PARTICLES"
-          />
+        {/* 1. Originkit Morphing Glyph Cloud Component */}
+        <div className="mb-12 w-full flex flex-col items-center justify-center border-b border-[#30343a]/40 pb-10 overflow-hidden">
+          <div className="w-full flex items-center justify-center overflow-hidden rounded-2xl bg-[#0B0C0E]/95 border border-white/[0.08] relative shadow-2xl">
+            <MorphingGlyphCloud
+              style={{
+                minWidth: 0,
+                minHeight: 280,
+                height: 340,
+                width: '100%',
+                background: 'transparent',
+              }}
+            />
+          </div>
+          <div className="mt-3 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-[#a19d95]/70 flex items-center gap-2 pointer-events-none">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00FFFA] animate-pulse" />
+            <span>ORIGINKIT MORPHING GLYPH CLOUD • CLICK OR TAP TO MORPH GLYPHS</span>
+          </div>
         </div>
 
         {/* 2. Brand Directory Links Grid */}
