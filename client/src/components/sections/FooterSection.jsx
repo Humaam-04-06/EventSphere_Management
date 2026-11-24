@@ -14,7 +14,7 @@ import {
 
 export default function FooterSection() {
   return (
-    <footer className="relative w-full bg-[#0d0e10] border-t border-[#30343a]/60 text-[#f4f1eb] overflow-hidden pt-12 pb-12 sm:pb-16 z-20">
+    <footer className="relative w-full bg-[#0d0e10] border-t border-[#30343a]/60 text-[#f4f1eb] overflow-hidden pt-14 pb-32 sm:pb-40 z-20">
       
       {/* Background ambient gradient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-[#c86142]/10 blur-[140px] pointer-events-none rounded-full" />

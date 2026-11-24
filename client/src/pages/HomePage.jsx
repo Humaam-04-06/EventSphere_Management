@@ -8,7 +8,6 @@ import ExhibitorHubSection from '../components/sections/ExhibitorHubSection';
 import OrganizerCommandCenterSection from '../components/sections/OrganizerCommandCenterSection';
 import PricingAndFaqSection from '../components/sections/PricingAndFaqSection';
 import ShowcaseAndCtaSection from '../components/sections/ShowcaseAndCtaSection';
-import FooterSection from '../components/sections/FooterSection';
 import HeroSectionSkeleton from '../components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from '../components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from '../components/skeletons/FloorPlanSectionSkeleton';
@@ -271,9 +270,6 @@ export default function HomePage() {
 
           {/* 9. Showcase & Hardware Architecture: Aceternity Macbook Scroll & Google Gemini Effect */}
           <ShowcaseAndCtaSection />
-
-          {/* 10. Modern Footer with Originkit Morphing Glyph Cloud ("EventSpahre") */}
-          <FooterSection />
         </>
       )}
     </div>

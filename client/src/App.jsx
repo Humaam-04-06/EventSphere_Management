@@ -20,6 +20,9 @@ import OrganizerDashboard from './pages/dashboard/OrganizerDashboard';
 import ExhibitorDashboard from './pages/dashboard/ExhibitorDashboard';
 import AttendeeDashboard from './pages/dashboard/AttendeeDashboard';
 
+// Global Footer Section with Originkit Morphing Glyph Cloud ("EventSpahre")
+import FooterSection from './components/sections/FooterSection';
+
 export default function App() {
   const location = useLocation();
   const isDashboard = location.pathname.startsWith('/dashboard');
@@ -54,6 +57,9 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+
+      {/* Global Footer (Rendered across all public pages, omitted on dedicated dashboard layout) */}
+      {!isDashboard && <FooterSection />}
 
       {/* 3. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
       <DockNavbar />
