@@ -11,6 +11,14 @@ import {
   faRotate,
   faDownload,
   faShareNodes,
+  faPrint,
+  faUserCheck,
+  faKey,
+  faBan,
+  faMobileScreenButton,
+  faFileShield,
+  faTriangleExclamation,
+  faCheck,
 } from '@fortawesome/free-solid-svg-icons';
 
 const TIERS = [
@@ -24,11 +32,12 @@ const TIERS = [
     nfcSpec: 'NFC-424 DESFire EV3 (Hardware AES-GCM)',
     accent: '#c86142',
     zones: [
-      'Main Stage Keynote Front Reserved Row',
-      'VIP Founders & Investors Private Lounge',
+      'Main Stage Keynote Front Reserved Row 1-4',
+      'VIP Founders & Institutional Investors Private Lounge',
       'Executive Dining & Private Hospitality Suites',
-      'Fast-Track Biometric Ingress Turnstiles',
-      'Access to Exhibitor Floor 30 Mins Before General Public',
+      'Sub-180ms Biometric FastTrack Ingress Turnstiles',
+      'Access to Exhibition Floor 60 Mins Before Public Concourse',
+      'Dedicated VIP Concierge Desk & On-Site Courier',
     ],
   },
   {
@@ -36,15 +45,16 @@ const TIERS = [
     name: 'Exhibitor Lead-Capture Pass',
     tag: 'BOOTH STAFF & PAVILION LEAD',
     attendee: 'Marcus Sterling',
-    role: 'Robotics Product Lead',
+    role: 'Robotics Solutions Architect',
     company: 'NVIDIA Robotics Labs',
     nfcSpec: 'NFC-216 Fast-Scan Lead Retrieval',
     accent: '#16a34a',
     zones: [
-      'Exhibitor Pavilion Hall A & B Freight Doors',
-      '1-Tap Digital Lead Retrieval App Activated',
-      'Overnight Rigging & Power Access',
+      'Exhibitor Pavilion Hall A, B, C Freight Doors',
+      'Unlimited 1-Tap Digital Lead Retrieval CRM Activated',
+      'Overnight Rigging & 100A 3-Phase Power Access',
       'Exhibitor Briefing & Media Green Room',
+      'Early Hall Entry (1 Hour Prior to Daily Show Open)',
     ],
   },
   {
@@ -58,9 +68,37 @@ const TIERS = [
     accent: '#0ea5e9',
     zones: [
       'Speaker Green Room & AV Production Console',
-      'Live Broadcast & Media Press Center',
+      'Live Keynote Broadcast & Media Press Center',
       'VIP Networking Evening Reception',
+      'Speaker Stage Tech Rehearsal Slots',
     ],
+  },
+];
+
+const KIOSK_STEPS = [
+  {
+    step: '01',
+    title: 'Present Wallet Pass',
+    desc: 'Hold your Apple Wallet, Google Wallet, or revolving TOTP QR code over any of the 32 self-service concourse kiosks.',
+    icon: faMobileScreenButton,
+  },
+  {
+    step: '02',
+    title: '4-Second Thermal Print',
+    desc: 'High-speed industrial thermal transfer printers produce your durable, anti-crease satin delegate badge.',
+    icon: faPrint,
+  },
+  {
+    step: '03',
+    title: 'NFC Chip Hardware Pairing',
+    desc: 'The kiosk automatically pairs the badge’s embedded NXP DESFire EV3 silicon tag with your cryptographic ticket hash.',
+    icon: faWifi,
+  },
+  {
+    step: '04',
+    title: 'Instant Concourse Ingress',
+    desc: 'Proceed directly to any turnstile gate. Tap your badge for sub-180ms edge verification and anti-passback clearance.',
+    icon: faShieldHalved,
   },
 ];
 
@@ -70,14 +108,22 @@ export default function PassportsPage() {
   const [currentToken, setCurrentToken] = useState('0x9E7F4A2B');
   const [turnstileTesting, setTurnstileTesting] = useState(false);
   const [turnstileVerified, setTurnstileVerified] = useState(false);
+  const [biometricsOptIn, setBiometricsOptIn] = useState(true);
+  const [toastMessage, setToastMessage] = useState(null);
+  const [passbackBreachActive, setPassbackBreachActive] = useState(false);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   // 30-Second Revolving Cryptographic Token simulation
   useEffect(() => {
     const timer = setInterval(() => {
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
-          // Generate new token hash
-          const randomHash = '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase().padStart(8, '0');
+          const randomHash =
+            '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase().padStart(8, '0');
           setCurrentToken(randomHash);
           return 30;
         }
@@ -93,8 +139,21 @@ export default function PassportsPage() {
     setTimeout(() => {
       setTurnstileTesting(false);
       setTurnstileVerified(true);
+      showToast(`Gate 04: ACCESS GRANTED (12.4ms P99 • Anti-Passback Verified)`);
       setTimeout(() => setTurnstileVerified(false), 3000);
-    }, 140); // 140ms edge verification speed!
+    }, 140);
+  };
+
+  const handleSimulatePassbackAttack = () => {
+    setPassbackBreachActive(true);
+    showToast(`ALERT: Anti-Passback Lock Triggered! Badge reused within 60s cooldown.`);
+    setTimeout(() => {
+      setPassbackBreachActive(false);
+    }, 3500);
+  };
+
+  const handleWalletDownload = (walletType) => {
+    showToast(`Generated & downloaded ${walletType} Pass (.pkpass) for ${selectedTier.attendee}!`);
   };
 
   return (
@@ -102,13 +161,21 @@ export default function PassportsPage() {
       {/* Background ambient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
 
+      {/* Floating Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428] border border-[#30343a] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
             <FontAwesomeIcon icon={faIdBadge} className="w-3.5 h-3.5 text-[#c86142]" />
             <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-              Dynamic Digital Credentials • Zero-Counterfeit NFC
+              Dynamic Digital Credentials • Zero-Counterfeit Hardware NFC
             </span>
           </div>
 
@@ -120,11 +187,11 @@ export default function PassportsPage() {
           </h1>
 
           <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl mx-auto font-normal">
-            Every ticket carries a 30-second revolving cryptographic seed and hardware NFC tag to prevent ticket scalping and credential duplication across 50,000+ convention attendees.
+            Every digital passport carries a 30-second revolving cryptographic seed and hardware NFC payload, preventing credential sharing and ticket scalping across 50,000+ convention delegates.
           </p>
 
           {/* Tier Switcher Pills */}
-          <div className="mt-8 flex items-center gap-2 p-1.5 rounded-full bg-[#1c1e22] border border-[#30343a]">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-[#1c1e22] border border-[#30343a]">
             {TIERS.map((tier) => (
               <button
                 key={tier.id}
@@ -141,8 +208,8 @@ export default function PassportsPage() {
           </div>
         </div>
 
-        {/* Passport Showcase Split View */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* 1. Passport Showcase Split View */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
           {/* Left Column: Interactive Digital Passport Hologram (5 Cols) */}
           <div className="lg:col-span-5 flex flex-col items-center">
             <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#1c1e22] via-[#16181b] to-[#121316] border-2 border-white/[0.12] p-6 sm:p-8 shadow-2xl shadow-black/80 overflow-hidden">
@@ -226,22 +293,44 @@ export default function PassportsPage() {
             </div>
 
             {/* Simulated Apple Wallet & NFC Buttons */}
-            <div className="w-full max-w-sm mt-4 flex gap-3">
-              <button
-                onClick={simulateTurnstileTap}
-                disabled={turnstileTesting}
-                className="flex-1 py-3 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] hover:border-[#c86142] text-xs font-mono text-white font-semibold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
-              >
-                <FontAwesomeIcon icon={faWifi} className="text-[#16a34a]" />
-                <span>Simulate NFC Tap</span>
-              </button>
+            <div className="w-full max-w-sm mt-4 space-y-2">
+              <div className="flex gap-2">
+                <button
+                  onClick={simulateTurnstileTap}
+                  disabled={turnstileTesting}
+                  className="flex-1 py-3 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] hover:border-[#c86142] text-xs font-mono text-white font-semibold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <FontAwesomeIcon icon={faWifi} className="text-[#16a34a]" />
+                  <span>{turnstileTesting ? 'Verifying 14ms...' : 'Simulate NFC Tap'}</span>
+                </button>
 
+                <button
+                  onClick={() => handleWalletDownload('Apple Wallet')}
+                  className="py-3 px-3.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-xs font-mono text-white transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                  title="Add to Apple Wallet"
+                >
+                  <FontAwesomeIcon icon={faDownload} className="text-[#0ea5e9]" />
+                  <span className="hidden sm:inline">Apple</span>
+                </button>
+
+                <button
+                  onClick={() => handleWalletDownload('Google Wallet')}
+                  className="py-3 px-3.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-xs font-mono text-white transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                  title="Add to Google Wallet"
+                >
+                  <FontAwesomeIcon icon={faDownload} className="text-[#16a34a]" />
+                  <span className="hidden sm:inline">Google</span>
+                </button>
+              </div>
+
+              {/* Anti-Passback Breach Simulation Button */}
               <button
-                onClick={() => alert('Digital PKPASS file downloaded for Apple Wallet & Google Wallet!')}
-                className="py-3 px-4 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-xs font-mono text-white transition-all shadow-md cursor-pointer"
-                title="Add to Apple Wallet"
+                type="button"
+                onClick={handleSimulatePassbackAttack}
+                className="w-full py-2 rounded-xl bg-[#141517] hover:bg-[#222428] border border-[#30343a] hover:border-[#dc2626] text-[11px] font-mono text-[#a19d95] hover:text-[#dc2626] transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <FontAwesomeIcon icon={faDownload} />
+                <FontAwesomeIcon icon={faBan} className="text-[#dc2626]" />
+                <span>Test Anti-Passback Violation Lockout</span>
               </button>
             </div>
 
@@ -249,7 +338,14 @@ export default function PassportsPage() {
             {turnstileVerified && (
               <div className="w-full max-w-sm mt-3 p-3 rounded-xl bg-[#16a34a]/20 border border-[#16a34a] text-[#16a34a] text-xs font-mono flex items-center gap-2 animate-bounce">
                 <FontAwesomeIcon icon={faCircleCheck} className="text-base" />
-                <span>Turnstile Gate 04: ACCESS GRANTED (14ms Edge Response)</span>
+                <span>Turnstile Gate 04: ACCESS GRANTED (12.4ms Edge Response)</span>
+              </div>
+            )}
+
+            {passbackBreachActive && (
+              <div className="w-full max-w-sm mt-3 p-3 rounded-xl bg-[#dc2626]/20 border border-[#dc2626] text-[#dc2626] text-xs font-mono flex items-center gap-2 animate-pulse">
+                <FontAwesomeIcon icon={faTriangleExclamation} className="text-base" />
+                <span>Gate 04: DENIED — Anti-Passback Violation (Cooldown 48s)</span>
               </div>
             )}
           </div>
@@ -257,21 +353,24 @@ export default function PassportsPage() {
           {/* Right Column: Clearance Details & Security Architecture (7 Cols) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Tier Clearance Box */}
-            <div className="rounded-2xl bg-[#181a1e] border border-[#30343a]/80 p-6 sm:p-8 shadow-xl">
+            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a]/80 p-6 sm:p-8 shadow-xl">
               <span className="text-[10px] font-mono uppercase tracking-wider text-[#c86142] font-semibold block mb-2">
                 Clearance Matrix & Zone Authorizations
               </span>
-              <h2 className="text-2xl font-bold font-display text-white mb-4">
+              <h2 className="text-2xl font-bold font-display text-white mb-2">
                 {selectedTier.name}
               </h2>
-              <p className="text-xs sm:text-sm text-[#a19d95] leading-relaxed mb-6">
+              <p className="text-xs font-mono text-[#0ea5e9] mb-4">
+                Hardware Protocol: {selectedTier.nfcSpec}
+              </p>
+              <p className="text-xs sm:text-sm text-[#a19d95] leading-relaxed mb-6 font-normal">
                 Hardware-enforced permissions verified locally at entrance turnstiles. Even during a complete venue internet outage, edge cryptographic validation admits verified attendees without delays.
               </p>
 
               <div className="space-y-3 pt-4 border-t border-[#30343a]/50">
                 {selectedTier.zones.map((zone, idx) => (
                   <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm font-mono text-[#f4f1eb]">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCheck} className="text-[#16a34a] mt-0.5 shrink-0" />
                     <span>{zone}</span>
                   </div>
                 ))}
@@ -303,6 +402,100 @@ export default function PassportsPage() {
                   Turnstile edge nodes maintain local key caches to ensure zero bottleneck when 15,000 attendees arrive simultaneously.
                 </p>
               </div>
+            </div>
+
+            {/* Biometric Opt-In Privacy Console */}
+            <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <FontAwesomeIcon icon={faUserCheck} className="text-[#0ea5e9] w-4 h-4" />
+                  <span className="text-sm font-bold text-white">Facial Recognition FastTrack Lane</span>
+                </div>
+                <p className="text-xs text-[#a19d95] font-mono max-w-md">
+                  Zero-Knowledge Proof (ZKP) biometric matching. Mathematical hashes remain in the local hardware enclave and are permanently deleted post-event.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setBiometricsOptIn(!biometricsOptIn);
+                  showToast(
+                    biometricsOptIn ? 'Biometric FastTrack Disabled' : 'Biometric FastTrack Activated'
+                  );
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
+                  biometricsOptIn
+                    ? 'bg-[#16a34a] text-white shadow-md shadow-[#16a34a]/30'
+                    : 'bg-[#222428] text-[#a19d95] border border-[#30343a]'
+                }`}
+              >
+                {biometricsOptIn ? 'Opted In (Active)' : 'Disabled'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. On-Site Kiosk & Badge Printing Guide */}
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-10 mb-16 shadow-xl">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-white">
+              Self-Service Badge Printing & Hardware Pairing
+            </h2>
+            <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
+              Collect your physical delegate credential in 4 seconds at 32 concourse kiosks
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {KIOSK_STEPS.map((step, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-[#141517] border border-[#30343a] relative flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-2xl font-bold font-mono text-[#c86142]">{step.step}</span>
+                    <div className="w-8 h-8 rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center text-[#f4f1eb]">
+                      <FontAwesomeIcon icon={step.icon} className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+                  <h3 className="text-base font-bold text-white mb-2">{step.title}</h3>
+                  <p className="text-xs text-[#a19d95] font-mono leading-relaxed">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 pt-4 border-t border-[#30343a]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-[#a19d95]">
+            <span>Kiosk Locations: <strong className="text-white">Moscone Center Level 1 Main Lobby & South Concourse</strong></span>
+            <span>Operating Hours: <strong className="text-[#16a34a]">24 Hours During Summit Week</strong></span>
+          </div>
+        </div>
+
+        {/* 3. Offline Emergency Fallback Protocol */}
+        <div className="rounded-3xl bg-gradient-to-r from-[#1c1a18] to-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-[#eab308] text-xs font-mono mb-2 font-bold">
+              <FontAwesomeIcon icon={faFileShield} />
+              <span>Offline Fault-Tolerant Architecture</span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold font-display text-white mb-2">
+              Zero Downtime Even During Complete Internet Severance
+            </h3>
+            <p className="text-xs sm:text-sm text-[#a19d95] font-mono leading-relaxed">
+              If venue fiber lines fail, edge turnstiles fall back to local cryptographic RSA-4096 public key rings. Attendees are admitted with zero interruption, while audit ingress logs queue in memory until connectivity is restored.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] text-center">
+              <span className="text-2xl font-bold font-mono text-[#16a34a] block">99.999%</span>
+              <span className="text-[10px] font-mono text-[#a19d95]">Ingress SLA</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] text-center">
+              <span className="text-2xl font-bold font-mono text-[#0ea5e9] block">&lt; 14 ms</span>
+              <span className="text-[10px] font-mono text-[#a19d95]">P99 Turnstile Tap</span>
             </div>
           </div>
         </div>
