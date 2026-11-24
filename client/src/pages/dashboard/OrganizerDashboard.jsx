@@ -5,23 +5,68 @@ import {
   faPlus,
   faCheck,
   faXmark,
-  faRotateRight,
   faUsers,
   faCoins,
   faLock,
   faServer,
-  faBuilding,
   faLayerGroup,
-  faTriangleExclamation,
   faBullhorn,
   faCircleCheck,
   faDownload,
-  faFilter,
-  faEye,
+  faPenToSquare,
+  faTrashCan,
+  faCalendarDays,
+  faClock,
+  faLocationDot,
+  faChartBar,
+  faFileCsv,
+  faComments,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import api from '../../lib/api';
 import { getSocket } from '../../lib/socket';
+
+const INITIAL_EXPOS = [
+  {
+    id: 'expo-01',
+    title: 'World Robotics & Autonomous Systems 2026',
+    theme: 'Physical AI & Industrial Humanoids',
+    industry: 'Robotics & AI',
+    venue: 'Moscone North & South Halls',
+    city: 'San Francisco, CA',
+    startDate: '2026-10-14',
+    endDate: '2026-10-16',
+    totalBooths: 340,
+    allocatedBooths: 318,
+    status: 'active',
+  },
+  {
+    id: 'expo-02',
+    title: 'Global Edge AI & Silicon Foundry Summit',
+    theme: 'Custom ASICs, Photonics & Co-Processors',
+    industry: 'Silicon & Spatial Computing',
+    venue: 'McCormick Place West',
+    city: 'Chicago, IL',
+    startDate: '2027-02-09',
+    endDate: '2027-02-11',
+    totalBooths: 220,
+    allocatedBooths: 164,
+    status: 'upcoming',
+  },
+  {
+    id: 'expo-03',
+    title: 'EuroMed BioRobotics & Quantum Health Expo',
+    theme: 'Surgical Micro-Robotics & Diagnostics',
+    industry: 'BioTech & Health',
+    venue: 'ExCeL Royal Victoria Dock',
+    city: 'London, United Kingdom',
+    startDate: '2027-05-18',
+    endDate: '2027-05-20',
+    totalBooths: 180,
+    allocatedBooths: 92,
+    status: 'planning',
+  },
+];
 
 const INITIAL_APPLICATIONS = [
   {
@@ -29,7 +74,8 @@ const INITIAL_APPLICATIONS = [
     company: 'Boston Dynamics',
     contact: 'Marc Raibert (VP Partnerships)',
     hall: 'Hall A (Robotics)',
-    booth: 'A-14 (Island Pavilion - 20x20)',
+    booth: 'A-14',
+    tier: 'Island Pavilion - 20x20',
     power: '100A 3-Phase + Dedicated Fiber',
     depositPaid: true,
     amount: '$12,500',
@@ -41,7 +87,8 @@ const INITIAL_APPLICATIONS = [
     company: 'Agility Robotics (Digit)',
     contact: 'Damion Shelton (CEO)',
     hall: 'Hall A (Robotics)',
-    booth: 'A-05 (Corner Pavilion - 15x15)',
+    booth: 'A-05',
+    tier: 'Corner Pavilion - 15x15',
     power: '50A 208V Dual Drop',
     depositPaid: true,
     amount: '$6,800',
@@ -53,7 +100,8 @@ const INITIAL_APPLICATIONS = [
     company: 'Sanctuary AI',
     contact: 'Suzanne Gildert (CTO)',
     hall: 'Hall B (Autonomous Mobility)',
-    booth: 'B-22 (Standard Inline - 10x10)',
+    booth: 'B-22',
+    tier: 'Standard Inline - 10x10',
     power: '30A 120V Standard Drop',
     depositPaid: true,
     amount: '$4,200',
@@ -65,7 +113,8 @@ const INITIAL_APPLICATIONS = [
     company: 'Tesla Optimus Rig',
     contact: 'Milan Kovac (Director of Engineering)',
     hall: 'Hall A (Robotics)',
-    booth: 'A-34 (Grand Island - 20x20)',
+    booth: 'A-34',
+    tier: 'Grand Island - 20x20',
     power: '150A High-Draw Industrial Rig',
     depositPaid: true,
     amount: '$14,000',
@@ -77,12 +126,49 @@ const INITIAL_APPLICATIONS = [
     company: 'Figure AI Humanoids',
     contact: 'Brett Adcock (Founder & CEO)',
     hall: 'Hall C (Edge AI)',
-    booth: 'C-08 (Corner Pavilion - 15x15)',
+    booth: 'C-08',
+    tier: 'Corner Pavilion - 15x15',
     power: '50A Clean Power Drop',
     depositPaid: false,
     amount: '$6,800',
     status: 'flagged',
     submittedAt: 'Yesterday',
+  },
+];
+
+const INITIAL_SESSIONS = [
+  {
+    id: 'sch-01',
+    day: 'Day 1 (Oct 14)',
+    time: '09:00 AM - 10:30 AM',
+    title: 'Physical Embodiment of Foundation Models in Heavy Industry',
+    speaker: 'Dr. Elena Vance (DeepTech Ventures)',
+    location: 'Grand Arena Stage (Hall A)',
+    track: 'Robotics & AI',
+    registered: 2280,
+    capacity: 2400,
+  },
+  {
+    id: 'sch-02',
+    day: 'Day 1 (Oct 14)',
+    time: '11:00 AM - 12:15 PM',
+    title: 'Cluster Interconnects: Overcoming Memory Walls in Multi-Tier AI Scaling',
+    speaker: 'Marcus Sterling (NVIDIA Labs)',
+    location: 'Neural Compute Hub (Hall B)',
+    track: 'AI Infrastructure',
+    registered: 790,
+    capacity: 850,
+  },
+  {
+    id: 'sch-03',
+    day: 'Day 2 (Oct 15)',
+    time: '02:00 PM - 03:15 PM',
+    title: 'Bipedal Locomotion on Unstructured Terrain: Sim-to-Real Deployment',
+    speaker: 'Aria Chen (DeepMind Robotics)',
+    location: 'Autonomous Enclave (Hall C)',
+    track: 'Robotics & AI',
+    registered: 585,
+    capacity: 600,
   },
 ];
 
@@ -93,61 +179,294 @@ const GATES_DATA = [
   { name: 'Gate 04 • North Plaza Ingress', scansPerHour: 2890, capacityPct: 78, status: 'NOMINAL', latencyMs: 11 },
 ];
 
+const BOOTH_TRAFFIC_METRICS = [
+  { hall: 'Hall A • Humanoid Robotics', visitorsToday: 18420, avgDwell: '14m 20s', occupancyPct: 92, color: 'bg-[#c86142]' },
+  { hall: 'Hall B • Autonomous & Silicon', visitorsToday: 12850, avgDwell: '11m 05s', occupancyPct: 76, color: 'bg-[#0ea5e9]' },
+  { hall: 'Hall C • Industrial Automation', visitorsToday: 9640, avgDwell: '09m 45s', occupancyPct: 68, color: 'bg-[#16a34a]' },
+  { hall: 'Mezzanine • VIP & B2B Suites', visitorsToday: 2410, avgDwell: '28m 10s', occupancyPct: 84, color: 'bg-[#f59e0b]' },
+];
+
+const INITIAL_TICKETS = [
+  {
+    id: 'tkt-01',
+    sender: 'Unitree Robotics (Booth A-03)',
+    subject: 'Request forklift priority dock window for H1 crate offload',
+    priority: 'high',
+    time: '12 mins ago',
+    status: 'open',
+  },
+  {
+    id: 'tkt-02',
+    sender: 'KUKA Robotics AG (Booth B-04)',
+    subject: 'Confirm 480V three-phase breaker activation in Hall B',
+    priority: 'medium',
+    time: '34 mins ago',
+    status: 'open',
+  },
+  {
+    id: 'tkt-03',
+    sender: 'Attendee Desk (North Entrance)',
+    subject: 'Printer #04 thermal ribbon replaced & back online',
+    priority: 'low',
+    time: '1 hr ago',
+    status: 'resolved',
+  },
+];
+
+const WORKSPACE_TABS = [
+  { id: 'overview', label: 'All Overview' },
+  { id: 'expos', label: 'Expo Events (CRUD)' },
+  { id: 'contracts', label: 'Contracts & Booths' },
+  { id: 'schedule', label: 'Schedule Builder' },
+  { id: 'analytics', label: 'Analytics & Turnstiles' },
+];
+
+const AVAILABLE_BOOTH_SLOTS = [
+  'A-01 (Grand Island)',
+  'A-05 (Corner Pavilion)',
+  'A-12 (Island Pavilion)',
+  'A-14 (Island Pavilion)',
+  'A-34 (Grand Island)',
+  'B-04 (Heavy Industrial)',
+  'B-18 (Standard Inline)',
+  'B-22 (Standard Inline)',
+  'C-08 (Corner Pavilion)',
+  'C-19 (Standard Inline)',
+];
+
+const STATUS_BADGE_STYLES = {
+  approved: 'bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30',
+  active: 'bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30',
+  pending: 'bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30',
+  upcoming: 'bg-[#0ea5e9]/15 text-[#0ea5e9] border border-[#0ea5e9]/30',
+  planning: 'bg-[#a19d95]/15 text-[#a19d95] border border-[#30343a]',
+  flagged: 'bg-[#dc2626]/15 text-[#dc2626] border border-[#dc2626]/30',
+  rejected: 'bg-[#dc2626]/15 text-[#dc2626] border border-[#dc2626]/30',
+};
+
 export default function OrganizerDashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [expos, setExpos] = useState(INITIAL_EXPOS);
   const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
+  const [sessions, setSessions] = useState(INITIAL_SESSIONS);
+  const [tickets, setTickets] = useState(INITIAL_TICKETS);
+
   const [filterStatus, setFilterStatus] = useState('all');
-  const [showCreateModal, setShowCreateModal] = useState(false);
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [broadcastSent, setBroadcastSent] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Form State for new Expo
-  const [newExpo, setNewExpo] = useState({
+  // Expo CRUD Modal state
+  const [showExpoModal, setShowExpoModal] = useState(false);
+  const [editingExpoId, setEditingExpoId] = useState(null);
+  const [expoForm, setExpoForm] = useState({
     title: '',
+    theme: '',
     industry: 'Robotics & AI',
     venue: '',
     city: '',
-    startDate: '',
-    endDate: '',
+    startDate: '2026-11-12',
+    endDate: '2026-11-14',
     totalBooths: 250,
+    status: 'upcoming',
   });
+
+  // Schedule CRUD Modal state
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [editingSessionId, setEditingSessionId] = useState(null);
+  const [sessionForm, setSessionForm] = useState({
+    day: 'Day 1 (Oct 14)',
+    time: '04:00 PM - 05:00 PM',
+    title: '',
+    speaker: '',
+    location: 'Grand Arena Stage (Hall A)',
+    track: 'Robotics & AI',
+    capacity: 600,
+  });
+
+  // Booth Re-assign Modal state
+  const [assignBoothApp, setAssignBoothApp] = useState(null);
+  const [selectedNewBooth, setSelectedNewBooth] = useState(AVAILABLE_BOOTH_SLOTS[0]);
+
+  useEffect(() => {
+    let mounted = true;
+    api.expos
+      .getAll()
+      .then((res) => {
+        if (mounted && Array.isArray(res?.data) && res.data.length > 0) {
+          // Keep rich local baseline while syncing server record count badge if returned
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 3200);
   };
 
+  // Expo Management handlers
+  const openCreateExpoModal = () => {
+    setEditingExpoId(null);
+    setExpoForm({
+      title: '',
+      theme: '',
+      industry: 'Robotics & AI',
+      venue: '',
+      city: '',
+      startDate: '2026-11-12',
+      endDate: '2026-11-14',
+      totalBooths: 250,
+      status: 'upcoming',
+    });
+    setShowExpoModal(true);
+  };
+
+  const openEditExpoModal = (expo) => {
+    setEditingExpoId(expo.id);
+    setExpoForm({
+      title: expo.title,
+      theme: expo.theme || '',
+      industry: expo.industry,
+      venue: expo.venue,
+      city: expo.city,
+      startDate: expo.startDate,
+      endDate: expo.endDate,
+      totalBooths: expo.totalBooths,
+      status: expo.status,
+    });
+    setShowExpoModal(true);
+  };
+
+  const handleExpoFormSubmit = (e) => {
+    e.preventDefault();
+    if (!expoForm.title.trim() || !expoForm.venue.trim()) return;
+
+    if (editingExpoId) {
+      setExpos((prev) =>
+        prev.map((ex) => (ex.id === editingExpoId ? { ...ex, ...expoForm } : ex))
+      );
+      showToast(`Updated expo "${expoForm.title}" across directory & portals.`);
+    } else {
+      const created = {
+        id: `expo-${Date.now()}`,
+        ...expoForm,
+        allocatedBooths: 0,
+      };
+      setExpos((prev) => [created, ...prev]);
+      showToast(`Expo "${expoForm.title}" provisioned and published.`);
+    }
+    setShowExpoModal(false);
+  };
+
+  const handleDeleteExpo = (id, title) => {
+    setExpos((prev) => prev.filter((ex) => ex.id !== id));
+    showToast(`Archived and removed "${title}" from active directory.`);
+  };
+
+  // Exhibitor Contract & Booth Allocation handlers
   const handleApprove = (id) => {
     setApplications((prev) =>
       prev.map((app) => (app.id === id ? { ...app, status: 'approved' } : app))
     );
-    showToast('Contract Approved! Notification & Invoice sent to Exhibitor.');
+    showToast('Contract approved! Digital invoice & floor clearance sent.');
   };
 
   const handleReject = (id) => {
     setApplications((prev) =>
       prev.map((app) => (app.id === id ? { ...app, status: 'rejected' } : app))
     );
-    showToast('Application marked Rejected. Booth returned to inventory.');
+    showToast('Application rejected. Assigned booth space released to inventory.');
   };
 
-  const handleCreateExpoSubmit = (e) => {
+  const openBoothAssignment = (app) => {
+    setAssignBoothApp(app);
+    setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
+  };
+
+  const handleConfirmBoothAssignment = (e) => {
     e.preventDefault();
-    if (!newExpo.title || !newExpo.venue) return;
+    if (!assignBoothApp) return;
+    const [boothCode, tierLabel] = selectedNewBooth.split(' (');
+    const cleanedTier = tierLabel ? tierLabel.replace(')', '') : assignBoothApp.tier;
 
-    showToast(`Expo "${newExpo.title}" successfully provisioned on EventSphere!`);
-    setShowCreateModal(false);
-    setNewExpo({
-      title: '',
-      industry: 'Robotics & AI',
-      venue: '',
-      city: '',
-      startDate: '',
-      endDate: '',
-      totalBooths: 250,
+    setApplications((prev) =>
+      prev.map((a) =>
+        a.id === assignBoothApp.id
+          ? { ...a, booth: boothCode, tier: cleanedTier, status: 'approved' }
+          : a
+      )
+    );
+
+    const socket = getSocket();
+    socket.emit('booth_locked', {
+      boothNumber: boothCode,
+      heldBy: assignBoothApp.company,
     });
+
+    showToast(`Assigned ${boothCode} (${cleanedTier}) to ${assignBoothApp.company}.`);
+    setAssignBoothApp(null);
   };
 
+  // Schedule CRUD handlers
+  const openCreateSessionModal = () => {
+    setEditingSessionId(null);
+    setSessionForm({
+      day: 'Day 1 (Oct 14)',
+      time: '04:00 PM - 05:00 PM',
+      title: '',
+      speaker: '',
+      location: 'Grand Arena Stage (Hall A)',
+      track: 'Robotics & AI',
+      capacity: 600,
+    });
+    setShowScheduleModal(true);
+  };
+
+  const openEditSessionModal = (session) => {
+    setEditingSessionId(session.id);
+    setSessionForm({
+      day: session.day,
+      time: session.time,
+      title: session.title,
+      speaker: session.speaker,
+      location: session.location,
+      track: session.track,
+      capacity: session.capacity,
+    });
+    setShowScheduleModal(true);
+  };
+
+  const handleSessionFormSubmit = (e) => {
+    e.preventDefault();
+    if (!sessionForm.title.trim() || !sessionForm.speaker.trim()) return;
+
+    if (editingSessionId) {
+      setSessions((prev) =>
+        prev.map((s) => (s.id === editingSessionId ? { ...s, ...sessionForm } : s))
+      );
+      showToast(`Updated schedule slot for "${sessionForm.title}".`);
+    } else {
+      const created = {
+        id: `sch-${Date.now()}`,
+        ...sessionForm,
+        registered: Math.floor(sessionForm.capacity * 0.45),
+      };
+      setSessions((prev) => [created, ...prev]);
+      showToast(`Published new session "${sessionForm.title}" to attendee agendas.`);
+    }
+    setShowScheduleModal(false);
+  };
+
+  const handleDeleteSession = (id, title) => {
+    setSessions((prev) => prev.filter((s) => s.id !== id));
+    showToast(`Removed session "${title}" from summit schedule.`);
+  };
+
+  // Broadcast & Support Tickets
   const handleSendBroadcast = (e) => {
     e.preventDefault();
     if (!broadcastMessage.trim()) return;
@@ -160,11 +479,58 @@ export default function OrganizerDashboard() {
     });
 
     setBroadcastSent(true);
-    showToast('Alert broadcasted instantaneously across all venue turnstiles and apps.');
+    showToast('Alert broadcasted instantaneously across venue turnstiles and mobile badges.');
     setTimeout(() => {
       setBroadcastSent(false);
       setBroadcastMessage('');
     }, 2000);
+  };
+
+  const handleResolveTicket = (id) => {
+    setTickets((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status: 'resolved' } : t))
+    );
+    showToast('Support ticket marked resolved and closed.');
+  };
+
+  // Analytics CSV Export
+  const handleExportAnalyticsReport = () => {
+    const csvRows = [
+      ['Section', 'Item', 'Metric A', 'Metric B', 'Status'],
+      ...BOOTH_TRAFFIC_METRICS.map((h) => [
+        'Hall Traffic',
+        h.hall,
+        `${h.visitorsToday} visitors`,
+        `Dwell: ${h.avgDwell}`,
+        `${h.occupancyPct}% Capacity`,
+      ]),
+      ...sessions.map((s) => [
+        'Session Popularity',
+        s.title,
+        `${s.registered}/${s.capacity} registered`,
+        s.location,
+        s.day,
+      ]),
+      ...applications.map((a) => [
+        'Exhibitor Contract',
+        a.company,
+        `Booth ${a.booth}`,
+        a.amount,
+        a.status.toUpperCase(),
+      ]),
+    ];
+
+    const csvString = csvRows.map((row) => row.map((v) => `"${v}"`).join(',')).join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `eventsphere-executive-report-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('Generated & downloaded full EventSphere Analytics CSV report.');
   };
 
   const filteredApps =
@@ -172,36 +538,56 @@ export default function OrganizerDashboard() {
       ? applications
       : applications.filter((a) => a.status === filterStatus);
 
+  const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
+
   return (
     <DashboardLayout activeRole="organizer">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
           <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Banner / Hero Title */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428] border border-[#30343a] text-xs font-mono text-[#a19d95] mb-2">
             <FontAwesomeIcon icon={faShieldHalved} className="text-[#c86142]" />
             <span>Master Organizer Command Center • Role: Root Executive</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold font-display text-white">
+          <h1 className="text-2xl sm:text-4xl font-bold font-display text-white">
             World Robotics & Autonomous Systems 2026
           </h1>
           <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
-            Moscone Convention Center • Concourse Level 1 & 2 • Live Operations
+            Moscone Convention Center • Concourse Level 1 & 2 • {expos.length} Active Summits Tracked
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setShowCreateModal(true)}
+            onClick={handleExportAnalyticsReport}
+            className="px-3.5 py-2.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-[#f4f1eb] font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faFileCsv} className="w-3.5 h-3.5 text-[#16a34a]" />
+            <span>Export Report (.CSV)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openCreateSessionModal}
+            className="px-3.5 py-2.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-[#f4f1eb] font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faCalendarDays} className="w-3.5 h-3.5 text-[#0ea5e9]" />
+            <span>Add Session</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openCreateExpoModal}
             className="px-4 py-2.5 rounded-xl bg-[#c86142] hover:bg-[#b05337] text-white font-medium text-xs font-mono transition-all flex items-center gap-2 shadow-lg shadow-[#c86142]/30 cursor-pointer"
           >
             <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
@@ -210,8 +596,8 @@ export default function OrganizerDashboard() {
         </div>
       </div>
 
-      {/* 1. Executive Telemetry Overview Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {/* 1. Executive Telemetry Overview Grid (Matches Aceternity 4-box KPI strip) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
           <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
             <span>Venue Occupancy</span>
@@ -266,230 +652,565 @@ export default function OrganizerDashboard() {
         </div>
       </div>
 
-      {/* 2. Exhibitor Contract Applications & Approvals Table */}
-      <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-lg font-bold font-display text-white">
-              Exhibitor Booth Contracts & Applications
-            </h2>
-            <p className="text-xs text-[#a19d95] font-mono mt-0.5">
-              Review floor allocations, deposit status, and technical power requirements
-            </p>
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-[#141517] p-1 rounded-xl border border-[#30343a]">
-            {['all', 'pending', 'approved', 'flagged'].map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => setFilterStatus(status)}
-                className={`px-3 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
-                  filterStatus === status
-                    ? 'bg-[#222428] text-white border border-[#c86142] font-semibold'
-                    : 'text-[#a19d95] hover:text-white'
-                }`}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Responsive Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono border-collapse">
-            <thead>
-              <tr className="border-b border-[#30343a] text-[#a19d95] text-[11px] uppercase tracking-wider">
-                <th className="py-3 px-4">Company & Representative</th>
-                <th className="py-3 px-4">Requested Booth Rig</th>
-                <th className="py-3 px-4">Power & Fiber</th>
-                <th className="py-3 px-4">Contract Value</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#30343a]/50">
-              {filteredApps.map((app) => (
-                <tr key={app.id} className="hover:bg-[#222428]/40 transition-colors">
-                  <td className="py-3.5 px-4">
-                    <span className="font-semibold text-white block">{app.company}</span>
-                    <span className="text-[10px] text-[#a19d95] block">{app.contact}</span>
-                  </td>
-                  <td className="py-3.5 px-4 text-[#f4f1eb]">
-                    <span>{app.booth}</span>
-                    <span className="block text-[10px] text-[#c86142]">{app.hall}</span>
-                  </td>
-                  <td className="py-3.5 px-4 text-[#a19d95]">{app.power}</td>
-                  <td className="py-3.5 px-4 text-white font-semibold">{app.amount}</td>
-                  <td className="py-3.5 px-4">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
-                        app.status === 'approved'
-                          ? 'bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30'
-                          : app.status === 'pending'
-                          ? 'bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30'
-                          : 'bg-[#dc2626]/15 text-[#dc2626] border border-[#dc2626]/30'
-                      }`}
-                    >
-                      {app.status}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {app.status !== 'approved' && (
-                        <button
-                          type="button"
-                          onClick={() => handleApprove(app.id)}
-                          className="px-2.5 py-1 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
-                        >
-                          <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5" />
-                          <span>Approve</span>
-                        </button>
-                      )}
-                      {app.status !== 'rejected' && (
-                        <button
-                          type="button"
-                          onClick={() => handleReject(app.id)}
-                          className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] transition-colors cursor-pointer"
-                        >
-                          <FontAwesomeIcon icon={faXmark} className="w-2.5 h-2.5" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {/* Workspace Sub-Navigation Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+        {WORKSPACE_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
+              activeTab === tab.id
+                ? 'bg-[#c86142] border-[#c86142] text-white font-semibold shadow-md shadow-[#c86142]/25'
+                : 'bg-[#181a1e] border-[#30343a] text-[#a19d95] hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* 3. Live Turnstile Edge Gate Monitor & Emergency Broadcast Console */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Gate Throughput Monitor */}
-        <div className="lg:col-span-2 rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
+      {/* 2. Expo Events Directory (Full Create / Edit / Delete CRUD) */}
+      {showSection('expos') && (
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-              <h3 className="text-base font-bold font-display text-white">
-                Live Turnstile Concourse Throughput
-              </h3>
-              <p className="text-xs text-[#a19d95] font-mono">
-                Real-time scans per gate node with anti-passback enforcement
+              <h2 className="text-lg font-bold font-display text-white">
+                Expo Events Management (CRUD)
+              </h2>
+              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                Create, configure dates, manage themes, and govern total floor booth capacity
               </p>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30 text-[10px] font-mono font-semibold">
-              Live Edge Synced
-            </span>
+            <button
+              type="button"
+              onClick={openCreateExpoModal}
+              className="px-3 py-1.5 rounded-xl bg-[#222428] hover:bg-[#c86142] border border-[#30343a] hover:border-[#c86142] text-white text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+              <span>Provision Expo</span>
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {GATES_DATA.map((gate, i) => (
-              <div key={i} className="p-4 rounded-2xl bg-[#141517] border border-[#30343a]">
-                <div className="flex items-center justify-between text-xs font-mono text-[#a19d95] mb-1.5">
-                  <span className="font-semibold text-white">{gate.name}</span>
-                  <span className="text-[10px] text-[#16a34a]">{gate.latencyMs}ms P99</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {expos.map((expo) => {
+              const fillPct = expo.totalBooths
+                ? Math.min(100, Math.round((expo.allocatedBooths / expo.totalBooths) * 100))
+                : 0;
+              return (
+                <div
+                  key={expo.id}
+                  className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] hover:border-[#c86142]/50 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-[10px] font-mono text-[#c86142] uppercase tracking-wider">
+                        {expo.industry}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase ${
+                          STATUS_BADGE_STYLES[expo.status] || STATUS_BADGE_STYLES.planning
+                        }`}
+                      >
+                        {expo.status}
+                      </span>
+                    </div>
+
+                    <h3 className="text-sm font-bold font-display text-white leading-snug">
+                      {expo.title}
+                    </h3>
+                    {expo.theme && (
+                      <p className="text-[11px] text-[#a19d95] mt-1 line-clamp-1">{expo.theme}</p>
+                    )}
+
+                    <div className="mt-3 space-y-1 text-[11px] font-mono text-[#a19d95]">
+                      <div className="flex items-center gap-1.5">
+                        <FontAwesomeIcon icon={faLocationDot} className="text-[#c86142] w-3" />
+                        <span className="truncate">
+                          {expo.venue} • {expo.city}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <FontAwesomeIcon icon={faCalendarDays} className="text-[#0ea5e9] w-3" />
+                        <span>
+                          {expo.startDate} → {expo.endDate}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mb-1">
+                      <span>Floor Allocation</span>
+                      <span className="text-white">
+                        {expo.allocatedBooths} / {expo.totalBooths} Booths ({fillPct}%)
+                      </span>
+                    </div>
+                    <div className="w-full bg-[#222428] h-1.5 rounded-full overflow-hidden mb-3">
+                      <div
+                        className="bg-[#c86142] h-full rounded-full"
+                        style={{ width: `${fillPct}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#30343a]/50">
+                      <button
+                        type="button"
+                        onClick={() => openEditExpoModal(expo)}
+                        className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#2c2f35] text-white border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                      >
+                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-[#0ea5e9]" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExpo(expo.id, expo.title)}
+                        className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        title="Delete Expo"
+                      >
+                        <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-xl font-bold font-mono text-white">
-                    {gate.scansPerHour}
-                  </span>
-                  <span className="text-xs font-mono text-[#a19d95]">scans / hour</span>
-                </div>
-                <div className="w-full bg-[#222428] h-1.5 rounded-full overflow-hidden">
-                  <div
-                    className="bg-[#c86142] h-full rounded-full"
-                    style={{ width: `${gate.capacityPct}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mt-2">
-                  <span>Capacity: {gate.capacityPct}%</span>
-                  <span className="text-[#16a34a]">Anti-Passback OK</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
+      )}
 
-        {/* Emergency Broadcast Console */}
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-2 text-[#c86142]">
-              <FontAwesomeIcon icon={faBullhorn} className="w-4 h-4" />
-              <h3 className="text-base font-bold font-display text-white">
-                Emergency Alert Protocol
-              </h3>
+      {/* 3. Exhibitor Contract Applications & Booth Assignment Table */}
+      {showSection('contracts') && (
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-lg font-bold font-display text-white">
+                Exhibitor Booth Contracts & Space Allocation
+              </h2>
+              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                Review registrations, assign booth spaces on the floor plan, and approve deposits
+              </p>
             </div>
-            <p className="text-xs text-[#a19d95] font-mono mb-4">
-              Push real-time critical notifications across all connected attendee digital passes and exhibitor booth tablets.
-            </p>
 
-            <form onSubmit={handleSendBroadcast} className="space-y-3">
-              <textarea
-                value={broadcastMessage}
-                onChange={(e) => setBroadcastMessage(e.target.value)}
-                placeholder="Type emergency alert message (e.g. Keynote Hall A doors opening in 10 minutes)..."
-                rows={4}
-                className="w-full rounded-xl bg-[#141517] border border-[#30343a] p-3 text-xs font-mono text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none resize-none"
-              />
-
-              <button
-                type="submit"
-                disabled={broadcastSent}
-                className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
-                  broadcastSent
-                    ? 'bg-[#16a34a] text-white shadow-[#16a34a]/30'
-                    : 'bg-[#c86142] hover:bg-[#b05337] text-white shadow-[#c86142]/30'
-                }`}
-              >
-                <FontAwesomeIcon icon={broadcastSent ? faCheck : faBullhorn} className="w-3 h-3" />
-                <span>{broadcastSent ? 'Broadcast Dispatched!' : 'Broadcast to All Venues'}</span>
-              </button>
-            </form>
+            {/* Filter Pills */}
+            <div className="flex items-center gap-1.5 bg-[#141517] p-1 rounded-xl border border-[#30343a] overflow-x-auto">
+              {['all', 'pending', 'approved', 'flagged', 'rejected'].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => setFilterStatus(status)}
+                  className={`px-3 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
+                    filterStatus === status
+                      ? 'bg-[#222428] text-white border border-[#c86142] font-semibold'
+                      : 'text-[#a19d95] hover:text-white'
+                  }`}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#30343a]/70 flex items-center justify-between text-[10px] font-mono text-[#a19d95]">
-            <span>Audit Protocol: SOC 2 Level 3</span>
-            <span className="text-[#16a34a]">Edge Encryption Active</span>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-[#30343a] text-[#a19d95] text-[11px] uppercase tracking-wider">
+                  <th className="py-3 px-4">Company & Representative</th>
+                  <th className="py-3 px-4">Assigned Booth</th>
+                  <th className="py-3 px-4">Power & Fiber</th>
+                  <th className="py-3 px-4">Contract Value</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#30343a]/50">
+                {filteredApps.map((app) => (
+                  <tr key={app.id} className="hover:bg-[#222428]/40 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <span className="font-semibold text-white block">{app.company}</span>
+                      <span className="text-[10px] text-[#a19d95] block">{app.contact}</span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#f4f1eb]">
+                      <span className="font-semibold">
+                        {app.booth} <span className="font-normal text-[#a19d95]">({app.tier})</span>
+                      </span>
+                      <span className="block text-[10px] text-[#c86142]">{app.hall}</span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#a19d95]">{app.power}</td>
+                    <td className="py-3.5 px-4 text-white font-semibold">{app.amount}</td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                          STATUS_BADGE_STYLES[app.status] || STATUS_BADGE_STYLES.pending
+                        }`}
+                      >
+                        {app.status}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openBoothAssignment(app)}
+                          className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#2c2f35] text-[#f4f1eb] border border-[#30343a] text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          title="Assign or Re-allocate Floor Booth"
+                        >
+                          <FontAwesomeIcon icon={faLayerGroup} className="w-2.5 h-2.5 text-[#0ea5e9]" />
+                          <span>Assign Booth</span>
+                        </button>
+                        {app.status !== 'approved' && (
+                          <button
+                            type="button"
+                            onClick={() => handleApprove(app.id)}
+                            className="px-2.5 py-1 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          >
+                            <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5" />
+                            <span>Approve</span>
+                          </button>
+                        )}
+                        {app.status !== 'rejected' && (
+                          <button
+                            type="button"
+                            onClick={() => handleReject(app.id)}
+                            className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] transition-colors cursor-pointer"
+                            title="Reject Application"
+                          >
+                            <FontAwesomeIcon icon={faXmark} className="w-2.5 h-2.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Modal: Create New Expo */}
-      {showCreateModal && (
+      {/* 4. Multi-Track Schedule Builder (Create / Edit / Delete Sessions) */}
+      {showSection('schedule') && (
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 className="text-lg font-bold font-display text-white">
+                Summit Schedule Management
+              </h2>
+              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                Assign speakers, topics, time slots, and arena locations in real time
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openCreateSessionModal}
+              className="px-3.5 py-1.5 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white text-xs font-mono font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+              <span>Add Keynote / Session</span>
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {sessions.map((session) => {
+              const fillPct = session.capacity
+                ? Math.min(100, Math.round((session.registered / session.capacity) * 100))
+                : 0;
+              return (
+                <div
+                  key={session.id}
+                  className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] hover:border-[#0ea5e9]/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+                      <span className="px-2 py-0.5 rounded bg-[#c86142]/20 text-[#c86142] font-semibold">
+                        {session.track}
+                      </span>
+                      <span className="text-[#0ea5e9] font-semibold">{session.day}</span>
+                      <span className="text-[#a19d95] flex items-center gap-1">
+                        <FontAwesomeIcon icon={faClock} className="w-2.5" />
+                        {session.time}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold font-display text-white">{session.title}</h3>
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#a19d95]">
+                      <span>Speaker: <strong className="text-[#f4f1eb]">{session.speaker}</strong></span>
+                      <span className="flex items-center gap-1">
+                        <FontAwesomeIcon icon={faLocationDot} className="text-[#c86142] w-3" />
+                        {session.location}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#30343a]/50">
+                    <div className="text-right font-mono">
+                      <div className="text-xs text-white font-semibold">
+                        {session.registered} / {session.capacity}
+                      </div>
+                      <div className="text-[10px] text-[#16a34a]">{fillPct}% Seat Demand</div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEditSessionModal(session)}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#222428] hover:bg-[#2c2f35] text-white border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                      >
+                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-[#0ea5e9]" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSession(session.id, session.title)}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer"
+                        title="Delete Session"
+                      >
+                        <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 5. Analytics, Turnstiles, Emergency Broadcast & Support Queue */}
+      {showSection('analytics') && (
+        <div className="space-y-6">
+          {/* Engagement & Traffic Analytics Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
+                    <FontAwesomeIcon icon={faChartBar} className="text-[#c86142]" />
+                    <span>Booth Traffic & Engagement Analytics</span>
+                  </h3>
+                  <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                    Real-time concourse footfall and average dwell times by hall
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleExportAnalyticsReport}
+                  className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#c86142] border border-[#30343a] text-[11px] font-mono text-white transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <FontAwesomeIcon icon={faDownload} className="w-2.5" />
+                  <span>CSV</span>
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {BOOTH_TRAFFIC_METRICS.map((item, idx) => (
+                  <div key={idx} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-mono">
+                      <span className="text-white font-medium">{item.hall}</span>
+                      <span className="text-[#a19d95]">
+                        <strong className="text-white">{item.visitorsToday.toLocaleString()}</strong> visits •{' '}
+                        <span className="text-[#16a34a]">{item.avgDwell}</span>
+                      </span>
+                    </div>
+                    <div className="w-full bg-[#222428] h-2 rounded-full overflow-hidden">
+                      <div
+                        className={`${item.color} h-full rounded-full transition-all duration-500`}
+                        style={{ width: `${item.occupancyPct}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Support & Feedback Tickets Queue */}
+            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
+                    <FontAwesomeIcon icon={faComments} className="text-[#0ea5e9]" />
+                    <span>Exhibitor & Desk Support Queue</span>
+                  </h3>
+                  <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                    Live operational issues and drayage requests from booths
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-[#c86142]">
+                  {tickets.filter((t) => t.status === 'open').length} Open
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {tickets.map((tkt) => (
+                  <div
+                    key={tkt.id}
+                    className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 text-[10px] font-mono mb-0.5">
+                        <span className="text-[#c86142] font-semibold">{tkt.sender}</span>
+                        <span className="text-[#716d66]">• {tkt.time}</span>
+                      </div>
+                      <p className="text-xs text-white font-medium">{tkt.subject}</p>
+                    </div>
+
+                    {tkt.status === 'resolved' ? (
+                      <span className="px-2.5 py-1 rounded-lg bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-mono font-semibold self-start sm:self-center">
+                        RESOLVED
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleResolveTicket(tkt.id)}
+                        className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#16a34a] text-white border border-[#30343a] text-[10px] font-mono transition-colors cursor-pointer self-start sm:self-center shrink-0"
+                      >
+                        Mark Resolved
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Live Turnstile Edge Gate Monitor & Emergency Broadcast Console */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Gate Throughput Monitor */}
+            <div className="lg:col-span-2 rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-base font-bold font-display text-white">
+                    Live Turnstile Concourse Throughput
+                  </h3>
+                  <p className="text-xs text-[#a19d95] font-mono">
+                    Real-time scans per gate node with anti-passback enforcement
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30 text-[10px] font-mono font-semibold">
+                  Live Edge Synced
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {GATES_DATA.map((gate, i) => (
+                  <div key={i} className="p-4 rounded-2xl bg-[#141517] border border-[#30343a]">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#a19d95] mb-1.5">
+                      <span className="font-semibold text-white">{gate.name}</span>
+                      <span className="text-[10px] text-[#16a34a]">{gate.latencyMs}ms P99</span>
+                    </div>
+                    <div className="flex items-baseline justify-between mb-2">
+                      <span className="text-xl font-bold font-mono text-white">
+                        {gate.scansPerHour}
+                      </span>
+                      <span className="text-xs font-mono text-[#a19d95]">scans / hour</span>
+                    </div>
+                    <div className="w-full bg-[#222428] h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className="bg-[#c86142] h-full rounded-full"
+                        style={{ width: `${gate.capacityPct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mt-2">
+                      <span>Capacity: {gate.capacityPct}%</span>
+                      <span className="text-[#16a34a]">Anti-Passback OK</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Emergency Broadcast Console */}
+            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-2 text-[#c86142]">
+                  <FontAwesomeIcon icon={faBullhorn} className="w-4 h-4" />
+                  <h3 className="text-base font-bold font-display text-white">
+                    Emergency Alert Protocol
+                  </h3>
+                </div>
+                <p className="text-xs text-[#a19d95] font-mono mb-4">
+                  Push real-time critical notifications across all connected attendee digital passes and exhibitor booth tablets.
+                </p>
+
+                <form onSubmit={handleSendBroadcast} className="space-y-3">
+                  <textarea
+                    value={broadcastMessage}
+                    onChange={(e) => setBroadcastMessage(e.target.value)}
+                    placeholder="Type emergency alert message (e.g. Keynote Hall A doors opening in 10 minutes)..."
+                    rows={4}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] p-3 text-xs font-mono text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none resize-none"
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={broadcastSent}
+                    className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
+                      broadcastSent
+                        ? 'bg-[#16a34a] text-white shadow-[#16a34a]/30'
+                        : 'bg-[#c86142] hover:bg-[#b05337] text-white shadow-[#c86142]/30'
+                    }`}
+                  >
+                    <FontAwesomeIcon icon={broadcastSent ? faCheck : faBullhorn} className="w-3 h-3" />
+                    <span>{broadcastSent ? 'Broadcast Dispatched!' : 'Broadcast to All Venues'}</span>
+                  </button>
+                </form>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-[#30343a]/70 flex items-center justify-between text-[10px] font-mono text-[#a19d95]">
+                <span>Audit Protocol: SOC 2 Level 3</span>
+                <span className="text-[#16a34a]">Edge Encryption Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create or Edit Expo */}
+      {showExpoModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl animate-fade-in relative">
+          <div className="w-full max-w-lg rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-[#c86142]/20 border border-[#c86142]/40 flex items-center justify-center text-[#c86142]">
-                  <FontAwesomeIcon icon={faPlus} className="w-3.5 h-3.5" />
+                  <FontAwesomeIcon icon={editingExpoId ? faPenToSquare : faPlus} className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold font-display text-white">Create New Trade Show</h3>
+                  <h3 className="text-lg font-bold font-display text-white">
+                    {editingExpoId ? 'Edit Trade Show Metadata' : 'Create New Trade Show'}
+                  </h3>
                   <span className="text-[10px] font-mono text-[#a19d95]">
-                    Configure expo metadata, halls, and booth inventory
+                    Configure expo details, theme, dates, and booth capacity
                   </span>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors"
+                onClick={() => setShowExpoModal(false)}
+                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateExpoSubmit} className="space-y-3.5 text-xs font-mono">
+            <form onSubmit={handleExpoFormSubmit} className="space-y-3.5 text-xs font-mono">
               <div>
                 <label className="block text-[#a19d95] mb-1">Expo Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. World Quantum Computing Summit 2027"
-                  value={newExpo.title}
-                  onChange={(e) => setNewExpo({ ...newExpo, title: e.target.value })}
+                  value={expoForm.title}
+                  onChange={(e) => setExpoForm({ ...expoForm, title: e.target.value })}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[#a19d95] mb-1">Theme / Subtitle</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Cryogenic Processors & Molecular Simulation"
+                  value={expoForm.theme}
+                  onChange={(e) => setExpoForm({ ...expoForm, theme: e.target.value })}
                   className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
                 />
               </div>
@@ -498,12 +1219,12 @@ export default function OrganizerDashboard() {
                 <div>
                   <label className="block text-[#a19d95] mb-1">Industry Focus</label>
                   <select
-                    value={newExpo.industry}
-                    onChange={(e) => setNewExpo({ ...newExpo, industry: e.target.value })}
+                    value={expoForm.industry}
+                    onChange={(e) => setExpoForm({ ...expoForm, industry: e.target.value })}
                     className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
                   >
                     <option value="Robotics & AI">Robotics & AI</option>
-                    <option value="Frontier AI">Frontier AI</option>
+                    <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
                     <option value="BioTech & Health">BioTech & Health</option>
                     <option value="Clean Mobility">Clean Mobility</option>
                     <option value="Cyber Defense">Cyber Defense</option>
@@ -513,8 +1234,30 @@ export default function OrganizerDashboard() {
                   <label className="block text-[#a19d95] mb-1">Booth Capacity</label>
                   <input
                     type="number"
-                    value={newExpo.totalBooths}
-                    onChange={(e) => setNewExpo({ ...newExpo, totalBooths: Number(e.target.value) })}
+                    min={10}
+                    value={expoForm.totalBooths}
+                    onChange={(e) => setExpoForm({ ...expoForm, totalBooths: Number(e.target.value) })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Start Date</label>
+                  <input
+                    type="date"
+                    value={expoForm.startDate}
+                    onChange={(e) => setExpoForm({ ...expoForm, startDate: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#a19d95] mb-1">End Date</label>
+                  <input
+                    type="date"
+                    value={expoForm.endDate}
+                    onChange={(e) => setExpoForm({ ...expoForm, endDate: e.target.value })}
                     className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
                   />
                 </div>
@@ -527,19 +1270,19 @@ export default function OrganizerDashboard() {
                     type="text"
                     required
                     placeholder="e.g. Moscone North"
-                    value={newExpo.venue}
-                    onChange={(e) => setNewExpo({ ...newExpo, venue: e.target.value })}
+                    value={expoForm.venue}
+                    onChange={(e) => setExpoForm({ ...expoForm, venue: e.target.value })}
                     className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">City, State</label>
+                  <label className="block text-[#a19d95] mb-1">City / Country</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. San Francisco, CA"
-                    value={newExpo.city}
-                    onChange={(e) => setNewExpo({ ...newExpo, city: e.target.value })}
+                    value={expoForm.city}
+                    onChange={(e) => setExpoForm({ ...expoForm, city: e.target.value })}
                     className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
                   />
                 </div>
@@ -548,7 +1291,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/70">
                 <button
                   type="button"
-                  onClick={() => setShowCreateModal(false)}
+                  onClick={() => setShowExpoModal(false)}
                   className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
                 >
                   Cancel
@@ -557,7 +1300,192 @@ export default function OrganizerDashboard() {
                   type="submit"
                   className="px-5 py-2.5 rounded-xl bg-[#c86142] hover:bg-[#b05337] text-white font-medium shadow-lg shadow-[#c86142]/30 transition-all cursor-pointer"
                 >
-                  Publish Expo to Directory
+                  {editingExpoId ? 'Save Changes' : 'Publish Expo to Directory'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create or Edit Schedule Session */}
+      {showScheduleModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-lg rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-bold font-display text-white">
+                {editingSessionId ? 'Edit Schedule Session' : 'Publish New Summit Session'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowScheduleModal(false)}
+                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSessionFormSubmit} className="space-y-3.5 text-xs font-mono">
+              <div>
+                <label className="block text-[#a19d95] mb-1">Session Topic / Title</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Zero-Shot Tactile Manipulation in Heavy Assembly"
+                  value={sessionForm.title}
+                  onChange={(e) => setSessionForm({ ...sessionForm, title: e.target.value })}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Assigned Speaker</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Dr. Aris Thorne"
+                    value={sessionForm.speaker}
+                    onChange={(e) => setSessionForm({ ...sessionForm, speaker: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Track</label>
+                  <select
+                    value={sessionForm.track}
+                    onChange={(e) => setSessionForm({ ...sessionForm, track: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  >
+                    <option value="Robotics & AI">Robotics & AI</option>
+                    <option value="AI Infrastructure">AI Infrastructure</option>
+                    <option value="Silicon & Hardware">Silicon & Hardware</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Event Day</label>
+                  <select
+                    value={sessionForm.day}
+                    onChange={(e) => setSessionForm({ ...sessionForm, day: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  >
+                    <option value="Day 1 (Oct 14)">Day 1 (Oct 14)</option>
+                    <option value="Day 2 (Oct 15)">Day 2 (Oct 15)</option>
+                    <option value="Day 3 (Oct 16)">Day 3 (Oct 16)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Time Slot</label>
+                  <input
+                    type="text"
+                    required
+                    value={sessionForm.time}
+                    onChange={(e) => setSessionForm({ ...sessionForm, time: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Stage / Hall Location</label>
+                  <select
+                    value={sessionForm.location}
+                    onChange={(e) => setSessionForm({ ...sessionForm, location: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  >
+                    <option value="Grand Arena Stage (Hall A)">Grand Arena Stage (Hall A)</option>
+                    <option value="Neural Compute Hub (Hall B)">Neural Compute Hub (Hall B)</option>
+                    <option value="Autonomous Enclave (Hall C)">Autonomous Enclave (Hall C)</option>
+                    <option value="Executive Suite (Mezzanine)">Executive Suite (Mezzanine)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Seat Capacity</label>
+                  <input
+                    type="number"
+                    min={20}
+                    value={sessionForm.capacity}
+                    onChange={(e) => setSessionForm({ ...sessionForm, capacity: Number(e.target.value) })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/70">
+                <button
+                  type="button"
+                  onClick={() => setShowScheduleModal(false)}
+                  className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-medium shadow-lg shadow-[#0ea5e9]/30 transition-all cursor-pointer"
+                >
+                  {editingSessionId ? 'Update Session' : 'Publish Session'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Assign / Re-assign Floor Plan Booth */}
+      {assignBoothApp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold font-display text-white">
+                Assign Floor Booth Space
+              </h3>
+              <button
+                type="button"
+                onClick={() => setAssignBoothApp(null)}
+                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs font-mono text-[#a19d95] mb-5">
+              Allocating verified floor coordinates for <strong className="text-white">{assignBoothApp.company}</strong>
+            </p>
+
+            <form onSubmit={handleConfirmBoothAssignment} className="space-y-4 text-xs font-mono">
+              <div>
+                <label className="block text-[#a19d95] mb-1.5">Select Floor Plan Booth Coordinate</label>
+                <select
+                  value={selectedNewBooth}
+                  onChange={(e) => setSelectedNewBooth(e.target.value)}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                >
+                  {AVAILABLE_BOOTH_SLOTS.map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/70">
+                <button
+                  type="button"
+                  onClick={() => setAssignBoothApp(null)}
+                  className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-medium shadow-lg shadow-[#16a34a]/30 transition-all cursor-pointer"
+                >
+                  Confirm & Broadcast Lock
                 </button>
               </div>
             </form>
