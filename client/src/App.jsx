@@ -7,6 +7,7 @@ import PassportsAndBadgesSection from './components/sections/PassportsAndBadgesS
 import ConferenceAgendaSection from './components/sections/ConferenceAgendaSection';
 import ExhibitorHubSection from './components/sections/ExhibitorHubSection';
 import OrganizerCommandCenterSection from './components/sections/OrganizerCommandCenterSection';
+import PricingAndFaqSection from './components/sections/PricingAndFaqSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
@@ -14,6 +15,7 @@ import PassportsSectionSkeleton from './components/skeletons/PassportsSectionSke
 import AgendaSectionSkeleton from './components/skeletons/AgendaSectionSkeleton';
 import ExhibitorHubSectionSkeleton from './components/skeletons/ExhibitorHubSectionSkeleton';
 import OrganizerCommandSectionSkeleton from './components/skeletons/OrganizerCommandSectionSkeleton';
+import PricingSectionSkeleton from './components/skeletons/PricingSectionSkeleton';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -124,6 +126,7 @@ export default function App() {
           <AgendaSectionSkeleton />
           <ExhibitorHubSectionSkeleton />
           <OrganizerCommandSectionSkeleton />
+          <PricingSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -286,6 +289,9 @@ export default function App() {
 
           {/* 8. Section 7: Organizer Command Center & Real-Time Analytics (SparklesCore + Ingress Ticker + Crowd Density) */}
           <OrganizerCommandCenterSection />
+
+          {/* 9. Section 8: Enterprise Pricing & Expo Tier Calculator / FAQ (Interactive Tier Cards + Accordion) */}
+          <PricingAndFaqSection />
         </>
       )}
 
