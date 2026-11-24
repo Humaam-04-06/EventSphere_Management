@@ -15,6 +15,7 @@ import {
   faStore,
   faClock,
   faShieldHalved,
+  faGaugeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function DockNavbar() {
@@ -30,6 +31,7 @@ export default function DockNavbar() {
     { id: 'exhibitors', label: 'Exhibitor Hub', icon: faStore, path: '/exhibitors' },
     { id: 'schedule', label: 'Schedule', icon: faClock, path: '/schedule' },
     { id: 'security', label: 'Security OS', icon: faShieldHalved, path: '/security' },
+    { id: 'dashboards', label: 'Portals & Dashboards', icon: faGaugeHigh, path: '/dashboard/organizer' },
   ];
 
   const handlePageClick = (path) => {

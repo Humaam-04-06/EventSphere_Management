@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -15,14 +15,22 @@ import SecurityPage from './pages/SecurityPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 
+// Role-Based Portals & Dashboards (Phase 3)
+import OrganizerDashboard from './pages/dashboard/OrganizerDashboard';
+import ExhibitorDashboard from './pages/dashboard/ExhibitorDashboard';
+import AttendeeDashboard from './pages/dashboard/AttendeeDashboard';
+
 export default function App() {
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith('/dashboard');
+
   return (
     <div className="relative min-h-screen w-full bg-[#141517] text-[#f4f1eb] overflow-x-hidden selection:bg-[#c86142] selection:text-white">
       {/* Scroll to Top on Route Navigation */}
       <ScrollToTop />
 
-      {/* 1. Fixed Top Header (Brand at Left, Sign In + Venom 'Book a Booth' at Right) */}
-      <TopHeader />
+      {/* 1. Fixed Top Header (Visible on public pages, hidden inside dedicated dashboard layout) */}
+      {!isDashboard && <TopHeader />}
 
       {/* 2. Multi-Page Client Routing */}
       <main className="w-full">
@@ -36,6 +44,13 @@ export default function App() {
           <Route path="/security" element={<SecurityPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Phase 3 Role-Based Portals */}
+          <Route path="/dashboard" element={<Navigate to="/dashboard/organizer" replace />} />
+          <Route path="/dashboard/organizer" element={<OrganizerDashboard />} />
+          <Route path="/dashboard/exhibitor" element={<ExhibitorDashboard />} />
+          <Route path="/dashboard/attendee" element={<AttendeeDashboard />} />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

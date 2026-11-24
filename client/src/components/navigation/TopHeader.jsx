@@ -26,8 +26,15 @@ export default function TopHeader() {
         </div>
       </Link>
 
-      {/* Top Right: Sign In + Book a Booth Venom Button */}
+      {/* Top Right: Dashboard Portal + Sign In + Book a Booth Venom Button */}
       <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto">
+        <Link
+          to="/dashboard/organizer"
+          className="hidden xs:inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#c86142] hover:text-white px-2.5 py-1 rounded-lg border border-[#c86142]/40 hover:bg-[#c86142]/20 transition-all cursor-pointer select-none whitespace-nowrap"
+        >
+          <span>Portals OS</span>
+        </Link>
+
         <Link
           to="/login"
           className="text-xs sm:text-sm font-medium text-[#a19d95] hover:text-[#f4f1eb] px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"

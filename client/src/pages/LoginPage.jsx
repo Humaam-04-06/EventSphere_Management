@@ -53,19 +53,21 @@ export default function LoginPage() {
         localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
         localStorage.setItem('eventsphere_user', JSON.stringify({ email, role, name: email.split('@')[0] }));
       }
+      const targetRole = role === 'admin' ? 'organizer' : role;
       setIsLoading(false);
       setLoginSuccess(true);
       setTimeout(() => {
-        navigate('/');
+        navigate(`/dashboard/${targetRole}`);
       }, 1200);
     } catch {
       // Offline fallback
+      const targetRole = role === 'admin' ? 'organizer' : role;
       localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
       localStorage.setItem('eventsphere_user', JSON.stringify({ email, role }));
       setIsLoading(false);
       setLoginSuccess(true);
       setTimeout(() => {
-        navigate('/');
+        navigate(`/dashboard/${targetRole}`);
       }, 1200);
     }
   };
