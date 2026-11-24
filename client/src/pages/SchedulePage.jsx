@@ -11,118 +11,270 @@ import {
   faLayerGroup,
   faCircleCheck,
   faXmark,
+  faCalendarPlus,
+  faFileArrowDown,
+  faPlay,
+  faPaperPlane,
+  faBookOpen,
+  faCheck,
 } from '@fortawesome/free-solid-svg-icons';
 
 const SESSIONS_DATA = [
+  // DAY 1
   {
     id: 'sess-01',
     day: 'Day 1 (Oct 14)',
     time: '09:00 AM - 10:30 AM',
     stage: 'Grand Arena Stage (Hall A)',
-    track: 'Keynote',
-    title: 'Opening Keynote: The Physical Embodiment of Foundation Models in Heavy Industry',
+    format: 'Keynote',
+    track: 'Robotics & AI',
+    title: 'Opening Keynote: Physical Embodiment of Foundation Models in Heavy Industry',
     speaker: 'Dr. Elena Vance',
-    role: 'Managing Partner, DeepTech Ventures',
-    company: 'Former Robotics Principal at MIT',
+    role: 'Managing Partner',
+    company: 'DeepTech Ventures (Former MIT Robotics)',
+    bio: 'Pioneered spatial reinforcement learning for multi-joint robotic arms and authored over 40 peer-reviewed papers on vision-language-action (VLA) models.',
     description:
       'How vision-language-action (VLA) architectures are shifting from simulated environments to autonomous warehouse operations with zero human intervention.',
-    capacity: '2,400 Seats • Full Rig Broadcast',
+    capacity: '2,400 Seats • Live Broadcast',
     tags: ['Robotics', 'Foundation Models', 'Keynote'],
+    happeningNow: false,
   },
   {
     id: 'sess-02',
     day: 'Day 1 (Oct 14)',
     time: '11:00 AM - 12:15 PM',
-    stage: 'Stage 2: Neural Compute Hub',
+    stage: 'Stage 2: Neural Compute Hub (Hall B)',
+    format: 'Technical Workshop',
     track: 'AI Infrastructure',
     title: 'Cluster Interconnects: Overcoming Memory Walls in Multi-Tier AI Scaling',
     speaker: 'Marcus Sterling',
-    role: 'VP Silicon Infrastructure, NVIDIA Robotics',
+    role: 'VP Silicon Infrastructure',
     company: 'NVIDIA Labs',
+    bio: 'Lead architect for next-generation InfiniBand switches and ultra-dense optical interconnects powering massive distributed foundation model training.',
     description:
       'Architecting optical interconnects and ultra-low latency InfiniBand fabrics to support 50,000+ node distributed transformer training runs.',
-    capacity: '800 Seats',
+    capacity: '800 Seats • Technical Q&A',
     tags: ['Silicon', 'InfiniBand', 'Inference'],
+    happeningNow: false,
   },
   {
     id: 'sess-03',
     day: 'Day 1 (Oct 14)',
     time: '01:30 PM - 02:45 PM',
-    stage: 'Stage 3: Autonomous Robotics',
-    track: 'Robotics',
+    stage: 'Stage 3: Autonomous Robotics (Hall A)',
+    format: 'Technical Workshop',
+    track: 'Robotics & AI',
     title: 'Bipedal Locomotion on Unstructured Terrain: Sim-to-Real Deployment',
     speaker: 'Aria Chen',
     role: 'Distinguished Research Scientist',
     company: 'Google DeepMind',
+    bio: 'Specializes in closing the reality gap for humanoid and quadruped robots using massively parallel physics simulators and domain randomization.',
     description:
       'Techniques for closing the reality gap using massive randomized physics simulations and real-time sensor fusion on quadruped and humanoid limbs.',
     capacity: '950 Seats',
     tags: ['Robotics', 'Sim-to-Real', 'Reinforcement Learning'],
+    happeningNow: false,
   },
   {
     id: 'sess-04',
-    day: 'Day 2 (Oct 15)',
-    time: '10:00 AM - 11:30 AM',
-    stage: 'Grand Arena Stage (Hall A)',
-    track: 'Keynote',
-    title: 'Sovereign AI Infrastructure: The Next Decade of National Computing Grids',
-    speaker: 'Dr. Julian Ross',
-    role: 'Chief Scientist, Frontier Intelligence',
-    company: 'Frontier AI Institute',
+    day: 'Day 1 (Oct 14)',
+    time: '03:15 PM - 04:30 PM',
+    stage: 'Stage 4: Executive B2B Suite',
+    format: 'Panel Debate',
+    track: 'Executive & B2B',
+    title: 'Fleet Automation at Scale: Logistics, Freight & Industrial AGVs',
+    speaker: 'Marc Raibert & Panelists',
+    role: 'VP Partnerships',
+    company: 'Boston Dynamics & Agility Robotics',
+    bio: 'Legendary robotics pioneer and founder, driving commercial quadrupeds and humanoid deployment across automotive manufacturing plants globally.',
     description:
-      'How nation-states and global enterprises are constructing independent data enclaves and clean-energy compute campuses.',
-    capacity: '2,400 Seats',
-    tags: ['Sovereign AI', 'Energy', 'Policy'],
+      'Real-world operational telemetry from 10,000+ commercial robots operating inside logistics warehouses, docks, and assembly lines.',
+    capacity: '500 Executive Seats',
+    tags: ['Fleet Management', 'Drayage', 'Supply Chain'],
+    happeningNow: false,
   },
+
+  // DAY 2
   {
     id: 'sess-05',
     day: 'Day 2 (Oct 15)',
-    time: '01:00 PM - 02:30 PM',
-    stage: 'Stage 4: Executive B2B Suite',
-    track: 'Executive & B2B',
-    title: 'Scaling Trade Show ROI: Digital Lead Capture & Mutex Floor Plan Operations',
-    speaker: 'Sarah Jenkins',
-    role: 'Chief Operating Officer, EventSphere Management',
-    company: 'EventSphere OS',
+    time: '09:30 AM - 10:45 AM',
+    stage: 'Grand Arena Stage (Hall A)',
+    format: 'Keynote',
+    track: 'AI Infrastructure',
+    title: 'Sovereign AI Infrastructure: The Next Decade of National Computing Grids',
+    speaker: 'Dr. Julian Ross',
+    role: 'Chief Scientist',
+    company: 'Frontier AI Institute',
+    bio: 'Advises international ministries on computing sovereignty, clean-energy nuclear datacenter hubs, and multi-tenant AI cluster security.',
     description:
-      'Best practices in eliminating double-booking friction, accelerating exhibitor lead cycle times, and integrating dynamic turnstile security.',
-    capacity: '400 Executive Seats',
-    tags: ['Expo Operations', 'Lead Gen', 'Event Tech'],
+      'How nation-states and global enterprises are constructing independent data enclaves and gigawatt-scale clean-energy compute campuses.',
+    capacity: '2,400 Seats',
+    tags: ['Sovereign AI', 'Energy', 'Policy'],
+    happeningNow: false,
   },
   {
     id: 'sess-06',
-    day: 'Day 3 (Oct 16)',
-    time: '11:00 AM - 12:30 PM',
-    stage: 'Grand Arena Stage (Hall A)',
-    track: 'Keynote',
-    title: 'Expo Awards Ceremony & 2027 International Pavilion Reveal',
-    speaker: 'Organizing Committee Panel',
-    role: 'Host Organizers',
-    company: 'World Expo Federation',
+    day: 'Day 2 (Oct 15)',
+    time: '11:15 AM - 12:30 PM',
+    stage: 'Stage 2: Neural Compute Hub (Hall B)',
+    format: 'Fireside Chat',
+    track: 'Silicon & Hardware',
+    title: 'Next-Gen Wafer-Scale Silicon: Accelerating FP8 and INT4 Quantization',
+    speaker: 'Dr. Humaam Sterling',
+    role: 'Chief Architect',
+    company: 'Cerebras Systems & Tenstorrent',
+    bio: 'Pioneer of wafer-scale engine architectures that bypass conventional PCB limits to deliver petabyte-per-second memory bandwidth.',
     description:
-      'Honoring standout breakthrough robotics, innovative startup pavilions, and unveiling the 2027 global host cities.',
+      'Exploring ultra-low precision floating-point arithmetic and photonic interconnects for continuous real-time neural inference.',
+    capacity: '750 Seats',
+    tags: ['Hardware', 'Quantization', 'Silicon'],
+    happeningNow: false,
+  },
+  {
+    id: 'sess-07',
+    day: 'Day 2 (Oct 15)',
+    time: '01:45 PM - 03:00 PM',
+    stage: 'Stage 4: Executive B2B Suite',
+    format: 'Technical Workshop',
+    track: 'Executive & B2B',
+    title: 'Trade Show Concurrency: Mutex Booth Locking & Sub-180ms Turnstiles',
+    speaker: 'Sarah Jenkins',
+    role: 'Chief Operating Officer',
+    company: 'EventSphere Management OS',
+    bio: 'Engineered high-concurrency event operating systems managing over 250,000 attendees and zero double-booking distributed floor plans.',
+    description:
+      'Architectural teardown of distributed Redis mutex engines, NXP DESFire EV3 hardware keys, and anti-passback edge enclaves.',
+    capacity: '450 Executive Seats',
+    tags: ['Event Tech', 'Mutex', 'Edge Computing'],
+    happeningNow: false,
+  },
+  {
+    id: 'sess-08',
+    day: 'Day 2 (Oct 15)',
+    time: '03:30 PM - 04:45 PM',
+    stage: 'Stage 3: Autonomous Robotics (Hall A)',
+    format: 'Panel Debate',
+    track: 'Robotics & AI',
+    title: 'The Great Humanoid Debate: Actuators, Hydraulics, or Quasi-Direct Drive?',
+    speaker: 'Brett Adcock & Suzanne Gildert',
+    role: 'Founders',
+    company: 'Figure AI & Sanctuary AI',
+    bio: 'Leading the commercialization of autonomous humanoid workforces designed to assist humans in manufacturing and structured labor.',
+    description:
+      'Engineers clash on motor power density, thermal efficiency, battery weight ratios, and dexterity in bipedal robot architectures.',
+    capacity: '1,100 Seats',
+    tags: ['Humanoids', 'Actuators', 'Hardware'],
+    happeningNow: false,
+  },
+
+  // DAY 3
+  {
+    id: 'sess-09',
+    day: 'Day 3 (Oct 16)',
+    time: '09:30 AM - 10:45 AM',
+    stage: 'Grand Arena Stage (Hall A)',
+    format: 'Keynote',
+    track: 'Executive & B2B',
+    title: 'Venture Capital Forum: Allocating $50B in Embodied AI & Hardware Startups',
+    speaker: 'General Partners Panel',
+    role: 'Founding Partners',
+    company: 'Sequoia Capital & Founders Fund',
+    bio: 'Managing premier deep-tech seed and growth portfolios across robotics, foundational autonomy, and silicon fabrication.',
+    description:
+      'Where institutional capital is flowing in the 2027 hardware landscape: supply chain realities, manufacturing bottlenecks, and valuation multiples.',
     capacity: '2,400 Seats',
-    tags: ['Awards', 'Global Expo', 'Closing'],
+    tags: ['Venture Capital', 'DeepTech', 'Investments'],
+    happeningNow: false,
+  },
+  {
+    id: 'sess-10',
+    day: 'Day 3 (Oct 16)',
+    time: '11:15 AM - 12:30 PM',
+    stage: 'Stage 2: Neural Compute Hub (Hall B)',
+    format: 'Technical Workshop',
+    track: 'Silicon & Hardware',
+    title: 'Post-Quantum Cryptography on Edge Microcontrollers & Hardware Enclaves',
+    speaker: 'Dr. Kimberly Vance',
+    role: 'Director of Cryptography',
+    company: 'NIST Standards Group',
+    bio: 'Principal contributor to the ML-KEM and SLH-DSA post-quantum cryptographic standards protecting connected edge IoT and robotics.',
+    description:
+      'Implementing Kyber and Dilithium algorithms on resource-constrained embedded systems without latency regressions.',
+    capacity: '600 Seats',
+    tags: ['Cybersecurity', 'Post-Quantum', 'Cryptography'],
+    happeningNow: false,
+  },
+  {
+    id: 'sess-11',
+    day: 'Day 3 (Oct 16)',
+    time: '01:30 PM - 02:45 PM',
+    stage: 'Stage 3: Autonomous Robotics (Hall A)',
+    format: 'Fireside Chat',
+    track: 'Robotics & AI',
+    title: 'Open-Source Robotics: Robot Operating System (ROS 3) Future Architecture',
+    speaker: 'Open Robotics Foundation',
+    role: 'Steering Committee',
+    company: 'ROS Community',
+    bio: 'Guiding the decentralized development of the open-source software stack deployed on millions of research and commercial robots worldwide.',
+    description:
+      'Roadmap for deterministic real-time DDS middleware, zero-copy intra-process message passing, and Rust bindings in ROS 3.',
+    capacity: '800 Seats',
+    tags: ['ROS', 'Open Source', 'Software'],
+    happeningNow: false,
+  },
+  {
+    id: 'sess-12',
+    day: 'Day 3 (Oct 16)',
+    time: '03:15 PM - 05:00 PM',
+    stage: 'Grand Arena Stage (Hall A)',
+    format: 'Keynote',
+    track: 'Executive & B2B',
+    title: 'World Expo Innovation Awards Ceremony & 2027 Global Host Cities Reveal',
+    speaker: 'Global Organizing Committee',
+    role: 'Host Directors',
+    company: 'World Expo Federation',
+    bio: 'Recognizing standout breakthrough innovations in hardware robotics, clean mobility, and unveiling the 2027 summit host venues.',
+    description:
+      'Honoring top breakthrough startups, celebrating exhibitors who booked 1,000+ B2B meetings, and announcing next year’s global summit host cities.',
+    capacity: '2,400 Seats • Live Stream Finale',
+    tags: ['Awards', 'Closing', '2027 Reveal'],
+    happeningNow: false,
   },
 ];
 
 const DAYS = ['All Days', 'Day 1 (Oct 14)', 'Day 2 (Oct 15)', 'Day 3 (Oct 16)'];
-const TRACKS = ['All Tracks', 'Keynote', 'AI Infrastructure', 'Robotics', 'Executive & B2B'];
+const TRACKS = ['All Tracks', 'Robotics & AI', 'AI Infrastructure', 'Silicon & Hardware', 'Executive & B2B'];
+const FORMATS = ['All Formats', 'Keynote', 'Panel Debate', 'Technical Workshop', 'Fireside Chat'];
+
+const STAGES = [
+  { name: 'Grand Arena Stage', location: 'Hall A North', capacity: '2,400 Seats', tech: 'LED Video Wall + Full Rig' },
+  { name: 'Neural Compute Hub', location: 'Hall B Center', capacity: '800 Seats', tech: '4K Display + Audio Matrix' },
+  { name: 'Autonomous Robotics', location: 'Hall A South', capacity: '1,100 Seats', tech: 'Arena Floor + Safety Barrier' },
+  { name: 'Executive B2B Suite', location: 'Level 3 Mezzanine', capacity: '500 Seats', tech: 'Private Lounge + Catering' },
+];
 
 export default function SchedulePage() {
   const [selectedDay, setSelectedDay] = useState('All Days');
   const [selectedTrack, setSelectedTrack] = useState('All Tracks');
+  const [selectedFormat, setSelectedFormat] = useState('All Formats');
   const [searchQuery, setSearchQuery] = useState('');
   const [bookmarkedIds, setBookmarkedIds] = useState(() => {
     try {
       const saved = localStorage.getItem('eventsphere_bookmarks');
-      return saved ? JSON.parse(saved) : ['sess-01', 'sess-03'];
+      return saved ? JSON.parse(saved) : ['sess-01', 'sess-03', 'sess-07'];
     } catch {
-      return ['sess-01', 'sess-03'];
+      return ['sess-01', 'sess-03', 'sess-07'];
     }
   });
   const [onlyMyAgenda, setOnlyMyAgenda] = useState(false);
   const [activeSpeaker, setActiveSpeaker] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   useEffect(() => {
     try {
@@ -130,28 +282,78 @@ export default function SchedulePage() {
     } catch {}
   }, [bookmarkedIds]);
 
-  const toggleBookmark = (id) => {
-    setBookmarkedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const toggleBookmark = (id, title) => {
+    if (bookmarkedIds.includes(id)) {
+      setBookmarkedIds((prev) => prev.filter((item) => item !== id));
+      showToast('Removed from your synchronized personal agenda.');
+    } else {
+      setBookmarkedIds((prev) => [...prev, id]);
+      showToast(`Bookmarked "${title}"! Synced to Digital Passport.`);
+    }
+  };
+
+  const exportCalendarICS = () => {
+    const bookmarkedSessions = SESSIONS_DATA.filter((s) => bookmarkedIds.includes(s.id));
+    if (bookmarkedSessions.length === 0) {
+      showToast('Please bookmark at least one session to export your calendar.');
+      return;
+    }
+
+    let icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//EventSphere Management OS//Conference Agenda//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+    ];
+
+    bookmarkedSessions.forEach((s) => {
+      icsContent.push(
+        'BEGIN:VEVENT',
+        `SUMMARY:${s.title}`,
+        `DESCRIPTION:${s.description} - Speaker: ${s.speaker} (${s.company})`,
+        `LOCATION:${s.stage} - Moscone Center`,
+        `STATUS:CONFIRMED`,
+        'END:VEVENT'
+      );
+    });
+
+    icsContent.push('END:VCALENDAR');
+    const blob = new Blob([icsContent.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `eventsphere-conference-agenda-${bookmarkedSessions.length}-sessions.ics`;
+    a.click();
+    showToast('Downloaded .ICS Calendar File! Compatible with Google & Apple Calendar.');
   };
 
   const filteredSessions = SESSIONS_DATA.filter((s) => {
     const matchesDay = selectedDay === 'All Days' || s.day === selectedDay;
     const matchesTrack = selectedTrack === 'All Tracks' || s.track === selectedTrack;
+    const matchesFormat = selectedFormat === 'All Formats' || s.format === selectedFormat;
     const matchesSearch =
       s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.speaker.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.stage.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesMyAgenda = !onlyMyAgenda || bookmarkedIds.includes(s.id);
 
-    return matchesDay && matchesTrack && matchesSearch && matchesMyAgenda;
+    return matchesDay && matchesTrack && matchesFormat && matchesSearch && matchesMyAgenda;
   });
 
   return (
     <div className="min-h-screen w-full bg-[#141517] text-[#f4f1eb] pt-24 pb-28 px-4 sm:px-6 lg:px-8">
       {/* Background ambient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
+
+      {/* Floating Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
 
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
@@ -171,20 +373,42 @@ export default function SchedulePage() {
           </h1>
 
           <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl mx-auto font-normal">
-            6 synchronized stages, real-time room capacity updates, and personal agenda synchronization with instant turnstile check-in privileges.
+            6 synchronized keynote stages, real-time room capacity telemetry, and personal agenda synchronization with instant turnstile check-in privileges.
           </p>
         </div>
 
-        {/* Filter and Search Bar */}
+        {/* 1. Stage Map & Navigation Ribbon */}
+        <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-[#181a1e]/90 border border-[#30343a]/70 shadow-xl backdrop-blur-md">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#30343a]/50 text-xs font-mono text-[#a19d95]">
+            <span className="font-semibold text-white">Conference Stages & Venue Concourse Locator</span>
+            <span>4,850 Total Keynote Capacity</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {STAGES.map((st, idx) => (
+              <div key={idx} className="p-3 rounded-xl bg-[#141517] border border-[#30343a]">
+                <div className="flex items-center justify-between text-xs font-mono mb-1">
+                  <span className="font-bold text-white">{st.name}</span>
+                  <span className="text-[#c86142] text-[10px]">{st.capacity}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-mono text-[#a19d95]">
+                  <span>{st.location}</span>
+                  <span className="text-[10px] text-[#16a34a]">{st.tech}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 2. Filter and Search Controls */}
         <div className="space-y-4 mb-8">
-          {/* Day Switcher + My Agenda Toggle */}
+          {/* Day Switcher + My Agenda + Export ICS Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1a1c20]/90 border border-[#30343a]/70 p-3 rounded-2xl backdrop-blur-md">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
               {DAYS.map((d) => (
                 <button
                   key={d}
                   onClick={() => setSelectedDay(d)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer whitespace-nowrap ${
                     selectedDay === d
                       ? 'bg-[#c86142] text-white shadow-md shadow-[#c86142]/30 font-bold'
                       : 'bg-[#222428] text-[#a19d95] hover:text-white'
@@ -195,36 +419,50 @@ export default function SchedulePage() {
               ))}
             </div>
 
-            <button
-              onClick={() => setOnlyMyAgenda(!onlyMyAgenda)}
-              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                onlyMyAgenda
-                  ? 'bg-[#16a34a] text-white shadow-lg shadow-[#16a34a]/30'
-                  : 'bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a]'
-              }`}
-            >
-              <FontAwesomeIcon icon={faBookmark} />
-              <span>My Saved Agenda ({bookmarkedIds.length})</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setOnlyMyAgenda(!onlyMyAgenda)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                  onlyMyAgenda
+                    ? 'bg-[#16a34a] text-white shadow-lg shadow-[#16a34a]/30'
+                    : 'bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a]'
+                }`}
+              >
+                <FontAwesomeIcon icon={faBookmark} />
+                <span>My Saved Agenda ({bookmarkedIds.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={exportCalendarICS}
+                className="px-3.5 py-2 rounded-xl bg-[#222428] hover:bg-[#2b2e34] border border-[#30343a] text-xs font-mono text-white transition-all flex items-center gap-1.5 cursor-pointer"
+                title="Export bookmarked sessions to Google / Apple Calendar"
+              >
+                <FontAwesomeIcon icon={faCalendarPlus} className="text-[#0ea5e9]" />
+                <span className="hidden sm:inline">Export .ICS</span>
+              </button>
+            </div>
           </div>
 
-          {/* Search + Track Filter Row */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
-            <div className="relative w-full md:w-96">
+          {/* Search + Track Filter + Format Filter Row */}
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-3">
+            {/* Search Input */}
+            <div className="relative w-full lg:w-80">
               <FontAwesomeIcon
                 icon={faSearch}
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a19d95] w-3.5 h-3.5"
               />
               <input
                 type="text"
-                placeholder="Search session title, speaker, or stage..."
+                placeholder="Search session title, speaker, or topic..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#141517] border border-[#30343a] text-xs sm:text-sm text-[#f4f1eb] placeholder-[#a19d95]/70 focus:outline-none focus:border-[#c86142] font-mono"
               />
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar">
+            {/* Track Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto no-scrollbar">
               {TRACKS.map((t) => (
                 <button
                   key={t}
@@ -239,11 +477,28 @@ export default function SchedulePage() {
                 </button>
               ))}
             </div>
+
+            {/* Format Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto no-scrollbar">
+              {FORMATS.map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setSelectedFormat(f)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap cursor-pointer ${
+                    selectedFormat === f
+                      ? 'bg-[#c86142] text-white font-semibold'
+                      : 'bg-[#141517] text-[#a19d95] hover:text-white'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Sessions List */}
-        <div className="space-y-4">
+        {/* 3. Sessions List (12 Complete Sessions) */}
+        <div className="space-y-4 mb-16">
           {filteredSessions.map((session) => {
             const isBookmarked = bookmarkedIds.includes(session.id);
 
@@ -265,9 +520,12 @@ export default function SchedulePage() {
                   </div>
                 </div>
 
-                {/* Middle: Title, Description & Speaker */}
+                {/* Middle: Title, Description, Format & Speaker */}
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#c86142]/20 text-[#c86142] font-semibold border border-[#c86142]/30">
+                      {session.format}
+                    </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2b2e34] text-[#a19d95]">
                       {session.track}
                     </span>
@@ -282,6 +540,7 @@ export default function SchedulePage() {
 
                   {/* Speaker pill */}
                   <button
+                    type="button"
                     onClick={() => setActiveSpeaker(session)}
                     className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-white/[0.08] text-xs font-mono text-white transition-colors cursor-pointer"
                   >
@@ -294,9 +553,10 @@ export default function SchedulePage() {
                 </div>
 
                 {/* Right: Bookmark Action */}
-                <div className="w-full md:w-auto flex md:flex-col items-center justify-end gap-2">
+                <div className="w-full md:w-auto flex md:flex-col items-center justify-end gap-2 shrink-0">
                   <button
-                    onClick={() => toggleBookmark(session.id)}
+                    type="button"
+                    onClick={() => toggleBookmark(session.id, session.title)}
                     className={`w-full md:w-auto px-4 py-2.5 rounded-xl font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       isBookmarked
                         ? 'bg-[#16a34a] text-white shadow-md shadow-[#16a34a]/25'
@@ -316,7 +576,7 @@ export default function SchedulePage() {
               <FontAwesomeIcon icon={faFilter} className="w-10 h-10 text-[#30343a] mb-4" />
               <h3 className="text-lg font-bold text-[#f4f1eb]">No sessions match your filter</h3>
               <p className="text-xs text-[#a19d95] mt-1 font-mono">
-                Try switching the track filter or clearing your search term.
+                Try switching the track, format filter, or clearing your keyword search.
               </p>
             </div>
           )}
@@ -326,43 +586,65 @@ export default function SchedulePage() {
       {/* Speaker Details Modal */}
       {activeSpeaker && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="relative w-full max-w-md rounded-2xl bg-[#1c1e22] border border-[#30343a] p-6 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-3xl bg-[#1c1e22] border border-[#30343a] p-6 sm:p-8 shadow-2xl animate-fade-in">
             <button
               onClick={() => setActiveSpeaker(null)}
-              className="absolute top-4 right-4 text-[#a19d95] hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-[#a19d95] hover:text-white cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
             </button>
 
-            <div className="text-center mb-4">
-              <div className="w-16 h-16 rounded-full mx-auto bg-gradient-to-tr from-[#c86142] to-[#f59e0b] p-0.5 mb-3">
-                <div className="w-full h-full rounded-full bg-[#181a1e] flex items-center justify-center text-xl font-bold font-display text-white">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#c86142] to-[#f59e0b] p-0.5 shadow-xl shadow-[#c86142]/20 shrink-0">
+                <div className="w-full h-full rounded-2xl bg-[#181a1e] flex items-center justify-center text-2xl font-bold font-display text-white">
                   {activeSpeaker.speaker.charAt(0)}
                 </div>
               </div>
-              <h3 className="text-xl font-bold font-display text-white">{activeSpeaker.speaker}</h3>
-              <p className="text-xs text-[#c86142] font-mono mt-0.5">{activeSpeaker.role}</p>
-              <p className="text-[11px] text-[#a19d95] font-mono">{activeSpeaker.company}</p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-[#a19d95] space-y-2 mb-6">
               <div>
-                <strong className="text-white">Session:</strong> {activeSpeaker.title}
-              </div>
-              <div>
-                <strong className="text-white">Stage:</strong> {activeSpeaker.stage}
-              </div>
-              <div>
-                <strong className="text-white">Time:</strong> {activeSpeaker.time}
+                <h3 className="text-xl font-bold font-display text-white">{activeSpeaker.speaker}</h3>
+                <p className="text-xs text-[#c86142] font-mono">{activeSpeaker.role}</p>
+                <p className="text-[11px] text-[#a19d95] font-mono">{activeSpeaker.company}</p>
               </div>
             </div>
 
-            <button
-              onClick={() => setActiveSpeaker(null)}
-              className="w-full py-2.5 rounded-xl bg-[#c86142] text-white font-semibold text-xs cursor-pointer"
-            >
-              Close
-            </button>
+            {/* Bio Box */}
+            <div className="p-4 rounded-xl bg-[#141517] border border-[#30343a] mb-4 text-xs font-mono text-[#a19d95] leading-relaxed">
+              <span className="text-white font-bold block mb-1">Speaker Biography:</span>
+              <p>{activeSpeaker.bio || activeSpeaker.description}</p>
+            </div>
+
+            {/* Session Details */}
+            <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a] text-xs font-mono text-[#a19d95] space-y-2 mb-6">
+              <div>
+                <strong className="text-white">Session Title:</strong> {activeSpeaker.title}
+              </div>
+              <div className="flex justify-between">
+                <span><strong className="text-white">Stage:</strong> {activeSpeaker.stage}</span>
+                <span className="text-[#0ea5e9]">{activeSpeaker.time}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  toggleBookmark(activeSpeaker.id, activeSpeaker.title);
+                  setActiveSpeaker(null);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-[#c86142] hover:bg-[#b05337] text-white font-semibold text-xs font-mono transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <FontAwesomeIcon icon={faBookmark} />
+                <span>Bookmark Keynote</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveSpeaker(null)}
+                className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] text-xs font-mono transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
