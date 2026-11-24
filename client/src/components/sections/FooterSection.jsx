@@ -21,7 +21,7 @@ export default function FooterSection() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* 1. Originkit Morphing Glyph Cloud Component */}
+        {/* 1. Originkit Morphing Glyph Cloud Component with Website Name "EventSpahre" */}
         <div className="mb-12 w-full flex flex-col items-center justify-center border-b border-[#30343a]/40 pb-10 overflow-hidden">
           <div className="w-full flex items-center justify-center overflow-hidden rounded-2xl bg-[#0B0C0E]/95 border border-white/[0.08] relative shadow-2xl">
             <MorphingGlyphCloud
@@ -31,6 +31,11 @@ export default function FooterSection() {
                 height: 340,
                 width: '100%',
                 background: 'transparent',
+              }}
+              mark={{
+                source: 'text',
+                textA: 'EventSpahre',
+                textB: 'EventSphere OS',
               }}
             />
           </div>
