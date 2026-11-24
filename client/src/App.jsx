@@ -6,12 +6,14 @@ import FloorPlanSection from './components/sections/FloorPlanSection';
 import PassportsAndBadgesSection from './components/sections/PassportsAndBadgesSection';
 import ConferenceAgendaSection from './components/sections/ConferenceAgendaSection';
 import ExhibitorHubSection from './components/sections/ExhibitorHubSection';
+import OrganizerCommandCenterSection from './components/sections/OrganizerCommandCenterSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
 import PassportsSectionSkeleton from './components/skeletons/PassportsSectionSkeleton';
 import AgendaSectionSkeleton from './components/skeletons/AgendaSectionSkeleton';
 import ExhibitorHubSectionSkeleton from './components/skeletons/ExhibitorHubSectionSkeleton';
+import OrganizerCommandSectionSkeleton from './components/skeletons/OrganizerCommandSectionSkeleton';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -121,6 +123,7 @@ export default function App() {
           <PassportsSectionSkeleton />
           <AgendaSectionSkeleton />
           <ExhibitorHubSectionSkeleton />
+          <OrganizerCommandSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -280,6 +283,9 @@ export default function App() {
 
           {/* 7. Section 6: Exhibitor Portal & B2B Matchmaking Hub (Apple Cards Carousel + WobbleCard + Lead ROI) */}
           <ExhibitorHubSection />
+
+          {/* 8. Section 7: Organizer Command Center & Real-Time Analytics (SparklesCore + Ingress Ticker + Crowd Density) */}
+          <OrganizerCommandCenterSection />
         </>
       )}
 
