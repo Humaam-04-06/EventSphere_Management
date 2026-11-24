@@ -8,6 +8,8 @@ import ConferenceAgendaSection from './components/sections/ConferenceAgendaSecti
 import ExhibitorHubSection from './components/sections/ExhibitorHubSection';
 import OrganizerCommandCenterSection from './components/sections/OrganizerCommandCenterSection';
 import PricingAndFaqSection from './components/sections/PricingAndFaqSection';
+import ShowcaseAndCtaSection from './components/sections/ShowcaseAndCtaSection';
+import FooterSection from './components/sections/FooterSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
@@ -292,6 +294,12 @@ export default function App() {
 
           {/* 9. Section 8: Enterprise Pricing & Expo Tier Calculator / FAQ (Interactive Tier Cards + Accordion) */}
           <PricingAndFaqSection />
+
+          {/* 10. Showcase & Hardware Section: Aceternity Macbook Scroll & Google Gemini Effect */}
+          <ShowcaseAndCtaSection />
+
+          {/* 11. Modern Footer with ASCII Hover Density Effect & Aceternity Text Hover Effect */}
+          <FooterSection />
         </>
       )}
 
