@@ -10,6 +10,8 @@ import {
   faNetworkWired,
   faGlobe,
 } from '@fortawesome/free-solid-svg-icons';
+import api from '../lib/api';
+import { onTurnstileIngress, onBoothLocked } from '../lib/socket';
 
 const LOG_ENTRIES = [
   { time: '15:32:01.482', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-04 (North Concourse)', passId: '0x9E7F4A2B', ms: 14, status: 'AUTHORIZED' },
@@ -21,6 +23,62 @@ const LOG_ENTRIES = [
 
 export default function SecurityPage() {
   const [logs, setLogs] = useState(LOG_ENTRIES);
+  const [serverHealth, setServerHealth] = useState({ status: 'checking...', uptime: '0s' });
+
+  // Query Backend Server Health
+  useEffect(() => {
+    let isMounted = true;
+    const checkStatus = async () => {
+      try {
+        const health = await api.checkHealth();
+        if (isMounted) {
+          setServerHealth(health);
+        }
+      } catch {
+        if (isMounted) {
+          setServerHealth({ status: 'offline', fallback: true });
+        }
+      }
+    };
+    checkStatus();
+    const interval = setInterval(checkStatus, 10000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Listen for live Turnstile and Mutex events via WebSocket
+  useEffect(() => {
+    const unsubTurnstile = onTurnstileIngress((data) => {
+      const newLog = {
+        time: data.time || new Date().toLocaleTimeString(),
+        event: 'TURNSTILE_INGRESS_OK',
+        gate: data.gate || 'Gate-Edge',
+        passId: data.passId || '0x7C9A4B',
+        ms: data.latencyMs || 12,
+        status: 'AUTHORIZED',
+      };
+      setLogs((prev) => [newLog, ...prev.slice(0, 14)]);
+    });
+
+    const unsubBooth = onBoothLocked((data) => {
+      const newLog = {
+        time: new Date().toLocaleTimeString(),
+        event: 'MUTEX_BOOTH_HOLD',
+        booth: data.boothNumber,
+        user: data.heldBy,
+        ms: 7,
+        status: 'LOCKED_10MIN',
+      };
+      setLogs((prev) => [newLog, ...prev.slice(0, 14)]);
+    });
+
+    return () => {
+      unsubTurnstile();
+      unsubBooth();
+    };
+  }, []);
 
   // Live streaming log simulation
   useEffect(() => {
@@ -47,7 +105,7 @@ export default function SecurityPage() {
           };
 
       setLogs((prev) => [newLog, ...prev.slice(0, 14)]);
-    }, 2500);
+    }, 3000);
 
     return () => clearInterval(timer);
   }, []);
@@ -60,11 +118,22 @@ export default function SecurityPage() {
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428] border border-[#30343a] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faShieldHalved} className="w-3.5 h-3.5 text-[#16a34a]" />
-            <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-              Hardware Security Enclave • AES-256 Distributed Mesh
-            </span>
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428] border border-[#30343a] backdrop-blur-md shadow-lg shadow-black/40">
+              <FontAwesomeIcon icon={faShieldHalved} className="w-3.5 h-3.5 text-[#16a34a]" />
+              <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+                Hardware Security Enclave • AES-256 Distributed Mesh
+              </span>
+            </div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#181a1e] border border-[#30343a] backdrop-blur-md shadow-lg shadow-black/40">
+              <span className={`w-2 h-2 rounded-full ${serverHealth.status === 'online' ? 'bg-[#16a34a] animate-pulse' : 'bg-[#eab308]'}`} />
+              <span className="text-xs font-mono text-[#f4f1eb]">
+                Backend Node Gateway:{' '}
+                <span className={serverHealth.status === 'online' ? 'text-[#16a34a] font-semibold' : 'text-[#eab308]'}>
+                  {serverHealth.status === 'online' ? `ONLINE (Port 5000 • Uptime ${serverHealth.uptime})` : 'STANDALONE SIMULATION'}
+                </span>
+              </span>
+            </div>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-[#f4f1eb] tracking-tight">

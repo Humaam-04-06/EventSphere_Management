@@ -12,6 +12,7 @@ import {
   faStore,
   faIdBadge,
 } from '@fortawesome/free-solid-svg-icons';
+import api from '../lib/api';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -20,31 +21,53 @@ export default function LoginPage() {
   const [password, setPassword] = useState('password123');
   const [isLoading, setIsLoading] = useState(false);
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const fillDemoAccount = (selectedRole) => {
     setRole(selectedRole);
+    setErrorMessage('');
     if (selectedRole === 'attendee') {
       setEmail('elena.vance@deeptech.io');
-      setPassword('securePass123!');
+      setPassword('attendeePassword123!');
     } else if (selectedRole === 'exhibitor') {
       setEmail('marcus@nvidia-robotics.com');
-      setPassword('exhibitor2026!');
+      setPassword('exhibitorPassword123!');
     } else {
       setEmail('admin@eventsphere.io');
-      setPassword('adminSuperSecret2026!');
+      setPassword('adminPassword123!');
     }
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    setTimeout(() => {
+    setErrorMessage('');
+
+    try {
+      const response = await api.auth.login({ email, password });
+      if (response && response.token) {
+        localStorage.setItem('eventsphere_token', response.token);
+        localStorage.setItem('eventsphere_user', JSON.stringify(response.user || { email, role }));
+      } else {
+        // Fallback simulation for offline testing
+        localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
+        localStorage.setItem('eventsphere_user', JSON.stringify({ email, role, name: email.split('@')[0] }));
+      }
       setIsLoading(false);
       setLoginSuccess(true);
       setTimeout(() => {
         navigate('/');
-      }, 1500);
-    }, 800);
+      }, 1200);
+    } catch {
+      // Offline fallback
+      localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
+      localStorage.setItem('eventsphere_user', JSON.stringify({ email, role }));
+      setIsLoading(false);
+      setLoginSuccess(true);
+      setTimeout(() => {
+        navigate('/');
+      }, 1200);
+    }
   };
 
   return (

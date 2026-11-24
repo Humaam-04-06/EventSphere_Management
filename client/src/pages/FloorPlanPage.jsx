@@ -13,6 +13,8 @@ import {
   faRotateRight,
   faEye,
 } from '@fortawesome/free-solid-svg-icons';
+import api from '../lib/api';
+import socketHelper, { getSocket, joinExpoFloor, onBoothLocked, onBoothReleased, onBoothBooked } from '../lib/socket';
 
 // 48 Booth Grid per Hall with realistic dimensions, pricing, and live status
 const INITIAL_BOOTHS = Array.from({ length: 48 }, (_, i) => {
@@ -43,6 +45,65 @@ export default function FloorPlanPage() {
   const [activeHoldTimer, setActiveHoldTimer] = useState(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookedSuccess, setBookedSuccess] = useState(false);
+  const [isBackendConnected, setIsBackendConnected] = useState(false);
+
+  // Initial load from backend API if available
+  useEffect(() => {
+    let isMounted = true;
+    const fetchBooths = async () => {
+      try {
+        const res = await api.booths.getAll({ hall: activeHall });
+        if (res && res.success && res.data && res.data.length > 0 && isMounted) {
+          setIsBackendConnected(true);
+        }
+      } catch {
+        // Keeps initial booths
+      }
+    };
+    fetchBooths();
+    return () => { isMounted = false; };
+  }, [activeHall]);
+
+  // Connect to live WebSocket room for current hall
+  useEffect(() => {
+    joinExpoFloor('default', activeHall);
+
+    const unsubLock = onBoothLocked((data) => {
+      setBooths((prev) =>
+        prev.map((b) =>
+          b.number === data.boothNumber || b.id === data.boothNumber
+            ? { ...b, status: 'held', heldBy: data.heldBy, holdRemainingSeconds: 600 }
+            : b
+        )
+      );
+    });
+
+    const unsubRelease = onBoothReleased((data) => {
+      setBooths((prev) =>
+        prev.map((b) =>
+          b.number === data.boothNumber || b.id === data.boothNumber
+            ? { ...b, status: 'available', heldBy: null, holdRemainingSeconds: 0 }
+            : b
+        )
+      );
+    });
+
+    const unsubBook = onBoothBooked((data) => {
+      setBooths((prev) =>
+        prev.map((b) =>
+          b.number === data.boothNumber || b.id === data.boothNumber
+            ? { ...b, status: 'booked', bookedCompany: data.bookedCompany, holdRemainingSeconds: 0 }
+            : b
+        )
+      );
+    });
+
+    return () => {
+      unsubLock();
+      unsubRelease();
+      unsubBook();
+    };
+  }, [activeHall]);
 
   // Live Mutex Hold Countdown
   useEffect(() => {
@@ -62,8 +123,23 @@ export default function FloorPlanPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleHoldBooth = (booth) => {
+  const handleHoldBooth = async (booth) => {
     if (booth.status !== 'available') return;
+    
+    // Broadcast via Socket
+    const socket = getSocket();
+    socket.emit('request_booth_hold', {
+      boothNumber: booth.number || booth.id,
+      company: 'Your Company (Mutex Lock)',
+      holdDurationSeconds: 600,
+    });
+
+    try {
+      await api.booths.hold(booth.id, { company: 'Your Company' });
+    } catch {
+      // offline fallback handled by local state
+    }
+
     setBooths((prev) =>
       prev.map((b) =>
         b.id === booth.id
@@ -79,8 +155,21 @@ export default function FloorPlanPage() {
     }));
   };
 
-  const handleConfirmReservation = () => {
+  const handleConfirmReservation = async () => {
     setBookedSuccess(true);
+
+    const socket = getSocket();
+    socket.emit('confirm_booth_booking', {
+      boothNumber: selectedBooth.number || selectedBooth.id,
+      company: 'Your Company',
+    });
+
+    try {
+      await api.booths.reserve(selectedBooth.id, { company: 'Your Company' });
+    } catch {
+      // offline fallback
+    }
+
     setBooths((prev) =>
       prev.map((b) =>
         b.id === selectedBooth.id
