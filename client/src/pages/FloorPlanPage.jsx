@@ -105,17 +105,41 @@ export default function FloorPlanPage() {
       return acc + (item ? item.price : 0);
     }, 0);
 
-  // Initial load from backend API if available
+  // Initial load from backend API (MongoDB / Shared Runtime Store)
   useEffect(() => {
     let isMounted = true;
     const fetchBooths = async () => {
       try {
         const res = await api.booths.getAll({ hall: activeHall });
-        if (res && res.success && res.data && res.data.length > 0 && isMounted) {
-          // Sync with server if desired
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0 && isMounted) {
+          const mapped = res.data.map((b) => ({
+            id: b.boothNumber,
+            backendId: b._id,
+            number: b.boothNumber,
+            type:
+              b.type === 'island'
+                ? 'Grand Island (20x20)'
+                : b.type === 'corner'
+                ? 'Corner Pavilion (15x15)'
+                : 'Standard Inline (10x10)',
+            dimensions: b.dimensions,
+            power: b.power,
+            price: b.price,
+            status: b.status,
+            heldBy: b.heldCompanyName || b.heldBy || null,
+            holdRemainingSeconds:
+              b.status === 'held' && b.holdExpiresAt
+                ? Math.max(0, Math.floor((new Date(b.holdExpiresAt) - new Date()) / 1000))
+                : b.status === 'held'
+                ? 480
+                : 0,
+            bookedCompany: b.bookedCompany || null,
+          }));
+          setBooths(mapped);
+          setSelectedBooth((prev) => mapped.find((m) => m.id === prev?.id) || mapped[0]);
         }
       } catch {
-        // Keeps initial booths
+        // Keeps initial fallback booths if backend unreachable
       }
     };
     fetchBooths();
@@ -195,7 +219,10 @@ export default function FloorPlanPage() {
     });
 
     try {
-      await api.booths.hold(booth.id, { company: 'Your Company' });
+      await api.booths.hold(booth.backendId || booth.id, {
+        company: 'Your Company',
+        hall: activeHall,
+      });
     } catch {
       // offline fallback
     }
@@ -226,7 +253,10 @@ export default function FloorPlanPage() {
     });
 
     try {
-      await api.booths.reserve(selectedBooth.id, { company: 'Your Company' });
+      await api.booths.reserve(selectedBooth.backendId || selectedBooth.id, {
+        company: 'Your Company',
+        hall: activeHall,
+      });
     } catch {
       // offline fallback
     }

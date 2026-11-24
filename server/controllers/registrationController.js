@@ -1,12 +1,53 @@
 import Registration from '../models/Registration.js';
+import { isDBConnected } from '../config/db.js';
+import { memoryStore } from '../store/memoryStore.js';
+
+// Runtime turnstile/security audit telemetry log buffer
+const TELEMETRY_LOG_BUFFER = [
+  { time: '15:32:01.482', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-04 (North Concourse)', passId: '0x9E7F4A2B', ms: 14, status: 'AUTHORIZED' },
+  { time: '15:32:01.610', event: 'MUTEX_BOOTH_HOLD', booth: 'A-14 (Island Rig)', user: 'NVIDIA Robotics Labs', ms: 8, status: 'LOCKED_10MIN' },
+  { time: '15:32:02.102', event: 'REVOLVING_TOKEN_ROTATE', attendee: 'Elena Vance (VIP)', hash: '0x3F88B1CA', ms: 2, status: 'ROTATED' },
+  { time: '15:32:02.441', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-02 (VIP FastTrack)', passId: '0x1C9955E4', ms: 11, status: 'AUTHORIZED' },
+  { time: '15:32:03.018', event: 'ANTI_PASSBACK_BLOCK', gate: 'Gate-04', passId: '0x4A8188F2', reason: 'Cooldown in progress (84s remaining)', ms: 6, status: 'DENIED' },
+];
+
+// @desc    List issued event passes / registrations
+// @route   GET /api/registrations
+// @access  Public / User
+export const getRegistrations = async (req, res, next) => {
+  try {
+    if (isDBConnected()) {
+      const list = await Registration.find().sort({ createdAt: -1 });
+      return res.status(200).json({ success: true, count: list.length, data: list });
+    }
+    res.status(200).json({
+      success: true,
+      count: memoryStore.registrations.length,
+      data: memoryStore.registrations,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Get latest turnstile/security telemetry logs
+// @route   GET /api/registrations/telemetry
+// @access  Public
+export const getTelemetryLogs = async (req, res) => {
+  res.status(200).json({
+    success: true,
+    count: TELEMETRY_LOG_BUFFER.length,
+    data: TELEMETRY_LOG_BUFFER,
+  });
+};
 
 // @desc    Register attendee for an expo & issue dynamic badge credentials
 // @route   POST /api/registrations
-// @access  Private
+// @access  Public / User
 export const registerPass = async (req, res, next) => {
   try {
-    const { expoId, passType, fullName, organization } = req.body;
-    const userId = req.user?._id || 'demo_attendee_' + Date.now();
+    const { expoId, passType, fullName, organization, email } = req.body;
+    const userId = req.user?._id || email || `demo_attendee_${Date.now()}`;
 
     const passNames = {
       vip: 'VIP Platinum All-Access',
@@ -24,6 +65,9 @@ export const registerPass = async (req, res, next) => {
 
     const regData = {
       userId,
+      fullName: fullName || req.user?.name || 'Delegate Passholder',
+      organization: organization || req.user?.company || 'Enterprise Partner',
+      email: email || req.user?.email || '',
       expoId: expoId || 'expo-robotics-2026',
       passType: passType || 'general',
       passTierName: passNames[passType] || 'General Trade Pass',
@@ -34,10 +78,11 @@ export const registerPass = async (req, res, next) => {
     };
 
     let registration;
-    try {
+    if (isDBConnected()) {
       registration = await Registration.create(regData);
-    } catch {
-      registration = { _id: 'reg_' + Date.now(), ...regData };
+    } else {
+      registration = { _id: `reg_${Date.now()}`, ...regData, createdAt: new Date() };
+      memoryStore.registrations.unshift(registration);
     }
 
     res.status(201).json({
@@ -50,13 +95,36 @@ export const registerPass = async (req, res, next) => {
   }
 };
 
-// @desc    Simulate Sub-180ms Turnstile Edge Verification
+// @desc    Simulate Sub-180ms Turnstile Edge Verification & log audit telemetry
 // @route   POST /api/registrations/verify-turnstile
 // @access  Public
 export const verifyTurnstile = async (req, res, next) => {
   try {
-    const { passId, gate } = req.body;
-    const latencyMs = Math.floor(Math.random() * 14 + 10); // 10-24ms edge response!
+    const { passId, gate, simulateAttack } = req.body;
+    const latencyMs = Math.floor(Math.random() * 14 + 8);
+    const nowTime = new Date().toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
+
+    if (simulateAttack) {
+      const logEntry = {
+        time: nowTime,
+        event: simulateAttack === 'REPLAY' ? 'ANOMALY_ATTACK_INTERCEPTED' : 'ANTI_PASSBACK_BLOCK',
+        gate: gate || 'Gate-04 (North Entrance)',
+        passId: passId || '0xCLONED-HASH',
+        reason:
+          simulateAttack === 'REPLAY'
+            ? 'EXPIRED_TOTP_REPLAY: Token reused outside 30s window'
+            : 'ANTI_PASSBACK_LOCKOUT: Cooldown active',
+        ms: latencyMs,
+        status: 'SECURITY_ALERT',
+      };
+      TELEMETRY_LOG_BUFFER.unshift(logEntry);
+      if (TELEMETRY_LOG_BUFFER.length > 40) TELEMETRY_LOG_BUFFER.pop();
+
+      return res.status(200).json({
+        success: true,
+        data: logEntry,
+      });
+    }
 
     const response = {
       status: 'AUTHORIZED',
@@ -67,13 +135,22 @@ export const verifyTurnstile = async (req, res, next) => {
       clearance: 'All Levels Approved',
     };
 
-    // Broadcast live telemetry event
+    TELEMETRY_LOG_BUFFER.unshift({
+      time: nowTime,
+      event: 'TURNSTILE_INGRESS_OK',
+      gate: response.gate,
+      passId: response.token,
+      ms: latencyMs,
+      status: 'AUTHORIZED',
+    });
+    if (TELEMETRY_LOG_BUFFER.length > 40) TELEMETRY_LOG_BUFFER.pop();
+
     if (req.app.get('io')) {
       req.app.get('io').emit('turnstile_ingress', {
         gate: response.gate,
-        token: response.token,
+        passId: response.token,
         latencyMs,
-        time: new Date().toLocaleTimeString(),
+        time: nowTime,
       });
     }
 

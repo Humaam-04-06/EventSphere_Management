@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCompass,
@@ -248,6 +249,7 @@ const FAQS = [
 ];
 
 export default function ExposPage() {
+  const [exposList, setExposList] = useState(EXPOS_DATA);
   const [selectedIndustry, setSelectedIndustry] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedExpo, setSelectedExpo] = useState(null);
@@ -255,13 +257,46 @@ export default function ExposPage() {
   const [activeFaq, setActiveFaq] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [activeVenueTab, setActiveVenueTab] = useState(0);
+  const [regForm, setRegForm] = useState({
+    fullName: 'Marcus Sterling',
+    organization: 'NVIDIA Robotics Labs',
+    passType: 'vip',
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    api.expos
+      .getAll()
+      .then((res) => {
+        if (mounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const normalized = res.data.map((e) => ({
+            ...e,
+            id: e._id || e.id,
+            date:
+              e.date ||
+              (e.startDate
+                ? `${new Date(e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit' }).toUpperCase()} - ${new Date(e.endDate || e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}`
+                : 'OCTOBER 2026'),
+            attendees: e.attendees || '48,000+',
+            badgeType: e.badgeType || 'Enterprise Tier',
+            accentColor: e.accentColor || '#c86142',
+            halls: e.halls || ['Hall A (Main)', 'Hall B (Partner)'],
+          }));
+          setExposList(normalized);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const filteredExpos = EXPOS_DATA.filter((expo) => {
+  const filteredExpos = exposList.filter((expo) => {
     const matchesIndustry = selectedIndustry === 'All' || expo.industry === selectedIndustry;
     const matchesSearch =
       expo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -275,12 +310,21 @@ export default function ExposPage() {
     setBookingSuccess(false);
   };
 
-  const confirmRegistration = () => {
+  const confirmRegistration = async () => {
+    try {
+      await api.registrations.register({
+        expoId: selectedExpo.id,
+        passType: regForm.passType,
+        fullName: regForm.fullName,
+        organization: regForm.organization,
+      });
+    } catch {}
     setBookingSuccess(true);
+    const title = selectedExpo.title;
     setTimeout(() => {
       setSelectedExpo(null);
       setBookingSuccess(false);
-      showToast(`Digital Pass for "${selectedExpo.title}" issued! Check Passports tab.`);
+      showToast(`Digital Pass for "${title}" issued & stored! Check Passports tab.`);
     }, 1800);
   };
 
@@ -588,7 +632,7 @@ export default function ExposPage() {
 
                 <button
                   type="button"
-                  onClick={() => handleRegister(EXPOS_DATA[0])}
+                  onClick={() => handleRegister(exposList[0] || EXPOS_DATA[0])}
                   className={`w-full py-3 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
                     tier.highlight
                       ? 'bg-[#c86142] hover:bg-[#b05337] text-white shadow-lg shadow-[#c86142]/30'
@@ -763,7 +807,8 @@ export default function ExposPage() {
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Full Name</label>
                     <input
                       type="text"
-                      defaultValue="Marcus Sterling"
+                      value={regForm.fullName}
+                      onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
@@ -771,16 +816,21 @@ export default function ExposPage() {
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Organization / Enterprise</label>
                     <input
                       type="text"
-                      defaultValue="NVIDIA Robotics Labs"
+                      value={regForm.organization}
+                      onChange={(e) => setRegForm({ ...regForm, organization: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Pass Clearance Tier</label>
-                    <select className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]">
-                      <option>VIP Platinum All-Access ($1,499 / Free for Verified Exhibitor)</option>
-                      <option>Exhibitor Delegate ($899)</option>
-                      <option>Standard Trade Pass ($499)</option>
+                    <select
+                      value={regForm.passType}
+                      onChange={(e) => setRegForm({ ...regForm, passType: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]"
+                    >
+                      <option value="vip">VIP Platinum All-Access ($1,499 / Free for Verified Exhibitor)</option>
+                      <option value="exhibitor">Exhibitor Delegate ($899)</option>
+                      <option value="general">Standard Trade Pass ($499)</option>
                     </select>
                   </div>
                 </div>

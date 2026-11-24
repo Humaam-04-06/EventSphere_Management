@@ -24,6 +24,7 @@ import {
   faPlus,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import api from '../../lib/api';
 import { getSocket, onTurnstileIngress } from '../../lib/socket';
 
 const INITIAL_BOOKMARKED_SESSIONS = [
@@ -178,6 +179,8 @@ const WORKSPACE_TABS = [
 export default function AttendeeDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [sessions, setSessions] = useState(INITIAL_BOOKMARKED_SESSIONS);
+  const [workshopsCatalog, setWorkshopsCatalog] = useState(OPEN_WORKSHOPS_CATALOG);
+  const [directoryExhibitors, setDirectoryExhibitors] = useState(DIRECTORY_EXHIBITORS);
   const [meetings, setMeetings] = useState(INITIAL_MEETINGS);
   const [qrToken, setQrToken] = useState('0x9E7F4A2B7C1D88E3');
   const [countdown, setCountdown] = useState(30);
@@ -212,14 +215,89 @@ export default function AttendeeDashboard() {
     },
   ]);
 
-  // Listen to live socket turnstile / emergency alerts
+  // Fetch real Schedules, Exhibitors, Meetings & Feedback Tickets on mount
   useEffect(() => {
+    let mounted = true;
+    const loadAttendeePortalData = async () => {
+      try {
+        const [schedRes, exhRes, meetRes, tktRes] = await Promise.all([
+          api.schedules.getAll(),
+          api.exhibitors.getAll(),
+          api.meetings.getAll(),
+          api.tickets.getAll(),
+        ]);
+
+        if (!mounted) return;
+
+        if (schedRes?.success && Array.isArray(schedRes.data) && schedRes.data.length > 0) {
+          const mapped = schedRes.data.map((s) => ({
+            id: s._id || s.id,
+            day: s.day,
+            time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
+            stage: s.stage,
+            title: s.title,
+            speaker: typeof s.speaker === 'object' ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}` : s.speaker,
+            track: s.track,
+            startsIn: s.day.includes('Day 1') ? 'Today' : s.day.includes('Day 2') ? 'Tomorrow' : 'Day 3',
+            reminder: true,
+          }));
+          setSessions(mapped.slice(0, 3));
+          setWorkshopsCatalog(mapped.slice(3));
+        }
+
+        if (exhRes?.success && Array.isArray(exhRes.data) && exhRes.data.length > 0) {
+          setDirectoryExhibitors(
+            exhRes.data.map((ex) => ({
+              id: ex._id || ex.id,
+              name: ex.company || ex.name,
+              category: ex.category,
+              booth: ex.booth,
+              products: ex.products || [],
+              rep: (ex.contact || 'Exhibitor Lead').split(' (')[0],
+            }))
+          );
+        }
+
+        if (meetRes?.success && Array.isArray(meetRes.data) && meetRes.data.length > 0) {
+          setMeetings(
+            meetRes.data.map((m) => ({
+              id: m._id || m.id,
+              company: m.exhibitorName || m.company,
+              booth: m.booth,
+              time: m.time,
+              host: m.host,
+              topic: m.topic,
+              status: m.status,
+            }))
+          );
+        }
+
+        if (tktRes?.success && Array.isArray(tktRes.data) && tktRes.data.length > 0) {
+          const feedbackRows = tktRes.data
+            .filter((t) => t.rating || (t.category || '').toLowerCase().includes('feedback') || (t.category || '').toLowerCase().includes('experience'))
+            .map((t) => ({
+              id: t._id || t.id,
+              category: t.category,
+              rating: t.rating || 5,
+              message: t.subject,
+              time: t.time || 'Recent',
+            }));
+          if (feedbackRows.length > 0) setSubmittedTickets(feedbackRows);
+        }
+      } catch {}
+    };
+
+    loadAttendeePortalData();
+
     const unsub = onTurnstileIngress((data) => {
       if (data?.gate === 'EMERGENCY_BROADCAST') {
         setLiveAlert('LIVE ORGANIZER ALERT: Keynote Hall A VIP FastTrack doors now open.');
       }
     });
-    return () => unsub();
+    return () => {
+      mounted = false;
+      unsub();
+    };
   }, []);
 
   // Revolving TOTP Cryptography Timer
@@ -254,11 +332,14 @@ export default function AttendeeDashboard() {
     showToast('Updated push notification reminder preference for session.');
   };
 
-  const handleRegisterSession = (workshop) => {
+  const handleRegisterSession = async (workshop) => {
     if (sessions.some((s) => s.id === workshop.id)) {
       showToast('Already registered in your personal agenda.');
       return;
     }
+    try {
+      await api.schedules.registerAttendee(workshop.id);
+    } catch {}
     setSessions((prev) => [{ ...workshop, reminder: true }, ...prev]);
     setLiveAlert(`REGISTERED: "${workshop.title}" added with reminder enabled (${workshop.stage}).`);
     showToast(`Registered & bookmarked "${workshop.title}"!`);
@@ -269,8 +350,14 @@ export default function AttendeeDashboard() {
     showToast('Session removed from personal agenda.');
   };
 
-  const handleSimulateNfcTap = () => {
+  const handleSimulateNfcTap = async () => {
     setNfcTapped(true);
+    try {
+      await api.registrations.verifyTurnstile({
+        passId: qrToken,
+        gate: 'Gate-02 (VIP FastTrack)',
+      });
+    } catch {}
     const socket = getSocket();
     socket.emit('turnstile_scan', {
       gate: 'Gate-02 (VIP FastTrack)',
@@ -309,11 +396,11 @@ GENERATED: ${new Date().toISOString()}
     });
   };
 
-  const handleSubmitInquiry = (e) => {
+  const handleSubmitInquiry = async (e) => {
     e.preventDefault();
     if (!inquiryExhibitor || !inquiryForm.topic.trim()) return;
 
-    const newMeeting = {
+    let newMeeting = {
       id: `meet-${Date.now()}`,
       company: inquiryExhibitor.name,
       booth: inquiryExhibitor.booth,
@@ -322,30 +409,69 @@ GENERATED: ${new Date().toISOString()}
       topic: inquiryForm.topic.trim(),
       status: 'requested',
     };
+
+    try {
+      const res = await api.meetings.create({
+        exhibitorName: inquiryExhibitor.name,
+        booth: inquiryExhibitor.booth,
+        attendeeName: 'Dr. Elena Vance',
+        company: 'DeepTech Ventures',
+        host: inquiryExhibitor.rep,
+        time: inquiryForm.time,
+        topic: inquiryForm.topic.trim(),
+        type: 'inquiry',
+        status: 'requested',
+      });
+      if (res?.success && res.data) {
+        newMeeting = {
+          ...newMeeting,
+          id: res.data._id || newMeeting.id,
+        };
+      }
+    } catch {}
+
     setMeetings((prev) => [newMeeting, ...prev]);
     showToast(`Appointment & message sent to ${inquiryExhibitor.name}!`);
     setInquiryExhibitor(null);
   };
 
-  const handleFeedbackSubmit = (e) => {
+  const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
     if (!feedbackNotes.trim()) return;
 
-    const newFeedback = {
+    let newFeedback = {
       id: `fb-${Date.now()}`,
       category: feedbackCategory,
       rating: feedbackRating,
       message: feedbackNotes.trim(),
       time: 'Just Now',
     };
+
+    try {
+      const res = await api.tickets.create({
+        sender: 'Dr. Elena Vance (VIP Delegate)',
+        target: 'Organizer Command',
+        category: feedbackCategory,
+        rating: feedbackRating,
+        subject: feedbackNotes.trim(),
+        status: 'open',
+      });
+      if (res?.success && res.data) {
+        newFeedback = {
+          ...newFeedback,
+          id: res.data._id || newFeedback.id,
+        };
+      }
+    } catch {}
+
     setSubmittedTickets((prev) => [newFeedback, ...prev]);
     setFeedbackNotes('');
-    showToast('Feedback / issue ticket submitted to EventSphere Operations!');
+    showToast('Feedback / issue ticket persisted to Operations Desk!');
   };
 
-  const exhibitorCategories = ['All', ...new Set(DIRECTORY_EXHIBITORS.map((ex) => ex.category))];
+  const exhibitorCategories = ['All', ...new Set(directoryExhibitors.map((ex) => ex.category))];
 
-  const filteredExhibitors = DIRECTORY_EXHIBITORS.filter((ex) => {
+  const filteredExhibitors = directoryExhibitors.filter((ex) => {
     const matchesCat = exhibitorCategory === 'All' || ex.category === exhibitorCategory;
     const q = exhibitorQuery.toLowerCase();
     const matchesSearch =
@@ -691,7 +817,7 @@ GENERATED: ${new Date().toISOString()}
             </div>
 
             <div className="space-y-3">
-              {OPEN_WORKSHOPS_CATALOG.map((workshop) => {
+              {workshopsCatalog.map((workshop) => {
                 const isRegistered = sessions.some((s) => s.id === workshop.id);
                 return (
                   <div

@@ -3,35 +3,46 @@ import mongoose from 'mongoose';
 const scheduleSchema = new mongoose.Schema(
   {
     expoId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Expo',
-      required: true,
+      type: mongoose.Schema.Types.Mixed,
+      default: 'expo-robotics-2026',
     },
     day: {
       type: String,
-      required: true, // e.g. "Day 1 (Oct 14)"
+      required: true,
     },
     startTime: {
       type: String,
-      required: true,
+      default: '09:00 AM',
     },
     endTime: {
       type: String,
-      required: true,
+      default: '10:00 AM',
+    },
+    time: {
+      type: String,
+      default: '',
     },
     stage: {
       type: String,
-      required: true, // e.g. "Grand Arena Stage (Hall A)"
+      required: true,
+    },
+    format: {
+      type: String,
+      default: 'Keynote',
     },
     track: {
       type: String,
-      required: true, // e.g. "Keynote", "Robotics", "AI Infrastructure"
+      required: true,
     },
     title: {
       type: String,
       required: true,
     },
     description: {
+      type: String,
+      default: '',
+    },
+    bio: {
       type: String,
       default: '',
     },
@@ -45,10 +56,14 @@ const scheduleSchema = new mongoose.Schema(
       type: Number,
       default: 500,
     },
+    registeredCount: {
+      type: Number,
+      default: 0,
+    },
+    tags: [{ type: String }],
     registeredAttendees: [
       {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
+        type: mongoose.Schema.Types.Mixed,
       },
     ],
   },

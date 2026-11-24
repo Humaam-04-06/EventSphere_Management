@@ -10,24 +10,21 @@ const expoSchema = new mongoose.Schema(
     slug: {
       type: String,
       unique: true,
+      sparse: true,
       lowercase: true,
+    },
+    theme: {
+      type: String,
+      default: '',
     },
     description: {
       type: String,
-      required: [true, 'Please provide expo description'],
+      default: 'Enterprise conference and physical AI exposition.',
     },
     industry: {
       type: String,
       required: true,
-      enum: [
-        'Robotics & AI',
-        'Artificial Intelligence',
-        'Healthcare & BioTech',
-        'Automotive & EV',
-        'Cybersecurity',
-        'Energy & Climate',
-        'Other',
-      ],
+      default: 'Robotics & AI',
     },
     venue: {
       type: String,
@@ -36,6 +33,10 @@ const expoSchema = new mongoose.Schema(
     city: {
       type: String,
       required: true,
+    },
+    date: {
+      type: String,
+      default: '',
     },
     startDate: {
       type: Date,
@@ -58,18 +59,34 @@ const expoSchema = new mongoose.Schema(
       type: Number,
       default: 48,
     },
+    allocatedBooths: {
+      type: Number,
+      default: 0,
+    },
+    attendees: {
+      type: String,
+      default: '15,000+',
+    },
+    badgeType: {
+      type: String,
+      default: 'Enterprise Tier',
+    },
+    accentColor: {
+      type: String,
+      default: '#c86142',
+    },
     bannerImage: {
       type: String,
       default: '',
     },
     status: {
       type: String,
-      enum: ['upcoming', 'live', 'completed'],
+      enum: ['upcoming', 'active', 'planning', 'live', 'completed'],
       default: 'upcoming',
     },
     createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
     },
   },
   { timestamps: true }

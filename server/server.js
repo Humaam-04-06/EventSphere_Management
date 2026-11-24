@@ -15,11 +15,14 @@ import boothRoutes from './routes/boothRoutes.js';
 import scheduleRoutes from './routes/scheduleRoutes.js';
 import registrationRoutes from './routes/registrationRoutes.js';
 import leadRoutes from './routes/leadRoutes.js';
+import exhibitorRoutes from './routes/exhibitorRoutes.js';
+import meetingRoutes from './routes/meetingRoutes.js';
+import ticketRoutes from './routes/ticketRoutes.js';
 
 // Load environment variables
 dotenv.config();
 
-// Connect to MongoDB
+// Connect to MongoDB (auto-seeds empty collections on initial connection)
 connectDB();
 
 const app = express();
@@ -29,7 +32,7 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,
   },
 });
@@ -39,10 +42,12 @@ app.set('io', io);
 initSocket(io);
 
 // Core Middleware
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -69,6 +74,9 @@ app.use('/api/booths', boothRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/registrations', registrationRoutes);
 app.use('/api/leads', leadRoutes);
+app.use('/api/exhibitors', exhibitorRoutes);
+app.use('/api/meetings', meetingRoutes);
+app.use('/api/tickets', ticketRoutes);
 
 // 404 Handler for undefined API routes
 app.use('/api/*', (req, res) => {

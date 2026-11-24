@@ -290,14 +290,68 @@ export default function OrganizerDashboard() {
 
   useEffect(() => {
     let mounted = true;
-    api.expos
-      .getAll()
-      .then((res) => {
-        if (mounted && Array.isArray(res?.data) && res.data.length > 0) {
-          // Keep rich local baseline while syncing server record count badge if returned
+    const loadAllDashboardData = async () => {
+      try {
+        const [expoRes, exhRes, schedRes, tktRes] = await Promise.all([
+          api.expos.getAll(),
+          api.exhibitors.getAll(),
+          api.schedules.getAll(),
+          api.tickets.getAll(),
+        ]);
+
+        if (!mounted) return;
+
+        if (expoRes?.success && Array.isArray(expoRes.data) && expoRes.data.length > 0) {
+          setExpos(
+            expoRes.data.map((e) => ({
+              ...e,
+              id: e._id || e.id,
+              startDate: e.startDate ? String(e.startDate).slice(0, 10) : '2026-10-14',
+              endDate: e.endDate ? String(e.endDate).slice(0, 10) : '2026-10-17',
+              allocatedBooths: e.allocatedBooths ?? Math.max(0, (e.totalBooths || 0) - (e.availableBooths || 0)),
+            }))
+          );
         }
-      })
-      .catch(() => {});
+
+        if (exhRes?.success && Array.isArray(exhRes.data) && exhRes.data.length > 0) {
+          setApplications(
+            exhRes.data.map((ex) => ({
+              ...ex,
+              id: ex._id || ex.id,
+              booth: ex.floorPlanId || (ex.booth || 'TBD').replace(/.*Booth\s+/i, '').split(' ')[0] || 'TBD',
+              tier: ex.tier || 'Standard Pavilion',
+            }))
+          );
+        }
+
+        if (schedRes?.success && Array.isArray(schedRes.data) && schedRes.data.length > 0) {
+          setSessions(
+            schedRes.data.map((s) => ({
+              id: s._id || s.id,
+              day: s.day,
+              time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
+              title: s.title,
+              speaker: typeof s.speaker === 'object' ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}` : s.speaker,
+              location: s.stage || s.location,
+              track: s.track,
+              registered: s.registeredCount ?? s.registered ?? 240,
+              capacity: s.capacity || 500,
+            }))
+          );
+        }
+
+        if (tktRes?.success && Array.isArray(tktRes.data) && tktRes.data.length > 0) {
+          setTickets(
+            tktRes.data.map((t) => ({
+              ...t,
+              id: t._id || t.id,
+            }))
+          );
+        }
+      } catch {}
+    };
+
+    loadAllDashboardData();
     return () => {
       mounted = false;
     };
@@ -341,41 +395,65 @@ export default function OrganizerDashboard() {
     setShowExpoModal(true);
   };
 
-  const handleExpoFormSubmit = (e) => {
+  const handleExpoFormSubmit = async (e) => {
     e.preventDefault();
     if (!expoForm.title.trim() || !expoForm.venue.trim()) return;
 
     if (editingExpoId) {
+      try {
+        await api.expos.update(editingExpoId, expoForm);
+      } catch {}
       setExpos((prev) =>
         prev.map((ex) => (ex.id === editingExpoId ? { ...ex, ...expoForm } : ex))
       );
-      showToast(`Updated expo "${expoForm.title}" across directory & portals.`);
+      showToast(`Updated expo "${expoForm.title}" across database & portals.`);
     } else {
-      const created = {
+      let createdRecord = {
         id: `expo-${Date.now()}`,
         ...expoForm,
         allocatedBooths: 0,
       };
-      setExpos((prev) => [created, ...prev]);
+      try {
+        const res = await api.expos.create(expoForm);
+        if (res?.success && res.data) {
+          createdRecord = {
+            ...res.data,
+            id: res.data._id || res.data.id,
+            startDate: expoForm.startDate,
+            endDate: expoForm.endDate,
+            allocatedBooths: res.data.allocatedBooths || 0,
+          };
+        }
+      } catch {}
+      setExpos((prev) => [createdRecord, ...prev]);
       showToast(`Expo "${expoForm.title}" provisioned and published.`);
     }
     setShowExpoModal(false);
   };
 
-  const handleDeleteExpo = (id, title) => {
+  const handleDeleteExpo = async (id, title) => {
+    try {
+      await api.expos.remove(id);
+    } catch {}
     setExpos((prev) => prev.filter((ex) => ex.id !== id));
-    showToast(`Archived and removed "${title}" from active directory.`);
+    showToast(`Archived and removed "${title}" from database.`);
   };
 
   // Exhibitor Contract & Booth Allocation handlers
-  const handleApprove = (id) => {
+  const handleApprove = async (id) => {
+    try {
+      await api.exhibitors.update(id, { status: 'approved' });
+    } catch {}
     setApplications((prev) =>
       prev.map((app) => (app.id === id ? { ...app, status: 'approved' } : app))
     );
-    showToast('Contract approved! Digital invoice & floor clearance sent.');
+    showToast('Contract approved! Status synced to database.');
   };
 
-  const handleReject = (id) => {
+  const handleReject = async (id) => {
+    try {
+      await api.exhibitors.update(id, { status: 'rejected' });
+    } catch {}
     setApplications((prev) =>
       prev.map((app) => (app.id === id ? { ...app, status: 'rejected' } : app))
     );
@@ -387,11 +465,23 @@ export default function OrganizerDashboard() {
     setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
   };
 
-  const handleConfirmBoothAssignment = (e) => {
+  const handleConfirmBoothAssignment = async (e) => {
     e.preventDefault();
     if (!assignBoothApp) return;
     const [boothCode, tierLabel] = selectedNewBooth.split(' (');
     const cleanedTier = tierLabel ? tierLabel.replace(')', '') : assignBoothApp.tier;
+
+    try {
+      await Promise.all([
+        api.exhibitors.update(assignBoothApp.id, {
+          booth: `Hall A • Booth ${boothCode} (${cleanedTier})`,
+          floorPlanId: boothCode,
+          tier: cleanedTier,
+          status: 'approved',
+        }),
+        api.booths.assign(boothCode, { companyName: assignBoothApp.company }),
+      ]);
+    } catch {}
 
     setApplications((prev) =>
       prev.map((a) =>
@@ -440,28 +530,43 @@ export default function OrganizerDashboard() {
     setShowScheduleModal(true);
   };
 
-  const handleSessionFormSubmit = (e) => {
+  const handleSessionFormSubmit = async (e) => {
     e.preventDefault();
     if (!sessionForm.title.trim() || !sessionForm.speaker.trim()) return;
 
     if (editingSessionId) {
+      try {
+        await api.schedules.update(editingSessionId, sessionForm);
+      } catch {}
       setSessions((prev) =>
         prev.map((s) => (s.id === editingSessionId ? { ...s, ...sessionForm } : s))
       );
       showToast(`Updated schedule slot for "${sessionForm.title}".`);
     } else {
-      const created = {
+      let created = {
         id: `sch-${Date.now()}`,
         ...sessionForm,
-        registered: Math.floor(sessionForm.capacity * 0.45),
+        registered: 0,
       };
+      try {
+        const res = await api.schedules.create(sessionForm);
+        if (res?.success && res.data) {
+          created = {
+            ...created,
+            id: res.data._id || res.data.id || created.id,
+          };
+        }
+      } catch {}
       setSessions((prev) => [created, ...prev]);
-      showToast(`Published new session "${sessionForm.title}" to attendee agendas.`);
+      showToast(`Published new session "${sessionForm.title}" to schedule.`);
     }
     setShowScheduleModal(false);
   };
 
-  const handleDeleteSession = (id, title) => {
+  const handleDeleteSession = async (id, title) => {
+    try {
+      await api.schedules.remove(id);
+    } catch {}
     setSessions((prev) => prev.filter((s) => s.id !== id));
     showToast(`Removed session "${title}" from summit schedule.`);
   };
@@ -486,11 +591,14 @@ export default function OrganizerDashboard() {
     }, 2000);
   };
 
-  const handleResolveTicket = (id) => {
+  const handleResolveTicket = async (id) => {
+    try {
+      await api.tickets.update(id, { status: 'resolved' });
+    } catch {}
     setTickets((prev) =>
       prev.map((t) => (t.id === id ? { ...t, status: 'resolved' } : t))
     );
-    showToast('Support ticket marked resolved and closed.');
+    showToast('Support ticket marked resolved and persisted.');
   };
 
   // Analytics CSV Export

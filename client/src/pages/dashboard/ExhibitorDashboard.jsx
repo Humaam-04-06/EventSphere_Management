@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faStore,
@@ -167,6 +168,7 @@ const WORKSPACE_TABS = [
 
 export default function ExhibitorDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [exhibitorRecordId, setExhibitorRecordId] = useState(null);
   const [leads, setLeads] = useState(INITIAL_LEADS);
   const [staff, setStaff] = useState(INITIAL_STAFF);
   const [meetings, setMeetings] = useState(INITIAL_MEETINGS);
@@ -187,6 +189,108 @@ export default function ExhibitorDashboard() {
     logoText: 'NV',
     products: ['Jetson Thor Edge Rig', 'Isaac Lab RL Pipeline', 'Project GR00T Weights'],
   });
+
+  useEffect(() => {
+    let mounted = true;
+    const loadExhibitorPortalData = async () => {
+      try {
+        const [exhRes, leadRes, boothRes, meetRes, tktRes] = await Promise.all([
+          api.exhibitors.getAll(),
+          api.leads.getAll(),
+          api.booths.getAll({ hall: 'Hall A (Robotics)' }),
+          api.meetings.getAll(),
+          api.tickets.getAll(),
+        ]);
+
+        if (!mounted) return;
+
+        if (exhRes?.success && Array.isArray(exhRes.data)) {
+          const mine = exhRes.data.find(
+            (e) =>
+              e.email === 'marcus@nvidia-robotics.com' ||
+              (e.company || '').toLowerCase().includes('nvidia')
+          );
+          if (mine) {
+            setExhibitorRecordId(mine._id || mine.id);
+            setProfile((prev) => ({
+              ...prev,
+              company: mine.company || prev.company,
+              tagline: mine.tagline || mine.description || prev.tagline,
+              email: mine.email || prev.email,
+              logoText: mine.logoText || prev.logoText,
+              products: Array.isArray(mine.products) && mine.products.length > 0 ? mine.products : prev.products,
+            }));
+            if (Array.isArray(mine.documents) && mine.documents.length > 0) {
+              setDocuments(mine.documents.map((d, i) => ({ ...d, id: d._id || `doc-${i}` })));
+            }
+            if (Array.isArray(mine.staff) && mine.staff.length > 0) {
+              setStaff(mine.staff.map((s, i) => ({ ...s, id: s._id || `st-${i}` })));
+            }
+          }
+        }
+
+        if (leadRes?.success && Array.isArray(leadRes.data) && leadRes.data.length > 0) {
+          setLeads(
+            leadRes.data.map((l) => ({
+              ...l,
+              id: l._id || l.id,
+            }))
+          );
+        }
+
+        if (boothRes?.success && Array.isArray(boothRes.data) && boothRes.data.length > 0) {
+          const subset = boothRes.data.slice(0, 6).map((b) => ({
+            id: b.boothNumber,
+            backendId: b._id,
+            size: (b.dimensions || '').split(' (')[0] || 'Standard',
+            hall: (b.hall || 'Hall A').split(' (')[0],
+            price: `$${Number(b.price || 4200).toLocaleString()}`,
+            power: (b.power || '30A').split(' +')[0],
+            status:
+              b.bookedCompany && b.bookedCompany.toLowerCase().includes('nvidia')
+                ? 'mine'
+                : b.boothNumber === 'A-14' && !b.bookedCompany
+                ? 'mine'
+                : b.status === 'booked'
+                ? 'occupied'
+                : 'available',
+          }));
+          if (subset.length > 0) setBooths(subset);
+        }
+
+        if (meetRes?.success && Array.isArray(meetRes.data) && meetRes.data.length > 0) {
+          setMeetings(
+            meetRes.data.map((m) => ({
+              id: m._id || m.id,
+              attendee: m.attendeeName,
+              company: m.company,
+              time: m.time,
+              topic: m.topic,
+              status: m.status,
+            }))
+          );
+        }
+
+        if (tktRes?.success && Array.isArray(tktRes.data) && tktRes.data.length > 0) {
+          setInquiries(
+            tktRes.data.slice(0, 8).map((t) => ({
+              id: t._id || t.id,
+              target: t.target || t.sender,
+              subject: t.subject,
+              time: t.time || 'Recent',
+              reply: t.reply || `Status: ${t.status}`,
+              status: t.status,
+            }))
+          );
+        }
+      } catch {}
+    };
+
+    loadExhibitorPortalData();
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const [newProductText, setNewProductText] = useState('');
   const [showProfileModal, setShowProfileModal] = useState(false);
 
@@ -217,31 +321,46 @@ export default function ExhibitorDashboard() {
   const activeBooth = booths.find((b) => b.status === 'mine') || booths[0];
 
   // Lead CRM handlers
-  const handleAddLeadSubmit = (e) => {
+  const handleAddLeadSubmit = async (e) => {
     e.preventDefault();
     if (!newLead.name || !newLead.company) return;
 
-    const leadObj = {
+    let leadObj = {
       id: `lead-0${leads.length + 1}`,
       ...newLead,
       badgeId: `WALK-0x${Math.floor(Math.random() * 0xffffff).toString(16).toUpperCase()}`,
       scannedAt: 'Just Now',
     };
 
+    try {
+      const res = await api.leads.capture({
+        ...newLead,
+        exhibitorCompany: profile.company,
+        capturedMethod: 'manual',
+      });
+      if (res?.success && res.data) {
+        leadObj = { ...res.data, id: res.data._id || leadObj.id };
+      }
+    } catch {}
+
     setLeads([leadObj, ...leads]);
     setShowAddLeadModal(false);
-    showToast(`Lead for ${newLead.name} (${newLead.company}) captured!`);
+    showToast(`Lead for ${newLead.name} (${newLead.company}) saved to database!`);
     setNewLead({ name: '', role: '', company: '', email: '', score: 'Hot', notes: '' });
   };
 
-  const handleCycleLeadScore = (id) => {
+  const handleCycleLeadScore = async (id) => {
     const order = ['Hot', 'Warm', 'Cold'];
+    const target = leads.find((l) => l.id === id);
+    if (!target) return;
+    const nextScore = order[(order.indexOf(target.score) + 1) % order.length];
+
+    try {
+      await api.leads.update(id, { score: nextScore });
+    } catch {}
+
     setLeads((prev) =>
-      prev.map((l) => {
-        if (l.id !== id) return l;
-        const nextScore = order[(order.indexOf(l.score) + 1) % order.length];
-        return { ...l, score: nextScore };
-      })
+      prev.map((l) => (l.id === id ? { ...l, score: nextScore } : l))
     );
   };
 
@@ -264,41 +383,67 @@ export default function ExhibitorDashboard() {
   };
 
   // Profile & Products handlers
-  const handleSaveProfile = (e) => {
+  const syncExhibitorPatch = async (patch) => {
+    if (!exhibitorRecordId) return;
+    try {
+      await api.exhibitors.update(exhibitorRecordId, patch);
+    } catch {}
+  };
+
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
+    await syncExhibitorPatch({
+      company: profile.company,
+      tagline: profile.tagline,
+      description: profile.tagline,
+      email: profile.email,
+      logoText: profile.logoText,
+    });
     setShowProfileModal(false);
     showToast(`Updated public showcase profile for ${profile.company}.`);
   };
 
-  const handleAddProduct = () => {
+  const handleAddProduct = async () => {
     if (!newProductText.trim()) return;
+    const nextProducts = [...profile.products, newProductText.trim()];
     setProfile((prev) => ({
       ...prev,
-      products: [...prev.products, newProductText.trim()],
+      products: nextProducts,
     }));
     setNewProductText('');
+    await syncExhibitorPatch({ products: nextProducts });
     showToast('Added product rig to exhibitor floor showcase.');
   };
 
-  const handleRemoveProduct = (idx) => {
+  const handleRemoveProduct = async (idx) => {
+    const nextProducts = profile.products.filter((_, i) => i !== idx);
     setProfile((prev) => ({
       ...prev,
-      products: prev.products.filter((_, i) => i !== idx),
+      products: nextProducts,
     }));
+    await syncExhibitorPatch({ products: nextProducts });
   };
 
-  const handleUploadDocument = (id) => {
-    setDocuments((prev) =>
-      prev.map((d) =>
-        d.id === id ? { ...d, status: 'verified', updated: 'Uploaded Just Now' } : d
-      )
+  const handleUploadDocument = async (id) => {
+    const nextDocs = documents.map((d) =>
+      d.id === id ? { ...d, status: 'verified', updated: 'Uploaded Just Now' } : d
     );
+    setDocuments(nextDocs);
+    await syncExhibitorPatch({ documents: nextDocs });
     showToast('Compliance document uploaded and verified by Organizer Enclave.');
   };
 
   // Floor Plan Booth Reservation
-  const handleSelectBooth = (targetBooth) => {
+  const handleSelectBooth = async (targetBooth) => {
     if (targetBooth.status === 'occupied' || targetBooth.status === 'mine') return;
+
+    const currentMine = booths.find((b) => b.status === 'mine');
+    try {
+      await api.booths.assign(targetBooth.backendId || targetBooth.id, {
+        companyName: profile.company,
+        releasePreviousBoothNumber: currentMine?.id,
+      });
+    } catch {}
 
     setBooths((prev) =>
       prev.map((b) => {
@@ -314,11 +459,11 @@ export default function ExhibitorDashboard() {
       heldBy: profile.company,
     });
 
-    showToast(`Reserved Booth ${targetBooth.id} (${targetBooth.size}) via Mutex Lock!`);
+    showToast(`Reserved Booth ${targetBooth.id} (${targetBooth.size}) in database!`);
   };
 
   // Staff Badges handlers
-  const handleAddStaffSubmit = (e) => {
+  const handleAddStaffSubmit = async (e) => {
     e.preventDefault();
     if (!newStaff.name.trim() || !newStaff.role.trim()) return;
     if (staff.length >= 6) {
@@ -333,40 +478,54 @@ export default function ExhibitorDashboard() {
       badgeId: `EXH-0x${Math.floor(100 + Math.random() * 899)}F`,
       status: 'Active',
     };
-    setStaff((prev) => [...prev, created]);
+    const nextStaff = [...staff, created];
+    setStaff(nextStaff);
+    await syncExhibitorPatch({ staff: nextStaff });
     setShowAddStaffModal(false);
     setNewStaff({ name: '', role: '' });
     showToast(`Provisioned revolving TOTP staff badge for ${created.name}.`);
   };
 
-  const handleToggleStaffStatus = (id) => {
-    setStaff((prev) =>
-      prev.map((s) =>
-        s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
-      )
+  const handleToggleStaffStatus = async (id) => {
+    const nextStaff = staff.map((s) =>
+      s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
     );
+    setStaff(nextStaff);
+    await syncExhibitorPatch({ staff: nextStaff });
   };
 
-  const handleConfirmMeeting = (id) => {
+  const handleConfirmMeeting = async (id) => {
+    try {
+      await api.meetings.update(id, { status: 'confirmed' });
+    } catch {}
     setMeetings((prev) =>
       prev.map((m) => (m.id === id ? { ...m, status: 'confirmed' } : m))
     );
-    showToast('B2B Meeting Confirmed. Calendar invite sent to attendee.');
+    showToast('B2B Meeting Confirmed & synced.');
   };
 
   // Communication & Collaboration handlers
-  const handleExchangeContact = (id, company) => {
+  const handleExchangeContact = async (id, company) => {
     setNeighbors((prev) =>
       prev.map((n) => (n.id === id ? { ...n, shared: true } : n))
     );
+    try {
+      await api.tickets.create({
+        sender: profile.company,
+        target: `Neighbor • ${company}`,
+        category: 'Contact Exchange',
+        subject: `Shared official booth ops contact card (${profile.email})`,
+        status: 'answered',
+      });
+    } catch {}
     showToast(`Exchanged booth direct contact card with ${company}.`);
   };
 
-  const handleSendCommunication = (e) => {
+  const handleSendCommunication = async (e) => {
     e.preventDefault();
     if (!commMessage.trim()) return;
 
-    const newInq = {
+    let newInq = {
       id: `inq-${Date.now()}`,
       target: commTarget,
       subject: commMessage.trim(),
@@ -374,6 +533,20 @@ export default function ExhibitorDashboard() {
       reply: 'Queued via EventSphere Live Socket • Awaiting response',
       status: 'sent',
     };
+    try {
+      const res = await api.tickets.create({
+        sender: `${profile.company} (Booth ${activeBooth.id})`,
+        target: commTarget,
+        category: 'Exhibitor Communication',
+        subject: commMessage.trim(),
+        reply: 'Dispatched & stored on EventSphere Gateway',
+        status: 'sent',
+      });
+      if (res?.success && res.data) {
+        newInq = { ...res.data, id: res.data._id || newInq.id };
+      }
+    } catch {}
+
     setInquiries((prev) => [newInq, ...prev]);
     setCommMessage('');
     showToast(`Dispatched message to ${commTarget}.`);

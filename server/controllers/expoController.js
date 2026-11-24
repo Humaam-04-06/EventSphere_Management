@@ -1,99 +1,44 @@
 import Expo from '../models/Expo.js';
+import { isDBConnected } from '../config/db.js';
+import { memoryStore } from '../store/memoryStore.js';
 
-const SAMPLE_EXPOS = [
-  {
-    _id: 'expo-robotics-2026',
-    title: 'World Robotics & Autonomous Systems Expo 2026',
-    slug: 'world-robotics-2026',
-    industry: 'Robotics & AI',
-    venue: 'Moscone Convention Center',
-    city: 'San Francisco, CA',
-    startDate: new Date('2026-10-14'),
-    endDate: new Date('2026-10-17'),
-    halls: ['Hall A (Robotics)', 'Hall B (Autonomous Mobility)', 'Hall C (Edge AI)'],
-    totalBooths: 340,
-    availableBooths: 42,
-    status: 'upcoming',
-    description:
-      'The premier international trade summit for humanoid robotics, warehouse automation, generative spatial AI, and industrial quadrupeds.',
-  },
-  {
-    _id: 'expo-frontier-ai-2026',
-    title: 'Global Frontier AI & Neural Compute Summit',
-    slug: 'frontier-ai-2026',
-    industry: 'Artificial Intelligence',
-    venue: 'McCormick Place Convention Complex',
-    city: 'Chicago, IL',
-    startDate: new Date('2026-11-04'),
-    endDate: new Date('2026-11-07'),
-    halls: ['Hall 1 (Compute Clusters)', 'Hall 2 (Foundation Models)', 'Hall 3 (AI Ethics & Policy)'],
-    totalBooths: 450,
-    availableBooths: 18,
-    status: 'upcoming',
-    description:
-      'Accelerating multi-modal intelligence, sovereign model clusters, silicon architecture, and high-concurrency neural inference pipelines.',
-  },
-  {
-    _id: 'expo-biotech-health-2026',
-    title: 'BioTech World & Digital Health Innovations Expo',
-    slug: 'biotech-health-2026',
-    industry: 'Healthcare & BioTech',
-    venue: 'ExCeL International Exhibition Centre',
-    city: 'London, UK',
-    startDate: new Date('2026-12-02'),
-    endDate: new Date('2026-12-05'),
-    halls: ['Hall A (Biopharma)', 'Hall B (Diagnostic Robotics)', 'Hall C (MedTech Pavilion)'],
-    totalBooths: 280,
-    availableBooths: 64,
-    status: 'upcoming',
-    description:
-      'Next-generation genomic therapeutics, automated clinical trials, AI diagnostic imaging, and decentralized healthcare telemetry.',
-  },
-];
-
-// @desc    Get all expos with search/filter
+// @desc    Get all expos with optional search/filter
 // @route   GET /api/expos
 // @access  Public
 export const getExpos = async (req, res, next) => {
   try {
     const { industry, city, search } = req.query;
-    let query = {};
 
-    if (industry && industry !== 'All') {
-      query.industry = industry;
-    }
-    if (city) {
-      query.city = new RegExp(city, 'i');
-    }
-    if (search) {
-      query.$or = [
-        { title: new RegExp(search, 'i') },
-        { venue: new RegExp(search, 'i') },
-        { city: new RegExp(search, 'i') },
-      ];
-    }
-
-    let expos = [];
-    try {
-      expos = await Expo.find(query).sort({ startDate: 1 });
-    } catch {}
-
-    if (!expos || expos.length === 0) {
-      expos = SAMPLE_EXPOS.filter((e) => {
-        const matchesInd = !industry || industry === 'All' || e.industry === industry;
-        const matchesSearch =
-          !search ||
-          e.title.toLowerCase().includes(search.toLowerCase()) ||
-          e.city.toLowerCase().includes(search.toLowerCase());
-        return matchesInd && matchesSearch;
-      });
+    if (isDBConnected()) {
+      const query = {};
+      if (industry && industry !== 'All') query.industry = industry;
+      if (city) query.city = new RegExp(city, 'i');
+      if (search) {
+        query.$or = [
+          { title: new RegExp(search, 'i') },
+          { venue: new RegExp(search, 'i') },
+          { city: new RegExp(search, 'i') },
+          { theme: new RegExp(search, 'i') },
+        ];
+      }
+      const expos = await Expo.find(query).sort({ startDate: 1 });
+      return res.status(200).json({ success: true, count: expos.length, data: expos });
     }
 
-    res.status(200).json({
-      success: true,
-      count: expos.length,
-      data: expos,
+    const expos = memoryStore.expos.filter((e) => {
+      const matchesInd = !industry || industry === 'All' || e.industry === industry;
+      const matchesCity = !city || e.city.toLowerCase().includes(city.toLowerCase());
+      const q = (search || '').toLowerCase();
+      const matchesSearch =
+        !q ||
+        e.title.toLowerCase().includes(q) ||
+        e.city.toLowerCase().includes(q) ||
+        (e.venue || '').toLowerCase().includes(q) ||
+        (e.theme || '').toLowerCase().includes(q);
+      return matchesInd && matchesCity && matchesSearch;
     });
+
+    res.status(200).json({ success: true, count: expos.length, data: expos });
   } catch (err) {
     next(err);
   }
@@ -105,12 +50,14 @@ export const getExpos = async (req, res, next) => {
 export const getExpoById = async (req, res, next) => {
   try {
     let expo = null;
-    try {
-      expo = await Expo.findById(req.params.id);
-    } catch {}
-
-    if (!expo) {
-      expo = SAMPLE_EXPOS.find((e) => e._id === req.params.id || e.slug === req.params.id);
+    if (isDBConnected()) {
+      expo =
+        (await Expo.findOne({ $or: [{ slug: req.params.id }] }).catch(() => null)) ||
+        (await Expo.findById(req.params.id).catch(() => null));
+    } else {
+      expo = memoryStore.expos.find(
+        (e) => e._id === req.params.id || e.id === req.params.id || e.slug === req.params.id
+      );
     }
 
     if (!expo) {
@@ -120,10 +67,7 @@ export const getExpoById = async (req, res, next) => {
       });
     }
 
-    res.status(200).json({
-      success: true,
-      data: expo,
-    });
+    res.status(200).json({ success: true, data: expo });
   } catch (err) {
     next(err);
   }
@@ -134,23 +78,84 @@ export const getExpoById = async (req, res, next) => {
 // @access  Private/Admin
 export const createExpo = async (req, res, next) => {
   try {
+    const title = (req.body.title || '').trim();
+    if (!title || !req.body.venue) {
+      return res.status(400).json({ success: false, message: 'Title and venue are required.' });
+    }
+
+    const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
     const expoData = {
       ...req.body,
-      createdBy: req.user?._id,
-      slug: req.body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      title,
+      slug,
+      createdBy: req.user?._id || null,
+      allocatedBooths: req.body.allocatedBooths || 0,
+      availableBooths: req.body.availableBooths ?? req.body.totalBooths ?? 250,
+      date: req.body.date || `${req.body.startDate || 'TBD'} - ${req.body.endDate || 'TBD'}`,
     };
 
     let expo;
-    try {
+    if (isDBConnected()) {
       expo = await Expo.create(expoData);
-    } catch {
-      expo = { _id: 'expo_' + Date.now(), ...expoData };
+    } else {
+      expo = { _id: `expo_${Date.now()}`, id: `expo_${Date.now()}`, ...expoData };
+      memoryStore.expos.unshift(expo);
     }
 
-    res.status(201).json({
-      success: true,
-      data: expo,
-    });
+    res.status(201).json({ success: true, data: expo });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Update existing expo (Admin only)
+// @route   PUT /api/expos/:id
+// @access  Private/Admin
+export const updateExpo = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    let updated = null;
+
+    if (isDBConnected()) {
+      updated = await Expo.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    } else {
+      const idx = memoryStore.expos.findIndex((e) => e._id === id || e.id === id);
+      if (idx !== -1) {
+        memoryStore.expos[idx] = { ...memoryStore.expos[idx], ...req.body };
+        updated = memoryStore.expos[idx];
+      }
+    }
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Expo not found.' });
+    }
+    res.status(200).json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Delete expo (Admin only)
+// @route   DELETE /api/expos/:id
+// @access  Private/Admin
+export const deleteExpo = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    let deleted = false;
+
+    if (isDBConnected()) {
+      const resDoc = await Expo.findByIdAndDelete(id);
+      deleted = Boolean(resDoc);
+    } else {
+      const before = memoryStore.expos.length;
+      memoryStore.expos = memoryStore.expos.filter((e) => e._id !== id && e.id !== id);
+      deleted = memoryStore.expos.length < before;
+    }
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Expo not found.' });
+    }
+    res.status(200).json({ success: true, message: 'Expo deleted successfully.' });
   } catch (err) {
     next(err);
   }

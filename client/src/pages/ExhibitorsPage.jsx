@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faStore,
@@ -351,23 +352,56 @@ const CATEGORIES = [
 ];
 
 export default function ExhibitorsPage() {
+  const [exhibitors, setExhibitors] = useState(EXHIBITORS_DATA);
   const [selectedPavilion, setSelectedPavilion] = useState('pav-all');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMeetingExhibitor, setActiveMeetingExhibitor] = useState(null);
   const [meetingBooked, setMeetingBooked] = useState(false);
+  const [meetingForm, setMeetingForm] = useState({
+    attendeeName: 'Dr. Marcus Sterling • Head of Procurement',
+    company: 'North American Logistics Alliance',
+    time: 'Day 1 (Oct 14): 02:00 PM - 02:30 PM (Private Hospitality Suite)',
+    topic: 'Fleet procurement inquiry for 25 bipedal manipulation units.',
+  });
 
   // RFP state
   const [activeRfpExhibitor, setActiveRfpExhibitor] = useState(null);
   const [rfpSubmitted, setRfpSubmitted] = useState(false);
-  const [rfpBudget, setRfpBudget] = useState('$500K - $2M');
+  const [rfpBudget, setRfpBudget] = useState('$500,000 - $2,000,000');
   const [rfpTimeline, setRfpTimeline] = useState('Q1 2027 Commercial Pilot');
+  const [rfpOfficer, setRfpOfficer] = useState('Dr. Elena Vance (elena.vance@deeptechventures.org)');
+  const [rfpScope, setRfpScope] = useState('Looking for 50-node fleet with 99.98% uptime SLA.');
 
   // Spec Sheet state
   const [activeSpecModal, setActiveSpecModal] = useState(null);
   const [downloadSuccessMessage, setDownloadSuccessMessage] = useState('');
 
-  const filteredExhibitors = EXHIBITORS_DATA.filter((ex) => {
+  useEffect(() => {
+    let mounted = true;
+    api.exhibitors
+      .getAll()
+      .then((res) => {
+        if (mounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const normalized = res.data.map((ex) => ({
+            ...ex,
+            id: ex._id || ex.id,
+            name: ex.company || ex.name,
+            products: ex.products || [],
+            certifications: ex.certifications || ['ISO 10218 Verified'],
+            pavilionName: ex.pavilionName || 'Silicon Valley AI Vanguard',
+            pavilionId: ex.pavilionId || 'pav-sv',
+          }));
+          setExhibitors(normalized);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const filteredExhibitors = exhibitors.filter((ex) => {
     const matchesPavilion = selectedPavilion === 'pav-all' || ex.pavilionId === selectedPavilion;
     const matchesCat = selectedCategory === 'All Categories' || ex.category === selectedCategory;
     const matchesSearch =
@@ -378,7 +412,21 @@ export default function ExhibitorsPage() {
     return matchesPavilion && matchesCat && matchesSearch;
   });
 
-  const handleBookMeeting = () => {
+  const handleBookMeeting = async () => {
+    if (activeMeetingExhibitor) {
+      try {
+        await api.meetings.create({
+          exhibitorName: activeMeetingExhibitor.name,
+          booth: activeMeetingExhibitor.booth,
+          attendeeName: meetingForm.attendeeName,
+          company: meetingForm.company,
+          time: meetingForm.time,
+          topic: meetingForm.topic,
+          type: 'meeting',
+          status: 'confirmed',
+        });
+      } catch {}
+    }
     setMeetingBooked(true);
     setTimeout(() => {
       setActiveMeetingExhibitor(null);
@@ -386,8 +434,24 @@ export default function ExhibitorsPage() {
     }, 2400);
   };
 
-  const handleSubmitRfp = (e) => {
+  const handleSubmitRfp = async (e) => {
     e.preventDefault();
+    if (activeRfpExhibitor) {
+      try {
+        await api.meetings.create({
+          exhibitorName: activeRfpExhibitor.name,
+          booth: activeRfpExhibitor.booth,
+          attendeeName: rfpOfficer,
+          company: 'Enterprise Procurement Delegation',
+          time: rfpTimeline,
+          topic: rfpScope,
+          budget: rfpBudget,
+          timeline: rfpTimeline,
+          type: 'rfp',
+          status: 'requested',
+        });
+      } catch {}
+    }
     setRfpSubmitted(true);
     setTimeout(() => {
       setActiveRfpExhibitor(null);
@@ -818,7 +882,8 @@ Accreditation and B2B Trade Agreement NDA.
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Delegate Name & Title</label>
                     <input
                       type="text"
-                      defaultValue="Dr. Marcus Sterling • Head of Autonomous Systems Procurement"
+                      value={meetingForm.attendeeName}
+                      onChange={(e) => setMeetingForm({ ...meetingForm, attendeeName: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
@@ -826,13 +891,18 @@ Accreditation and B2B Trade Agreement NDA.
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Corporate Organization / Fund</label>
                     <input
                       type="text"
-                      defaultValue="North American Logistics Alliance / Apex Heavy Industries"
+                      value={meetingForm.company}
+                      onChange={(e) => setMeetingForm({ ...meetingForm, company: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Preferred Time Slot & Venue</label>
-                    <select className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]">
+                    <select
+                      value={meetingForm.time}
+                      onChange={(e) => setMeetingForm({ ...meetingForm, time: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
+                    >
                       <option>Day 1 (Oct 14): 02:00 PM - 02:30 PM (Private Hospitality Suite)</option>
                       <option>Day 1 (Oct 14): 04:30 PM - 05:00 PM (Booth Rig Area)</option>
                       <option>Day 2 (Oct 15): 10:30 AM - 11:00 AM (Executive Mezzanine Lounge)</option>
@@ -844,7 +914,8 @@ Accreditation and B2B Trade Agreement NDA.
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Meeting Objective / Agenda Scope</label>
                     <textarea
                       rows="3"
-                      defaultValue="Fleet procurement inquiry for 25 bipedal manipulation units for commercial warehouse pilot deployment."
+                      value={meetingForm.topic}
+                      onChange={(e) => setMeetingForm({ ...meetingForm, topic: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
                     />
                   </div>
@@ -944,7 +1015,8 @@ Accreditation and B2B Trade Agreement NDA.
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Procurement Officer / Contact</label>
                     <input
                       type="text"
-                      defaultValue="Dr. Elena Vance (elena.vance@deeptechventures.org)"
+                      value={rfpOfficer}
+                      onChange={(e) => setRfpOfficer(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
                     />
                   </div>
@@ -953,7 +1025,8 @@ Accreditation and B2B Trade Agreement NDA.
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Technical Scope & SLA Requirements</label>
                     <textarea
                       rows="3"
-                      defaultValue="Looking for 50-node fleet with sub-10ms optical interconnect telemetry, 99.98% uptime SLA, and on-site integration support."
+                      value={rfpScope}
+                      onChange={(e) => setRfpScope(e.target.value)}
                       className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
                     />
                   </div>

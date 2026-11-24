@@ -3,14 +3,14 @@ import mongoose from 'mongoose';
 const boothSchema = new mongoose.Schema(
   {
     expoId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Expo',
+      type: mongoose.Schema.Types.Mixed,
       required: true,
+      default: 'expo-robotics-2026',
     },
     hall: {
       type: String,
       required: true,
-      default: 'Hall A',
+      default: 'Hall A (Robotics)',
     },
     boothNumber: {
       type: String,
@@ -40,8 +40,7 @@ const boothSchema = new mongoose.Schema(
       default: 'available',
     },
     heldBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: mongoose.Schema.Types.Mixed,
       default: null,
     },
     heldCompanyName: {
@@ -53,8 +52,7 @@ const boothSchema = new mongoose.Schema(
       default: null,
     },
     bookedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: mongoose.Schema.Types.Mixed,
       default: null,
     },
     bookedCompany: {
@@ -65,7 +63,7 @@ const boothSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Index for high-concurrency mutex query lookups
-boothSchema.index({ expoId: 1, boothNumber: 1 }, { unique: true });
+// Index for high-concurrency mutex query lookups across halls
+boothSchema.index({ expoId: 1, hall: 1, boothNumber: 1 }, { unique: true });
 
 export default mongoose.models.Booth || mongoose.model('Booth', boothSchema);

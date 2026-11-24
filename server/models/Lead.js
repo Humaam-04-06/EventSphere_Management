@@ -3,28 +3,53 @@ import mongoose from 'mongoose';
 const leadSchema = new mongoose.Schema(
   {
     exhibitorId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true,
+      type: mongoose.Schema.Types.Mixed,
+      default: 'exhibitor_nvidia',
+    },
+    exhibitorCompany: {
+      type: String,
+      default: 'NVIDIA Robotics Labs',
     },
     attendeeId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: mongoose.Schema.Types.Mixed,
+      default: 'attendee_sample',
+    },
+    name: {
+      type: String,
       required: true,
     },
-    expoId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Expo',
+    role: {
+      type: String,
+      default: '',
+    },
+    company: {
+      type: String,
       required: true,
+    },
+    email: {
+      type: String,
+      default: '',
+    },
+    badgeId: {
+      type: String,
+      default: '',
+    },
+    score: {
+      type: String,
+      enum: ['Hot', 'Warm', 'Cold'],
+      default: 'Hot',
+    },
+    expoId: {
+      type: mongoose.Schema.Types.Mixed,
+      default: 'expo-robotics-2026',
     },
     notes: {
       type: String,
       default: '',
     },
-    qualification: {
+    scannedAt: {
       type: String,
-      enum: ['hot', 'warm', 'cold'],
-      default: 'warm',
+      default: 'Just Now',
     },
     capturedMethod: {
       type: String,

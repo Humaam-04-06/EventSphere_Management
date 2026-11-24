@@ -1,6 +1,6 @@
 /**
  * EventSphere Management OS - Client API Service
- * Handles communication with the Express + Node.js backend.
+ * Handles communication with the Express + Node.js + MongoDB backend.
  */
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -13,136 +13,226 @@ const getAuthHeaders = () => {
   };
 };
 
+const requestJson = async (path, options = {}) => {
+  const res = await fetch(`${API_BASE}${path}`, options);
+  return await res.json();
+};
+
 export const api = {
   // Health & Server Status
   checkHealth: async () => {
     try {
-      const res = await fetch(`${API_BASE}/health`);
-      return await res.json();
+      return await requestJson('/health');
     } catch {
-      return { status: 'offline', fallback: true };
+      return { status: 'offline', database: { connected: false }, fallback: true };
     }
   },
 
   // Auth APIs
   auth: {
-    login: async (credentials) => {
-      const res = await fetch(`${API_BASE}/auth/login`, {
+    login: async (credentials) =>
+      requestJson('/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
-      });
-      return await res.json();
-    },
-    register: async (userData) => {
-      const res = await fetch(`${API_BASE}/auth/register`, {
+      }),
+    register: async (userData) =>
+      requestJson('/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData),
-      });
-      return await res.json();
-    },
-    getMe: async () => {
-      const res = await fetch(`${API_BASE}/auth/me`, {
+      }),
+    getMe: async () =>
+      requestJson('/auth/me', {
         headers: getAuthHeaders(),
-      });
-      return await res.json();
-    },
-    forgotPassword: async (email) => {
-      const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+      }),
+    forgotPassword: async (email) =>
+      requestJson('/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
-      });
-      return await res.json();
-    },
-    resetPassword: async (payload) => {
-      const res = await fetch(`${API_BASE}/auth/reset-password`, {
+      }),
+    resetPassword: async (payload) =>
+      requestJson('/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-      });
-      return await res.json();
-    },
+      }),
   },
 
-  // Expo APIs
+  // Expo CRUD APIs
   expos: {
     getAll: async (params = {}) => {
       const query = new URLSearchParams(params).toString();
-      const res = await fetch(`${API_BASE}/expos?${query}`);
-      return await res.json();
+      return requestJson(`/expos${query ? `?${query}` : ''}`);
     },
-    getById: async (id) => {
-      const res = await fetch(`${API_BASE}/expos/${id}`);
-      return await res.json();
-    },
+    getById: async (id) => requestJson(`/expos/${id}`),
+    create: async (payload) =>
+      requestJson('/expos', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    update: async (id, payload) =>
+      requestJson(`/expos/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    remove: async (id) =>
+      requestJson(`/expos/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      }),
   },
 
   // Booth & Mutex Lock APIs
   booths: {
     getAll: async (params = {}) => {
       const query = new URLSearchParams(params).toString();
-      const res = await fetch(`${API_BASE}/booths?${query}`);
-      return await res.json();
+      return requestJson(`/booths${query ? `?${query}` : ''}`);
     },
-    hold: async (boothId, data = {}) => {
-      const res = await fetch(`${API_BASE}/booths/${boothId}/hold`, {
+    hold: async (boothId, data = {}) =>
+      requestJson(`/booths/${boothId}/hold`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(data),
-      });
-      return await res.json();
-    },
-    reserve: async (boothId, data = {}) => {
-      const res = await fetch(`${API_BASE}/booths/${boothId}/reserve`, {
+      }),
+    reserve: async (boothId, data = {}) =>
+      requestJson(`/booths/${boothId}/reserve`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(data),
-      });
-      return await res.json();
-    },
+      }),
+    assign: async (boothId, data = {}) =>
+      requestJson(`/booths/${boothId}/assign`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(data),
+      }),
   },
 
-  // Conference Schedule APIs
+  // Exhibitors & Applications APIs
+  exhibitors: {
+    getAll: async (params = {}) => {
+      const query = new URLSearchParams(params).toString();
+      return requestJson(`/exhibitors${query ? `?${query}` : ''}`);
+    },
+    create: async (payload) =>
+      requestJson('/exhibitors', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    update: async (id, payload) =>
+      requestJson(`/exhibitors/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  // Conference Schedule CRUD APIs
   schedules: {
     getAll: async (params = {}) => {
       const query = new URLSearchParams(params).toString();
-      const res = await fetch(`${API_BASE}/schedules?${query}`);
-      return await res.json();
+      return requestJson(`/schedules${query ? `?${query}` : ''}`);
     },
+    create: async (payload) =>
+      requestJson('/schedules', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    update: async (id, payload) =>
+      requestJson(`/schedules/${id}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    remove: async (id) =>
+      requestJson(`/schedules/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      }),
+    registerAttendee: async (id, email) =>
+      requestJson(`/schedules/${id}/register`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ email }),
+      }),
   },
 
-  // Registration & Turnstile Ingress APIs
+  // Registration, Passes & Turnstile Ingress APIs
   registrations: {
-    register: async (passData) => {
-      const res = await fetch(`${API_BASE}/registrations`, {
+    getAll: async () => requestJson('/registrations'),
+    getTelemetry: async () => requestJson('/registrations/telemetry'),
+    register: async (passData) =>
+      requestJson('/registrations', {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(passData),
-      });
-      return await res.json();
-    },
-    verifyTurnstile: async (data) => {
-      const res = await fetch(`${API_BASE}/registrations/verify-turnstile`, {
+      }),
+    verifyTurnstile: async (data) =>
+      requestJson('/registrations/verify-turnstile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
-      });
-      return await res.json();
-    },
+      }),
   },
 
   // Exhibitor Lead APIs
   leads: {
-    capture: async (leadData) => {
-      const res = await fetch(`${API_BASE}/leads`, {
+    getAll: async (params = {}) => {
+      const query = new URLSearchParams(params).toString();
+      return requestJson(`/leads${query ? `?${query}` : ''}`);
+    },
+    capture: async (leadData) =>
+      requestJson('/leads', {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(leadData),
-      });
-      return await res.json();
-    },
+      }),
+    update: async (id, payload) =>
+      requestJson(`/leads/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  // B2B Meetings, Inquiries & RFPs APIs
+  meetings: {
+    getAll: async () => requestJson('/meetings'),
+    create: async (payload) =>
+      requestJson('/meetings', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    update: async (id, payload) =>
+      requestJson(`/meetings/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  // Support Tickets, Feedback & Neighbor Comms APIs
+  tickets: {
+    getAll: async () => requestJson('/tickets'),
+    create: async (payload) =>
+      requestJson('/tickets', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
+    update: async (id, payload) =>
+      requestJson(`/tickets/${id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
   },
 };
 

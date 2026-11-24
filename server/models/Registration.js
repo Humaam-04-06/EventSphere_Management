@@ -3,14 +3,25 @@ import mongoose from 'mongoose';
 const registrationSchema = new mongoose.Schema(
   {
     userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      type: mongoose.Schema.Types.Mixed,
       required: true,
     },
+    fullName: {
+      type: String,
+      default: '',
+    },
+    organization: {
+      type: String,
+      default: '',
+    },
+    email: {
+      type: String,
+      default: '',
+    },
     expoId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Expo',
+      type: mongoose.Schema.Types.Mixed,
       required: true,
+      default: 'expo-robotics-2026',
     },
     passType: {
       type: String,
@@ -49,7 +60,5 @@ const registrationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
-registrationSchema.index({ userId: 1, expoId: 1 }, { unique: true });
 
 export default mongoose.models.Registration || mongoose.model('Registration', registrationSchema);

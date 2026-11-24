@@ -43,6 +43,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
   const workspaceRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [serverOnline, setServerOnline] = useState(true);
+  const [dbConnected, setDbConnected] = useState(false);
 
   useEffect(() => {
     if (workspaceRef.current) {
@@ -70,19 +71,55 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
     }
   });
 
+  const DEMO_CREDENTIALS = {
+    organizer: { email: 'admin@eventsphere.io', password: 'adminPassword123!' },
+    exhibitor: { email: 'marcus@nvidia-robotics.com', password: 'exhibitorPassword123!' },
+    attendee: { email: 'elena.vance@deeptech.io', password: 'attendeePassword123!' },
+  };
+
   useEffect(() => {
     let isMounted = true;
     api.checkHealth().then((res) => {
       if (isMounted) {
         setServerOnline(res.status === 'online');
+        setDbConnected(Boolean(res.database?.connected));
       }
     });
+
+    // Ensure showcase/demo sessions obtain a real server-signed JWT when unauthenticated
+    const existingToken = localStorage.getItem('eventsphere_token');
+    if (!existingToken || existingToken === 'mock_jwt_token_fallback') {
+      const creds = DEMO_CREDENTIALS[activeRole] || DEMO_CREDENTIALS.organizer;
+      api.auth
+        .login(creds)
+        .then((res) => {
+          if (isMounted && res?.token) {
+            localStorage.setItem('eventsphere_token', res.token);
+            localStorage.setItem('eventsphere_user', JSON.stringify(res.user));
+            setUser(res.user);
+          }
+        })
+        .catch(() => {});
+    }
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [activeRole]);
 
-  const handleRoleSwitch = (newRole) => {
+  const handleRoleSwitch = async (newRole) => {
+    const creds = DEMO_CREDENTIALS[newRole] || DEMO_CREDENTIALS.organizer;
+    try {
+      const res = await api.auth.login(creds);
+      if (res?.token) {
+        localStorage.setItem('eventsphere_token', res.token);
+        localStorage.setItem('eventsphere_user', JSON.stringify(res.user));
+        setUser(res.user);
+        setOpen(false);
+        navigate(`/dashboard/${newRole}`);
+        return;
+      }
+    } catch {}
+
     const updatedUser = {
       ...user,
       role: newRole === 'organizer' ? 'admin' : newRole,
@@ -378,14 +415,18 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                 </span>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[#1a1c1e] border border-neutral-200 dark:border-[#30343a] text-[11px] font-mono text-neutral-600 dark:text-[#a19d95]">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
                       serverOnline ? 'bg-[#16a34a] animate-pulse' : 'bg-[#eab308]'
                     }`}
                   />
-                  <span>{serverOnline ? 'Node API Online' : 'Edge Fallback'}</span>
+                  <span>{serverOnline ? 'Node API' : 'Offline'}</span>
+                  <span className="text-[#716d66]">•</span>
+                  <span className={dbConnected ? 'text-[#16a34a]' : 'text-[#f59e0b]'}>
+                    {dbConnected ? 'MongoDB Live' : 'Hybrid Store'}
+                  </span>
                 </div>
 
                 <Link

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import api from '../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faIdBadge,
@@ -133,9 +134,15 @@ export default function PassportsPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const simulateTurnstileTap = () => {
+  const simulateTurnstileTap = async () => {
     setTurnstileTesting(true);
     setTurnstileVerified(false);
+    try {
+      await api.registrations.verifyTurnstile({
+        passId: currentToken,
+        gate: 'Gate 04 (North Concourse)',
+      });
+    } catch {}
     setTimeout(() => {
       setTurnstileTesting(false);
       setTurnstileVerified(true);
@@ -144,8 +151,15 @@ export default function PassportsPage() {
     }, 140);
   };
 
-  const handleSimulatePassbackAttack = () => {
+  const handleSimulatePassbackAttack = async () => {
     setPassbackBreachActive(true);
+    try {
+      await api.registrations.verifyTurnstile({
+        passId: currentToken,
+        gate: 'Gate 04 (North Concourse)',
+        simulateAttack: 'ANTI_PASSBACK',
+      });
+    } catch {}
     showToast(`ALERT: Anti-Passback Lock Triggered! Badge reused within 60s cooldown.`);
     setTimeout(() => {
       setPassbackBreachActive(false);

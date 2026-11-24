@@ -93,7 +93,7 @@ export default function SecurityPage() {
   // Attack simulator state
   const [attackActive, setAttackActive] = useState(null);
 
-  // Query Backend Server Health
+  // Query Backend Server Health & Initial Telemetry Audit Logs
   useEffect(() => {
     let isMounted = true;
     const checkStatus = async () => {
@@ -104,11 +104,20 @@ export default function SecurityPage() {
         }
       } catch {
         if (isMounted) {
-          setServerHealth({ status: 'offline', fallback: true });
+          setServerHealth({ status: 'offline', database: { connected: false }, fallback: true });
         }
       }
     };
+    const loadTelemetry = async () => {
+      try {
+        const res = await api.registrations.getTelemetry();
+        if (isMounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          setLogs(res.data);
+        }
+      } catch {}
+    };
     checkStatus();
+    loadTelemetry();
     const interval = setInterval(checkStatus, 10000);
     return () => {
       isMounted = false;
@@ -247,11 +256,19 @@ export default function SecurityPage() {
     }, 450);
   };
 
-  // Run Anomaly Attack Simulation
-  const handleTriggerAttack = (attackType) => {
+  // Run Anomaly Attack Simulation (persisted & broadcast to backend telemetry)
+  const handleTriggerAttack = async (attackType) => {
     setAttackActive(attackType);
     const now = new Date();
     const timeStr = now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
+
+    try {
+      await api.registrations.verifyTurnstile({
+        passId: '0xCLONED-TEST',
+        gate: 'Gate-02 (Security Sandbox)',
+        simulateAttack: attackType,
+      });
+    } catch {}
 
     let attackLog;
     if (attackType === 'REPLAY') {
@@ -364,9 +381,14 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#181a1e] border border-[#30343a] backdrop-blur-md shadow-lg shadow-black/40">
               <span className={`w-2 h-2 rounded-full ${serverHealth.status === 'online' ? 'bg-[#16a34a] animate-pulse' : 'bg-[#eab308]'}`} />
               <span className="text-xs font-mono text-[#f4f1eb]">
-                Backend Node Gateway:{' '}
+                Gateway:{' '}
                 <span className={serverHealth.status === 'online' ? 'text-[#16a34a] font-semibold' : 'text-[#eab308]'}>
-                  {serverHealth.status === 'online' ? `ONLINE (Port 5000 • Uptime ${serverHealth.uptime})` : 'STANDALONE SECURE SIMULATION'}
+                  {serverHealth.status === 'online' ? `ONLINE (${serverHealth.uptime})` : 'OFFLINE'}
+                </span>
+                <span className="text-[#716d66] mx-1.5">•</span>
+                MongoDB:{' '}
+                <span className={serverHealth.database?.connected ? 'text-[#16a34a] font-semibold' : 'text-[#f59e0b]'}>
+                  {serverHealth.database?.connected ? 'CONNECTED' : 'HYBRID MEMORY'}
                 </span>
               </span>
             </div>

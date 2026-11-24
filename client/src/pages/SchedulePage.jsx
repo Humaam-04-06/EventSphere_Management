@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import api from '../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faClock,
@@ -255,6 +256,7 @@ const STAGES = [
 ];
 
 export default function SchedulePage() {
+  const [sessions, setSessions] = useState(SESSIONS_DATA);
   const [selectedDay, setSelectedDay] = useState('All Days');
   const [selectedTrack, setSelectedTrack] = useState('All Tracks');
   const [selectedFormat, setSelectedFormat] = useState('All Formats');
@@ -277,23 +279,58 @@ export default function SchedulePage() {
   };
 
   useEffect(() => {
+    let mounted = true;
+    api.schedules
+      .getAll()
+      .then((res) => {
+        if (mounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const normalized = res.data.map((s) => ({
+            id: s._id || s.id,
+            day: s.day,
+            time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
+            stage: s.stage,
+            format: s.format || 'Keynote',
+            track: s.track,
+            title: s.title,
+            speaker: typeof s.speaker === 'object' ? s.speaker.name : s.speaker,
+            role: typeof s.speaker === 'object' ? s.speaker.role : s.role || 'Summit Speaker',
+            company: typeof s.speaker === 'object' ? s.speaker.company : s.company || '',
+            bio: s.bio || 'Distinguished Summit Speaker.',
+            description: s.description || '',
+            capacity: `${s.capacity || 500} Seats`,
+            tags: s.tags || [s.track],
+            happeningNow: Boolean(s.happeningNow),
+          }));
+          setSessions(normalized);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem('eventsphere_bookmarks', JSON.stringify(bookmarkedIds));
     } catch {}
   }, [bookmarkedIds]);
 
-  const toggleBookmark = (id, title) => {
+  const toggleBookmark = async (id, title) => {
     if (bookmarkedIds.includes(id)) {
       setBookmarkedIds((prev) => prev.filter((item) => item !== id));
       showToast('Removed from your synchronized personal agenda.');
     } else {
       setBookmarkedIds((prev) => [...prev, id]);
-      showToast(`Bookmarked "${title}"! Synced to Digital Passport.`);
+      try {
+        await api.schedules.registerAttendee(id);
+      } catch {}
+      showToast(`Bookmarked "${title}"! Registered & synced to Digital Passport.`);
     }
   };
 
   const exportCalendarICS = () => {
-    const bookmarkedSessions = SESSIONS_DATA.filter((s) => bookmarkedIds.includes(s.id));
+    const bookmarkedSessions = sessions.filter((s) => bookmarkedIds.includes(s.id));
     if (bookmarkedSessions.length === 0) {
       showToast('Please bookmark at least one session to export your calendar.');
       return;
@@ -328,7 +365,7 @@ export default function SchedulePage() {
     showToast('Downloaded .ICS Calendar File! Compatible with Google & Apple Calendar.');
   };
 
-  const filteredSessions = SESSIONS_DATA.filter((s) => {
+  const filteredSessions = sessions.filter((s) => {
     const matchesDay = selectedDay === 'All Days' || s.day === selectedDay;
     const matchesTrack = selectedTrack === 'All Tracks' || s.track === selectedTrack;
     const matchesFormat = selectedFormat === 'All Formats' || s.format === selectedFormat;
