@@ -5,11 +5,13 @@ import TelemetryAndPartnersSection from './components/sections/TelemetryAndPartn
 import FloorPlanSection from './components/sections/FloorPlanSection';
 import PassportsAndBadgesSection from './components/sections/PassportsAndBadgesSection';
 import ConferenceAgendaSection from './components/sections/ConferenceAgendaSection';
+import ExhibitorHubSection from './components/sections/ExhibitorHubSection';
 import HeroSectionSkeleton from './components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from './components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from './components/skeletons/FloorPlanSectionSkeleton';
 import PassportsSectionSkeleton from './components/skeletons/PassportsSectionSkeleton';
 import AgendaSectionSkeleton from './components/skeletons/AgendaSectionSkeleton';
+import ExhibitorHubSectionSkeleton from './components/skeletons/ExhibitorHubSectionSkeleton';
 import { BackgroundCubesGrid } from './components/ui/background-cubes-grid';
 import { LayoutTextFlip } from './components/ui/layout-text-flip';
 import { PointerHighlight } from './components/ui/pointer-highlight';
@@ -118,6 +120,7 @@ export default function App() {
           <FloorPlanSectionSkeleton />
           <PassportsSectionSkeleton />
           <AgendaSectionSkeleton />
+          <ExhibitorHubSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -274,6 +277,9 @@ export default function App() {
 
           {/* 6. Section 5: Synchronized Multi-Track Conference Agenda & Speaker Engine (Aceternity Timeline + Animated Tooltip) */}
           <ConferenceAgendaSection />
+
+          {/* 7. Section 6: Exhibitor Portal & B2B Matchmaking Hub (Apple Cards Carousel + WobbleCard + Lead ROI) */}
+          <ExhibitorHubSection />
         </>
       )}
 
