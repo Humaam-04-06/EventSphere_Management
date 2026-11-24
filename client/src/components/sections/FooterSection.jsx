@@ -1,6 +1,5 @@
 import React from 'react';
-import { AsciiHoverEffect } from '@/components/ui/ascii-hover-effect';
-import { TextHoverEffect } from '@/components/ui/text-hover-effect';
+import { JuiceEffect } from '@/components/originkit/ui/juice-effect';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShieldHalved,
@@ -10,36 +9,26 @@ import {
   faArrowRight,
   faGlobe,
   faLayerGroup,
-  faTerminal,
-  faEnvelope,
-  faCalendarDays,
   faBarcode,
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function FooterSection() {
   return (
-    <footer className="relative w-full bg-[#0d0e10] border-t border-[#30343a]/60 text-[#f4f1eb] overflow-hidden pt-16 pb-12 sm:pb-16 z-20">
+    <footer className="relative w-full bg-[#0d0e10] border-t border-[#30343a]/60 text-[#f4f1eb] overflow-hidden pt-12 pb-12 sm:pb-16 z-20">
       
       {/* Background ambient gradient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-[#c86142]/10 blur-[140px] pointer-events-none rounded-full" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* 1. ASCII Hover Matrix Widget */}
-        <div className="mb-14">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#16a34a] animate-pulse" />
-              <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-                Real-Time Telemetry Matrix • Dynamic ASCII Canvas
-              </span>
-            </div>
-            <span className="hidden sm:inline-block text-[11px] font-mono text-[#a19d95]/70">
-              Interactive Hover Density • 70-Level Character Ramp
-            </span>
-          </div>
-          
-          <AsciiHoverEffect rows={12} cols={84} className="border-[#30343a]/60" />
+        {/* 1. Originkit Juice Effect: Liquid Gooey Particles Fusing & Scattering on Cursor */}
+        <div className="mb-12 w-full flex flex-col items-center justify-center border-b border-[#30343a]/40 pb-10">
+          <JuiceEffect
+            text="EVENTSPHERE"
+            color="#f4f1eb"
+            bubbleColor="#c86142"
+            subtext="ORIGINKIT JUICE EFFECT • MOVE CURSOR TO SCATTER ORGANIC LIQUID PARTICLES"
+          />
         </div>
 
         {/* 2. Brand Directory Links Grid */}
@@ -174,18 +163,8 @@ export default function FooterSection() {
 
         </div>
 
-        {/* 3. Aceternity Text Hover Effect Branding ("EventSphare") */}
-        <div className="pt-10 pb-6 w-full flex flex-col items-center justify-center">
-          <div className="w-full max-w-5xl mx-auto flex items-center justify-center">
-            <TextHoverEffect text="EventSphare" />
-          </div>
-          <p className="text-[11px] font-mono text-[#a19d95]/70 tracking-widest uppercase mt-2">
-            Hover to illuminate multi-channel photon stroke effect
-          </p>
-        </div>
-
-        {/* 4. Bottom Legal & System Status Bar */}
-        <div className="mt-8 pt-6 border-t border-[#30343a]/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#a19d95]">
+        {/* 3. Bottom Legal & System Status Bar */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#a19d95]">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
             <span>All Global Systems Operational • 99.999% Historical Uptime</span>
