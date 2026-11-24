@@ -87,8 +87,6 @@ export default function PassportsAndBadgesSection() {
   const headerRef = useRef(null);
   const cardsRef = useRef(null);
 
-  const [activeTierId, setActiveTierId] = useState('vip');
-
   // GSAP ScrollTrigger Integration
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -164,40 +162,11 @@ export default function PassportsAndBadgesSection() {
               Zero-counterfeit digital NFC credentials, 30-second revolving dynamic QR cryptography, and instant 1-tap exhibitor lead capture across 50,000+ convention attendees.
             </p>
 
-            {/* Interactive Tier Switcher Pills */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-[#181a1e]/85 backdrop-blur-xl border border-white/[0.08] shadow-2xl">
-              {PASSPORT_TIERS.map((tier) => {
-                const isSelected = activeTierId === tier.id;
-                return (
-                  <button
-                    key={tier.id}
-                    onClick={() => setActiveTierId(tier.id)}
-                    className={cn(
-                      "px-4 sm:px-6 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
-                      isSelected
-                        ? "bg-[#c86142] text-white shadow-lg shadow-[#c86142]/30"
-                        : "text-[#a19d95] hover:text-[#f4f1eb] hover:bg-white/[0.04]"
-                    )}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full"
-                      style={{ backgroundColor: tier.color }}
-                    />
-                    <span>{tier.title}</span>
-                  </button>
-                );
-              })}
-            </div>
-
           </div>
 
           {/* 2. Aceternity Focus Cards (Focus on hovered card, blurring the rest) */}
           <div ref={cardsRef} className="w-full mb-16 sm:mb-24">
-            <FocusCards
-              cards={PASSPORT_TIERS}
-              activeId={activeTierId}
-              onSelect={(card) => setActiveTierId(card.id)}
-            />
+            <FocusCards cards={PASSPORT_TIERS} />
           </div>
 
           {/* 3. Bottom High-Impact Security Cards with Aceternity CardSpotlight */}
