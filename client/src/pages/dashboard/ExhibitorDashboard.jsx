@@ -4,19 +4,25 @@ import {
   faStore,
   faUsers,
   faBolt,
-  faDownload,
   faPlus,
   faCircleCheck,
-  faQrcode,
   faCalendarCheck,
-  faCheck,
   faXmark,
   faClock,
   faIdBadge,
   faWifi,
   faFileCsv,
+  faPenToSquare,
+  faLayerGroup,
+  faComments,
+  faPaperPlane,
+  faFileArrowUp,
+  faTrashCan,
+  faHandshake,
+  faHeadset,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import { getSocket } from '../../lib/socket';
 
 const INITIAL_LEADS = [
   {
@@ -90,15 +96,103 @@ const INITIAL_MEETINGS = [
   },
 ];
 
+const INITIAL_BOOTHS = [
+  { id: 'A-14', size: '20x20 Island', hall: 'Hall A', price: '$12,500', power: '100A 3-Phase', status: 'mine' },
+  { id: 'A-11', size: '15x15 Corner', hall: 'Hall A', price: '$6,800', power: '50A Clean Drop', status: 'available' },
+  { id: 'A-16', size: '10x10 Inline', hall: 'Hall A', price: '$4,200', power: '30A Standard', status: 'available' },
+  { id: 'A-18', size: '20x20 Grand', hall: 'Hall A', price: '$14,000', power: '150A Heavy Draw', status: 'occupied' },
+  { id: 'B-04', size: '15x15 Corner', hall: 'Hall B', price: '$6,400', power: '50A 208V', status: 'available' },
+  { id: 'B-09', size: '10x10 Inline', hall: 'Hall B', price: '$3,900', power: '30A Standard', status: 'occupied' },
+];
+
+const INITIAL_DOCUMENTS = [
+  { id: 'doc-1', name: 'General Liability Insurance ($2M COI)', status: 'verified', updated: 'Oct 02, 2026' },
+  { id: 'doc-2', name: 'Booth Structural & Rigging Blueprint', status: 'verified', updated: 'Oct 05, 2026' },
+  { id: 'doc-3', name: 'High-Voltage 100A Safety Sign-off', status: 'pending', updated: 'Awaiting Upload' },
+];
+
+const NEIGHBORS = [
+  {
+    id: 'nb-01',
+    company: 'Unitree Robotics Inc.',
+    booth: 'Booth A-12 (Next Door Left)',
+    rep: 'Kenji Sato • Field Eng Lead',
+    contact: 'ksato@unitree-robotics.io',
+    shared: false,
+  },
+  {
+    id: 'nb-02',
+    company: 'Boston Dynamics',
+    booth: 'Booth A-15 (Across Aisle)',
+    rep: 'Elena Rostova • Demo Ops',
+    contact: 'erostova@bostondynamics.com',
+    shared: true,
+  },
+  {
+    id: 'nb-03',
+    company: 'Figure AI Corporation',
+    booth: 'Booth A-07 (Corner Zone)',
+    rep: 'Alex Mercer • Partner Success',
+    contact: 'amercer@figure.ai',
+    shared: false,
+  },
+];
+
+const INITIAL_INQUIRIES = [
+  {
+    id: 'inq-01',
+    target: 'Organizer Command',
+    subject: 'Dedicated 1Gbps fiber drop static IP verification',
+    time: 'Yesterday • 04:15 PM',
+    reply: 'Assigned VLAN 402 & IP block 10.44.14.0/29 (Ready at Rig A-14).',
+    status: 'answered',
+  },
+  {
+    id: 'inq-02',
+    target: 'Neighbor • Unitree (A-12)',
+    subject: 'Coordinate shared keynote spotlight power test @ 09:45 AM',
+    time: 'Today • 09:10 AM',
+    reply: 'Confirmed! We will mute telemetry speakers during your demo.',
+    status: 'answered',
+  },
+];
+
+const WORKSPACE_TABS = [
+  { id: 'overview', label: 'All Overview' },
+  { id: 'crm', label: 'Lead Scanner CRM' },
+  { id: 'booth', label: 'Booth & Profile' },
+  { id: 'staff', label: 'Staff & Meetings' },
+  { id: 'comm', label: 'Communication Hub' },
+];
+
 export default function ExhibitorDashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
   const [leads, setLeads] = useState(INITIAL_LEADS);
   const [staff, setStaff] = useState(INITIAL_STAFF);
   const [meetings, setMeetings] = useState(INITIAL_MEETINGS);
+  const [booths, setBooths] = useState(INITIAL_BOOTHS);
+  const [documents, setDocuments] = useState(INITIAL_DOCUMENTS);
+  const [neighbors, setNeighbors] = useState(NEIGHBORS);
+  const [inquiries, setInquiries] = useState(INITIAL_INQUIRIES);
+
   const [filterScore, setFilterScore] = useState('all');
-  const [showAddLeadModal, setShowAddLeadModal] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // New Lead Form State
+  // Company Profile state
+  const [profile, setProfile] = useState({
+    company: 'NVIDIA Robotics Labs',
+    tagline: 'Physical AI Compute, Jetson Thor Edge Modules & Isaac Sim Synthesis',
+    hall: 'Hall A: Autonomous Systems & Humanoid AI • Island Pavilion (20ft × 20ft / 400 sq ft)',
+    email: 'marcus@nvidia-robotics.com',
+    logoText: 'NV',
+    products: ['Jetson Thor Edge Rig', 'Isaac Lab RL Pipeline', 'Project GR00T Weights'],
+  });
+  const [newProductText, setNewProductText] = useState('');
+  const [showProfileModal, setShowProfileModal] = useState(false);
+
+  // Add Lead & Add Staff Modals
+  const [showAddLeadModal, setShowAddLeadModal] = useState(false);
+  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
   const [newLead, setNewLead] = useState({
     name: '',
     role: '',
@@ -107,12 +201,22 @@ export default function ExhibitorDashboard() {
     score: 'Hot',
     notes: '',
   });
+  const [newStaff, setNewStaff] = useState({ name: '', role: '' });
+
+  // Communication form state
+  const [commTarget, setCommTarget] = useState('Organizer Command');
+  const [commMessage, setCommMessage] = useState('');
 
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 3200);
   };
 
+  const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
+
+  const activeBooth = booths.find((b) => b.status === 'mine') || booths[0];
+
+  // Lead CRM handlers
   const handleAddLeadSubmit = (e) => {
     e.preventDefault();
     if (!newLead.name || !newLead.company) return;
@@ -126,8 +230,19 @@ export default function ExhibitorDashboard() {
 
     setLeads([leadObj, ...leads]);
     setShowAddLeadModal(false);
-    showToast(`Lead for ${newLead.name} (${newLead.company}) captured successfully!`);
+    showToast(`Lead for ${newLead.name} (${newLead.company}) captured!`);
     setNewLead({ name: '', role: '', company: '', email: '', score: 'Hot', notes: '' });
+  };
+
+  const handleCycleLeadScore = (id) => {
+    const order = ['Hot', 'Warm', 'Cold'];
+    setLeads((prev) =>
+      prev.map((l) => {
+        if (l.id !== id) return l;
+        const nextScore = order[(order.indexOf(l.score) + 1) % order.length];
+        return { ...l, score: nextScore };
+      })
+    );
   };
 
   const handleExportCSV = () => {
@@ -142,9 +257,94 @@ export default function ExhibitorDashboard() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nvidia-robotics-leads-${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `${profile.company.toLowerCase().replace(/\s+/g, '-')}-leads-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
-    showToast('Exported CSV of all captured leads.');
+    window.URL.revokeObjectURL(url);
+    showToast('Exported CSV of all captured exhibitor leads.');
+  };
+
+  // Profile & Products handlers
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    setShowProfileModal(false);
+    showToast(`Updated public showcase profile for ${profile.company}.`);
+  };
+
+  const handleAddProduct = () => {
+    if (!newProductText.trim()) return;
+    setProfile((prev) => ({
+      ...prev,
+      products: [...prev.products, newProductText.trim()],
+    }));
+    setNewProductText('');
+    showToast('Added product rig to exhibitor floor showcase.');
+  };
+
+  const handleRemoveProduct = (idx) => {
+    setProfile((prev) => ({
+      ...prev,
+      products: prev.products.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleUploadDocument = (id) => {
+    setDocuments((prev) =>
+      prev.map((d) =>
+        d.id === id ? { ...d, status: 'verified', updated: 'Uploaded Just Now' } : d
+      )
+    );
+    showToast('Compliance document uploaded and verified by Organizer Enclave.');
+  };
+
+  // Floor Plan Booth Reservation
+  const handleSelectBooth = (targetBooth) => {
+    if (targetBooth.status === 'occupied' || targetBooth.status === 'mine') return;
+
+    setBooths((prev) =>
+      prev.map((b) => {
+        if (b.id === targetBooth.id) return { ...b, status: 'mine' };
+        if (b.status === 'mine') return { ...b, status: 'available' };
+        return b;
+      })
+    );
+
+    const socket = getSocket();
+    socket.emit('booth_locked', {
+      boothNumber: targetBooth.id,
+      heldBy: profile.company,
+    });
+
+    showToast(`Reserved Booth ${targetBooth.id} (${targetBooth.size}) via Mutex Lock!`);
+  };
+
+  // Staff Badges handlers
+  const handleAddStaffSubmit = (e) => {
+    e.preventDefault();
+    if (!newStaff.name.trim() || !newStaff.role.trim()) return;
+    if (staff.length >= 6) {
+      showToast('Maximum quota of 6 staff badges reached.');
+      return;
+    }
+
+    const created = {
+      id: `st-${Date.now()}`,
+      name: newStaff.name.trim(),
+      role: newStaff.role.trim(),
+      badgeId: `EXH-0x${Math.floor(100 + Math.random() * 899)}F`,
+      status: 'Active',
+    };
+    setStaff((prev) => [...prev, created]);
+    setShowAddStaffModal(false);
+    setNewStaff({ name: '', role: '' });
+    showToast(`Provisioned revolving TOTP staff badge for ${created.name}.`);
+  };
+
+  const handleToggleStaffStatus = (id) => {
+    setStaff((prev) =>
+      prev.map((s) =>
+        s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
+      )
+    );
   };
 
   const handleConfirmMeeting = (id) => {
@@ -154,55 +354,93 @@ export default function ExhibitorDashboard() {
     showToast('B2B Meeting Confirmed. Calendar invite sent to attendee.');
   };
 
+  // Communication & Collaboration handlers
+  const handleExchangeContact = (id, company) => {
+    setNeighbors((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, shared: true } : n))
+    );
+    showToast(`Exchanged booth direct contact card with ${company}.`);
+  };
+
+  const handleSendCommunication = (e) => {
+    e.preventDefault();
+    if (!commMessage.trim()) return;
+
+    const newInq = {
+      id: `inq-${Date.now()}`,
+      target: commTarget,
+      subject: commMessage.trim(),
+      time: 'Just Now',
+      reply: 'Queued via EventSphere Live Socket • Awaiting response',
+      status: 'sent',
+    };
+    setInquiries((prev) => [newInq, ...prev]);
+    setCommMessage('');
+    showToast(`Dispatched message to ${commTarget}.`);
+  };
+
   const filteredLeads =
-    filterScore === 'all' ? leads : leads.filter((l) => l.score.toLowerCase() === filterScore.toLowerCase());
+    filterScore === 'all'
+      ? leads
+      : leads.filter((l) => l.score.toLowerCase() === filterScore.toLowerCase());
 
   return (
     <DashboardLayout activeRole="exhibitor">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
           <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Hero Header & Booth Rig Specs Capsule */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#181a1e] via-[#1c1a18] to-[#141517] border border-[#30343a] p-6 sm:p-8 mb-8 shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-br from-[#181a1e] via-[#1c1a18] to-[#141517] border border-[#30343a] p-6 sm:p-8 mb-6 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16a34a]/15 border border-[#16a34a]/30 text-xs font-mono text-[#16a34a] mb-2">
-              <FontAwesomeIcon icon={faStore} />
-              <span>Verified Exhibitor Rig • Booth A-14 Live</span>
+          <div className="flex items-start gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16a34a] to-[#0f766e] flex items-center justify-center font-mono font-bold text-xl text-white shadow-lg shrink-0 border border-white/15">
+              {profile.logoText}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold font-display text-white">
-              NVIDIA Robotics Labs
-            </h1>
-            <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
-              Hall A: Autonomous Systems & Humanoid AI • Island Pavilion (20ft × 20ft / 400 sq ft)
-            </p>
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16a34a]/15 border border-[#16a34a]/30 text-xs font-mono text-[#16a34a] mb-2">
+                <FontAwesomeIcon icon={faStore} />
+                <span>Verified Exhibitor Rig • Booth {activeBooth.id} Live</span>
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-bold font-display text-white">
+                {profile.company}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
+                {activeBooth.hall} • {activeBooth.size} • {profile.tagline}
+              </p>
+            </div>
           </div>
 
-          {/* Technical Specs Pill Box */}
-          <div className="flex flex-wrap items-center gap-3 bg-[#141517] p-3 rounded-2xl border border-[#30343a]">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#222428] text-xs font-mono text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faBolt} className="text-[#eab308]" />
-              <span>100A 3-Phase Clean Drop</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#222428] text-xs font-mono text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faWifi} className="text-[#0ea5e9]" />
-              <span>Dedicated 1Gbps Fiber Drop</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#16a34a]/20 border border-[#16a34a]/40 text-xs font-mono text-[#16a34a] font-semibold">
-              <FontAwesomeIcon icon={faCircleCheck} />
-              <span>Rig Operational</span>
+          <div className="flex flex-col items-start lg:items-end gap-3">
+            {/* Technical Specs Pill Box */}
+            <div className="flex flex-wrap items-center gap-2 bg-[#141517] p-2.5 rounded-2xl border border-[#30343a]">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#222428] text-[11px] font-mono text-[#f4f1eb]">
+                <FontAwesomeIcon icon={faBolt} className="text-[#eab308]" />
+                <span>{activeBooth.power}</span>
+              </div>
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#222428] text-[11px] font-mono text-[#f4f1eb]">
+                <FontAwesomeIcon icon={faWifi} className="text-[#0ea5e9]" />
+                <span>1Gbps Fiber</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowProfileModal(true)}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-[11px] font-mono text-white font-semibold transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faPenToSquare} />
+                <span>Edit Company Profile</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       {/* 1. Metric Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
           <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
             <span>Total Captured Leads</span>
@@ -218,9 +456,9 @@ export default function ExhibitorDashboard() {
             <FontAwesomeIcon icon={faBolt} className="text-[#c86142]" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">
-            {leads.filter((l) => l.score === 'Hot').length} Hot Opportunities
+            {leads.filter((l) => l.score === 'Hot').length} Opportunities
           </span>
-          <span className="block text-[10px] font-mono text-[#c86142] mt-2">Executive & VP Level</span>
+          <span className="block text-[10px] font-mono text-[#c86142] mt-2">Click score badge to update</span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
@@ -228,8 +466,10 @@ export default function ExhibitorDashboard() {
             <span>Allocated Staff Passes</span>
             <FontAwesomeIcon icon={faIdBadge} className="text-[#0ea5e9]" />
           </div>
-          <span className="text-2xl sm:text-3xl font-bold font-mono text-white">3 / 6 Used</span>
-          <span className="block text-[10px] font-mono text-[#a19d95] mt-2">3 Remaining Badges</span>
+          <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{staff.length} / 6 Used</span>
+          <span className="block text-[10px] font-mono text-[#a19d95] mt-2">
+            {6 - staff.length} Remaining Badges
+          </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
@@ -238,213 +478,662 @@ export default function ExhibitorDashboard() {
             <FontAwesomeIcon icon={faCalendarCheck} className="text-[#0ea5e9]" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{meetings.length} Sessions</span>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">All Confirmed On-Rig</span>
+          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">
+            {meetings.filter((m) => m.status === 'confirmed').length} Confirmed On-Rig
+          </span>
         </div>
+      </div>
+
+      {/* Workspace Sub-Navigation Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+        {WORKSPACE_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
+              activeTab === tab.id
+                ? 'bg-[#16a34a] border-[#16a34a] text-white font-semibold shadow-md shadow-[#16a34a]/25'
+                : 'bg-[#181a1e] border-[#30343a] text-[#a19d95] hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* 2. Live Lead Scanner & CRM Table */}
-      <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-lg font-bold font-display text-white">
-              Real-Time Attendee Lead Scanner CRM
-            </h2>
-            <p className="text-xs text-[#a19d95] font-mono mt-0.5">
-              Live scanned badges with NFC token extraction and direct CRM export
-            </p>
+      {showSection('crm') && (
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-lg font-bold font-display text-white">
+                Real-Time Attendee Lead Scanner CRM
+              </h2>
+              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                Live scanned badges with NFC token extraction and direct CRM export
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 bg-[#141517] p-1 rounded-xl border border-[#30343a]">
+                {['all', 'hot', 'warm', 'cold'].map((score) => (
+                  <button
+                    key={score}
+                    type="button"
+                    onClick={() => setFilterScore(score)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
+                      filterScore === score
+                        ? 'bg-[#222428] text-white border border-[#16a34a] font-semibold'
+                        : 'text-[#a19d95] hover:text-white'
+                    }`}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowAddLeadModal(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-[#16a34a]/20"
+              >
+                <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+                <span>Add Walkup Lead</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="px-3.5 py-1.5 rounded-xl bg-[#222428] hover:bg-[#2b2e34] text-white border border-[#30343a] text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faFileCsv} className="w-3 h-3 text-[#16a34a]" />
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Filter Pills */}
-            <div className="flex items-center gap-1 bg-[#141517] p-1 rounded-xl border border-[#30343a]">
-              {['all', 'hot', 'warm', 'cold'].map((score) => (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-[#30343a] text-[#a19d95] text-[11px] uppercase tracking-wider">
+                  <th className="py-3 px-4">Attendee & Title</th>
+                  <th className="py-3 px-4">Organization</th>
+                  <th className="py-3 px-4">Badge ID</th>
+                  <th className="py-3 px-4">Score</th>
+                  <th className="py-3 px-4">Notes & Discussion</th>
+                  <th className="py-3 px-4 text-right">Time</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#30343a]/50">
+                {filteredLeads.map((lead) => (
+                  <tr key={lead.id} className="hover:bg-[#222428]/40 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <span className="font-semibold text-white block">{lead.name}</span>
+                      <span className="text-[10px] text-[#a19d95] block">{lead.role}</span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#f4f1eb]">
+                      <span>{lead.company}</span>
+                      <span className="text-[10px] text-[#a19d95] block">{lead.email}</span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#a19d95]">{lead.badgeId}</td>
+                    <td className="py-3.5 px-4">
+                      <button
+                        type="button"
+                        onClick={() => handleCycleLeadScore(lead.id)}
+                        title="Click to cycle Hot / Warm / Cold"
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                          lead.score === 'Hot'
+                            ? 'bg-[#c86142]/20 text-[#c86142] border border-[#c86142]/40'
+                            : lead.score === 'Warm'
+                            ? 'bg-[#eab308]/20 text-[#eab308] border border-[#eab308]/40'
+                            : 'bg-[#94a3b8]/20 text-[#94a3b8] border border-[#94a3b8]/40'
+                        }`}
+                      >
+                        {lead.score}
+                      </button>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#a19d95] max-w-xs truncate">{lead.notes}</td>
+                    <td className="py-3.5 px-4 text-right text-[#a19d95]">{lead.scannedAt}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Booth Selector, Products Showcased & Documents */}
+      {showSection('booth') && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Interactive Floor Plan Booth Picker */}
+          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
+                  <FontAwesomeIcon icon={faLayerGroup} className="text-[#16a34a]" />
+                  <span>Booth Selection & Relocation Picker</span>
+                </h3>
+                <p className="text-xs text-[#a19d95] font-mono">
+                  Select an available floor slot to reserve or switch your active rig space
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {booths.map((b) => (
                 <button
-                  key={score}
+                  key={b.id}
                   type="button"
-                  onClick={() => setFilterScore(score)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
-                    filterScore === score
-                      ? 'bg-[#222428] text-white border border-[#16a34a] font-semibold'
-                      : 'text-[#a19d95] hover:text-white'
+                  disabled={b.status === 'occupied'}
+                  onClick={() => handleSelectBooth(b)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    b.status === 'mine'
+                      ? 'bg-[#16a34a]/15 border-[#16a34a] cursor-default'
+                      : b.status === 'available'
+                      ? 'bg-[#141517] border-[#30343a] hover:border-[#c86142] cursor-pointer'
+                      : 'bg-[#141517]/50 border-[#30343a]/50 opacity-55 cursor-not-allowed'
                   }`}
                 >
-                  {score}
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm font-bold font-mono text-white">Booth {b.id}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase ${
+                        b.status === 'mine'
+                          ? 'bg-[#16a34a] text-white'
+                          : b.status === 'available'
+                          ? 'bg-[#c86142]/20 text-[#c86142]'
+                          : 'bg-[#30343a] text-[#a19d95]'
+                      }`}
+                    >
+                      {b.status === 'mine' ? 'Assigned' : b.status}
+                    </span>
+                  </div>
+                  <div className="text-xs text-[#f4f1eb] font-mono">
+                    {b.hall} • {b.size}
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#a19d95] mt-2 pt-2 border-t border-white/[0.05]">
+                    <span>{b.power}</span>
+                    <strong className="text-white">{b.price}</strong>
+                  </div>
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setShowAddLeadModal(true)}
-              className="px-3.5 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-[#16a34a]/20"
-            >
-              <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
-              <span>Add Walkup Lead</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="px-3.5 py-1.5 rounded-xl bg-[#222428] hover:bg-[#2b2e34] text-white border border-[#30343a] text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faFileCsv} className="w-3 h-3 text-[#16a34a]" />
-              <span>Export CSV</span>
-            </button>
           </div>
-        </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono border-collapse">
-            <thead>
-              <tr className="border-b border-[#30343a] text-[#a19d95] text-[11px] uppercase tracking-wider">
-                <th className="py-3 px-4">Attendee & Title</th>
-                <th className="py-3 px-4">Organization</th>
-                <th className="py-3 px-4">Badge ID</th>
-                <th className="py-3 px-4">Score</th>
-                <th className="py-3 px-4">Notes & Discussion</th>
-                <th className="py-3 px-4 text-right">Time</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#30343a]/50">
-              {filteredLeads.map((lead) => (
-                <tr key={lead.id} className="hover:bg-[#222428]/40 transition-colors">
-                  <td className="py-3.5 px-4">
-                    <span className="font-semibold text-white block">{lead.name}</span>
-                    <span className="text-[10px] text-[#a19d95] block">{lead.role}</span>
-                  </td>
-                  <td className="py-3.5 px-4 text-[#f4f1eb]">
-                    <span>{lead.company}</span>
-                    <span className="text-[10px] text-[#a19d95] block">{lead.email}</span>
-                  </td>
-                  <td className="py-3.5 px-4 text-[#a19d95]">{lead.badgeId}</td>
-                  <td className="py-3.5 px-4">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                        lead.score === 'Hot'
-                          ? 'bg-[#c86142]/20 text-[#c86142] border border-[#c86142]/40'
-                          : lead.score === 'Warm'
-                          ? 'bg-[#eab308]/20 text-[#eab308] border border-[#eab308]/40'
-                          : 'bg-[#94a3b8]/20 text-[#94a3b8] border border-[#94a3b8]/40'
-                      }`}
-                    >
-                      {lead.score}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-[#a19d95] max-w-xs truncate">{lead.notes}</td>
-                  <td className="py-3.5 px-4 text-right text-[#a19d95]">{lead.scannedAt}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* 3. Staff Badges & B2B Matchmaking Meetings */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Allocated Staff Badges */}
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
+          {/* Showcased Products & Required Compliance Documents */}
+          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between gap-6">
             <div>
-              <h3 className="text-base font-bold font-display text-white">Allocated Staff Badges</h3>
-              <p className="text-xs text-[#a19d95] font-mono">
-                Revolving TOTP exhibitor badges with all-access dock credentials
+              <h3 className="text-base font-bold font-display text-white mb-1">
+                Showcased Rigs & Products
+              </h3>
+              <p className="text-xs text-[#a19d95] font-mono mb-3">
+                Published live on the public Exhibitor Directory & Attendee app
               </p>
-            </div>
-            <span className="text-xs font-mono text-[#16a34a]">3 of 6 active</span>
-          </div>
 
-          <div className="space-y-3">
-            {staff.map((st) => (
-              <div
-                key={st.id}
-                className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-mono text-xs text-[#16a34a] font-bold">
-                    {st.name[0]}
-                  </div>
-                  <div>
-                    <span className="text-xs font-semibold text-white block">{st.name}</span>
-                    <span className="text-[10px] text-[#a19d95] font-mono">{st.role}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono text-[#a19d95]">{st.badgeId}</span>
-                  <span className="px-2 py-0.5 rounded-md bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-mono font-semibold">
-                    {st.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* B2B Scheduled Meetings */}
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-bold font-display text-white">Scheduled B2B Meetings</h3>
-              <p className="text-xs text-[#a19d95] font-mono">
-                Confirmed buyer & investor appointments on Booth A-14
-              </p>
-            </div>
-            <span className="text-xs font-mono text-[#0ea5e9]">{meetings.length} Booked</span>
-          </div>
-
-          <div className="space-y-3">
-            {meetings.map((m) => (
-              <div
-                key={m.id}
-                className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col gap-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-white">
-                    {m.attendee} • <span className="text-[#a19d95]">{m.company}</span>
-                  </span>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {profile.products.map((prod, idx) => (
                   <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase ${
-                      m.status === 'confirmed'
-                        ? 'bg-[#16a34a]/15 text-[#16a34a]'
-                        : 'bg-[#f59e0b]/15 text-[#f59e0b]'
-                    }`}
+                    key={idx}
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-white"
                   >
-                    {m.status}
-                  </span>
-                </div>
-                <p className="text-[11px] font-mono text-[#f4f1eb]">{m.topic}</p>
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] pt-1 border-t border-[#30343a]/50">
-                  <span className="flex items-center gap-1.5 text-[#0ea5e9]">
-                    <FontAwesomeIcon icon={faClock} />
-                    <span>{m.time}</span>
-                  </span>
-                  {m.status !== 'confirmed' && (
+                    <span>{prod}</span>
                     <button
                       type="button"
-                      onClick={() => handleConfirmMeeting(m.id)}
-                      className="px-2 py-0.5 rounded bg-[#16a34a] hover:bg-[#15803d] text-white transition-colors cursor-pointer"
+                      onClick={() => handleRemoveProduct(idx)}
+                      className="text-[#a19d95] hover:text-red-400 cursor-pointer"
+                      title="Remove item"
                     >
-                      Confirm
+                      <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
                     </button>
-                  )}
-                </div>
+                  </span>
+                ))}
               </div>
-            ))}
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Add new hardware model or rig..."
+                  value={newProductText}
+                  onChange={(e) => setNewProductText(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-white placeholder-[#706b63] focus:outline-none focus:border-[#16a34a]"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddProduct}
+                  className="px-3.5 py-2 rounded-xl bg-[#222428] hover:bg-[#16a34a] border border-[#30343a] text-xs font-mono text-white transition-colors cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-[#30343a]/70">
+              <h4 className="text-xs font-mono uppercase tracking-wider text-[#a19d95] mb-3">
+                Required Expo Registration Documents
+              </h4>
+              <div className="space-y-2">
+                {documents.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="p-2.5 rounded-xl bg-[#141517] border border-[#30343a] flex items-center justify-between gap-2 text-xs font-mono"
+                  >
+                    <div>
+                      <span className="text-white block">{doc.name}</span>
+                      <span className="text-[10px] text-[#a19d95]">{doc.updated}</span>
+                    </div>
+                    {doc.status === 'verified' ? (
+                      <span className="px-2 py-0.5 rounded bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-semibold">
+                        VERIFIED
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleUploadDocument(doc.id)}
+                        className="px-2.5 py-1 rounded-lg bg-[#c86142] hover:bg-[#b05337] text-white text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                      >
+                        <FontAwesomeIcon icon={faFileArrowUp} />
+                        <span>Upload</span>
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* 4. Staff Badges & B2B Matchmaking Meetings */}
+      {showSection('staff') && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Allocated Staff Badges */}
+          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-bold font-display text-white">Allocated Staff Badges</h3>
+                <p className="text-xs text-[#a19d95] font-mono">
+                  Revolving TOTP exhibitor badges with dock & rig access
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddStaffModal(true)}
+                className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#0ea5e9] border border-[#30343a] text-xs font-mono text-white transition-colors cursor-pointer"
+              >
+                + Issue Pass ({staff.length}/6)
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {staff.map((st) => (
+                <div
+                  key={st.id}
+                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-mono text-xs text-[#16a34a] font-bold">
+                      {st.name[0]}
+                    </div>
+                    <div>
+                      <span className="text-xs font-semibold text-white block">{st.name}</span>
+                      <span className="text-[10px] text-[#a19d95] font-mono">{st.role}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-mono text-[#a19d95]">{st.badgeId}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStaffStatus(st.id)}
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold cursor-pointer ${
+                        st.status === 'Active'
+                          ? 'bg-[#16a34a]/15 text-[#16a34a]'
+                          : 'bg-[#f59e0b]/15 text-[#f59e0b]'
+                      }`}
+                      title="Toggle badge activation"
+                    >
+                      {st.status}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* B2B Scheduled Meetings */}
+          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-bold font-display text-white">Scheduled B2B Meetings</h3>
+                <p className="text-xs text-[#a19d95] font-mono">
+                  Buyer & investor appointments on Booth {activeBooth.id}
+                </p>
+              </div>
+              <span className="text-xs font-mono text-[#0ea5e9]">{meetings.length} Booked</span>
+            </div>
+
+            <div className="space-y-3">
+              {meetings.map((m) => (
+                <div
+                  key={m.id}
+                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-white">
+                      {m.attendee} • <span className="text-[#a19d95]">{m.company}</span>
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase ${
+                        m.status === 'confirmed'
+                          ? 'bg-[#16a34a]/15 text-[#16a34a]'
+                          : 'bg-[#f59e0b]/15 text-[#f59e0b]'
+                      }`}
+                    >
+                      {m.status}
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-mono text-[#f4f1eb]">{m.topic}</p>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] pt-1 border-t border-[#30343a]/50">
+                    <span className="flex items-center gap-1.5 text-[#0ea5e9]">
+                      <FontAwesomeIcon icon={faClock} />
+                      <span>{m.time}</span>
+                    </span>
+                    {m.status !== 'confirmed' && (
+                      <button
+                        type="button"
+                        onClick={() => handleConfirmMeeting(m.id)}
+                        className="px-2 py-0.5 rounded bg-[#16a34a] hover:bg-[#15803d] text-white transition-colors cursor-pointer"
+                      >
+                        Confirm
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. Organizer Support & Neighboring Exhibitor Collaboration Hub */}
+      {showSection('comm') && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Neighboring Exhibitors Directory & Contact Exchange */}
+          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
+                  <FontAwesomeIcon icon={faHandshake} className="text-[#c86142]" />
+                  <span>Neighboring Exhibitors & Collaboration</span>
+                </h3>
+                <p className="text-xs text-[#a19d95] font-mono">
+                  Exchange booth ops contacts & coordinate live Hall A demonstrations
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {neighbors.map((nb) => (
+                <div
+                  key={nb.id}
+                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div>
+                    <div className="text-xs font-bold text-white">{nb.company}</div>
+                    <div className="text-[10px] font-mono text-[#c86142]">{nb.booth}</div>
+                    <div className="text-[11px] font-mono text-[#a19d95] mt-0.5">
+                      {nb.rep} • <span className="text-[#0ea5e9]">{nb.contact}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCommTarget(`Neighbor • ${nb.company}`);
+                        showToast(`Selected ${nb.company} in message box.`);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-[10px] font-mono text-white cursor-pointer"
+                    >
+                      Message
+                    </button>
+                    {nb.shared ? (
+                      <span className="px-2 py-1 rounded-lg bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-mono font-semibold">
+                        Card Exchanged
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleExchangeContact(nb.id, nb.company)}
+                        className="px-2.5 py-1 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[10px] font-mono font-semibold cursor-pointer"
+                      >
+                        Share Contact
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Direct Support & Inquiry Console */}
+          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
+                    <FontAwesomeIcon icon={faHeadset} className="text-[#0ea5e9]" />
+                    <span>Organizer Support & Neighbor Chat</span>
+                  </h3>
+                  <p className="text-xs text-[#a19d95] font-mono">
+                    Open rigging support requests or dispatch collaboration messages
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSendCommunication} className="space-y-3 mb-5">
+                <div>
+                  <label className="block text-[10px] font-mono text-[#a19d95] mb-1">Recipient Channel</label>
+                  <select
+                    value={commTarget}
+                    onChange={(e) => setCommTarget(e.target.value)}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-xs font-mono text-white focus:border-[#0ea5e9] focus:outline-none"
+                  >
+                    <option value="Organizer Command">Organizer Command (Power, Freight & IT Desk)</option>
+                    <option value="Neighbor • Unitree Robotics Inc.">Neighbor • Unitree Robotics Inc. (A-12)</option>
+                    <option value="Neighbor • Boston Dynamics">Neighbor • Boston Dynamics (A-15)</option>
+                    <option value="Neighbor • Figure AI Corporation">Neighbor • Figure AI Corporation (A-07)</option>
+                  </select>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Type support ticket or collaboration message..."
+                    value={commMessage}
+                    onChange={(e) => setCommMessage(e.target.value)}
+                    className="flex-1 rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2 text-xs font-mono text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white text-xs font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                  >
+                    <FontAwesomeIcon icon={faPaperPlane} className="w-3" />
+                    <span>Send</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
+                {inquiries.map((inq) => (
+                  <div
+                    key={inq.id}
+                    className="p-3 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono"
+                  >
+                    <div className="flex items-center justify-between text-[10px] text-[#a19d95] mb-1">
+                      <span className="text-[#0ea5e9] font-semibold">{inq.target}</span>
+                      <span>{inq.time}</span>
+                    </div>
+                    <p className="text-white">{inq.subject}</p>
+                    <p className="text-[11px] text-[#16a34a] mt-1">↳ {inq.reply}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Edit Company Profile */}
+      {showProfileModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-bold font-display text-white">Update Exhibitor Profile</h3>
+              <button
+                type="button"
+                onClick={() => setShowProfileModal(false)}
+                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="space-y-3.5 text-xs font-mono">
+              <div className="grid grid-cols-4 gap-3">
+                <div className="col-span-3">
+                  <label className="block text-[#a19d95] mb-1">Company Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={profile.company}
+                    onChange={(e) => setProfile({ ...profile, company: e.target.value })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#16a34a] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#a19d95] mb-1">Logo Mark</label>
+                  <input
+                    type="text"
+                    maxLength={3}
+                    value={profile.logoText}
+                    onChange={(e) => setProfile({ ...profile, logoText: e.target.value.toUpperCase() })}
+                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white text-center font-bold focus:border-[#16a34a] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[#a19d95] mb-1">Official Contact Email</label>
+                <input
+                  type="email"
+                  required
+                  value={profile.email}
+                  onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#16a34a] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[#a19d95] mb-1">Showcase Description / Tagline</label>
+                <textarea
+                  rows={3}
+                  value={profile.tagline}
+                  onChange={(e) => setProfile({ ...profile, tagline: e.target.value })}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#16a34a] focus:outline-none resize-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#30343a]/70">
+                <button
+                  type="button"
+                  onClick={() => setShowProfileModal(false)}
+                  className="px-4 py-2 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-semibold cursor-pointer"
+                >
+                  Save Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Issue New Staff Badge */}
+      {showAddStaffModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="w-full max-w-sm rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold font-display text-white">Issue Staff TOTP Badge</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddStaffModal(false)}
+                className="p-2 rounded-xl text-[#a19d95] hover:text-white cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-mono">
+              <div>
+                <label className="block text-[#a19d95] mb-1">Staff Member Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Jordan Patel"
+                  value={newStaff.name}
+                  onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#0ea5e9] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[#a19d95] mb-1">Booth Role / Function</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Hardware Demo Engineer"
+                  value={newStaff.role}
+                  onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value })}
+                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#0ea5e9] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#30343a]/70">
+                <button
+                  type="button"
+                  onClick={() => setShowAddStaffModal(false)}
+                  className="px-3.5 py-2 rounded-xl bg-[#222428] text-[#a19d95] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-semibold cursor-pointer"
+                >
+                  Issue Pass
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal: Add Walkup Lead */}
       {showAddLeadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl animate-fade-in relative">
+          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-white">Capture Attendee Lead</h3>
               <button
                 type="button"
                 onClick={() => setShowAddLeadModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors"
+                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
