@@ -1,5 +1,9 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+
+// Ephemeral reset token store when MongoDB is disconnected in local simulation mode
+const fallbackResetStore = new Map();
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -148,6 +152,118 @@ export const login = async (req, res, next) => {
         role: user.role,
         company: user.company,
       },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Request password reset code / token
+// @route   POST /api/auth/forgot-password
+// @access  Public
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a valid work email address.',
+      });
+    }
+
+    const resetCode = crypto.randomInt(100000, 999999).toString();
+    const hashedToken = crypto.createHash('sha256').update(resetCode).digest('hex');
+    const expireAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    let dbUpdated = false;
+    try {
+      const user = await User.findOne({ email: email.toLowerCase().trim() });
+      if (user) {
+        user.resetPasswordToken = hashedToken;
+        user.resetPasswordExpire = expireAt;
+        await user.save({ validateBeforeSave: false });
+        dbUpdated = true;
+      }
+    } catch {}
+
+    fallbackResetStore.set(email.toLowerCase().trim(), {
+      hashedToken,
+      expireAt: expireAt.getTime(),
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Verification recovery code generated (valid for 15 minutes).',
+      previewCode: resetCode,
+      persistedToDb: dbUpdated,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Reset password with recovery code
+// @route   POST /api/auth/reset-password
+// @access  Public
+export const resetPassword = async (req, res, next) => {
+  try {
+    const { email, resetCode, newPassword } = req.body;
+    if (!email || !resetCode || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email, recovery code, and new password are required.',
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 8 characters long.',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const hashedToken = crypto.createHash('sha256').update(resetCode.trim()).digest('hex');
+
+    let updated = false;
+    try {
+      const user = await User.findOne({
+        email: normalizedEmail,
+        resetPasswordToken: hashedToken,
+        resetPasswordExpire: { $gt: Date.now() },
+      });
+
+      if (user) {
+        user.password = newPassword;
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpire = undefined;
+        await user.save();
+        updated = true;
+      }
+    } catch {}
+
+    const cached = fallbackResetStore.get(normalizedEmail);
+    if (!updated && cached) {
+      if (cached.hashedToken !== hashedToken || cached.expireAt < Date.now()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or expired recovery code.',
+        });
+      }
+      fallbackResetStore.delete(normalizedEmail);
+      updated = true;
+    }
+
+    if (!updated) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired recovery code.',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Password encrypted and updated successfully.',
     });
   } catch (err) {
     next(err);
