@@ -1,11 +1,17 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import VenomButton from '../originkit/ui/venom-button';
 
 export default function TopHeader() {
+  const navigate = useNavigate();
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-4 pointer-events-none backdrop-blur-sm sm:backdrop-blur-none bg-[#141517]/60 sm:bg-transparent border-b border-[#30343a]/40 sm:border-b-0 transition-all">
       {/* Top Left: Website Name / Brand */}
-      <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group">
+      <Link
+        to="/"
+        className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group"
+      >
         <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-bold text-[#f4f1eb] shadow-md shadow-black/40 group-hover:border-[#c86142] transition-colors shrink-0">
           <span className="text-[#c86142] font-mono text-base sm:text-xl font-bold">E</span>
         </div>
@@ -18,16 +24,16 @@ export default function TopHeader() {
             Expo Management OS
           </span>
         </div>
-      </div>
+      </Link>
 
       {/* Top Right: Sign In + Book a Booth Venom Button */}
       <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto">
-        <a
-          href="#login"
+        <Link
+          to="/login"
           className="text-xs sm:text-sm font-medium text-[#a19d95] hover:text-[#f4f1eb] px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"
         >
           Sign In
-        </a>
+        </Link>
 
         {/* Originkit Venom Button for 'Book a Booth' (Terracotta Symbiote Liquid Pill) */}
         <div className="relative inline-flex items-center justify-center w-[125px] xs:w-[135px] sm:w-[155px] h-[36px] sm:h-[40px]">
@@ -44,8 +50,7 @@ export default function TopHeader() {
             autoplay={false}
             advanced={{ sense: 95, reach: 65 }}
             onClick={() => {
-              const el = document.getElementById('register') || document.getElementById('exhibitors');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
+              navigate('/floor-plan');
             }}
             style={{
               position: 'absolute',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Dock,
   DockItem,
@@ -16,7 +17,10 @@ import {
   faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 
-export default function DockNavbar({ activeRoute = '/', onNavigate }) {
+export default function DockNavbar() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   // Multi-Page Routes for the MERN Stack EventSphere Architecture
   const navPages = [
     { id: 'home', label: 'Home', icon: faHouse, path: '/' },
@@ -28,15 +32,8 @@ export default function DockNavbar({ activeRoute = '/', onNavigate }) {
     { id: 'security', label: 'Security OS', icon: faShieldHalved, path: '/security' },
   ];
 
-  const handlePageClick = (page) => {
-    if (onNavigate) {
-      onNavigate(page.path);
-    } else {
-      // Multi-page navigation (without section anchor jumps)
-      if (window.location.pathname !== page.path) {
-        window.history.pushState({}, '', page.path);
-      }
-    }
+  const handlePageClick = (path) => {
+    navigate(path);
   };
 
   return (
@@ -49,20 +46,27 @@ export default function DockNavbar({ activeRoute = '/', onNavigate }) {
           distance={100}
         >
           {navPages.map((page) => {
-            const isActive = activeRoute === page.path;
+            const isActive =
+              page.path === '/'
+                ? location.pathname === '/'
+                : location.pathname.startsWith(page.path);
 
             return (
               <DockItem
                 key={page.id}
-                onClick={() => handlePageClick(page)}
+                onClick={() => handlePageClick(page.path)}
                 className={`group cursor-pointer rounded-lg sm:rounded-xl hover:bg-white/[0.08] active:bg-white/[0.14] transition-colors p-1 sm:p-2 ${
-                  isActive ? 'bg-white/[0.08]' : ''
+                  isActive ? 'bg-white/[0.12] border border-[#c86142]/40' : ''
                 }`}
               >
                 <DockLabel className="hidden sm:block bg-[#16181b]/90 backdrop-blur-2xl text-[#f4f1eb] border border-white/[0.12] text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-mono whitespace-nowrap">
                   {page.label}
                 </DockLabel>
-                <DockIcon className="flex items-center justify-center text-[#a19d95] group-hover:text-[#c86142] transition-colors">
+                <DockIcon
+                  className={`flex items-center justify-center transition-colors ${
+                    isActive ? 'text-[#c86142]' : 'text-[#a19d95] group-hover:text-[#c86142]'
+                  }`}
+                >
                   <FontAwesomeIcon icon={page.icon} className="w-4 h-4 sm:w-5 sm:h-5" />
                 </DockIcon>
               </DockItem>
