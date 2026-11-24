@@ -14,6 +14,16 @@ import {
   faBolt,
   faTicket,
   faXmark,
+  faCoins,
+  faPlane,
+  faBuilding,
+  faChevronDown,
+  faFilePdf,
+  faDownload,
+  faCheck,
+  faShieldHalved,
+  faCar,
+  faHotel,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Mock Expo Database matching MERN specifications
@@ -116,13 +126,140 @@ const EXPOS_DATA = [
   },
 ];
 
-const INDUSTRIES = ['All', 'Robotics & AI', 'Artificial Intelligence', 'Healthcare & BioTech', 'Automotive & EV', 'Cybersecurity', 'Energy & Climate'];
+const INDUSTRIES = [
+  'All',
+  'Robotics & AI',
+  'Artificial Intelligence',
+  'Healthcare & BioTech',
+  'Automotive & EV',
+  'Cybersecurity',
+  'Energy & Climate',
+];
+
+const PRICING_TIERS = [
+  {
+    name: 'Standard Trade Pass',
+    price: '$499',
+    badge: 'Standard Ingress',
+    description: 'Full 3-day access to general expo floor, innovation pavilions, and product demo theaters.',
+    features: [
+      'Access to All Exhibition Halls (A, B, C)',
+      'Digital Attendee Passport with TOTP QR',
+      'Daily Keynote Access (General Seating)',
+      'Standard WiFi 6 Concourse Coverage',
+      'EventSphere Networking App Access',
+    ],
+    highlight: false,
+    cta: 'Select Standard',
+  },
+  {
+    name: 'Exhibitor Delegate',
+    price: '$899',
+    badge: 'Most Popular for Teams',
+    description: 'Designed for company representatives, hardware vendors, and technology developers.',
+    features: [
+      'Early Hall Entry (1 Hour Before Public Opening)',
+      'Lead Scanner CRM Integration (Unlimited Scans)',
+      'Freight Dock & Setup Access Credentials',
+      'Exhibitor Networking Lounge & Coffee Bar',
+      'B2B Meeting Room Booking (3 Slots / Day)',
+      'All Standard Trade Pass Inclusions',
+    ],
+    highlight: true,
+    cta: 'Register Exhibitor',
+  },
+  {
+    name: 'VIP Platinum Keynote',
+    price: '$1,499',
+    badge: 'Executive All-Access',
+    description: 'Premium access for C-suite executives, institutional investors, and sovereign delegations.',
+    features: [
+      'Sub-180ms Priority FastTrack Concourse Turnstiles',
+      'Front-Row Reserved Keynote Theater Seating',
+      'Private VIP Executive Lounge & Hosted Catering',
+      'Exclusive Investor & Founder Dinner Invitation',
+      'Full Keynote Slide Decks & Whitepaper Bundle',
+      'Dedicated On-Site Concierge Hotline',
+    ],
+    highlight: false,
+    cta: 'Secure VIP Pass',
+  },
+];
+
+const VENUE_LOGISTICS = [
+  {
+    name: 'Moscone Convention Center',
+    city: 'San Francisco, California',
+    airport: 'SFO (14 miles / 22 mins via BART)',
+    freightHours: '06:00 AM - 10:00 PM Daily',
+    parking: 'Third & Mission Garage (1,100 spaces)',
+    transitNotes: 'Direct Powell St & Yerba Buena BART/Muni connections.',
+    evCharging: '24 Level 2 Chargers on Concourse Level',
+    hotelRates: 'Discounted blocks from $229/night at Marriott Marquis.',
+  },
+  {
+    name: 'McCormick Place Complex',
+    city: 'Chicago, Illinois',
+    airport: 'ORD (18 miles) • MDW (10 miles)',
+    freightHours: '24-Hour Marshalling Yard Access',
+    parking: 'Lot A & C (3,800 spaces)',
+    transitNotes: 'Direct Metra Electric line into McCormick Place Station.',
+    evCharging: '32 High-Speed DC Fast Chargers',
+    hotelRates: 'Direct skybridge access to Hyatt Regency McCormick.',
+  },
+  {
+    name: 'ExCeL London International',
+    city: 'London, United Kingdom',
+    airport: 'LCY (5 mins) • LHR (45 mins via Elizabeth Line)',
+    freightHours: '07:00 AM - 09:00 PM',
+    parking: 'Undercroft Car Park (1,800 bays)',
+    transitNotes: 'Custom House & Prince Regent DLR stations.',
+    evCharging: 'Pod Point Network across East/West entrances',
+    hotelRates: 'Aloft London Excel & Novotel adjacent.',
+  },
+];
+
+const FAQS = [
+  {
+    question: 'How are attendee digital badges issued and verified at turnstiles?',
+    answer:
+      'Upon registration, your digital badge is provisioned in the PassOS hub with a 30-second revolving cryptographic TOTP QR code and simulated NFC DESFire EV3 payload. When scanned at venue gates, our distributed edge enclaves authenticate your credentials in under 180ms, enforcing anti-passback security.',
+  },
+  {
+    question: 'Can international delegates request official visa invitation letters?',
+    answer:
+      'Yes. Once your registration is confirmed, your account portal generates an authorized, cryptographically stamped Visa Support Letter compliant with consular requirements.',
+  },
+  {
+    question: 'What is the refund and badge transfer policy?',
+    answer:
+      'All passes can be transferred to a colleague within your organization at zero fee up to 48 hours before the summit opening day. Full refunds are eligible up to 30 calendar days before the event.',
+  },
+  {
+    question: 'How do exhibitors reserve booths and request 3-phase power drops?',
+    answer:
+      'Exhibitors can view the interactive 2D Vector Floor Plan, place a 10-minute mutex hold on an available booth, and configure power drops (e.g., 100A 3-Phase, clean AV drops) during the checkout process.',
+  },
+  {
+    question: 'Is on-site WiFi included for all attendees and booth staff?',
+    answer:
+      'Yes. High-density WiFi 6 coverage is provided throughout all halls. Verified exhibitors also receive dedicated 1Gbps hardwired fiber Ethernet drops inside island and corner pavilions.',
+  },
+];
 
 export default function ExposPage() {
   const [selectedIndustry, setSelectedIndustry] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedExpo, setSelectedExpo] = useState(null);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [activeFaq, setActiveFaq] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
+  const [activeVenueTab, setActiveVenueTab] = useState(0);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   const filteredExpos = EXPOS_DATA.filter((expo) => {
     const matchesIndustry = selectedIndustry === 'All' || expo.industry === selectedIndustry;
@@ -143,7 +280,8 @@ export default function ExposPage() {
     setTimeout(() => {
       setSelectedExpo(null);
       setBookingSuccess(false);
-    }, 2200);
+      showToast(`Digital Pass for "${selectedExpo.title}" issued! Check Passports tab.`);
+    }, 1800);
   };
 
   return (
@@ -151,13 +289,21 @@ export default function ExposPage() {
       {/* Background radial gradient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
 
+      {/* Floating Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       <div className="relative max-w-7xl mx-auto">
         {/* Header Eyebrow & Title */}
-        <div className="flex flex-col items-center text-center mb-12">
+        <div className="flex flex-col items-center text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428] border border-[#30343a] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
             <FontAwesomeIcon icon={faCompass} className="w-3.5 h-3.5 text-[#c86142]" />
             <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
-              Global Trade Show Directory • Live Concurrency OS
+              Global Trade Show Directory • Real-Time Concurrency OS
             </span>
           </div>
 
@@ -168,16 +314,58 @@ export default function ExposPage() {
             </span>
           </h1>
 
-          <p className="mt-4 text-sm sm:text-base text-[#a19d95] max-w-2xl mx-auto font-normal">
-            Real-time verified floor plans, conflict-free booth reservations, and synchronized agendas across top international summits.
+          <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl mx-auto font-normal">
+            Conflict-free booth allocations, synchronized multi-track agendas, and sub-180ms turnstile ingress across top international trade summits.
           </p>
         </div>
 
-        {/* Search & Filter Controls */}
+        {/* 1. Global Summit Macro Telemetry Banner */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+              <span>Annual Visitors</span>
+              <FontAwesomeIcon icon={faUsers} className="text-[#0ea5e9]" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">280,000+</span>
+            <span className="block text-[10px] font-mono text-[#16a34a] mt-1">Verified Trade Delegates</span>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+              <span>B2B Contract Volume</span>
+              <FontAwesomeIcon icon={faCoins} className="text-[#16a34a]" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">$1.84 Billion</span>
+            <span className="block text-[10px] font-mono text-[#16a34a] mt-1">Closed on Expo Floors</span>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+              <span>Verified Hardware Rigs</span>
+              <FontAwesomeIcon icon={faLayerGroup} className="text-[#c86142]" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">1,420 Rigs</span>
+            <span className="block text-[10px] font-mono text-[#a19d95] mt-1">Across 18 Convention Halls</span>
+          </div>
+
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
+            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+              <span>Global Presence</span>
+              <FontAwesomeIcon icon={faPlane} className="text-[#eab308]" />
+            </div>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">64 Nations</span>
+            <span className="block text-[10px] font-mono text-[#16a34a] mt-1">Sovereign & Enterprise Teams</span>
+          </div>
+        </div>
+
+        {/* 2. Search & Filter Controls */}
         <div className="mb-10 flex flex-col md:flex-row items-center justify-between gap-4 bg-[#1a1c20]/90 border border-[#30343a]/70 p-4 rounded-2xl shadow-xl backdrop-blur-md">
           {/* Search Input */}
           <div className="relative w-full md:w-96">
-            <FontAwesomeIcon icon={faSearch} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a19d95] w-3.5 h-3.5" />
+            <FontAwesomeIcon
+              icon={faSearch}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a19d95] w-3.5 h-3.5"
+            />
             <input
               type="text"
               placeholder="Search by summit title, city, or venue..."
@@ -205,8 +393,8 @@ export default function ExposPage() {
           </div>
         </div>
 
-        {/* Expos Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        {/* 3. Expos Directory Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
           {filteredExpos.map((expo) => (
             <div
               key={expo.id}
@@ -279,6 +467,255 @@ export default function ExposPage() {
             <p className="text-xs text-[#a19d95] mt-1">Try adjusting your keyword search or industry filter.</p>
           </div>
         )}
+
+        {/* 4. Flagship Summit Deep-Dive Showcase (World Robotics 2026) */}
+        <div className="rounded-3xl bg-gradient-to-br from-[#1c1a18] via-[#181a1e] to-[#141517] border border-[#30343a] p-6 sm:p-10 mb-16 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#c86142]/10 blur-3xl pointer-events-none" />
+
+          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c86142]/20 border border-[#c86142]/40 text-[#c86142] text-xs font-mono font-semibold mb-3">
+                <FontAwesomeIcon icon={faBolt} />
+                <span>Featured Flagship Summit • San Francisco, CA</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-bold font-display text-white mb-3">
+                World Robotics & Autonomous Systems Expo 2026
+              </h2>
+              <p className="text-xs sm:text-sm text-[#a19d95] leading-relaxed mb-6 font-mono">
+                Over 48,000 roboticists, hardware architects, and AI founders will assemble across 3 full halls at Moscone Center. Featuring live humanoid demonstrations, heavy industrial automation rigs, and vision-language-action (VLA) foundation model keynotes.
+              </p>
+
+              {/* Pavilion Pills */}
+              <div className="flex flex-wrap items-center gap-2 mb-6">
+                <span className="px-3 py-1.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-[#f4f1eb]">
+                  🤖 Hall A: Humanoid & Bipedal AI
+                </span>
+                <span className="px-3 py-1.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-[#f4f1eb]">
+                  🚚 Hall B: Autonomous Freight & AGVs
+                </span>
+                <span className="px-3 py-1.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-[#f4f1eb]">
+                  ⚡ Hall C: Edge Silicon & Tensor Rigs
+                </span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-4">
+                <Link
+                  to="/floor-plan"
+                  className="px-5 py-2.5 rounded-xl bg-[#c86142] hover:bg-[#b05337] text-white font-semibold text-xs font-mono transition-all shadow-lg shadow-[#c86142]/30 flex items-center gap-2"
+                >
+                  <FontAwesomeIcon icon={faLayerGroup} />
+                  <span>Reserve Booth on Vector Floor Plan</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => showToast('Downloading Official 48-Page Summit Prospectus (PDF)...')}
+                  className="px-4 py-2.5 rounded-xl bg-[#222428] hover:bg-[#2b2e34] text-[#f4f1eb] border border-[#30343a] font-mono text-xs transition-colors flex items-center gap-2 cursor-pointer"
+                >
+                  <FontAwesomeIcon icon={faFilePdf} className="text-[#c86142]" />
+                  <span>Download Prospectus (PDF)</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Quick Summit Stats Capsule */}
+            <div className="grid grid-cols-2 gap-3 w-full lg:w-80 shrink-0">
+              <div className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] text-center">
+                <span className="text-2xl font-bold font-mono text-white block">340+</span>
+                <span className="text-[10px] font-mono text-[#a19d95]">Exhibiting Companies</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] text-center">
+                <span className="text-2xl font-bold font-mono text-[#16a34a] block">42 Left</span>
+                <span className="text-[10px] font-mono text-[#a19d95]">Available Booths</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] text-center">
+                <span className="text-2xl font-bold font-mono text-[#0ea5e9] block">180+</span>
+                <span className="text-[10px] font-mono text-[#a19d95]">Keynote Speakers</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] text-center">
+                <span className="text-2xl font-bold font-mono text-[#eab308] block">4 Days</span>
+                <span className="text-[10px] font-mono text-[#a19d95]">Oct 14-17, 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 5. Pricing Tiers & Pass Comparison Matrix */}
+        <div className="mb-16">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-white">
+              Trade Pass Clearance Tiers
+            </h2>
+            <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
+              Select your clearance level for all-access keynotes, networking lounges, and lead-capture systems
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {PRICING_TIERS.map((tier, idx) => (
+              <div
+                key={idx}
+                className={`rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 relative ${
+                  tier.highlight
+                    ? 'bg-[#1c1a18] border-2 border-[#c86142] shadow-2xl shadow-[#c86142]/20'
+                    : 'bg-[#181a1e] border border-[#30343a]'
+                }`}
+              >
+                {tier.highlight && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#c86142] text-white text-[10px] font-mono font-bold uppercase tracking-wider shadow-md">
+                    {tier.badge}
+                  </span>
+                )}
+
+                <div>
+                  <h3 className="text-xl font-bold font-display text-white mb-1">{tier.name}</h3>
+                  <p className="text-xs text-[#a19d95] font-mono mb-4">{tier.description}</p>
+                  <div className="flex items-baseline gap-1 mb-6">
+                    <span className="text-3xl sm:text-4xl font-bold font-mono text-white">{tier.price}</span>
+                    <span className="text-xs font-mono text-[#a19d95]">/ full access</span>
+                  </div>
+
+                  <div className="space-y-3 pt-4 border-t border-[#30343a]/50 mb-8">
+                    {tier.features.map((feat, fIdx) => (
+                      <div key={fIdx} className="flex items-start gap-2.5 text-xs font-mono text-[#f4f1eb]">
+                        <FontAwesomeIcon icon={faCheck} className="text-[#16a34a] w-3.5 h-3.5 mt-0.5 shrink-0" />
+                        <span>{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleRegister(EXPOS_DATA[0])}
+                  className={`w-full py-3 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
+                    tier.highlight
+                      ? 'bg-[#c86142] hover:bg-[#b05337] text-white shadow-lg shadow-[#c86142]/30'
+                      : 'bg-[#222428] hover:bg-[#2b2e34] text-white border border-[#30343a]'
+                  }`}
+                >
+                  {tier.cta}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 6. Venue Transit & Logistics Information */}
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 mb-16 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-bold font-display text-white">Convention Venue & Transit Intelligence</h2>
+              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                Airport connectivity, freight marshalling hours, and delegate accommodation
+              </p>
+            </div>
+
+            {/* Venue Tabs */}
+            <div className="flex items-center gap-1.5 bg-[#141517] p-1 rounded-xl border border-[#30343a]">
+              {VENUE_LOGISTICS.map((v, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveVenueTab(idx)}
+                  className={`px-3 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                    activeVenueTab === idx
+                      ? 'bg-[#222428] text-white border border-[#c86142] font-semibold'
+                      : 'text-[#a19d95] hover:text-white'
+                  }`}
+                >
+                  {v.name.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Venue Details Grid */}
+          <div className="p-5 rounded-2xl bg-[#141517] border border-[#30343a]">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 pb-4 border-b border-[#30343a]/50">
+              <div>
+                <h3 className="text-base font-bold text-white">{VENUE_LOGISTICS[activeVenueTab].name}</h3>
+                <span className="text-xs font-mono text-[#c86142]">{VENUE_LOGISTICS[activeVenueTab].city}</span>
+              </div>
+              <span className="text-xs font-mono text-[#16a34a]">Freight Dock: {VENUE_LOGISTICS[activeVenueTab].freightHours}</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+              <div className="p-3.5 rounded-xl bg-[#181a1e] border border-[#30343a]">
+                <div className="flex items-center gap-2 text-[#a19d95] mb-1">
+                  <FontAwesomeIcon icon={faPlane} className="text-[#0ea5e9]" />
+                  <span>Airport Link</span>
+                </div>
+                <span className="text-white block font-medium">{VENUE_LOGISTICS[activeVenueTab].airport}</span>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#181a1e] border border-[#30343a]">
+                <div className="flex items-center gap-2 text-[#a19d95] mb-1">
+                  <FontAwesomeIcon icon={faCar} className="text-[#eab308]" />
+                  <span>Parking & EV</span>
+                </div>
+                <span className="text-white block font-medium">{VENUE_LOGISTICS[activeVenueTab].parking}</span>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#181a1e] border border-[#30343a]">
+                <div className="flex items-center gap-2 text-[#a19d95] mb-1">
+                  <FontAwesomeIcon icon={faBuilding} className="text-[#16a34a]" />
+                  <span>Transit & Subway</span>
+                </div>
+                <span className="text-white block font-medium">{VENUE_LOGISTICS[activeVenueTab].transitNotes}</span>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#181a1e] border border-[#30343a]">
+                <div className="flex items-center gap-2 text-[#a19d95] mb-1">
+                  <FontAwesomeIcon icon={faHotel} className="text-[#c86142]" />
+                  <span>Hotel Partner Block</span>
+                </div>
+                <span className="text-white block font-medium">{VENUE_LOGISTICS[activeVenueTab].hotelRates}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 7. Summit FAQ Accordion */}
+        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-xl">
+          <div className="text-center mb-8">
+            <h2 className="text-xl sm:text-3xl font-bold font-display text-white">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
+              Everything you need to know about registration, pass credentials, and on-site logistics
+            </p>
+          </div>
+
+          <div className="space-y-3 max-w-3xl mx-auto">
+            {FAQS.map((faq, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl bg-[#141517] border border-[#30343a] overflow-hidden transition-all"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
+                  className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-[#181a1e] transition-colors"
+                >
+                  <span className="text-xs sm:text-sm font-semibold text-white">{faq.question}</span>
+                  <FontAwesomeIcon
+                    icon={faChevronDown}
+                    className={`w-3 h-3 text-[#a19d95] transition-transform duration-300 ${
+                      activeFaq === idx ? 'rotate-180 text-[#c86142]' : ''
+                    }`}
+                  />
+                </button>
+                {activeFaq === idx && (
+                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs text-[#a19d95] font-mono leading-relaxed border-t border-[#30343a]/40 pt-3">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Registration Modal */}
@@ -341,9 +778,9 @@ export default function ExposPage() {
                   <div>
                     <label className="block text-xs font-mono text-[#a19d95] mb-1">Pass Clearance Tier</label>
                     <select className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-sm text-white focus:outline-none focus:border-[#c86142]">
-                      <option>VIP Platinum All-Access ($1,299 / Free for Verified Exhibitor)</option>
-                      <option>Exhibitor Lead-Capture Pass</option>
-                      <option>General Keynote & Pavilion Attendee</option>
+                      <option>VIP Platinum All-Access ($1,499 / Free for Verified Exhibitor)</option>
+                      <option>Exhibitor Delegate ($899)</option>
+                      <option>Standard Trade Pass ($499)</option>
                     </select>
                   </div>
                 </div>
