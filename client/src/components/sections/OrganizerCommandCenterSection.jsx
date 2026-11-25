@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Highlight } from '@/components/ui/hero-highlight';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -6,129 +6,20 @@ import {
   faTowerBroadcast,
   faShieldHalved,
   faUsers,
-  faBolt,
-  faCircleCheck,
-  faTriangleExclamation,
-  faArrowRight,
-  faRotateRight,
   faServer,
-  faChartLine,
   faGaugeHigh,
-  faMicrochip,
-  faDoorOpen,
   faDownload,
   faBell,
-  faSliders,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
-
-// Live Scanned Ingress Events Feed
-const INITIAL_INGRESS_FEED = [
-  {
-    id: 1,
-    time: '14:22:08',
-    gate: 'Gate 04 (North)',
-    holder: 'Dr. Elena Vance',
-    company: 'Google DeepMind',
-    status: 'GRANTED',
-    latency: '12ms',
-    type: 'VIP Platinum',
-    color: 'var(--color-primary-deep)',
-  },
-  {
-    id: 2,
-    time: '14:22:04',
-    gate: 'Gate 02 (East)',
-    holder: 'Marcus Sterling',
-    company: 'NVIDIA Robotics',
-    status: 'GRANTED',
-    latency: '15ms',
-    type: 'Exhibitor Lead Pass',
-    color: 'var(--color-primary-deep)',
-  },
-  {
-    id: 3,
-    time: '14:21:58',
-    gate: 'Gate 08 (Keynote)',
-    holder: 'Sarah Lin',
-    company: 'Stripe Infrastructure',
-    status: 'GRANTED',
-    latency: '11ms',
-    type: 'Speaker All-Access',
-    color: 'var(--color-primary-deep)',
-  },
-  {
-    id: 4,
-    time: '14:21:51',
-    gate: 'Gate 01 (Atrium)',
-    holder: 'Token 0x4B...81F2',
-    company: 'Anti-Passback Rule',
-    status: 'BLOCKED',
-    latency: '8ms',
-    type: 'Duplicate Replay Attempt',
-    color: 'var(--color-coral-ink)',
-  },
-  {
-    id: 5,
-    time: '14:21:46',
-    gate: 'Gate 03 (South)',
-    holder: 'David Kovacs',
-    company: 'Databricks',
-    status: 'GRANTED',
-    latency: '14ms',
-    type: 'VIP Platinum',
-    color: 'var(--color-primary-deep)',
-  },
-];
-
-// Venue Hall Occupancy Metrics
-const HALL_OCCUPANCY = [
-  {
-    id: 'hall-a',
-    name: 'Hall A • AI & Robotics Arena',
-    current: 4230,
-    max: 4500,
-    percentage: 94,
-    status: 'Near Capacity',
-    statusColor: 'var(--color-coral-ink)',
-    hotZone: 'Centerpiece Rig A-02 (18.4 min avg dwell)',
-    hvac: 'Optimal • 21.2°C',
-  },
-  {
-    id: 'hall-b',
-    name: 'Hall B • Cloud & FinTech',
-    current: 3120,
-    max: 4000,
-    percentage: 78,
-    status: 'Steady Ingress',
-    statusColor: 'var(--color-primary-deep)',
-    hotZone: 'Stripe Pavilion B-04 (12.1 min avg dwell)',
-    hvac: 'Optimal • 20.8°C',
-  },
-  {
-    id: 'hall-c',
-    name: 'Hall C • Global Startups',
-    current: 1920,
-    max: 3000,
-    percentage: 64,
-    status: 'Optimal Flow',
-    statusColor: 'var(--color-bronze-ink)',
-    hotZone: 'Pitch Arena Stage (9.8 min avg dwell)',
-    hvac: 'Optimal • 21.5°C',
-  },
-];
 
 export default function OrganizerCommandCenterSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
 
-  // Active Console View Tab
-  const [activeTab, setActiveTab] = useState('turnstiles'); // 'turnstiles' | 'density' | 'mutex'
-  const [ingressFeed, setIngressFeed] = useState(INITIAL_INGRESS_FEED);
   const [isEmergencyBroadcastOpen, setIsEmergencyBroadcastOpen] = useState(false);
   const [broadcastMessage, setBroadcastMessage] = useState('Attention all attendees: Hall A Keynote starting in 15 minutes.');
   const [broadcastSent, setBroadcastSent] = useState(false);
@@ -217,50 +108,8 @@ export default function OrganizerCommandCenterSection() {
           </h2>
 
           <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl leading-relaxed text-center font-sans">
-            Crowd heatmaps, gate throughput, mutex locks, and instant venue alerts.
+            Real-time attendance stats, gate latency, active sockets, and instant venue alerts.
           </p>
-
-          {/* Console View Navigation Tabs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-sidebar/85 backdrop-blur-xl border border-subtle/75 shadow-2xl">
-            <button
-              onClick={() => setActiveTab('turnstiles')}
-              className={cn(
-                "px-4 sm:px-5 py-2 rounded-full text-xs font-sans font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
-                activeTab === 'turnstiles'
-                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
-                  : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
-              )}
-            >
-              <FontAwesomeIcon icon={faDoorOpen} />
-              <span>Turnstile Feed</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('density')}
-              className={cn(
-                "px-4 sm:px-5 py-2 rounded-full text-xs font-sans font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
-                activeTab === 'density'
-                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
-                  : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
-              )}
-            >
-              <FontAwesomeIcon icon={faUsers} />
-              <span>Crowd Heatmap</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('mutex')}
-              className={cn(
-                "px-4 sm:px-5 py-2 rounded-full text-xs font-sans font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
-                activeTab === 'mutex'
-                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
-                  : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
-              )}
-            >
-              <FontAwesomeIcon icon={faMicrochip} />
-              <span>Mutex Audit</span>
-            </button>
-          </div>
 
         </div>
 
@@ -322,168 +171,7 @@ export default function OrganizerCommandCenterSection() {
 
         </div>
 
-        {/* 3. Interactive Main Console View based on activeTab */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-sidebar/85 border border-subtle/75 shadow-2xl backdrop-blur-2xl mb-8">
-          
-          {/* TAB 1: Live Ingress Telemetry & Gate Scanner Feed */}
-          {activeTab === 'turnstiles' && (
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-subtle/75 mb-6">
-                <div>
-                  <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                    Live Gate Ingress Stream
-                  </h3>
-                  <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
-                    Real-time ticket check-ins across 32 venue gates.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-status-available animate-ping" />
-                  <span className="text-xs font-sans text-brand-deep font-semibold">
-                    Live Stream
-                  </span>
-                </div>
-              </div>
-
-              {/* Ticker List of Scanned Badges */}
-              <div className="space-y-3">
-                {ingressFeed.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-3.5 sm:p-4 rounded-xl bg-app/80 border border-subtle/75 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-sans"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="text-ink-secondary font-mono">{item.time}</span>
-                      <span className="px-2 py-0.5 rounded bg-ink-primary/[0.05] text-ink-primary font-semibold">
-                        {item.gate}
-                      </span>
-                      <span className="text-ink-primary font-bold">{item.holder}</span>
-                      <span className="text-ink-secondary hidden md:inline">• {item.company}</span>
-                    </div>
-
-                    <div className="flex items-center gap-3 justify-between sm:justify-end">
-                      <span className="text-ink-secondary hidden xs:inline">{item.type}</span>
-                      <span className="text-ink-secondary">
-                        <strong className="font-mono text-ink-primary">{item.latency}</strong>
-                      </span>
-                      <span
-                        className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, ${item.color} 13%, transparent)`,
-                          color: item.color,
-                          border: `1px solid color-mix(in srgb, ${item.color} 25%, transparent)`,
-                        }}
-                      >
-                        {item.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: Venue Crowd Heatmap & Density Monitoring */}
-          {activeTab === 'density' && (
-            <div>
-              <div className="pb-6 border-b border-subtle/75 mb-6">
-                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                  Venue Crowd Density
-                </h3>
-                <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
-                  Live hall occupancy and hot zones across all 3 halls.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {HALL_OCCUPANCY.map((hall) => (
-                  <div key={hall.id} className="p-5 rounded-2xl bg-app/80 border border-subtle/75 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-sans font-bold text-ink-primary">{hall.name}</span>
-                        <span
-                          className="text-[10px] font-sans px-2 py-0.5 rounded-full font-semibold"
-                          style={{
-                            backgroundColor: `color-mix(in srgb, ${hall.statusColor} 13%, transparent)`,
-                            color: hall.statusColor,
-                          }}
-                        >
-                          {hall.status}
-                        </span>
-                      </div>
-
-                      {/* Progress Bar */}
-                      <div className="w-full bg-ink-primary/[0.09] h-2 rounded-full overflow-hidden mb-3">
-                        <div
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{
-                            width: `${hall.percentage}%`,
-                            backgroundColor: hall.statusColor,
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex justify-between text-xs font-mono text-ink-secondary mb-4">
-                        <span>{hall.current.toLocaleString()}</span>
-                        <span className="text-ink-primary font-bold">{hall.percentage}% Full</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-subtle/75 text-xs font-sans space-y-1">
-                      <div className="text-ink-secondary">Hotspot: <span className="text-ink-primary">{hall.hotZone}</span></div>
-                      <div className="text-brand-deep">{hall.hvac}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Distributed Mutex & Concurrency Health */}
-          {activeTab === 'mutex' && (
-            <div>
-              <div className="pb-6 border-b border-subtle/75 mb-6">
-                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                  Distributed Lock Diagnostics
-                </h3>
-                <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
-                  Cluster health preventing concurrent booth collisions.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-sans">
-                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
-                  <div className="text-ink-secondary">Cluster Topology</div>
-                  <div className="text-base font-bold font-mono text-brand-deep mt-1">6 Nodes</div>
-                  <div className="text-[11px] text-ink-secondary mt-1">0 Partition Splits</div>
-                </div>
-                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
-                  <div className="text-ink-secondary">Active Mutex Locks</div>
-                  <div className="text-base font-bold font-mono text-brand-deep mt-1">18 Holds</div>
-                  <div className="text-[11px] text-ink-secondary mt-1">Auto-expire TTL</div>
-                </div>
-                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
-                  <div className="text-ink-secondary">Consensus Latency</div>
-                  <div className="text-base font-bold font-mono text-bronze-ink mt-1">4.2ms P99</div>
-                  <div className="text-[11px] text-ink-secondary mt-1">Leader Verified</div>
-                </div>
-                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
-                  <div className="text-ink-secondary">Edge Fallback</div>
-                  <div className="text-base font-bold font-mono text-brand-deep mt-1">SQLite Synced</div>
-                  <div className="text-[11px] text-ink-secondary mt-1">Zero Desync</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-        </div>
-
-        {/* 4. Executive Quick Actions Bar */}
+        {/* 3. Executive Quick Actions Bar */}
         <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/60 border border-subtle/75 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-xs font-sans text-ink-secondary">
             <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep text-base shrink-0" />
