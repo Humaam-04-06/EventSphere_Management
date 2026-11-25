@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Carousel, AppleCard } from '@/components/ui/apple-cards-carousel';
 import { WobbleCard } from '@/components/ui/wobble-card';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -11,15 +11,12 @@ import {
   faArrowRight,
   faQrcode,
   faUsers,
-  faCalculator,
-  faChartLine,
   faShieldHalved,
   faLayerGroup,
   faBoxesPacking,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -311,24 +308,6 @@ export default function ExhibitorHubSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
 
-  // Interactive Lead ROI Calculator State
-  const [attendeesPerDay, setAttendeesPerDay] = useState(250);
-  const [conversionRate, setConversionRate] = useState(35);
-  const [avgDealValue, setAvgDealValue] = useState(12000);
-
-  // Calculated values
-  const totalLeads = useMemo(() => {
-    return Math.round(attendeesPerDay * 3 * (conversionRate / 100));
-  }, [attendeesPerDay, conversionRate]);
-
-  const pipelineGenerated = useMemo(() => {
-    return totalLeads * avgDealValue;
-  }, [totalLeads, avgDealValue]);
-
-  const hoursSaved = useMemo(() => {
-    return (attendeesPerDay * 3 * 2.5) / 60; // 2.5 mins per paper lead saved
-  }, [attendeesPerDay]);
-
   // GSAP Entrance
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -488,118 +467,6 @@ export default function ExhibitorHubSection() {
               </div>
             </div>
           </WobbleCard>
-
-        </div>
-
-        {/* 4. Interactive Lead ROI & Revenue Pipeline Calculator */}
-        <div className="p-6 sm:p-10 rounded-3xl bg-sidebar/80 border border-subtle/75 shadow-2xl backdrop-blur-2xl">
-          
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-subtle/75">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-deep text-xl">
-                <FontAwesomeIcon icon={faCalculator} />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                  Exhibitor ROI Calculator
-                </h3>
-                <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
-                  Estimate pipeline generated from 1-tap lead capture.
-                </p>
-              </div>
-            </div>
-
-            <a
-              href="#floorplan"
-              className="px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 shrink-0 w-full md:w-auto"
-            >
-              <span>Book Your Booth</span>
-              <FontAwesomeIcon icon={faArrowRight} />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-8">
-            
-            {/* Left Controls: Sliders */}
-            <div className="lg:col-span-2 space-y-6">
-              
-              {/* Slider 1: Attendees Scanned Per Day */}
-              <div>
-                <div className="flex justify-between text-xs font-sans mb-2">
-                  <span className="text-ink-secondary">Scans Per Day</span>
-                  <span className="text-ink-primary font-mono font-bold">{attendeesPerDay} / day</span>
-                </div>
-                <input
-                  type="range"
-                  min="50"
-                  max="600"
-                  step="25"
-                  value={attendeesPerDay}
-                  onChange={(e) => setAttendeesPerDay(Number(e.target.value))}
-                  className="w-full accent-brand bg-ink-primary/[0.09] h-1.5 rounded-lg cursor-pointer"
-                />
-              </div>
-
-              {/* Slider 2: Lead Qualification Rate */}
-              <div>
-                <div className="flex justify-between text-xs font-sans mb-2">
-                  <span className="text-ink-secondary">Qualification Rate</span>
-                  <span className="text-brand-deep font-mono font-bold">{conversionRate}%</span>
-                </div>
-                <input
-                  type="range"
-                  min="10"
-                  max="80"
-                  step="5"
-                  value={conversionRate}
-                  onChange={(e) => setConversionRate(Number(e.target.value))}
-                  className="w-full accent-status-available bg-ink-primary/[0.09] h-1.5 rounded-lg cursor-pointer"
-                />
-              </div>
-
-              {/* Slider 3: Average ACV / Deal Size */}
-              <div>
-                <div className="flex justify-between text-xs font-sans mb-2">
-                  <span className="text-ink-secondary">Avg Deal Value (ACV)</span>
-                  <span className="text-brand-deep font-mono font-bold">${avgDealValue.toLocaleString()}</span>
-                </div>
-                <input
-                  type="range"
-                  min="2000"
-                  max="50000"
-                  step="1000"
-                  value={avgDealValue}
-                  onChange={(e) => setAvgDealValue(Number(e.target.value))}
-                  className="w-full accent-brand bg-ink-primary/[0.09] h-1.5 rounded-lg cursor-pointer"
-                />
-              </div>
-
-            </div>
-
-            {/* Right Results Dashboard */}
-            <div className="p-6 rounded-2xl bg-surface-deep border border-subtle/75 flex flex-col justify-between">
-              <div>
-                <div className="text-xs font-sans font-medium uppercase tracking-wide text-ink-secondary mb-1">
-                  3-Day Est. Pipeline
-                </div>
-                <div className="text-3xl sm:text-4xl font-bold font-mono text-ink-primary tracking-tight">
-                  ${pipelineGenerated.toLocaleString()}
-                </div>
-                <div className="text-xs text-brand-deep font-sans mt-1.5 font-semibold flex items-center gap-1.5">
-                  <FontAwesomeIcon icon={faChartLine} />
-                  <span><span className="font-mono">{totalLeads}</span> Qualified Leads</span>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-subtle/75 mt-6 text-xs font-sans text-ink-secondary">
-                <div>Time saved vs paper cards</div>
-                <div className="text-base font-bold font-mono text-brand-deep mt-0.5">
-                  ~{hoursSaved.toFixed(1)} hrs
-                </div>
-              </div>
-            </div>
-
-          </div>
 
         </div>
 
