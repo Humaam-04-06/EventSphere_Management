@@ -256,16 +256,16 @@ export default function LoginPage() {
 
         {/* Error Message */}
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
+          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-sans flex items-center gap-2">
             <FontAwesomeIcon icon={faTriangleExclamation} className="shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {/* Login Form */}
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-4 font-sans">
           <div>
-            <label className="block text-xs font-mono text-ink-secondary mb-1.5">Work Email Address</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1.5">Email Address</label>
             <div className="relative">
               <FontAwesomeIcon
                 icon={faEnvelope}
@@ -276,14 +276,14 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
               />
             </div>
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1.5 text-xs font-mono">
-              <label className="text-ink-secondary">Password</label>
+            <div className="flex items-center justify-between mb-1.5 text-xs">
+              <label className="font-medium text-ink-secondary">Password</label>
               <button
                 type="button"
                 onClick={openForgotModal}
@@ -302,7 +302,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
               />
               <button
                 type="button"
@@ -316,28 +316,28 @@ export default function LoginPage() {
           </div>
 
           {/* Quick Demo Credentials Pill */}
-          <div className="p-2.5 rounded-xl bg-app border border-subtle/75 text-[11px] font-mono text-ink-secondary flex items-center justify-between">
-            <span>JWT & Bcrypt Enclave Active</span>
-            <span className="text-brand-deep">Role Auto-Fill</span>
+          <div className="p-2.5 rounded-xl bg-app border border-subtle/75 text-xs font-sans text-ink-secondary flex items-center justify-between">
+            <span>Demo credentials ready</span>
+            <span className="text-brand-deep font-medium">Auto-fill enabled</span>
           </div>
 
           {loginSuccess && (
-            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-mono flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-sans flex items-center gap-2">
               <FontAwesomeIcon icon={faCircleCheck} />
-              <span>Authentication Successful! Redirecting...</span>
+              <span>Signed in! Redirecting...</span>
             </div>
           )}
 
           <button
             type="submit"
             disabled={isLoading || loginSuccess}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             {isLoading ? (
-              <span>Authenticating Session...</span>
+              <span>Signing In...</span>
             ) : (
               <>
-                <span>Sign In as {role === 'admin' ? 'ORGANIZER' : role.toUpperCase()}</span>
+                <span>Sign In as {role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1)}</span>
                 <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
               </>
             )}
@@ -345,10 +345,10 @@ export default function LoginPage() {
         </form>
 
         {/* Footer Link */}
-        <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-mono text-ink-secondary">
+        <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-sans text-ink-secondary">
           <span>New to EventSphere? </span>
           <Link to="/register" className="text-brand-deep font-semibold hover:underline">
-            Create an Account
+            Create Account
           </Link>
         </div>
       </div>
@@ -356,7 +356,7 @@ export default function LoginPage() {
       {/* Password Recovery Modal */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
-          <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
             <button
               type="button"
               onClick={() => setShowForgotModal(false)}
@@ -370,30 +370,30 @@ export default function LoginPage() {
                 <FontAwesomeIcon icon={faKey} className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-lg font-bold font-display text-ink-primary">Password Recovery</h3>
-                <p className="text-[11px] font-mono text-ink-secondary">
-                  SHA-256 single-use token verification (15m TTL)
+                <h3 className="text-lg font-bold font-display text-ink-primary">Reset Password</h3>
+                <p className="text-xs text-ink-secondary">
+                  15-minute verification code
                 </p>
               </div>
             </div>
 
             {resetError && (
-              <div className="mb-4 p-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-mono">
+              <div className="mb-4 p-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs">
                 {resetError}
               </div>
             )}
 
             {resetStep === 1 && (
-              <form onSubmit={handleRequestResetCode} className="space-y-4 text-xs font-mono">
+              <form onSubmit={handleRequestResetCode} className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-ink-secondary mb-1.5">Registered Email Address</label>
+                  <label className="block text-ink-secondary mb-1.5">Email Address</label>
                   <input
                     type="email"
                     required
-                    placeholder="name@enterprise.com"
+                    placeholder="name@company.com"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-sm text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
                 <button
@@ -401,50 +401,50 @@ export default function LoginPage() {
                   disabled={resetLoading}
                   className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer"
                 >
-                  {resetLoading ? 'Generating Token...' : 'Send Verification Recovery Code'}
+                  {resetLoading ? 'Sending...' : 'Send Reset Code'}
                 </button>
               </form>
             )}
 
             {resetStep === 2 && (
-              <form onSubmit={handleConfirmResetPassword} className="space-y-3.5 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-sage/15 border border-sage/30 text-bronze-ink text-[11px]">
-                  Recovery code dispatched to {resetEmail}:{' '}
-                  <strong className="text-ink-primary select-all">{issuedCodePreview}</strong>
+              <form onSubmit={handleConfirmResetPassword} className="space-y-3.5 text-xs">
+                <div className="p-2.5 rounded-xl bg-sage/15 border border-sage/30 text-bronze-ink text-xs">
+                  Code sent to {resetEmail}:{' '}
+                  <strong className="font-mono text-ink-primary select-all">{issuedCodePreview}</strong>
                 </div>
 
                 <div>
-                  <label className="block text-ink-secondary mb-1">6-Digit Recovery Code</label>
+                  <label className="block text-ink-secondary mb-1">6-Digit Code</label>
                   <input
                     type="text"
                     required
                     value={resetCode}
                     onChange={(e) => setResetCode(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 font-mono text-sm text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-ink-secondary mb-1">New Password (Min 8 chars)</label>
+                  <label className="block text-ink-secondary mb-1">New Password</label>
                   <input
                     type="password"
                     required
                     minLength={8}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-ink-secondary mb-1">Confirm New Password</label>
+                  <label className="block text-ink-secondary mb-1">Confirm Password</label>
                   <input
                     type="password"
                     required
                     minLength={8}
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
@@ -453,7 +453,7 @@ export default function LoginPage() {
                   disabled={resetLoading}
                   className="w-full py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold cursor-pointer"
                 >
-                  {resetLoading ? 'Encrypting & Updating...' : 'Update Password'}
+                  {resetLoading ? 'Updating...' : 'Update Password'}
                 </button>
               </form>
             )}
@@ -463,16 +463,16 @@ export default function LoginPage() {
                 <div className="w-12 h-12 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-brand-deep mx-auto text-xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
-                <h4 className="text-base font-bold font-display text-ink-primary">Password Reset Complete!</h4>
-                <p className="text-xs font-mono text-ink-secondary">
-                  Your new credentials have been encrypted and pre-filled into the Sign In form.
+                <h4 className="text-base font-bold font-display text-ink-primary">Password Updated!</h4>
+                <p className="text-xs text-ink-secondary">
+                  Your new credentials are filled in on the sign-in form.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(false)}
-                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-semibold cursor-pointer"
                 >
-                  Return to Sign In
+                  Back to Sign In
                 </button>
               </div>
             )}

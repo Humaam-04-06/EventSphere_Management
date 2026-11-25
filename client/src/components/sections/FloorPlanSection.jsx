@@ -535,8 +535,8 @@ export default function FloorPlanSection() {
             {/* Eyebrow Status Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
               <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
-              <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
-                Real-Time Concurrency Engine • Zero Race Conditions
+              <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
+                Live Floor Allocation • Atomic Locks
               </span>
             </div>
 
@@ -555,8 +555,8 @@ export default function FloorPlanSection() {
             </div>
 
             {/* Descriptive Paragraph below Heading under the Lamp Beam */}
-            <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl leading-relaxed">
-              Live hall map with sub-second distributed Redis mutex locks. Select any booth to inspect square footage, power feeds, and lock reservations in real time.
+            <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl leading-relaxed font-sans">
+              Select any booth to inspect specs, power feeds, and lock spaces live.
             </p>
 
           </div>
@@ -589,20 +589,20 @@ export default function FloorPlanSection() {
                   <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep w-4 h-4" />
                   {currentHall.name}
                 </h3>
-                <span className="text-xs text-ink-secondary font-mono block mt-0.5">
-                  {currentHall.subtitle}
+                <span className="text-xs text-ink-secondary font-sans block mt-0.5">
+                  {currentHall.capacity}
                 </span>
               </div>
 
               {/* Status Legend Pills */}
-              <div className="flex items-center gap-3 text-xs font-mono">
+              <div className="flex items-center gap-2.5 text-xs font-sans">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-status-available" />
                   Available
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand/15 text-brand-deep border border-brand/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-                  Mutex Held
+                  Held
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-hover text-ink-secondary border border-subtle/75">
                   <span className="w-1.5 h-1.5 rounded-full bg-ink-secondary" />
@@ -612,9 +612,9 @@ export default function FloorPlanSection() {
             </div>
 
             {/* North Entrance Archway Indicator */}
-            <div className="w-full flex items-center justify-center gap-2 py-2 mb-4 rounded-lg bg-app/60 border border-dashed border-subtle text-[11px] font-mono text-ink-secondary">
+            <div className="w-full flex items-center justify-center gap-2 py-2 mb-4 rounded-lg bg-app/60 border border-dashed border-subtle text-[11px] font-sans font-medium tracking-wider uppercase text-ink-secondary">
               <FontAwesomeIcon icon={faDoorOpen} className="text-brand-deep" />
-              <span>NORTH MAIN ATRIUM & REGISTRATION ENTRANCE</span>
+              <span>North Entrance & Registration</span>
             </div>
 
             {/* Aceternity Bento Grid for 2D Booths Interactive Architectural Grid */}
@@ -753,12 +753,12 @@ export default function FloorPlanSection() {
             </BentoGrid>
 
             {/* Bottom Emergency & South Boulevard Indicator */}
-            <div className="mt-4 flex flex-wrap items-center justify-between text-[10px] font-mono text-ink-secondary pt-3 border-t border-subtle/75">
+            <div className="mt-4 flex flex-wrap items-center justify-between text-xs font-sans text-ink-secondary pt-3 border-t border-subtle/75">
               <span className="flex items-center gap-1.5">
                 <FontAwesomeIcon icon={faTowerBroadcast} className="text-brand-deep" />
-                Live Socket.io Synced • 18ms latency
+                Live Sync • <span className="font-mono">18ms</span>
               </span>
-              <span>SOUTH EXHIBITOR LOADING DOCK 02</span>
+              <span className="text-[11px] uppercase tracking-wide">South Loading Dock 02</span>
             </div>
           </div>
 
@@ -770,13 +770,13 @@ export default function FloorPlanSection() {
                 <div className="flex items-center justify-between pb-4 border-b border-subtle/75 mb-5">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-brand animate-pulse" />
-                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-ink-secondary">
+                    <span className="text-xs font-sans font-bold uppercase tracking-wider text-ink-secondary">
                       Booth Inspector
                     </span>
                   </div>
                   <span
                     className={cn(
-                      'text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full uppercase',
+                      'text-[11px] font-sans font-semibold px-2.5 py-0.5 rounded-full',
                       selectedBooth.status === 'available' &&
                         'bg-status-available/15 text-brand-deep border border-status-available/30',
                       selectedBooth.status === 'held' &&
@@ -785,9 +785,9 @@ export default function FloorPlanSection() {
                         'bg-surface-hover text-ink-secondary border border-subtle/75'
                     )}
                   >
-                    {selectedBooth.status === 'available' && 'Ready to Reserve'}
-                    {selectedBooth.status === 'held' && 'Mutex Held'}
-                    {selectedBooth.status === 'booked' && 'Occupied'}
+                    {selectedBooth.status === 'available' && 'Available'}
+                    {selectedBooth.status === 'held' && 'Held'}
+                    {selectedBooth.status === 'booked' && 'Booked'}
                   </span>
                 </div>
 
@@ -801,23 +801,23 @@ export default function FloorPlanSection() {
                       ${selectedBooth.price.toLocaleString()}
                     </span>
                   </div>
-                  <span className="text-sm font-semibold text-ink-primary">
+                  <span className="text-sm font-semibold text-ink-primary font-sans">
                     {selectedBooth.title}
                   </span>
                   <div className="flex items-center gap-3 text-xs text-ink-secondary font-mono mt-2 pb-4 border-b border-subtle/75">
-                    <span>Dimensions: {selectedBooth.dimensions}</span>
+                    <span>{selectedBooth.dimensions}</span>
                     <span>•</span>
-                    <span>Total: {selectedBooth.sqft} sq ft</span>
+                    <span>{selectedBooth.sqft} sq ft</span>
                   </div>
                 </div>
 
                 {/* Occupant Info if Booked or Held */}
                 {selectedBooth.company && (
                   <div className="my-4 p-3.5 rounded-xl bg-surface/70 border border-subtle/75">
-                    <span className="text-[10px] font-mono text-ink-secondary block mb-1">
-                      ASSIGNED EXHIBITOR ENTITY
+                    <span className="text-[11px] font-sans text-ink-secondary block mb-1">
+                      Exhibitor
                     </span>
-                    <span className="text-sm font-bold text-ink-primary flex items-center gap-2">
+                    <span className="text-sm font-bold text-ink-primary flex items-center gap-2 font-sans">
                       <FontAwesomeIcon icon={faBuildingUser} className="text-brand-deep w-3.5 h-3.5" />
                       {selectedBooth.company}
                     </span>
@@ -826,10 +826,10 @@ export default function FloorPlanSection() {
 
                 {/* Included Infrastructure Amenities */}
                 <div className="my-5">
-                  <span className="text-[11px] font-mono text-ink-secondary uppercase block mb-3">
-                    Provisioned Hall Infrastructure
+                  <span className="text-xs font-sans font-semibold text-ink-secondary uppercase tracking-wide block mb-3">
+                    Included Utilities
                   </span>
-                  <ul className="space-y-2 text-xs text-ink-primary">
+                  <ul className="space-y-2 text-xs font-sans text-ink-primary">
                     {selectedBooth.amenities.map((item, idx) => (
                       <li key={idx} className="flex items-center gap-2.5">
                         <FontAwesomeIcon icon={faSquareCheck} className="text-brand-deep w-3.5 h-3.5 shrink-0" />
@@ -838,26 +838,26 @@ export default function FloorPlanSection() {
                     ))}
                     <li className="flex items-center gap-2.5">
                       <FontAwesomeIcon icon={faPlug} className="text-brand-deep w-3.5 h-3.5 shrink-0" />
-                      <span>Zero Interruption Guaranteed Power Grid</span>
+                      <span>Backup Power Grid</span>
                     </li>
                   </ul>
                 </div>
 
                 {/* Active Mutex Countdown Banner if Holding */}
                 {isHolding && (
-                  <div className="p-3.5 rounded-xl bg-brand/15 border border-brand/40 text-xs text-ink-primary mb-4">
+                  <div className="p-3.5 rounded-xl bg-brand/15 border border-brand/40 text-xs font-sans text-ink-primary mb-4">
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold flex items-center gap-1.5 text-brand-deep">
                         <FontAwesomeIcon icon={faLock} />
-                        Distributed Mutex Active
+                        Booth Held
                       </span>
                       <span className="font-mono font-bold text-sm text-ink-primary">
                         {Math.floor(countdown / 60)}:
                         {countdown % 60 < 10 ? `0${countdown % 60}` : countdown % 60}
                       </span>
                     </div>
-                    <span className="text-[11px] text-ink-secondary block">
-                      Guaranteed race-condition immunity. Complete checkout before timer lapses.
+                    <span className="text-xs text-ink-secondary block">
+                      Reserved for checkout until timer ends.
                     </span>
                   </div>
                 )}
@@ -868,10 +868,10 @@ export default function FloorPlanSection() {
                 {selectedBooth.status === 'available' && !isHolding && (
                   <button
                     onClick={handleHoldBooth}
-                    className="w-full py-3.5 px-5 rounded-full bg-brand hover:bg-brand-hover active:scale-95 text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/30 flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-5 rounded-full bg-brand hover:bg-brand-hover active:scale-95 text-on-brand font-sans font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/30 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <FontAwesomeIcon icon={faBolt} />
-                    <span>Simulate 120s Mutex Hold</span>
+                    <span>Hold Booth (120s)</span>
                     <FontAwesomeIcon icon={faArrowRight} className="ml-1 text-xs" />
                   </button>
                 )}
@@ -880,30 +880,30 @@ export default function FloorPlanSection() {
                   <div className="flex flex-col gap-2">
                     <button
                       onClick={() => alert(`Proceeding to exhibitor contract for ${selectedBooth.id}...`)}
-                      className="w-full py-3 px-5 rounded-full bg-status-available hover:bg-status-available-hover active:scale-95 text-on-status font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-status-available/30 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 px-5 rounded-full bg-status-available hover:bg-status-available-hover active:scale-95 text-on-status font-sans font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-status-available/30 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <FontAwesomeIcon icon={faBuildingCircleCheck} />
-                      <span>Proceed to Instant Checkout</span>
+                      <span>Proceed to Checkout</span>
                     </button>
                     <button
                       onClick={handleReleaseHold}
-                      className="w-full py-2 px-4 rounded-full bg-surface hover:bg-surface-hover text-ink-secondary hover:text-ink-primary font-mono text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer border border-subtle/75"
+                      className="w-full py-2 px-4 rounded-full bg-surface hover:bg-surface-hover text-ink-secondary hover:text-ink-primary font-sans text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer border border-subtle/75"
                     >
                       <FontAwesomeIcon icon={faRotateLeft} />
-                      <span>Release Mutex Lock Early</span>
+                      <span>Release Hold</span>
                     </button>
                   </div>
                 )}
 
                 {selectedBooth.status === 'booked' && (
-                  <div className="w-full py-3 px-4 rounded-full bg-surface text-ink-secondary font-mono text-xs text-center border border-subtle/75">
-                    Allocation Confirmed by Exhibitor
+                  <div className="w-full py-3 px-4 rounded-full bg-surface text-ink-secondary font-sans text-xs text-center border border-subtle/75">
+                    Confirmed by Exhibitor
                   </div>
                 )}
 
                 {selectedBooth.status === 'held' && !isHolding && (
-                  <div className="w-full py-3 px-4 rounded-full bg-brand/20 text-brand-deep font-mono text-xs text-center border border-brand/30">
-                    Currently Locked by another Concurrent Client
+                  <div className="w-full py-3 px-4 rounded-full bg-brand/20 text-brand-deep font-sans text-xs text-center border border-brand/30">
+                    Temporarily held by another exhibitor
                   </div>
                 )}
               </div>
@@ -917,8 +917,8 @@ export default function FloorPlanSection() {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-2.5 shrink-0">
               <span className="w-2.5 h-2.5 rounded-full bg-status-available animate-ping" />
-              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-ink-primary">
-                Live Concurrency Stream
+              <span className="text-xs font-sans uppercase tracking-wider font-bold text-ink-primary">
+                Live Activity
               </span>
             </div>
 
@@ -926,7 +926,7 @@ export default function FloorPlanSection() {
               {liveEvents.map((evt) => (
                 <div
                   key={evt.id}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/85 border border-subtle/75 text-xs font-mono shrink-0 shadow-md hover:border-brand/40 transition-colors"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface/85 border border-subtle/75 text-xs font-sans shrink-0 shadow-md hover:border-brand/40 transition-colors"
                 >
                   {/* Highlighted Company Link with Hover Image Preview */}
                   <LinkPreview
@@ -947,13 +947,13 @@ export default function FloorPlanSection() {
                     title={evt.booth}
                     description={`${currentHall.name} • ${evt.action}`}
                     badge={evt.booth}
-                    className="text-brand-deep font-semibold underline decoration-brand/60 hover:text-bronze-ink underline-offset-4 decoration-1 transition-colors"
+                    className="text-brand-deep font-mono font-semibold underline decoration-brand/60 hover:text-bronze-ink underline-offset-4 decoration-1 transition-colors"
                   >
                     [{evt.booth}]
                   </LinkPreview>
 
-                  <span className="text-ink-secondary text-[11px]">{evt.action}</span>
-                  <span className="text-ink-secondary/70 text-[10px] font-mono">• {evt.time}</span>
+                  <span className="text-ink-secondary text-xs">{evt.action}</span>
+                  <span className="text-ink-secondary/70 text-[11px] font-mono">• {evt.time}</span>
                 </div>
               ))}
             </div>

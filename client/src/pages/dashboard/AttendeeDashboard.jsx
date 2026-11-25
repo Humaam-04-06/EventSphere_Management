@@ -516,7 +516,7 @@ GENERATED: ${new Date().toISOString()}
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-sans font-medium whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
                 ? 'bg-sage border-sage text-on-sage font-semibold shadow-md shadow-sage/25'
                 : 'bg-sidebar border-subtle text-ink-secondary hover:text-ink-primary'
@@ -536,16 +536,16 @@ GENERATED: ${new Date().toISOString()}
 
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-ink-secondary">
-                  EventSphere PassOS
+                <span className="text-xs uppercase font-sans font-semibold tracking-wider text-ink-secondary">
+                  PassOS
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-[10px] font-mono font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-[11px] font-sans font-bold uppercase tracking-wide">
                   VIP Platinum
                 </span>
               </div>
 
               <h2 className="text-xl font-bold font-display text-ink-primary">Dr. Elena Vance</h2>
-              <p className="text-xs font-mono text-ink-secondary">Managing Partner • DeepTech Ventures</p>
+              <p className="text-xs font-sans text-ink-secondary mt-0.5">Managing Partner • DeepTech Ventures</p>
             </div>
 
             {/* Rotating TOTP QR Code Container */}
@@ -558,8 +558,8 @@ GENERATED: ${new Date().toISOString()}
               </div>
 
               <div className="w-48 mt-4">
-                <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mb-1">
-                  <span>Revolving TOTP</span>
+                <div className="flex items-center justify-between text-[11px] font-mono text-ink-secondary mb-1">
+                  <span className="font-sans">Dynamic Token</span>
                   <span className="text-brand-deep font-semibold">{countdown}s</span>
                 </div>
                 <div className="w-full bg-surface h-1 rounded-full overflow-hidden">
@@ -568,8 +568,8 @@ GENERATED: ${new Date().toISOString()}
                     style={{ width: `${(countdown / 30) * 100}%` }}
                   />
                 </div>
-                <span className="block text-[9px] font-mono text-center text-ink-muted mt-1.5 truncate">
-                  Token: {qrToken}
+                <span className="block text-[10px] font-mono text-center text-ink-muted mt-1.5 truncate">
+                  {qrToken}
                 </span>
               </div>
             </div>
@@ -577,14 +577,14 @@ GENERATED: ${new Date().toISOString()}
             <button
               type="button"
               onClick={handleSimulateNfcTap}
-              className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 border ${
+              className={`w-full py-2.5 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 border ${
                 nfcTapped
-                  ? 'bg-status-available text-on-status font-semibold border-status-available'
+                  ? 'bg-status-available text-on-status border-status-available'
                   : 'bg-surface hover:bg-surface-hover text-ink-primary border-subtle'
               }`}
             >
               <FontAwesomeIcon icon={nfcTapped ? faCircleCheck : faBolt} className="text-coral-ink" />
-              <span>{nfcTapped ? 'Access Authorized (14ms)' : 'Simulate NFC Turnstile Tap'}</span>
+              <span>{nfcTapped ? 'Cleared (14ms)' : 'Simulate Gate Tap'}</span>
             </button>
           </div>
 
@@ -592,36 +592,36 @@ GENERATED: ${new Date().toISOString()}
           <div className="lg:col-span-2 flex flex-col justify-between gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
-                <span className="text-xs font-mono text-ink-secondary block mb-1">Access Level</span>
-                <span className="text-lg font-bold font-mono text-ink-primary block">All Halls & VIP</span>
-                <span className="text-[10px] font-mono text-brand-deep">Keynote Priority Row 1-4</span>
+                <span className="text-xs font-sans font-medium text-ink-secondary block mb-1">Access Level</span>
+                <span className="text-lg font-bold font-display text-ink-primary block">All Halls & VIP</span>
+                <span className="text-xs font-sans text-brand-deep">Priority Seating</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
-                <span className="text-xs font-mono text-ink-secondary block mb-1">My Saved Agenda</span>
+                <span className="text-xs font-sans font-medium text-ink-secondary block mb-1">Saved Agenda</span>
                 <span className="text-lg font-bold font-mono text-ink-primary block">{sessions.length} Sessions</span>
-                <span className="text-[10px] font-mono text-bronze-ink">
-                  {sessions.filter((s) => s.reminder).length} Reminders Active
+                <span className="text-xs font-sans text-bronze-ink">
+                  <span className="font-mono">{sessions.filter((s) => s.reminder).length}</span> reminders
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
-                <span className="text-xs font-mono text-ink-secondary block mb-1">B2B Meetings</span>
+                <span className="text-xs font-sans font-medium text-ink-secondary block mb-1">B2B Meetings</span>
                 <span className="text-lg font-bold font-mono text-ink-primary block">{meetings.length} Scheduled</span>
-                <span className="text-[10px] font-mono text-brand-deep">Exhibitor Appointments</span>
+                <span className="text-xs font-sans text-brand-deep">1-on-1 booths</span>
               </div>
             </div>
 
             {/* Keynote Resources & Downloads Box */}
             <div className="rounded-2xl bg-sidebar border border-subtle p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold font-display text-ink-primary">Event Materials & Floor Plan</h3>
-                <Link to="/floor-plan" className="text-[11px] font-mono text-bronze-ink hover:underline flex items-center gap-1">
+                <h3 className="text-sm font-bold font-display text-ink-primary">Materials & Map</h3>
+                <Link to="/floor-plan" className="text-xs font-sans font-medium text-bronze-ink hover:underline flex items-center gap-1">
                   <FontAwesomeIcon icon={faLayerGroup} className="w-3" />
-                  <span>Open 2D Vector Floor Plan</span>
+                  <span>Open Floor Plan</span>
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans">
                 <button
                   type="button"
                   onClick={() =>
@@ -634,9 +634,9 @@ GENERATED: ${new Date().toISOString()}
                 >
                   <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep mb-1.5 block" />
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
-                    Keynote Slides Pack
+                    Keynote Slides
                   </span>
-                  <span className="text-[10px] font-mono text-ink-secondary">Full Technical Brief</span>
+                  <span className="text-[11px] text-ink-secondary">Technical abstracts</span>
                 </button>
 
                 <button
@@ -651,9 +651,9 @@ GENERATED: ${new Date().toISOString()}
                 >
                   <FontAwesomeIcon icon={faDownload} className="text-bronze-ink mb-1.5 block" />
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-bronze-ink transition-colors truncate">
-                    Concourse Vector Map
+                    Venue Map
                   </span>
-                  <span className="text-[10px] font-mono text-ink-secondary">1:50 Scale • Level 1-3</span>
+                  <span className="text-[11px] text-ink-secondary">Levels 1–3</span>
                 </button>
 
                 <button
@@ -668,9 +668,9 @@ GENERATED: ${new Date().toISOString()}
                 >
                   <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep mb-1.5 block" />
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
-                    Tax / VAT Invoice
+                    Pass Receipt
                   </span>
-                  <span className="text-[10px] font-mono text-ink-secondary">Receipt #INV-8492</span>
+                  <span className="text-[11px] font-mono text-ink-secondary">#INV-8492</span>
                 </button>
               </div>
             </div>
@@ -678,9 +678,9 @@ GENERATED: ${new Date().toISOString()}
             {/* Confirmed & Requested B2B Exhibitor Appointments Card */}
             <div className="rounded-2xl bg-sidebar border border-subtle p-5">
               <h3 className="text-sm font-bold font-display text-ink-primary mb-3">
-                Exhibitor Appointments & Inquiries
+                Exhibitor Appointments
               </h3>
-              <div className="space-y-2.5 max-h-48 overflow-y-auto no-scrollbar">
+              <div className="space-y-2.5 max-h-48 overflow-y-auto no-scrollbar font-sans">
                 {meetings.map((m) => (
                   <div
                     key={m.id}
@@ -690,7 +690,7 @@ GENERATED: ${new Date().toISOString()}
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-ink-primary">{m.company}</span>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-semibold ${
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold capitalize ${
                             m.status === 'requested'
                               ? 'bg-camel/15 text-coral-ink'
                               : 'bg-status-available/15 text-brand-deep'
@@ -699,9 +699,9 @@ GENERATED: ${new Date().toISOString()}
                           {m.status}
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono text-ink-secondary block">{m.topic}</span>
+                      <span className="text-xs text-ink-secondary block">{m.topic}</span>
                     </div>
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[10px] font-mono text-brand-deep">
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[11px] font-mono text-brand-deep">
                       <span>{m.booth}</span>
                       <span className="text-ink-secondary">{m.time}</span>
                     </div>
@@ -721,10 +721,10 @@ GENERATED: ${new Date().toISOString()}
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-lg font-bold font-display text-ink-primary">
-                  My Bookmarked Sessions & Reminders
+                  Saved Sessions
                 </h2>
-                <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                  Toggle push reminders per keynote or remove from agenda
+                <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                  Toggle reminders or edit your agenda
                 </p>
               </div>
               <span className="px-3 py-1 rounded-full bg-sage/15 border border-sage/30 text-xs font-mono text-bronze-ink">
@@ -733,8 +733,8 @@ GENERATED: ${new Date().toISOString()}
             </div>
 
             {sessions.length === 0 ? (
-              <div className="text-center py-8 text-ink-secondary font-mono text-xs">
-                No saved sessions. Register for a workshop or keynote on the right!
+              <div className="text-center py-8 text-ink-secondary font-sans text-sm">
+                No saved sessions yet. Register from the list on the right!
               </div>
             ) : (
               <div className="space-y-3">
@@ -745,13 +745,13 @@ GENERATED: ${new Date().toISOString()}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-brand/20 text-brand-deep font-semibold">
+                        <div className="flex items-center gap-2 font-sans">
+                          <span className="px-2 py-0.5 rounded text-[11px] bg-brand/20 text-brand-deep font-semibold">
                             {sess.track}
                           </span>
-                          <span className="text-xs font-mono text-ink-secondary">{sess.day}</span>
+                          <span className="text-xs text-ink-secondary">{sess.day}</span>
                         </div>
-                        <h3 className="text-sm font-semibold text-ink-primary">{sess.title}</h3>
+                        <h3 className="text-sm font-semibold font-display text-ink-primary">{sess.title}</h3>
                       </div>
 
                       <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface text-brand-deep font-semibold shrink-0">
@@ -759,9 +759,9 @@ GENERATED: ${new Date().toISOString()}
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-subtle/50">
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-ink-secondary">
-                        <span className="flex items-center gap-1 text-ink-primary">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-subtle/50 font-sans">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
+                        <span className="flex items-center gap-1 font-mono text-[11px] text-ink-primary">
                           <FontAwesomeIcon icon={faClock} className="text-bronze-ink" />
                           {sess.time}
                         </span>
@@ -775,7 +775,7 @@ GENERATED: ${new Date().toISOString()}
                         <button
                           type="button"
                           onClick={() => handleToggleReminder(sess.id)}
-                          className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono transition-colors cursor-pointer flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-lg border text-xs transition-colors cursor-pointer flex items-center gap-1 ${
                             sess.reminder
                               ? 'bg-sage/20 border-sage text-bronze-ink font-semibold'
                               : 'bg-surface border-subtle text-ink-secondary'
@@ -805,13 +805,13 @@ GENERATED: ${new Date().toISOString()}
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-lg font-bold font-display text-ink-primary">
-                  Browse & Register for Workshops
+                  Open Workshops
                 </h2>
-                <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                  Reserve open seats directly from your delegate portal
+                <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                  Reserve open seats directly
                 </p>
               </div>
-              <Link to="/schedule" className="text-xs font-mono text-brand-deep hover:underline">
+              <Link to="/schedule" className="text-xs font-sans font-medium text-brand-deep hover:underline">
                 Full Schedule →
               </Link>
             </div>
@@ -825,15 +825,15 @@ GENERATED: ${new Date().toISOString()}
                     className="p-4 rounded-2xl bg-app border border-subtle flex flex-col justify-between gap-3"
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] font-mono mb-1">
+                      <div className="flex items-center justify-between text-xs font-sans mb-1">
                         <span className="text-bronze-ink font-semibold">{workshop.track}</span>
-                        <span className="text-ink-secondary">
+                        <span className="font-mono text-[11px] text-ink-secondary">
                           {workshop.day} • {workshop.time}
                         </span>
                       </div>
                       <h3 className="text-sm font-bold font-display text-ink-primary">{workshop.title}</h3>
-                      <p className="text-xs font-mono text-ink-secondary mt-1">
-                        Speaker: <span className="text-ink-primary">{workshop.speaker}</span> • {workshop.stage}
+                      <p className="text-xs font-sans text-ink-secondary mt-1">
+                        <span className="text-ink-primary font-medium">{workshop.speaker}</span> • {workshop.stage}
                       </p>
                     </div>
 
@@ -842,14 +842,14 @@ GENERATED: ${new Date().toISOString()}
                         type="button"
                         disabled={isRegistered}
                         onClick={() => handleRegisterSession(workshop)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 ${
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all flex items-center gap-1.5 ${
                           isRegistered
                             ? 'bg-status-available/15 text-brand-deep border border-status-available/30 cursor-default'
-                            : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer'
+                            : 'bg-brand hover:bg-brand-hover text-on-brand cursor-pointer'
                         }`}
                       >
                         <FontAwesomeIcon icon={isRegistered ? faCircleCheck : faPlus} />
-                        <span>{isRegistered ? 'Registered in Agenda' : 'Register & Bookmark'}</span>
+                        <span>{isRegistered ? 'Saved' : 'Save Seat'}</span>
                       </button>
                     </div>
                   </div>
@@ -867,14 +867,14 @@ GENERATED: ${new Date().toISOString()}
             <div>
               <h2 className="text-lg font-bold font-display text-ink-primary flex items-center gap-2">
                 <FontAwesomeIcon icon={faStore} className="text-brand-deep" />
-                <span>Exhibitor Search & Appointment Requests</span>
+                <span>Find Exhibitors</span>
               </h2>
-              <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                Filter exhibitors by category or hardware rig, locate booths, and message booth hosts
+              <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                Search exhibitors, locate booths, and book meetings.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 font-sans">
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faSearch}
@@ -885,14 +885,14 @@ GENERATED: ${new Date().toISOString()}
                   placeholder="Search company or product..."
                   value={exhibitorQuery}
                   onChange={(e) => setExhibitorQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary placeholder-ink-muted focus:outline-none focus:border-sage"
+                  className="pl-8 pr-3 py-1.5 rounded-xl bg-app border border-subtle text-xs text-ink-primary placeholder-ink-muted focus:outline-none focus:border-sage"
                 />
               </div>
 
               <select
                 value={exhibitorCategory}
                 onChange={(e) => setExhibitorCategory(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary focus:outline-none focus:border-sage"
+                className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs text-ink-primary focus:outline-none focus:border-sage"
               >
                 {exhibitorCategories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -910,18 +910,18 @@ GENERATED: ${new Date().toISOString()}
                 className="p-4 rounded-2xl bg-app border border-subtle hover:border-sage/50 transition-all flex flex-col justify-between gap-3"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                    <span className="text-brand-deep">{ex.category}</span>
-                    <Link to="/floor-plan" className="text-bronze-ink hover:underline">
+                  <div className="flex items-center justify-between text-xs font-sans mb-1">
+                    <span className="text-brand-deep font-medium">{ex.category}</span>
+                    <Link to="/floor-plan" className="font-mono text-bronze-ink hover:underline">
                       {ex.booth}
                     </Link>
                   </div>
-                  <h3 className="text-sm font-bold font-display text-ink-primary">{ex.name}</h3>
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {ex.products.map((prod, idx) => (
+                  <h3 className="text-base font-bold font-display text-ink-primary">{ex.name}</h3>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {ex.products.slice(0, 2).map((prod, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded bg-surface text-[10px] font-mono text-ink-primary"
+                        className="px-2 py-0.5 rounded bg-surface text-xs font-sans text-ink-primary"
                       >
                         {prod}
                       </span>
@@ -929,15 +929,15 @@ GENERATED: ${new Date().toISOString()}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-subtle/50">
-                  <span className="text-[10px] font-mono text-ink-secondary">Rep: {ex.rep}</span>
+                <div className="flex items-center justify-between pt-3 border-t border-subtle/50 font-sans">
+                  <span className="text-xs text-ink-secondary">{ex.rep}</span>
                   <button
                     type="button"
                     onClick={() => handleOpenInquiry(ex)}
-                    className="px-3 py-1 rounded-lg bg-sage hover:bg-sage-hover text-on-sage text-[11px] font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1 rounded-lg bg-sage hover:bg-sage-hover text-on-sage text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
-                    <span>Message / Meet</span>
+                    <span>Meet</span>
                   </button>
                 </div>
               </div>
@@ -952,16 +952,16 @@ GENERATED: ${new Date().toISOString()}
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <h2 className="text-lg font-bold font-display text-ink-primary flex items-center gap-2 mb-1">
               <FontAwesomeIcon icon={faCommentDots} className="text-bronze-ink" />
-              <span>Submit Summit Feedback or Support Issue</span>
+              <span>Summit Feedback</span>
             </h2>
-            <p className="text-xs text-ink-secondary font-mono mb-4">
-              Rate sessions, suggest improvements, or report venue operational issues directly to Organizers
+            <p className="text-xs text-ink-secondary font-sans mb-4">
+              Rate sessions or report venue issues to organizers.
             </p>
 
-            <form onSubmit={handleFeedbackSubmit} className="space-y-3.5 text-xs font-mono">
+            <form onSubmit={handleFeedbackSubmit} className="space-y-3.5 text-xs font-sans">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Topic / Category</label>
+                  <label className="block text-ink-secondary mb-1">Category</label>
                   <select
                     value={feedbackCategory}
                     onChange={(e) => setFeedbackCategory(e.target.value)}
@@ -975,7 +975,7 @@ GENERATED: ${new Date().toISOString()}
                 </div>
 
                 <div>
-                  <label className="block text-ink-secondary mb-1">Rating Score</label>
+                  <label className="block text-ink-secondary mb-1">Rating</label>
                   <div className="flex items-center gap-1.5 py-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -989,20 +989,20 @@ GENERATED: ${new Date().toISOString()}
                         <FontAwesomeIcon icon={faStar} />
                       </button>
                     ))}
-                    <span className="ml-2 text-ink-secondary">{feedbackRating}/5</span>
+                    <span className="ml-2 font-mono text-ink-secondary">{feedbackRating}/5</span>
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-ink-secondary mb-1">Your Message or Issue Report</label>
+                <label className="block text-ink-secondary mb-1">Message</label>
                 <textarea
                   rows={3}
                   required
-                  placeholder="Share feedback on speakers, hall wayfinding, or technical issues..."
+                  placeholder="Share feedback or report an issue..."
                   value={feedbackNotes}
                   onChange={(e) => setFeedbackNotes(e.target.value)}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-sage focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted focus:border-sage focus:outline-none resize-none"
                 />
               </div>
 
@@ -1011,26 +1011,26 @@ GENERATED: ${new Date().toISOString()}
                 className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold transition-colors cursor-pointer flex items-center gap-2"
               >
                 <FontAwesomeIcon icon={faPaperPlane} />
-                <span>Submit to Operations Desk</span>
+                <span>Submit Feedback</span>
               </button>
             </form>
           </div>
 
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
-            <h3 className="text-base font-bold font-display text-ink-primary mb-1">My Submitted Feedback & Issues</h3>
-            <p className="text-xs text-ink-secondary font-mono mb-4">
-              Tracked in real time by Organizer Command Center
+            <h3 className="text-base font-bold font-display text-ink-primary mb-1">My Feedback</h3>
+            <p className="text-xs text-ink-secondary font-sans mb-4">
+              Recent submissions sent to organizers
             </p>
 
-            <div className="space-y-3">
+            <div className="space-y-3 font-sans">
               {submittedTickets.map((t) => (
                 <div
                   key={t.id}
-                  className="p-3.5 rounded-2xl bg-app border border-subtle text-xs font-mono"
+                  className="p-3.5 rounded-2xl bg-app border border-subtle text-xs"
                 >
-                  <div className="flex items-center justify-between text-[10px] mb-1">
+                  <div className="flex items-center justify-between text-[11px] mb-1">
                     <span className="text-bronze-ink font-semibold">{t.category}</span>
-                    <span className="text-coral-ink">★ {t.rating}/5 • {t.time}</span>
+                    <span className="text-coral-ink font-mono">★ {t.rating}/5 • {t.time}</span>
                   </div>
                   <p className="text-ink-primary">{t.message}</p>
                 </div>
@@ -1049,8 +1049,8 @@ GENERATED: ${new Date().toISOString()}
                 <h3 className="text-lg font-bold font-display text-ink-primary">
                   Message {inquiryExhibitor.name}
                 </h3>
-                <p className="text-[11px] font-mono text-brand-deep">
-                  {inquiryExhibitor.booth} • Rep: {inquiryExhibitor.rep}
+                <p className="text-xs font-sans text-brand-deep">
+                  <span className="font-mono font-semibold">{inquiryExhibitor.booth}</span> • {inquiryExhibitor.rep}
                 </p>
               </div>
               <button
@@ -1062,9 +1062,9 @@ GENERATED: ${new Date().toISOString()}
               </button>
             </div>
 
-            <form onSubmit={handleSubmitInquiry} className="space-y-3.5 text-xs font-mono">
+            <form onSubmit={handleSubmitInquiry} className="space-y-3.5 text-xs font-sans">
               <div>
-                <label className="block text-ink-secondary mb-1">Requested Meeting Slot</label>
+                <label className="block text-ink-secondary font-medium mb-1">Meeting Slot</label>
                 <select
                   value={inquiryForm.time}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, time: e.target.value })}
@@ -1077,7 +1077,7 @@ GENERATED: ${new Date().toISOString()}
               </div>
 
               <div>
-                <label className="block text-ink-secondary mb-1">Inquiry / Meeting Topic</label>
+                <label className="block text-ink-secondary font-medium mb-1">Meeting Topic</label>
                 <textarea
                   rows={3}
                   required

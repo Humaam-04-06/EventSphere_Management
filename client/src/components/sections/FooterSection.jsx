@@ -41,9 +41,9 @@ export default function FooterSection() {
               }}
             />
           </div>
-          <div className="mt-3 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-ink-secondary/70 flex items-center gap-2 pointer-events-none">
+          <div className="mt-3 text-xs font-sans tracking-wide text-ink-secondary/80 flex items-center gap-2 pointer-events-none">
             <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-            <span>ORIGINKIT MORPHING GLYPH CLOUD • CLICK OR TAP TO MORPH GLYPHS</span>
+            <span>Interactive Glyph Cloud — click to morph</span>
           </div>
         </div>
 
@@ -60,29 +60,29 @@ export default function FooterSection() {
                 EventSphere<span className="text-brand-deep">OS</span>
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface border border-subtle/75 text-brand-deep">
-                v4.8.2 Live
+                v4.8.2
               </span>
             </div>
             
-            <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mb-6 font-normal max-w-md">
-              The high-concurrency operating system purpose-built for world-scale expos, trade shows, and international conferences. Real-time mutex booth locking, sub-180ms turnstile passes, and multi-track speaker synchronization.
+            <p className="text-sm text-ink-secondary leading-relaxed mb-6 font-sans max-w-md">
+              Real-time booth locking, NFC turnstile access, and multi-track conference tools built for modern trade shows.
             </p>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-mono text-ink-secondary">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-sans text-ink-secondary">
                 <FontAwesomeIcon icon={faServer} className="text-brand-deep w-3 h-3" />
-                <span>Cluster: <strong className="text-ink-primary">us-east-edge-01</strong></span>
+                <span>Region: <strong className="font-mono text-ink-primary">us-east-01</strong></span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-mono text-ink-secondary">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-sans text-ink-secondary">
                 <FontAwesomeIcon icon={faBolt} className="text-brand-deep w-3 h-3" />
-                <span>P99: <strong className="text-brand-deep">12ms</strong></span>
+                <span>Latency: <strong className="font-mono text-brand-deep">12ms</strong></span>
               </div>
             </div>
           </div>
 
           {/* Column 2: Platform Capabilities */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-ink-primary font-semibold mb-4">
+            <h4 className="text-xs font-sans uppercase tracking-wider text-ink-primary font-semibold mb-4">
               Capabilities
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
@@ -121,7 +121,7 @@ export default function FooterSection() {
 
           {/* Column 3: Solutions & Verticals */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-ink-primary font-semibold mb-4">
+            <h4 className="text-xs font-sans uppercase tracking-wider text-ink-primary font-semibold mb-4">
               Verticals
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
@@ -148,7 +148,7 @@ export default function FooterSection() {
 
           {/* Column 4: Trust & Compliance */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-ink-primary font-semibold mb-4">
+            <h4 className="text-xs font-sans uppercase tracking-wider text-ink-primary font-semibold mb-4">
               Enterprise Trust
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
@@ -180,10 +180,10 @@ export default function FooterSection() {
         </div>
 
         {/* 3. Bottom Legal & System Status Bar */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-ink-secondary">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-ink-secondary">
           <div className="flex items-center gap-3">
             <span className="w-2 h-2 rounded-full bg-status-available" />
-            <span>All Global Systems Operational • 99.999% Historical Uptime</span>
+            <span>All Systems Operational • 99.999% Uptime</span>
           </div>
 
           <div className="flex items-center gap-6">

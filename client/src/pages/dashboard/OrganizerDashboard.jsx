@@ -661,15 +661,15 @@ export default function OrganizerDashboard() {
       {/* Top Banner / Hero Title */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-mono text-ink-secondary mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-sans font-medium text-ink-secondary mb-2">
             <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
-            <span>Master Organizer Command Center • Role: Root Executive</span>
+            <span>Root Executive • Command Center</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
             World Robotics & Autonomous Systems 2026
           </h1>
-          <p className="text-xs sm:text-sm text-ink-secondary font-mono mt-1">
-            Moscone Convention Center • Concourse Level 1 & 2 • {expos.length} Active Summits Tracked
+          <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-1">
+            Moscone Convention Center • <span className="font-mono">{expos.length}</span> Active Summits
           </p>
         </div>
 
@@ -678,16 +678,16 @@ export default function OrganizerDashboard() {
           <button
             type="button"
             onClick={handleExportAnalyticsReport}
-            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-sans transition-all flex items-center gap-2 cursor-pointer"
           >
             <FontAwesomeIcon icon={faFileCsv} className="w-3.5 h-3.5 text-brand-deep" />
-            <span>Export Report (.CSV)</span>
+            <span>Export CSV</span>
           </button>
 
           <button
             type="button"
             onClick={openCreateSessionModal}
-            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-sans transition-all flex items-center gap-2 cursor-pointer"
           >
             <FontAwesomeIcon icon={faCalendarDays} className="w-3.5 h-3.5 text-bronze-ink" />
             <span>Add Session</span>
@@ -696,18 +696,18 @@ export default function OrganizerDashboard() {
           <button
             type="button"
             onClick={openCreateExpoModal}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium text-xs font-mono transition-all flex items-center gap-2 shadow-lg shadow-brand/30 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium text-xs font-sans transition-all flex items-center gap-2 shadow-lg shadow-brand/30 cursor-pointer"
           >
             <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
-            <span>Create New Expo</span>
+            <span>New Expo</span>
           </button>
         </div>
       </div>
 
-      {/* 1. Executive Telemetry Overview Grid (Matches Aceternity 4-box KPI strip) */}
+      {/* 1. Executive Telemetry Overview Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
             <span>Venue Occupancy</span>
             <FontAwesomeIcon icon={faUsers} className="text-bronze-ink" />
           </div>
@@ -718,44 +718,44 @@ export default function OrganizerDashboard() {
           <div className="w-full bg-surface h-1.5 rounded-full mt-3 overflow-hidden">
             <div className="bg-sage h-full rounded-full" style={{ width: '76.8%' }} />
           </div>
-          <span className="block text-[10px] font-mono text-brand-deep mt-2">
-            76.8% Safe Concourse Density
+          <span className="block text-[11px] font-sans text-brand-deep mt-2">
+            <span className="font-mono font-semibold">76.8%</span> Safe Density
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
-            <span>Gross Contract Value</span>
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
+            <span>Contract Value</span>
             <FontAwesomeIcon icon={faCoins} className="text-brand-deep" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">$4,820,500</span>
-          <span className="block text-[10px] font-mono text-brand-deep mt-2">
-            +22.4% vs Projected Target
+          <span className="block text-[11px] font-sans text-brand-deep mt-2">
+            <span className="font-mono font-semibold">+22.4%</span> vs Target
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
-            <span>Active Mutex Holds</span>
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
+            <span>Active Booth Holds</span>
             <FontAwesomeIcon icon={faLock} className="text-brand-deep" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">4 In-Cart</span>
-            <span className="text-xs font-mono text-ink-secondary">(10m expiry)</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">4</span>
+            <span className="text-xs font-sans text-ink-secondary">In-Cart (<span className="font-mono">10m</span>)</span>
           </div>
-          <span className="block text-[10px] font-mono text-brand-deep mt-2">
-            0 Double-Booking Collisions
+          <span className="block text-[11px] font-sans text-brand-deep mt-2">
+            Zero Double-Booking Collisions
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
-            <span>Turnstile Ingress Edge</span>
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
+            <span>Turnstile Gates</span>
             <FontAwesomeIcon icon={faServer} className="text-brand-deep" />
           </div>
-          <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">24 / 24 Online</span>
-          <span className="block text-[10px] font-mono text-brand-deep mt-2">
-            Sub-180ms DESFire EV3 Verification
+          <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">24 / 24</span>
+          <span className="block text-[11px] font-sans text-brand-deep mt-2">
+            Sub-<span className="font-mono font-semibold">180ms</span> Verification
           </span>
         </div>
       </div>
@@ -767,10 +767,10 @@ export default function OrganizerDashboard() {
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-sans whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
                 ? 'bg-brand border-brand text-on-brand font-semibold shadow-md shadow-brand/25'
-                : 'bg-sidebar border-subtle text-ink-secondary hover:text-ink-primary'
+                : 'bg-sidebar border-subtle text-ink-secondary hover:text-ink-primary font-medium'
             }`}
           >
             {tab.label}
@@ -784,19 +784,19 @@ export default function OrganizerDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="text-lg font-bold font-display text-ink-primary">
-                Expo Events Management (CRUD)
+                Expo Events
               </h2>
-              <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                Create, configure dates, manage themes, and govern total floor booth capacity
+              <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                Configure dates, themes, and floor capacity
               </p>
             </div>
             <button
               type="button"
               onClick={openCreateExpoModal}
-              className="px-3 py-1.5 rounded-xl bg-surface hover:bg-brand border border-subtle hover:border-brand text-ink-primary hover:text-on-brand text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3.5 py-2 rounded-xl bg-surface hover:bg-brand border border-subtle hover:border-brand text-ink-primary hover:text-on-brand text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
             >
               <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
-              <span>Provision Expo</span>
+              <span>Add Expo</span>
             </button>
           </div>
 
@@ -812,11 +812,11 @@ export default function OrganizerDashboard() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-mono text-brand-deep uppercase tracking-wider">
+                      <span className="text-[11px] font-sans font-semibold text-brand-deep uppercase tracking-wide">
                         {expo.industry}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase ${
                           STATUS_BADGE_STYLES[expo.status] || STATUS_BADGE_STYLES.planning
                         }`}
                       >
@@ -828,10 +828,10 @@ export default function OrganizerDashboard() {
                       {expo.title}
                     </h3>
                     {expo.theme && (
-                      <p className="text-[11px] text-ink-secondary mt-1 line-clamp-1">{expo.theme}</p>
+                      <p className="text-xs font-sans text-ink-secondary mt-1 line-clamp-1">{expo.theme}</p>
                     )}
 
-                    <div className="mt-3 space-y-1 text-[11px] font-mono text-ink-secondary">
+                    <div className="mt-3 space-y-1 text-xs font-sans text-ink-secondary">
                       <div className="flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep w-3" />
                         <span className="truncate">
@@ -840,7 +840,7 @@ export default function OrganizerDashboard() {
                       </div>
                       <div className="flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faCalendarDays} className="text-bronze-ink w-3" />
-                        <span>
+                        <span className="font-mono text-[11px]">
                           {expo.startDate} → {expo.endDate}
                         </span>
                       </div>
@@ -848,10 +848,10 @@ export default function OrganizerDashboard() {
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mb-1">
-                      <span>Floor Allocation</span>
-                      <span className="text-ink-primary">
-                        {expo.allocatedBooths} / {expo.totalBooths} Booths ({fillPct}%)
+                    <div className="flex items-center justify-between text-[11px] font-sans text-ink-secondary mb-1">
+                      <span>Allocation</span>
+                      <span className="text-ink-primary font-mono text-[11px]">
+                        {expo.allocatedBooths}/{expo.totalBooths} ({fillPct}%)
                       </span>
                     </div>
                     <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden mb-3">
@@ -865,7 +865,7 @@ export default function OrganizerDashboard() {
                       <button
                         type="button"
                         onClick={() => openEditExpoModal(expo)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-bronze-ink" />
                         <span>Edit</span>
@@ -873,7 +873,7 @@ export default function OrganizerDashboard() {
                       <button
                         type="button"
                         onClick={() => handleDeleteExpo(expo.id, expo.title)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs font-sans transition-colors cursor-pointer flex items-center gap-1"
                         title="Delete Expo"
                       >
                         <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
@@ -893,10 +893,10 @@ export default function OrganizerDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold font-display text-ink-primary">
-                Exhibitor Booth Contracts & Space Allocation
+                Booth Contracts & Allocation
               </h2>
-              <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                Review registrations, assign booth spaces on the floor plan, and approve deposits
+              <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                Assign floor spaces and approve applications
               </p>
             </div>
 
@@ -907,10 +907,10 @@ export default function OrganizerDashboard() {
                   key={status}
                   type="button"
                   onClick={() => setFilterStatus(status)}
-                  className={`px-3 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-sans capitalize transition-all cursor-pointer ${
                     filterStatus === status
                       ? 'bg-surface text-ink-primary border border-brand font-semibold'
-                      : 'text-ink-secondary hover:text-ink-primary'
+                      : 'text-ink-secondary hover:text-ink-primary font-medium'
                   }`}
                 >
                   {status}
@@ -920,13 +920,13 @@ export default function OrganizerDashboard() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono border-collapse">
+            <table className="w-full text-left text-xs font-sans border-collapse">
               <thead>
-                <tr className="border-b border-subtle text-ink-secondary text-[11px] uppercase tracking-wider">
-                  <th className="py-3 px-4">Company & Representative</th>
-                  <th className="py-3 px-4">Assigned Booth</th>
+                <tr className="border-b border-subtle text-ink-secondary text-[11px] font-semibold uppercase tracking-wider">
+                  <th className="py-3 px-4">Company</th>
+                  <th className="py-3 px-4">Booth</th>
                   <th className="py-3 px-4">Power & Fiber</th>
-                  <th className="py-3 px-4">Contract Value</th>
+                  <th className="py-3 px-4">Value</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -936,16 +936,16 @@ export default function OrganizerDashboard() {
                   <tr key={app.id} className="hover:bg-surface/40 transition-colors">
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-ink-primary block">{app.company}</span>
-                      <span className="text-[10px] text-ink-secondary block">{app.contact}</span>
+                      <span className="text-[11px] text-ink-secondary block">{app.contact}</span>
                     </td>
                     <td className="py-3.5 px-4 text-ink-primary">
-                      <span className="font-semibold">
-                        {app.booth} <span className="font-normal text-ink-secondary">({app.tier})</span>
+                      <span className="font-semibold font-mono">
+                        {app.booth} <span className="font-sans font-normal text-ink-secondary">({app.tier})</span>
                       </span>
-                      <span className="block text-[10px] text-brand-deep">{app.hall}</span>
+                      <span className="block text-[11px] text-brand-deep">{app.hall}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-ink-secondary">{app.power}</td>
-                    <td className="py-3.5 px-4 text-ink-primary font-semibold">{app.amount}</td>
+                    <td className="py-3.5 px-4 text-ink-secondary font-mono text-[11px]">{app.power}</td>
+                    <td className="py-3.5 px-4 text-ink-primary font-mono font-semibold">{app.amount}</td>
                     <td className="py-3.5 px-4">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
@@ -960,7 +960,7 @@ export default function OrganizerDashboard() {
                         <button
                           type="button"
                           onClick={() => openBoothAssignment(app)}
-                          className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
                           title="Assign or Re-allocate Floor Booth"
                         >
                           <FontAwesomeIcon icon={faLayerGroup} className="w-2.5 h-2.5 text-bronze-ink" />
@@ -970,7 +970,7 @@ export default function OrganizerDashboard() {
                           <button
                             type="button"
                             onClick={() => handleApprove(app.id)}
-                            className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-status-available-hover text-on-status text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-status-available-hover text-on-status text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
                           >
                             <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5" />
                             <span>Approve</span>
@@ -980,7 +980,7 @@ export default function OrganizerDashboard() {
                           <button
                             type="button"
                             onClick={() => handleReject(app.id)}
-                            className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-[11px] transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs transition-colors cursor-pointer"
                             title="Reject Application"
                           >
                             <FontAwesomeIcon icon={faXmark} className="w-2.5 h-2.5" />
@@ -1002,19 +1002,19 @@ export default function OrganizerDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="text-lg font-bold font-display text-ink-primary">
-                Summit Schedule Management
+                Summit Schedule
               </h2>
-              <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                Assign speakers, topics, time slots, and arena locations in real time
+              <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                Assign speakers, topics, slots, and stages
               </p>
             </div>
             <button
               type="button"
               onClick={openCreateSessionModal}
-              className="px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-mono font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3.5 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
             >
               <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
-              <span>Add Keynote / Session</span>
+              <span>Add Session</span>
             </button>
           </div>
 
@@ -1029,18 +1029,18 @@ export default function OrganizerDashboard() {
                   className="p-4 rounded-2xl bg-app border border-subtle hover:border-sage/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
                       <span className="px-2 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold">
                         {session.track}
                       </span>
                       <span className="text-bronze-ink font-semibold">{session.day}</span>
-                      <span className="text-ink-secondary flex items-center gap-1">
+                      <span className="text-ink-secondary font-mono flex items-center gap-1">
                         <FontAwesomeIcon icon={faClock} className="w-2.5" />
                         {session.time}
                       </span>
                     </div>
                     <h3 className="text-sm font-bold font-display text-ink-primary">{session.title}</h3>
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary">
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-ink-secondary">
                       <span>Speaker: <strong className="text-ink-primary">{session.speaker}</strong></span>
                       <span className="flex items-center gap-1">
                         <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep w-3" />
@@ -1050,18 +1050,18 @@ export default function OrganizerDashboard() {
                   </div>
 
                   <div className="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-subtle/50">
-                    <div className="text-right font-mono">
-                      <div className="text-xs text-ink-primary font-semibold">
+                    <div className="text-right">
+                      <div className="text-xs font-mono text-ink-primary font-semibold">
                         {session.registered} / {session.capacity}
                       </div>
-                      <div className="text-[10px] text-brand-deep">{fillPct}% Seat Demand</div>
+                      <div className="text-[11px] font-sans text-brand-deep"><span className="font-mono">{fillPct}%</span> Full</div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => openEditSessionModal(session)}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-bronze-ink" />
                         <span>Edit</span>
@@ -1069,7 +1069,7 @@ export default function OrganizerDashboard() {
                       <button
                         type="button"
                         onClick={() => handleDeleteSession(session.id, session.title)}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-[11px] font-mono transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs font-sans transition-colors cursor-pointer"
                         title="Delete Session"
                       >
                         <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
@@ -1093,16 +1093,16 @@ export default function OrganizerDashboard() {
                 <div>
                   <h3 className="text-base font-bold font-display text-ink-primary flex items-center gap-2">
                     <FontAwesomeIcon icon={faChartBar} className="text-brand-deep" />
-                    <span>Booth Traffic & Engagement Analytics</span>
+                    <span>Traffic & Engagement</span>
                   </h3>
-                  <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                    Real-time concourse footfall and average dwell times by hall
+                  <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                    Hall footfall and average dwell time
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleExportAnalyticsReport}
-                  className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-[11px] font-mono text-ink-primary hover:text-on-brand transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-xs font-sans font-medium text-ink-primary hover:text-on-brand transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <FontAwesomeIcon icon={faDownload} className="w-2.5" />
                   <span>CSV</span>
@@ -1112,9 +1112,9 @@ export default function OrganizerDashboard() {
               <div className="space-y-4">
                 {BOOTH_TRAFFIC_METRICS.map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-mono">
+                    <div className="flex items-center justify-between text-xs font-sans">
                       <span className="text-ink-primary font-medium">{item.hall}</span>
-                      <span className="text-ink-secondary">
+                      <span className="text-ink-secondary font-mono">
                         <strong className="text-ink-primary">{item.visitorsToday.toLocaleString()}</strong> visits •{' '}
                         <span className="text-brand-deep">{item.avgDwell}</span>
                       </span>
@@ -1136,14 +1136,14 @@ export default function OrganizerDashboard() {
                 <div>
                   <h3 className="text-base font-bold font-display text-ink-primary flex items-center gap-2">
                     <FontAwesomeIcon icon={faComments} className="text-bronze-ink" />
-                    <span>Exhibitor & Desk Support Queue</span>
+                    <span>Support Queue</span>
                   </h3>
-                  <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                    Live operational issues and drayage requests from booths
+                  <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                    Booth operational and drayage requests
                   </p>
                 </div>
-                <span className="text-xs font-mono text-brand-deep">
-                  {tickets.filter((t) => t.status === 'open').length} Open
+                <span className="text-xs font-sans text-brand-deep font-semibold">
+                  <span className="font-mono">{tickets.filter((t) => t.status === 'open').length}</span> Open
                 </span>
               </div>
 
@@ -1154,24 +1154,24 @@ export default function OrganizerDashboard() {
                     className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div>
-                      <div className="flex items-center gap-2 text-[10px] font-mono mb-0.5">
+                      <div className="flex items-center gap-2 text-[11px] font-sans mb-0.5">
                         <span className="text-brand-deep font-semibold">{tkt.sender}</span>
-                        <span className="text-ink-muted">• {tkt.time}</span>
+                        <span className="text-ink-muted font-mono">• {tkt.time}</span>
                       </div>
-                      <p className="text-xs text-ink-primary font-medium">{tkt.subject}</p>
+                      <p className="text-xs font-sans text-ink-primary font-medium">{tkt.subject}</p>
                     </div>
 
                     {tkt.status === 'resolved' ? (
-                      <span className="px-2.5 py-1 rounded-lg bg-status-available/15 text-brand-deep text-[10px] font-mono font-semibold self-start sm:self-center">
+                      <span className="px-2.5 py-1 rounded-lg bg-status-available/15 text-brand-deep text-[10px] font-sans font-semibold self-start sm:self-center">
                         RESOLVED
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleResolveTicket(tkt.id)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-available text-ink-primary hover:text-on-status border border-subtle text-[10px] font-mono transition-colors cursor-pointer self-start sm:self-center shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-available text-ink-primary hover:text-on-status border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center shrink-0"
                       >
-                        Mark Resolved
+                        Resolve
                       </button>
                     )}
                   </div>
@@ -1187,29 +1187,29 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-base font-bold font-display text-ink-primary">
-                    Live Turnstile Concourse Throughput
+                    Turnstile Throughput
                   </h3>
-                  <p className="text-xs text-ink-secondary font-mono">
-                    Real-time scans per gate node with anti-passback enforcement
+                  <p className="text-xs text-ink-secondary font-sans">
+                    Scans per gate node with anti-passback checks
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30 text-[10px] font-mono font-semibold">
-                  Live Edge Synced
+                <span className="px-2.5 py-1 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30 text-[11px] font-sans font-semibold">
+                  Edge Synced
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {GATES_DATA.map((gate, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-app border border-subtle">
-                    <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-1.5">
+                    <div className="flex items-center justify-between text-xs font-sans text-ink-secondary mb-1.5">
                       <span className="font-semibold text-ink-primary">{gate.name}</span>
-                      <span className="text-[10px] text-brand-deep">{gate.latencyMs}ms P99</span>
+                      <span className="text-[11px] font-mono text-brand-deep">{gate.latencyMs}ms P99</span>
                     </div>
                     <div className="flex items-baseline justify-between mb-2">
                       <span className="text-xl font-bold font-mono text-ink-primary">
                         {gate.scansPerHour}
                       </span>
-                      <span className="text-xs font-mono text-ink-secondary">scans / hour</span>
+                      <span className="text-xs font-sans text-ink-secondary">scans / hr</span>
                     </div>
                     <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
                       <div
@@ -1217,9 +1217,9 @@ export default function OrganizerDashboard() {
                         style={{ width: `${gate.capacityPct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mt-2">
-                      <span>Capacity: {gate.capacityPct}%</span>
-                      <span className="text-brand-deep">Anti-Passback OK</span>
+                    <div className="flex items-center justify-between text-[11px] font-sans text-ink-secondary mt-2">
+                      <span>Capacity: <span className="font-mono">{gate.capacityPct}%</span></span>
+                      <span className="text-brand-deep font-medium">Passback OK</span>
                     </div>
                   </div>
                 ))}
@@ -1232,40 +1232,40 @@ export default function OrganizerDashboard() {
                 <div className="flex items-center gap-2 mb-2 text-brand-deep">
                   <FontAwesomeIcon icon={faBullhorn} className="w-4 h-4" />
                   <h3 className="text-base font-bold font-display text-ink-primary">
-                    Emergency Alert Protocol
+                    Emergency Broadcast
                   </h3>
                 </div>
-                <p className="text-xs text-ink-secondary font-mono mb-4">
-                  Push real-time critical notifications across all connected attendee digital passes and exhibitor booth tablets.
+                <p className="text-xs text-ink-secondary font-sans mb-4">
+                  Send critical alerts to all attendee passes and booth tablets.
                 </p>
 
                 <form onSubmit={handleSendBroadcast} className="space-y-3">
                   <textarea
                     value={broadcastMessage}
                     onChange={(e) => setBroadcastMessage(e.target.value)}
-                    placeholder="Type emergency alert message (e.g. Keynote Hall A doors opening in 10 minutes)..."
+                    placeholder="Type alert message (e.g. Hall A doors open in 10 minutes)..."
                     rows={4}
-                    className="w-full rounded-xl bg-app border border-subtle p-3 text-xs font-mono text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none resize-none"
+                    className="w-full rounded-xl bg-app border border-subtle p-3 text-xs font-sans text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none resize-none"
                   />
 
                   <button
                     type="submit"
                     disabled={broadcastSent}
-                    className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
+                    className={`w-full py-2.5 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
                       broadcastSent
                         ? 'bg-status-available text-on-status font-semibold shadow-status-available/30'
                         : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-brand/30'
                     }`}
                   >
                     <FontAwesomeIcon icon={broadcastSent ? faCheck : faBullhorn} className="w-3 h-3" />
-                    <span>{broadcastSent ? 'Broadcast Dispatched!' : 'Broadcast to All Venues'}</span>
+                    <span>{broadcastSent ? 'Broadcast Sent!' : 'Broadcast Alert'}</span>
                   </button>
                 </form>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-subtle/70 flex items-center justify-between text-[10px] font-mono text-ink-secondary">
-                <span>Audit Protocol: SOC 2 Level 3</span>
-                <span className="text-brand-deep">Edge Encryption Active</span>
+              <div className="mt-4 pt-3 border-t border-subtle/70 flex items-center justify-between text-[11px] font-sans text-ink-secondary">
+                <span>SOC 2 Level 3</span>
+                <span className="text-brand-deep font-medium">Encryption Active</span>
               </div>
             </div>
           </div>
@@ -1283,10 +1283,10 @@ export default function OrganizerDashboard() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold font-display text-ink-primary">
-                    {editingExpoId ? 'Edit Trade Show Metadata' : 'Create New Trade Show'}
+                    {editingExpoId ? 'Edit Expo' : 'Create Expo'}
                   </h3>
-                  <span className="text-[10px] font-mono text-ink-secondary">
-                    Configure expo details, theme, dates, and booth capacity
+                  <span className="text-xs font-sans text-ink-secondary">
+                    Dates, theme, and booth capacity
                   </span>
                 </div>
               </div>
@@ -1299,9 +1299,9 @@ export default function OrganizerDashboard() {
               </button>
             </div>
 
-            <form onSubmit={handleExpoFormSubmit} className="space-y-3.5 text-xs font-mono">
+            <form onSubmit={handleExpoFormSubmit} className="space-y-3.5 text-xs font-sans">
               <div>
-                <label className="block text-ink-secondary mb-1">Expo Title</label>
+                <label className="block text-ink-secondary font-medium mb-1">Expo Title</label>
                 <input
                   type="text"
                   required
@@ -1313,7 +1313,7 @@ export default function OrganizerDashboard() {
               </div>
 
               <div>
-                <label className="block text-ink-secondary mb-1">Theme / Subtitle</label>
+                <label className="block text-ink-secondary font-medium mb-1">Theme / Subtitle</label>
                 <input
                   type="text"
                   placeholder="e.g. Cryogenic Processors & Molecular Simulation"
@@ -1325,7 +1325,7 @@ export default function OrganizerDashboard() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Industry Focus</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Industry</label>
                   <select
                     value={expoForm.industry}
                     onChange={(e) => setExpoForm({ ...expoForm, industry: e.target.value })}
@@ -1339,41 +1339,41 @@ export default function OrganizerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-ink-secondary mb-1">Booth Capacity</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Booth Capacity</label>
                   <input
                     type="number"
                     min={10}
                     value={expoForm.totalBooths}
                     onChange={(e) => setExpoForm({ ...expoForm, totalBooths: Number(e.target.value) })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-brand focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Start Date</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Start Date</label>
                   <input
                     type="date"
                     value={expoForm.startDate}
                     onChange={(e) => setExpoForm({ ...expoForm, startDate: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-brand focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-ink-secondary mb-1">End Date</label>
+                  <label className="block text-ink-secondary font-medium mb-1">End Date</label>
                   <input
                     type="date"
                     value={expoForm.endDate}
                     onChange={(e) => setExpoForm({ ...expoForm, endDate: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-brand focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Venue Center</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Venue Center</label>
                   <input
                     type="text"
                     required
@@ -1384,7 +1384,7 @@ export default function OrganizerDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-ink-secondary mb-1">City / Country</label>
+                  <label className="block text-ink-secondary font-medium mb-1">City / Country</label>
                   <input
                     type="text"
                     required
@@ -1406,9 +1406,9 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium shadow-lg shadow-brand/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/30 transition-all cursor-pointer"
                 >
-                  {editingExpoId ? 'Save Changes' : 'Publish Expo to Directory'}
+                  {editingExpoId ? 'Save Changes' : 'Publish Expo'}
                 </button>
               </div>
             </form>
@@ -1422,7 +1422,7 @@ export default function OrganizerDashboard() {
           <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">
-                {editingSessionId ? 'Edit Schedule Session' : 'Publish New Summit Session'}
+                {editingSessionId ? 'Edit Session' : 'Add Summit Session'}
               </h3>
               <button
                 type="button"
@@ -1433,9 +1433,9 @@ export default function OrganizerDashboard() {
               </button>
             </div>
 
-            <form onSubmit={handleSessionFormSubmit} className="space-y-3.5 text-xs font-mono">
+            <form onSubmit={handleSessionFormSubmit} className="space-y-3.5 text-xs font-sans">
               <div>
-                <label className="block text-ink-secondary mb-1">Session Topic / Title</label>
+                <label className="block text-ink-secondary font-medium mb-1">Session Title</label>
                 <input
                   type="text"
                   required
@@ -1448,7 +1448,7 @@ export default function OrganizerDashboard() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Assigned Speaker</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Speaker</label>
                   <input
                     type="text"
                     required
@@ -1459,7 +1459,7 @@ export default function OrganizerDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-ink-secondary mb-1">Track</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Track</label>
                   <select
                     value={sessionForm.track}
                     onChange={(e) => setSessionForm({ ...sessionForm, track: e.target.value })}
@@ -1475,7 +1475,7 @@ export default function OrganizerDashboard() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Event Day</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Event Day</label>
                   <select
                     value={sessionForm.day}
                     onChange={(e) => setSessionForm({ ...sessionForm, day: e.target.value })}
@@ -1487,20 +1487,20 @@ export default function OrganizerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-ink-secondary mb-1">Time Slot</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Time Slot</label>
                   <input
                     type="text"
                     required
                     value={sessionForm.time}
                     onChange={(e) => setSessionForm({ ...sessionForm, time: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-sage focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-sage focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-ink-secondary mb-1">Stage / Hall Location</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Stage Location</label>
                   <select
                     value={sessionForm.location}
                     onChange={(e) => setSessionForm({ ...sessionForm, location: e.target.value })}
@@ -1513,13 +1513,13 @@ export default function OrganizerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-ink-secondary mb-1">Seat Capacity</label>
+                  <label className="block text-ink-secondary font-medium mb-1">Seat Capacity</label>
                   <input
                     type="number"
                     min={20}
                     value={sessionForm.capacity}
                     onChange={(e) => setSessionForm({ ...sessionForm, capacity: Number(e.target.value) })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-sage focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-sage focus:outline-none"
                   />
                 </div>
               </div>
@@ -1534,7 +1534,7 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-medium shadow-lg shadow-sage/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold shadow-lg shadow-sage/30 transition-all cursor-pointer"
                 >
                   {editingSessionId ? 'Update Session' : 'Publish Session'}
                 </button>
@@ -1550,7 +1550,7 @@ export default function OrganizerDashboard() {
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold font-display text-ink-primary">
-                Assign Floor Booth Space
+                Assign Booth Space
               </h3>
               <button
                 type="button"
@@ -1561,17 +1561,17 @@ export default function OrganizerDashboard() {
               </button>
             </div>
 
-            <p className="text-xs font-mono text-ink-secondary mb-5">
-              Allocating verified floor coordinates for <strong className="text-ink-primary">{assignBoothApp.company}</strong>
+            <p className="text-xs font-sans text-ink-secondary mb-5">
+              Assigning floor space for <strong className="text-ink-primary">{assignBoothApp.company}</strong>.
             </p>
 
-            <form onSubmit={handleConfirmBoothAssignment} className="space-y-4 text-xs font-mono">
+            <form onSubmit={handleConfirmBoothAssignment} className="space-y-4 text-xs font-sans">
               <div>
-                <label className="block text-ink-secondary mb-1.5">Select Floor Plan Booth Coordinate</label>
+                <label className="block text-ink-secondary font-medium mb-1.5">Floor Booth Slot</label>
                 <select
                   value={selectedNewBooth}
                   onChange={(e) => setSelectedNewBooth(e.target.value)}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-sage focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-sage focus:outline-none"
                 >
                   {AVAILABLE_BOOTH_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -1591,9 +1591,9 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-lg shadow-status-available/30 transition-all cursor-pointer"
                 >
-                  Confirm & Broadcast Lock
+                  Confirm & Lock Booth
                 </button>
               </div>
             </form>

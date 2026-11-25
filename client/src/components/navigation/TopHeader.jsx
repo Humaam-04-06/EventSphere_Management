@@ -21,7 +21,7 @@ export default function TopHeader() {
             EventSphere
             <span className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-brand animate-pulse"></span>
           </span>
-          <span className="hidden xs:block text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold text-ink-secondary font-mono -mt-0.5">
+          <span className="hidden xs:block text-[10px] tracking-widest uppercase font-semibold text-ink-secondary font-sans -mt-0.5">
             Expo Management OS
           </span>
         </div>

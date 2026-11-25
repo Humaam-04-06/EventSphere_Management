@@ -394,44 +394,40 @@ export default function SchedulePage() {
 
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col items-center text-center mb-10">
+        <div className="flex flex-col items-center text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
             <FontAwesomeIcon icon={faClock} className="w-3.5 h-3.5 text-brand-deep" />
-            <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary">
-              Synchronized Multi-Track Conference Engine • Live Agenda
+            <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
+              Conference Agenda
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
-            Conference Agenda &{' '}
+            Schedule &{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
-              Speaker Timetable
+              Keynotes
             </span>
           </h1>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl mx-auto font-normal">
-            6 synchronized keynote stages, real-time room capacity telemetry, and personal agenda synchronization with instant turnstile check-in privileges.
+          <p className="mt-3 text-sm md:text-base text-ink-secondary max-w-xl mx-auto font-sans">
+            Filter sessions across stages, save keynotes, and export to calendar.
           </p>
         </div>
 
-        {/* 1. Stage Map & Navigation Ribbon */}
-        <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-sidebar/90 border border-subtle/70 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-subtle/50 text-xs font-mono text-ink-secondary">
-            <span className="font-semibold text-ink-primary">Conference Stages & Venue Concourse Locator</span>
-            <span>4,850 Total Keynote Capacity</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* 1. Compact Stage Chips Bar */}
+        <div className="mb-6 p-3.5 rounded-2xl bg-sidebar/90 border border-subtle/70 shadow-lg backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5">
+          <span className="text-xs font-sans font-semibold text-ink-primary px-1">
+            Stages:
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
             {STAGES.map((st, idx) => (
-              <div key={idx} className="p-3 rounded-xl bg-app border border-subtle">
-                <div className="flex items-center justify-between text-xs font-mono mb-1">
-                  <span className="font-bold text-ink-primary">{st.name}</span>
-                  <span className="text-brand-deep text-[10px]">{st.capacity}</span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] font-mono text-ink-secondary">
-                  <span>{st.location}</span>
-                  <span className="text-[10px] text-brand-deep">{st.tech}</span>
-                </div>
-              </div>
+              <span
+                key={idx}
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary"
+              >
+                <span className="font-semibold">{st.name}</span>
+                <span className="text-[11px] font-mono text-brand-deep">{st.capacity.split(' ')[0]}</span>
+              </span>
             ))}
           </div>
         </div>
@@ -445,9 +441,9 @@ export default function SchedulePage() {
                 <button
                   key={d}
                   onClick={() => setSelectedDay(d)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-sans font-medium transition-all cursor-pointer whitespace-nowrap ${
                     selectedDay === d
-                      ? 'bg-brand text-on-brand shadow-md shadow-brand/30 font-bold'
+                      ? 'bg-brand text-on-brand shadow-md shadow-brand/30 font-semibold'
                       : 'bg-surface text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -459,20 +455,20 @@ export default function SchedulePage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setOnlyMyAgenda(!onlyMyAgenda)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-sans font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                   onlyMyAgenda
-                    ? 'bg-status-available text-on-status font-semibold shadow-lg shadow-status-available/30'
+                    ? 'bg-status-available text-on-status shadow-lg shadow-status-available/30'
                     : 'bg-surface text-ink-secondary hover:text-ink-primary border border-subtle'
                 }`}
               >
                 <FontAwesomeIcon icon={faBookmark} />
-                <span>My Saved Agenda ({bookmarkedIds.length})</span>
+                <span>Saved (<span className="font-mono">{bookmarkedIds.length}</span>)</span>
               </button>
 
               <button
                 type="button"
                 onClick={exportCalendarICS}
-                className="px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-ink-primary transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary transition-all flex items-center gap-1.5 cursor-pointer"
                 title="Export bookmarked sessions to Google / Apple Calendar"
               >
                 <FontAwesomeIcon icon={faCalendarPlus} className="text-bronze-ink" />
@@ -491,10 +487,10 @@ export default function SchedulePage() {
               />
               <input
                 type="text"
-                placeholder="Search session title, speaker, or topic..."
+                placeholder="Search title, speaker, or stage..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary placeholder-ink-secondary/70 focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary placeholder-ink-secondary/70 focus:outline-none focus:border-brand font-sans"
               />
             </div>
 
@@ -504,7 +500,7 @@ export default function SchedulePage() {
                 <button
                   key={t}
                   onClick={() => setSelectedTrack(t)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all whitespace-nowrap cursor-pointer ${
                     selectedTrack === t
                       ? 'bg-surface-hover text-ink-primary border border-brand font-semibold'
                       : 'bg-sidebar text-ink-secondary hover:text-ink-primary border border-subtle/50'
@@ -521,7 +517,7 @@ export default function SchedulePage() {
                 <button
                   key={f}
                   onClick={() => setSelectedFormat(f)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-sans font-medium transition-all whitespace-nowrap cursor-pointer ${
                     selectedFormat === f
                       ? 'bg-brand text-on-brand font-semibold'
                       : 'bg-app text-ink-secondary hover:text-ink-primary'
@@ -550,42 +546,42 @@ export default function SchedulePage() {
                     <FontAwesomeIcon icon={faClock} />
                     <span>{session.time}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-ink-secondary block mb-2">{session.day}</span>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface text-[10px] font-mono text-bronze-ink border border-subtle/75">
+                  <span className="text-xs font-sans text-ink-secondary block mb-2">{session.day}</span>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface text-xs font-sans text-bronze-ink border border-subtle/75">
                     <FontAwesomeIcon icon={faLocationDot} />
-                    <span>{session.stage}</span>
+                    <span>{session.stage.split('(')[0].trim()}</span>
                   </div>
                 </div>
 
                 {/* Middle: Title, Description, Format & Speaker */}
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold border border-brand/30">
+                    <span className="text-[11px] font-sans px-2 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold border border-brand/30">
                       {session.format}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-hover text-ink-secondary">
+                    <span className="text-[11px] font-sans px-2 py-0.5 rounded bg-surface-hover text-ink-secondary">
                       {session.track}
                     </span>
-                    <span className="text-[10px] font-mono text-brand-deep">{session.capacity}</span>
+                    <span className="text-[11px] font-mono text-brand-deep">{session.capacity.split('•')[0].trim()}</span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-bold font-display text-ink-primary mb-2 leading-snug">
+                  <h3 className="text-base sm:text-lg font-bold font-display text-ink-primary mb-1.5 leading-snug">
                     {session.title}
                   </h3>
 
-                  <p className="text-xs text-ink-secondary leading-relaxed mb-4">{session.description}</p>
+                  <p className="text-sm text-ink-secondary font-sans leading-relaxed mb-4 line-clamp-2">{session.description}</p>
 
                   {/* Speaker pill */}
                   <button
                     type="button"
                     onClick={() => setActiveSpeaker(session)}
-                    className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle/75 text-xs font-mono text-ink-primary transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle/75 text-xs font-sans font-medium text-ink-primary transition-colors cursor-pointer"
                   >
-                    <div className="w-5 h-5 rounded-full bg-brand text-[10px] flex items-center justify-center font-bold">
+                    <div className="w-5 h-5 rounded-full bg-brand text-on-brand text-[10px] flex items-center justify-center font-bold">
                       {session.speaker.charAt(0)}
                     </div>
                     <span>{session.speaker}</span>
-                    <span className="text-ink-secondary text-[11px]">({session.company})</span>
+                    <span className="text-ink-secondary text-[11px]">({session.company.split('(')[0].trim()})</span>
                   </button>
                 </div>
 
@@ -594,14 +590,14 @@ export default function SchedulePage() {
                   <button
                     type="button"
                     onClick={() => toggleBookmark(session.id, session.title)}
-                    className={`w-full md:w-auto px-4 py-2.5 rounded-xl font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    className={`w-full md:w-auto px-4 py-2.5 rounded-xl font-sans text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       isBookmarked
-                        ? 'bg-status-available text-on-status font-semibold shadow-md shadow-status-available/25'
+                        ? 'bg-status-available text-on-status shadow-md shadow-status-available/25'
                         : 'bg-surface hover:bg-surface-hover text-ink-secondary hover:text-ink-primary border border-subtle'
                     }`}
                   >
                     <FontAwesomeIcon icon={faBookmark} />
-                    <span>{isBookmarked ? 'Saved to Agenda' : 'Save Session'}</span>
+                    <span>{isBookmarked ? 'Saved' : 'Save'}</span>
                   </button>
                 </div>
               </div>
@@ -611,9 +607,9 @@ export default function SchedulePage() {
           {filteredSessions.length === 0 && (
             <div className="py-20 text-center flex flex-col items-center rounded-2xl bg-sidebar border border-subtle/50">
               <FontAwesomeIcon icon={faFilter} className="w-10 h-10 text-subtle mb-4" />
-              <h3 className="text-lg font-bold text-ink-primary">No sessions match your filter</h3>
-              <p className="text-xs text-ink-secondary mt-1 font-mono">
-                Try switching the track, format filter, or clearing your keyword search.
+              <h3 className="text-lg font-bold text-ink-primary">No matching sessions</h3>
+              <p className="text-sm text-ink-secondary mt-1 font-sans">
+                Try another track, format, or search query.
               </p>
             </div>
           )}
@@ -639,25 +635,25 @@ export default function SchedulePage() {
               </div>
               <div>
                 <h3 className="text-xl font-bold font-display text-ink-primary">{activeSpeaker.speaker}</h3>
-                <p className="text-xs text-brand-deep font-mono">{activeSpeaker.role}</p>
-                <p className="text-[11px] text-ink-secondary font-mono">{activeSpeaker.company}</p>
+                <p className="text-xs text-brand-deep font-sans font-medium">{activeSpeaker.role}</p>
+                <p className="text-xs text-ink-secondary font-sans">{activeSpeaker.company}</p>
               </div>
             </div>
 
             {/* Bio Box */}
-            <div className="p-4 rounded-xl bg-app border border-subtle mb-4 text-xs font-mono text-ink-secondary leading-relaxed">
-              <span className="text-ink-primary font-bold block mb-1">Speaker Biography:</span>
+            <div className="p-4 rounded-xl bg-app border border-subtle mb-4 text-sm font-sans text-ink-secondary leading-relaxed">
+              <span className="text-xs uppercase tracking-wide text-ink-primary font-bold block mb-1">Bio</span>
               <p>{activeSpeaker.bio || activeSpeaker.description}</p>
             </div>
 
             {/* Session Details */}
-            <div className="p-4 rounded-xl bg-sidebar border border-subtle text-xs font-mono text-ink-secondary space-y-2 mb-6">
+            <div className="p-4 rounded-xl bg-sidebar border border-subtle text-xs font-sans text-ink-secondary space-y-2 mb-6">
               <div>
-                <strong className="text-ink-primary">Session Title:</strong> {activeSpeaker.title}
+                <strong className="text-ink-primary">Session:</strong> {activeSpeaker.title}
               </div>
               <div className="flex justify-between">
                 <span><strong className="text-ink-primary">Stage:</strong> {activeSpeaker.stage}</span>
-                <span className="text-bronze-ink">{activeSpeaker.time}</span>
+                <span className="font-mono text-bronze-ink">{activeSpeaker.time}</span>
               </div>
             </div>
 
@@ -668,16 +664,16 @@ export default function SchedulePage() {
                   toggleBookmark(activeSpeaker.id, activeSpeaker.title);
                   setActiveSpeaker(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-mono transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-sans transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <FontAwesomeIcon icon={faBookmark} />
-                <span>Bookmark Keynote</span>
+                <span>Save Session</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveSpeaker(null)}
-                className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle text-xs font-mono transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle text-xs font-sans transition-colors cursor-pointer"
               >
                 Close
               </button>

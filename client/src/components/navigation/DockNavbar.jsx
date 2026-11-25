@@ -61,7 +61,7 @@ export default function DockNavbar() {
                   isActive ? 'bg-ink-primary/[0.09] border border-brand/40' : ''
                 }`}
               >
-                <DockLabel className="hidden sm:block bg-sidebar/90 backdrop-blur-2xl text-ink-primary border border-subtle text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-mono whitespace-nowrap">
+                <DockLabel className="hidden sm:block bg-sidebar/90 backdrop-blur-2xl text-ink-primary border border-subtle text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-sans whitespace-nowrap">
                   {page.label}
                 </DockLabel>
                 <DockIcon

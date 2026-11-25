@@ -346,59 +346,59 @@ export default function ExposPage() {
         <div className="flex flex-col items-center text-center mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
             <FontAwesomeIcon icon={faCompass} className="w-3.5 h-3.5 text-brand-deep" />
-            <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary">
-              Global Trade Show Directory • Real-Time Concurrency OS
+            <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
+              Global Summit Directory
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
-            Explore Active & Upcoming{' '}
+            Explore Upcoming{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
               Global Expos
             </span>
           </h1>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl mx-auto font-normal">
-            Conflict-free booth allocations, synchronized multi-track agendas, and sub-180ms turnstile ingress across top international trade summits.
+          <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl mx-auto font-sans">
+            Browse expos, inspect floor maps, and register passes in seconds.
           </p>
         </div>
 
         {/* 1. Global Summit Macro Telemetry Banner */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
           <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
               <span>Annual Visitors</span>
               <FontAwesomeIcon icon={faUsers} className="text-bronze-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">280,000+</span>
-            <span className="block text-[10px] font-mono text-brand-deep mt-1">Verified Trade Delegates</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">280K+</span>
+            <span className="block text-xs font-sans text-brand-deep mt-1">Verified Delegates</span>
           </div>
 
           <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
-              <span>B2B Contract Volume</span>
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
+              <span>B2B Contracts</span>
               <FontAwesomeIcon icon={faCoins} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">$1.84 Billion</span>
-            <span className="block text-[10px] font-mono text-brand-deep mt-1">Closed on Expo Floors</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">$1.84B</span>
+            <span className="block text-xs font-sans text-brand-deep mt-1">Floor Pipeline</span>
           </div>
 
           <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
-              <span>Verified Hardware Rigs</span>
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
+              <span>Hardware Rigs</span>
               <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">1,420 Rigs</span>
-            <span className="block text-[10px] font-mono text-ink-secondary mt-1">Across 18 Convention Halls</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">1,420</span>
+            <span className="block text-xs font-sans text-ink-secondary mt-1">18 Expo Halls</span>
           </div>
 
           <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
-              <span>Global Presence</span>
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
+              <span>Countries</span>
               <FontAwesomeIcon icon={faPlane} className="text-coral-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">64 Nations</span>
-            <span className="block text-[10px] font-mono text-brand-deep mt-1">Sovereign & Enterprise Teams</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">64</span>
+            <span className="block text-xs font-sans text-brand-deep mt-1">Global Teams</span>
           </div>
         </div>
 
@@ -412,10 +412,10 @@ export default function ExposPage() {
             />
             <input
               type="text"
-              placeholder="Search by summit title, city, or venue..."
+              placeholder="Search summits, cities, or venues..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary placeholder-ink-secondary/70 focus:outline-none focus:border-brand transition-colors font-mono"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-sm text-ink-primary placeholder-ink-secondary/70 focus:outline-none focus:border-brand transition-colors font-sans"
             />
           </div>
 
@@ -425,7 +425,7 @@ export default function ExposPage() {
               <button
                 key={ind}
                 onClick={() => setSelectedIndustry(ind)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium whitespace-nowrap transition-all cursor-pointer ${
                   selectedIndustry === ind
                     ? 'bg-brand text-on-brand font-semibold shadow-md shadow-brand/30'
                     : 'bg-surface text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
@@ -447,45 +447,45 @@ export default function ExposPage() {
               {/* Card Header & Badge */}
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-surface border border-subtle/75 text-ink-primary">
+                  <span className="text-[11px] font-sans font-medium px-2.5 py-1 rounded-full bg-surface border border-subtle/75 text-ink-primary">
                     {expo.industry}
                   </span>
                   <div className="flex items-center gap-1.5 text-[11px] font-mono text-brand-deep">
                     <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-pulse" />
-                    <span>{expo.availableBooths} Booths Left</span>
+                    <span>{expo.availableBooths} Left</span>
                   </div>
                 </div>
 
-                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary group-hover:text-brand-deep transition-colors leading-snug mb-3">
+                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary group-hover:text-brand-deep transition-colors leading-snug mb-2.5">
                   {expo.title}
                 </h3>
 
-                <p className="text-xs text-ink-secondary leading-relaxed mb-6 font-normal">
+                <p className="text-sm text-ink-secondary leading-relaxed mb-5 font-sans line-clamp-2">
                   {expo.description}
                 </p>
 
                 {/* Key Metrics */}
-                <div className="space-y-2 pt-4 border-t border-subtle/40 text-xs font-mono text-ink-secondary">
-                  <div className="flex items-center gap-2">
+                <div className="space-y-2 pt-4 border-t border-subtle/40 text-xs font-sans text-ink-secondary">
+                  <div className="flex items-center gap-2 font-mono">
                     <FontAwesomeIcon icon={faCalendarDays} className="text-brand-deep w-3.5 h-3.5" />
                     <span>{expo.date}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <FontAwesomeIcon icon={faLocationDot} className="text-bronze-ink w-3.5 h-3.5" />
-                    <span>{expo.venue}, {expo.city}</span>
+                    <span>{expo.city}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <FontAwesomeIcon icon={faUsers} className="text-brand-deep w-3.5 h-3.5" />
-                    <span>{expo.attendees} Global Trade Attendees</span>
+                    <span><span className="font-mono">{expo.attendees}</span> Attendees</span>
                   </div>
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="mt-8 pt-4 border-t border-subtle/40 flex items-center justify-between gap-3">
+              <div className="mt-6 pt-4 border-t border-subtle/40 flex items-center justify-between gap-3">
                 <Link
                   to="/floor-plan"
-                  className="inline-flex items-center gap-2 text-xs font-mono text-ink-secondary hover:text-brand-deep transition-colors"
+                  className="inline-flex items-center gap-2 text-xs font-sans font-medium text-ink-secondary hover:text-brand-deep transition-colors"
                 >
                   <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-brand-deep" />
                   <span>Floor Plan</span>
@@ -494,7 +494,7 @@ export default function ExposPage() {
 
                 <button
                   onClick={() => handleRegister(expo)}
-                  className="px-4 py-2 rounded-xl bg-surface hover:bg-brand text-ink-primary hover:text-on-brand font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface hover:bg-brand text-ink-primary hover:text-on-brand font-sans font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
                 >
                   Register Pass
                 </button>
@@ -508,7 +508,7 @@ export default function ExposPage() {
           <div className="py-20 text-center flex flex-col items-center">
             <FontAwesomeIcon icon={faFilter} className="w-10 h-10 text-subtle mb-4" />
             <h3 className="text-lg font-bold text-ink-primary">No summits found</h3>
-            <p className="text-xs text-ink-secondary mt-1">Try adjusting your keyword search or industry filter.</p>
+            <p className="text-sm text-ink-secondary font-sans mt-1">Try another search or industry filter.</p>
           </div>
         )}
 
@@ -518,27 +518,27 @@ export default function ExposPage() {
 
           <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-xs font-mono font-semibold mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-xs font-sans font-semibold mb-3">
                 <FontAwesomeIcon icon={faBolt} />
-                <span>Featured Flagship Summit • San Francisco, CA</span>
+                <span>Featured Summit • San Francisco</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mb-3">
-                World Robotics & Autonomous Systems Expo 2026
+                World Robotics & Autonomous Systems 2026
               </h2>
-              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mb-6 font-mono">
-                Over 48,000 roboticists, hardware architects, and AI founders will assemble across 3 full halls at Moscone Center. Featuring live humanoid demonstrations, heavy industrial automation rigs, and vision-language-action (VLA) foundation model keynotes.
+              <p className="text-sm text-ink-secondary leading-relaxed mb-6 font-sans">
+                48,000+ engineers and AI founders across 3 halls at Moscone Center with live robotics demos and keynotes.
               </p>
 
               {/* Pavilion Pills */}
               <div className="flex flex-wrap items-center gap-2 mb-6">
-                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary">
-                  🤖 Hall A: Humanoid & Bipedal AI
+                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary">
+                  Hall A: Humanoid AI
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary">
-                  🚚 Hall B: Autonomous Freight & AGVs
+                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary">
+                  Hall B: Autonomous Freight
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary">
-                  ⚡ Hall C: Edge Silicon & Tensor Rigs
+                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary">
+                  Hall C: Edge Silicon
                 </span>
               </div>
 
@@ -546,19 +546,19 @@ export default function ExposPage() {
               <div className="flex flex-wrap items-center gap-4">
                 <Link
                   to="/floor-plan"
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-mono transition-all shadow-lg shadow-brand/30 flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-lg shadow-brand/30 flex items-center gap-2"
                 >
                   <FontAwesomeIcon icon={faLayerGroup} />
-                  <span>Reserve Booth on Vector Floor Plan</span>
+                  <span>Reserve Booth</span>
                 </Link>
 
                 <button
                   type="button"
-                  onClick={() => showToast('Downloading Official 48-Page Summit Prospectus (PDF)...')}
-                  className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle font-mono text-xs transition-colors flex items-center gap-2 cursor-pointer"
+                  onClick={() => showToast('Downloading Summit Prospectus (PDF)...')}
+                  className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle font-sans font-medium text-xs transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep" />
-                  <span>Download Prospectus (PDF)</span>
+                  <span>Prospectus (PDF)</span>
                 </button>
               </div>
             </div>
@@ -567,19 +567,19 @@ export default function ExposPage() {
             <div className="grid grid-cols-2 gap-3 w-full lg:w-80 shrink-0">
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
                 <span className="text-2xl font-bold font-mono text-ink-primary block">340+</span>
-                <span className="text-[10px] font-mono text-ink-secondary">Exhibiting Companies</span>
+                <span className="text-xs font-sans text-ink-secondary">Exhibitors</span>
               </div>
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-brand-deep block">42 Left</span>
-                <span className="text-[10px] font-mono text-ink-secondary">Available Booths</span>
+                <span className="text-2xl font-bold font-mono text-brand-deep block">42</span>
+                <span className="text-xs font-sans text-ink-secondary">Booths Left</span>
               </div>
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
                 <span className="text-2xl font-bold font-mono text-bronze-ink block">180+</span>
-                <span className="text-[10px] font-mono text-ink-secondary">Keynote Speakers</span>
+                <span className="text-xs font-sans text-ink-secondary">Speakers</span>
               </div>
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
                 <span className="text-2xl font-bold font-mono text-coral-ink block">4 Days</span>
-                <span className="text-[10px] font-mono text-ink-secondary">Oct 14-17, 2026</span>
+                <span className="text-xs font-sans text-ink-secondary">Oct 14–17</span>
               </div>
             </div>
           </div>
@@ -589,10 +589,10 @@ export default function ExposPage() {
         <div className="mb-16">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
-              Trade Pass Clearance Tiers
+              Attendee Passes
             </h2>
-            <p className="text-xs sm:text-sm text-ink-secondary font-mono mt-1">
-              Select your clearance level for all-access keynotes, networking lounges, and lead-capture systems
+            <p className="text-sm text-ink-secondary font-sans mt-1.5">
+              Choose the right pass tier for keynotes, floor access, and lounges.
             </p>
           </div>
 
@@ -607,23 +607,23 @@ export default function ExposPage() {
                 }`}
               >
                 {tier.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-on-brand text-[10px] font-mono font-bold uppercase tracking-wider shadow-md">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-on-brand text-[10px] font-sans font-bold uppercase tracking-wider shadow-md">
                     {tier.badge}
                   </span>
                 )}
 
                 <div>
                   <h3 className="text-xl font-bold font-display text-ink-primary mb-1">{tier.name}</h3>
-                  <p className="text-xs text-ink-secondary font-mono mb-4">{tier.description}</p>
+                  <p className="text-sm text-ink-secondary font-sans mb-4 leading-relaxed">{tier.description}</p>
                   <div className="flex items-baseline gap-1 mb-6">
                     <span className="text-3xl sm:text-4xl font-bold font-mono text-ink-primary">{tier.price}</span>
-                    <span className="text-xs font-mono text-ink-secondary">/ full access</span>
+                    <span className="text-xs font-sans text-ink-secondary">/ pass</span>
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-subtle/50 mb-8">
-                    {tier.features.map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-start gap-2.5 text-xs font-mono text-ink-primary">
-                        <FontAwesomeIcon icon={faCheck} className="text-brand-deep w-3.5 h-3.5 mt-0.5 shrink-0" />
+                    {tier.features.slice(0, 4).map((feat, fIdx) => (
+                      <div key={fIdx} className="flex items-start gap-2.5 text-sm font-sans text-ink-primary">
+                        <FontAwesomeIcon icon={faCheck} className="text-brand-deep w-3.5 h-3.5 mt-1 shrink-0" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -633,7 +633,7 @@ export default function ExposPage() {
                 <button
                   type="button"
                   onClick={() => handleRegister(exposList[0] || EXPOS_DATA[0])}
-                  className={`w-full py-3 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
+                  className={`w-full py-3 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer ${
                     tier.highlight
                       ? 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/30'
                       : 'bg-surface hover:bg-surface-hover text-ink-primary border border-subtle'
@@ -650,9 +650,9 @@ export default function ExposPage() {
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 mb-16 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold font-display text-ink-primary">Convention Venue & Transit Intelligence</h2>
-              <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                Airport connectivity, freight marshalling hours, and delegate accommodation
+              <h2 className="text-xl font-bold font-display text-ink-primary">Venue & Transit Guide</h2>
+              <p className="text-sm text-ink-secondary font-sans mt-0.5">
+                Airport links, parking, transit, and partner hotels
               </p>
             </div>
 
@@ -663,7 +663,7 @@ export default function ExposPage() {
                   key={idx}
                   type="button"
                   onClick={() => setActiveVenueTab(idx)}
-                  className={`px-3 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-sans font-medium transition-all cursor-pointer ${
                     activeVenueTab === idx
                       ? 'bg-surface text-ink-primary border border-brand font-semibold'
                       : 'text-ink-secondary hover:text-ink-primary'
@@ -680,16 +680,16 @@ export default function ExposPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4 pb-4 border-b border-subtle/50">
               <div>
                 <h3 className="text-base font-bold text-ink-primary">{VENUE_LOGISTICS[activeVenueTab].name}</h3>
-                <span className="text-xs font-mono text-brand-deep">{VENUE_LOGISTICS[activeVenueTab].city}</span>
+                <span className="text-xs font-sans text-brand-deep">{VENUE_LOGISTICS[activeVenueTab].city}</span>
               </div>
-              <span className="text-xs font-mono text-brand-deep">Freight Dock: {VENUE_LOGISTICS[activeVenueTab].freightHours}</span>
+              <span className="text-xs font-mono text-brand-deep">Dock: {VENUE_LOGISTICS[activeVenueTab].freightHours}</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-sans">
               <div className="p-3.5 rounded-xl bg-sidebar border border-subtle">
                 <div className="flex items-center gap-2 text-ink-secondary mb-1">
                   <FontAwesomeIcon icon={faPlane} className="text-bronze-ink" />
-                  <span>Airport Link</span>
+                  <span>Airport</span>
                 </div>
                 <span className="text-ink-primary block font-medium">{VENUE_LOGISTICS[activeVenueTab].airport}</span>
               </div>
@@ -705,7 +705,7 @@ export default function ExposPage() {
               <div className="p-3.5 rounded-xl bg-sidebar border border-subtle">
                 <div className="flex items-center gap-2 text-ink-secondary mb-1">
                   <FontAwesomeIcon icon={faBuilding} className="text-brand-deep" />
-                  <span>Transit & Subway</span>
+                  <span>Transit</span>
                 </div>
                 <span className="text-ink-primary block font-medium">{VENUE_LOGISTICS[activeVenueTab].transitNotes}</span>
               </div>
@@ -713,7 +713,7 @@ export default function ExposPage() {
               <div className="p-3.5 rounded-xl bg-sidebar border border-subtle">
                 <div className="flex items-center gap-2 text-ink-secondary mb-1">
                   <FontAwesomeIcon icon={faHotel} className="text-brand-deep" />
-                  <span>Hotel Partner Block</span>
+                  <span>Hotels</span>
                 </div>
                 <span className="text-ink-primary block font-medium">{VENUE_LOGISTICS[activeVenueTab].hotelRates}</span>
               </div>
@@ -725,10 +725,10 @@ export default function ExposPage() {
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-xl">
           <div className="text-center mb-8">
             <h2 className="text-xl sm:text-3xl font-bold font-display text-ink-primary">
-              Frequently Asked Questions
+              Common Questions
             </h2>
-            <p className="text-xs sm:text-sm text-ink-secondary font-mono mt-1">
-              Everything you need to know about registration, pass credentials, and on-site logistics
+            <p className="text-sm text-ink-secondary font-sans mt-1">
+              Registration, badge security, and booth reservations
             </p>
           </div>
 
@@ -743,7 +743,7 @@ export default function ExposPage() {
                   onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
                   className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-sidebar transition-colors"
                 >
-                  <span className="text-xs sm:text-sm font-semibold text-ink-primary">{faq.question}</span>
+                  <span className="text-sm font-semibold text-ink-primary font-sans">{faq.question}</span>
                   <FontAwesomeIcon
                     icon={faChevronDown}
                     className={`w-3 h-3 text-ink-secondary transition-transform duration-300 ${
@@ -752,7 +752,7 @@ export default function ExposPage() {
                   />
                 </button>
                 {activeFaq === idx && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs text-ink-secondary font-mono leading-relaxed border-t border-subtle/40 pt-3">
+                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-sm text-ink-secondary font-sans leading-relaxed border-t border-subtle/40 pt-3">
                     {faq.answer}
                   </div>
                 )}
@@ -779,32 +779,32 @@ export default function ExposPage() {
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
                 <h3 className="text-xl font-bold font-display text-ink-primary">Registration Confirmed!</h3>
-                <p className="text-xs text-ink-secondary mt-2 font-mono">
-                  Your digital badge for {selectedExpo.title} has been initialized with dynamic TOTP encryption.
+                <p className="text-sm text-ink-secondary mt-2 font-sans max-w-sm">
+                  Your digital badge for {selectedExpo.title} is ready.
                 </p>
                 <Link
                   to="/passports"
-                  className="mt-6 px-6 py-2.5 rounded-full bg-brand text-on-brand font-semibold text-xs"
+                  className="mt-6 px-6 py-2.5 rounded-full bg-brand text-on-brand font-semibold text-xs font-sans"
                 >
                   View Digital Passport →
                 </Link>
               </div>
             ) : (
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface text-xs font-mono text-brand-deep mb-3">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface text-xs font-sans font-semibold text-brand-deep mb-3">
                   <FontAwesomeIcon icon={faTicket} />
-                  <span>Trade Pass Registration</span>
+                  <span>Pass Registration</span>
                 </div>
                 <h3 className="text-xl font-bold font-display text-ink-primary mb-2">
                   {selectedExpo.title}
                 </h3>
-                <p className="text-xs text-ink-secondary mb-6 font-mono">
-                  {selectedExpo.date} • {selectedExpo.venue}
+                <p className="text-xs text-ink-secondary mb-6 font-sans">
+                  <span className="font-mono">{selectedExpo.date}</span> • {selectedExpo.venue}
                 </p>
 
-                <div className="space-y-4 mb-6">
+                <div className="space-y-4 mb-6 font-sans">
                   <div>
-                    <label className="block text-xs font-mono text-ink-secondary mb-1">Full Name</label>
+                    <label className="block text-xs font-medium text-ink-secondary mb-1">Full Name</label>
                     <input
                       type="text"
                       value={regForm.fullName}
@@ -813,7 +813,7 @@ export default function ExposPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-ink-secondary mb-1">Organization / Enterprise</label>
+                    <label className="block text-xs font-medium text-ink-secondary mb-1">Organization</label>
                     <input
                       type="text"
                       value={regForm.organization}
@@ -822,23 +822,23 @@ export default function ExposPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-ink-secondary mb-1">Pass Clearance Tier</label>
+                    <label className="block text-xs font-medium text-ink-secondary mb-1">Pass Tier</label>
                     <select
                       value={regForm.passType}
                       onChange={(e) => setRegForm({ ...regForm, passType: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand"
                     >
-                      <option value="vip">VIP Platinum All-Access ($1,499 / Free for Verified Exhibitor)</option>
+                      <option value="vip">VIP All-Access ($1,499)</option>
                       <option value="exhibitor">Exhibitor Delegate ($899)</option>
                       <option value="general">Standard Trade Pass ($499)</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50 font-sans">
                   <button
                     onClick={() => setSelectedExpo(null)}
-                    className="px-4 py-2 rounded-lg text-xs font-mono text-ink-secondary hover:text-ink-primary"
+                    className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -846,7 +846,7 @@ export default function ExposPage() {
                     onClick={confirmRegistration}
                     className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer"
                   >
-                    Confirm & Issue Digital Badge
+                    Confirm Badge
                   </button>
                 </div>
               </div>

@@ -180,9 +180,9 @@ export default function RegisterPage() {
         )}
 
         {/* Register Form */}
-        <form onSubmit={handleRegister} className="space-y-3.5">
+        <form onSubmit={handleRegister} className="space-y-3.5 font-sans">
           <div>
-            <label className="block text-xs font-mono text-ink-secondary mb-1">Full Name</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1">Full Name</label>
             <div className="relative">
               <FontAwesomeIcon
                 icon={faUser}
@@ -194,14 +194,14 @@ export default function RegisterPage() {
                 placeholder="Dr. Elena Vance"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-mono text-ink-secondary mb-1">Organization</label>
+              <label className="block text-xs font-medium text-ink-secondary mb-1">Company</label>
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faBuilding}
@@ -213,13 +213,13 @@ export default function RegisterPage() {
                   placeholder="DeepTech Labs"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-xs text-ink-primary focus:outline-none focus:border-brand font-mono"
+                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-mono text-ink-secondary mb-1">Phone (Optional)</label>
+              <label className="block text-xs font-medium text-ink-secondary mb-1">Phone (Optional)</label>
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faPhone}
@@ -230,14 +230,14 @@ export default function RegisterPage() {
                   placeholder="+1 (415) 555-0192"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-xs text-ink-primary focus:outline-none focus:border-brand font-mono"
+                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
                 />
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-mono text-ink-secondary mb-1">Work Email Address</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1">Email Address</label>
             <div className="relative">
               <FontAwesomeIcon
                 icon={faEnvelope}
@@ -246,18 +246,18 @@ export default function RegisterPage() {
               <input
                 type="email"
                 required
-                placeholder="name@enterprise.com"
+                placeholder="name@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
               />
             </div>
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs font-mono mb-1">
-              <label className="text-ink-secondary">Security Password</label>
-              <span className="text-[10px] text-ink-secondary">{strength.label}</span>
+            <div className="flex items-center justify-between text-xs mb-1">
+              <label className="font-medium text-ink-secondary">Password</label>
+              <span className="text-[11px] font-medium text-ink-secondary">{strength.label}</span>
             </div>
             <div className="relative">
               <FontAwesomeIcon
@@ -268,10 +268,10 @@ export default function RegisterPage() {
                 type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
-                placeholder="Minimum 8 characters"
+                placeholder="Min 8 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-10 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
               />
               <button
                 type="button"
@@ -291,7 +291,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-mono text-ink-secondary mb-1">Confirm Password</label>
+            <label className="block text-xs font-medium text-ink-secondary mb-1">Confirm Password</label>
             <div className="relative">
               <FontAwesomeIcon
                 icon={faLock}
@@ -301,16 +301,16 @@ export default function RegisterPage() {
                 type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
-                placeholder="Re-enter security password"
+                placeholder="Re-enter password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
               />
             </div>
           </div>
 
           {/* Informed GDPR Data Privacy Consent */}
-          <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-app border border-subtle/70 text-[11px] font-mono text-ink-secondary cursor-pointer">
+          <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-app border border-subtle/70 text-xs font-sans text-ink-secondary cursor-pointer">
             <input
               type="checkbox"
               checked={gdprConsent}
@@ -318,28 +318,28 @@ export default function RegisterPage() {
               className="mt-0.5 accent-brand"
             />
             <span>
-              I consent to EventSphere encrypting my credentials (bcrypt + JWT) and generating my Zero-Knowledge badge pass per GDPR guidelines.
+              I agree to encrypted credential storage and digital badge creation.
             </span>
           </label>
 
           {registered && (
-            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-mono flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-sans flex items-center gap-2">
               <FontAwesomeIcon icon={faCircleCheck} />
-              <span>Account Provisioned! Launching Portal...</span>
+              <span>Account created! Opening portal...</span>
             </div>
           )}
 
           <button
             type="submit"
             disabled={isLoading || registered}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             {isLoading ? (
-              <span>Encrypting & Registering...</span>
+              <span>Creating Account...</span>
             ) : (
               <>
                 <span>
-                  Register as {role === 'admin' ? 'ORGANIZER' : role.toUpperCase()}
+                  Register as {role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1)}
                 </span>
                 <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
               </>
@@ -348,7 +348,7 @@ export default function RegisterPage() {
         </form>
 
         {/* Footer Link */}
-        <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-mono text-ink-secondary">
+        <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-sans text-ink-secondary">
           <span>Already have an account? </span>
           <Link to="/login" className="text-brand-deep font-semibold hover:underline">
             Sign In

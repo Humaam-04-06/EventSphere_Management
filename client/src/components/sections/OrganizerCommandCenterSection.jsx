@@ -204,8 +204,8 @@ export default function OrganizerCommandCenterSection() {
           
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
             <FontAwesomeIcon icon={faTowerBroadcast} className="w-3.5 h-3.5 text-brand-deep animate-pulse" />
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
-              Organizer Mission Control • Real-Time Concurrency Telemetry
+            <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
+              Mission Control • Live Telemetry
             </span>
           </div>
 
@@ -216,8 +216,8 @@ export default function OrganizerCommandCenterSection() {
             </Highlight>
           </h2>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl leading-relaxed text-center font-normal">
-            Autonomous crowd density heatmaps, turnstile ingress velocity, live mutex concurrency audit, and emergency venue broadcasts for expo directors.
+          <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl leading-relaxed text-center font-sans">
+            Crowd heatmaps, gate throughput, mutex locks, and instant venue alerts.
           </p>
 
           {/* Console View Navigation Tabs */}
@@ -225,40 +225,40 @@ export default function OrganizerCommandCenterSection() {
             <button
               onClick={() => setActiveTab('turnstiles')}
               className={cn(
-                "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
+                "px-4 sm:px-5 py-2 rounded-full text-xs font-sans font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'turnstiles'
                   ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
               )}
             >
               <FontAwesomeIcon icon={faDoorOpen} />
-              <span>Turnstile Ingress Telemetry</span>
+              <span>Turnstile Feed</span>
             </button>
 
             <button
               onClick={() => setActiveTab('density')}
               className={cn(
-                "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
+                "px-4 sm:px-5 py-2 rounded-full text-xs font-sans font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'density'
                   ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
               )}
             >
               <FontAwesomeIcon icon={faUsers} />
-              <span>Venue Crowd Heatmap</span>
+              <span>Crowd Heatmap</span>
             </button>
 
             <button
               onClick={() => setActiveTab('mutex')}
               className={cn(
-                "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
+                "px-4 sm:px-5 py-2 rounded-full text-xs font-sans font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'mutex'
                   ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
               )}
             >
               <FontAwesomeIcon icon={faMicrochip} />
-              <span>Distributed Mutex Audit</span>
+              <span>Mutex Audit</span>
             </button>
           </div>
 
@@ -268,55 +268,55 @@ export default function OrganizerCommandCenterSection() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
           
           <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
-            <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
-              <span>CHECKED-IN ATTENDEES</span>
+            <div className="flex items-center justify-between text-xs font-sans font-medium text-ink-secondary mb-2">
+              <span>Checked-In</span>
               <FontAwesomeIcon icon={faUsers} className="text-brand-deep" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
               {checkedInCount.toLocaleString()}
             </div>
-            <div className="text-[11px] font-mono text-brand-deep mt-1 flex items-center gap-1.5 font-medium">
+            <div className="text-xs font-sans text-brand-deep mt-1 flex items-center gap-1.5 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-pulse" />
-              <span>+340 / past 10 mins</span>
+              <span><span className="font-mono">+340</span> / 10m</span>
             </div>
           </div>
 
           <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
-            <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
-              <span>AVG TURNSTILE SPEED</span>
+            <div className="flex items-center justify-between text-xs font-sans font-medium text-ink-secondary mb-2">
+              <span>Gate Latency</span>
               <FontAwesomeIcon icon={faGaugeHigh} className="text-brand-deep" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
               13.8ms
             </div>
-            <div className="text-[11px] font-mono text-brand-deep mt-1 flex items-center gap-1.5 font-medium">
-              <span>Sub-180ms SLA Verified</span>
+            <div className="text-xs font-sans text-brand-deep mt-1 flex items-center gap-1.5 font-medium">
+              <span>Under 180ms SLA</span>
             </div>
           </div>
 
           <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
-            <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
-              <span>ACTIVE SOCKETS</span>
+            <div className="flex items-center justify-between text-xs font-sans font-medium text-ink-secondary mb-2">
+              <span>Active Sockets</span>
               <FontAwesomeIcon icon={faServer} className="text-bronze-ink" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
               {liveSocketCount.toLocaleString()}
             </div>
-            <div className="text-[11px] font-mono text-bronze-ink mt-1 flex items-center gap-1.5 font-medium">
-              <span>Redis Cluster • 0 Dropped</span>
+            <div className="text-xs font-sans text-bronze-ink mt-1 flex items-center gap-1.5 font-medium">
+              <span>Zero dropped</span>
             </div>
           </div>
 
           <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
-            <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
-              <span>BOOTH CONFLICT RATE</span>
+            <div className="flex items-center justify-between text-xs font-sans font-medium text-ink-secondary mb-2">
+              <span>Conflict Rate</span>
               <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-brand-deep">
               0.00%
             </div>
-            <div className="text-[11px] font-mono text-ink-secondary mt-1 flex items-center gap-1.5 font-medium">
-              <span>Strict Concurrency Mutex</span>
+            <div className="text-xs font-sans text-ink-secondary mt-1 flex items-center gap-1.5 font-medium">
+              <span>Atomic locks</span>
             </div>
           </div>
 
@@ -331,17 +331,17 @@ export default function OrganizerCommandCenterSection() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-subtle/75 mb-6">
                 <div>
                   <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                    Live Turnstile Ingress Event Stream
+                    Live Gate Ingress Stream
                   </h3>
-                  <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                    Continuous sub-second verification telemetry broadcast across 32 international entry lanes.
+                  <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
+                    Real-time ticket check-ins across 32 venue gates.
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-status-available animate-ping" />
-                  <span className="text-xs font-mono text-brand-deep font-semibold">
-                    Telemetry Stream Live (0ms jitter)
+                  <span className="text-xs font-sans text-brand-deep font-semibold">
+                    Live Stream
                   </span>
                 </div>
               </div>
@@ -351,14 +351,14 @@ export default function OrganizerCommandCenterSection() {
                 {ingressFeed.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 sm:p-4 rounded-xl bg-app/80 border border-subtle/75 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+                    className="p-3.5 sm:p-4 rounded-xl bg-app/80 border border-subtle/75 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-sans"
                   >
                     <div className="flex items-center gap-3">
                       <div
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: item.color }}
                       />
-                      <span className="text-ink-secondary">{item.time}</span>
+                      <span className="text-ink-secondary font-mono">{item.time}</span>
                       <span className="px-2 py-0.5 rounded bg-ink-primary/[0.05] text-ink-primary font-semibold">
                         {item.gate}
                       </span>
@@ -367,12 +367,12 @@ export default function OrganizerCommandCenterSection() {
                     </div>
 
                     <div className="flex items-center gap-3 justify-between sm:justify-end">
-                      <span className="text-[11px] text-ink-secondary hidden xs:inline">{item.type}</span>
+                      <span className="text-ink-secondary hidden xs:inline">{item.type}</span>
                       <span className="text-ink-secondary">
-                        Latency: <strong className="text-ink-primary">{item.latency}</strong>
+                        <strong className="font-mono text-ink-primary">{item.latency}</strong>
                       </span>
                       <span
-                        className="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                        className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold"
                         style={{
                           backgroundColor: `color-mix(in srgb, ${item.color} 13%, transparent)`,
                           color: item.color,
@@ -393,10 +393,10 @@ export default function OrganizerCommandCenterSection() {
             <div>
               <div className="pb-6 border-b border-subtle/75 mb-6">
                 <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                  Venue Hall Crowd Density & Spatial Dwell Times
+                  Venue Crowd Density
                 </h3>
-                <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                  Automated crowd redistribution telemetry and HVAC air quality telemetry across all 3 halls.
+                <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
+                  Live hall occupancy and hot zones across all 3 halls.
                 </p>
               </div>
 
@@ -405,9 +405,9 @@ export default function OrganizerCommandCenterSection() {
                   <div key={hall.id} className="p-5 rounded-2xl bg-app/80 border border-subtle/75 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-mono font-bold text-ink-primary">{hall.name}</span>
+                        <span className="text-xs font-sans font-bold text-ink-primary">{hall.name}</span>
                         <span
-                          className="text-[10px] font-mono px-2 py-0.5 rounded-full font-semibold"
+                          className="text-[10px] font-sans px-2 py-0.5 rounded-full font-semibold"
                           style={{
                             backgroundColor: `color-mix(in srgb, ${hall.statusColor} 13%, transparent)`,
                             color: hall.statusColor,
@@ -429,14 +429,14 @@ export default function OrganizerCommandCenterSection() {
                       </div>
 
                       <div className="flex justify-between text-xs font-mono text-ink-secondary mb-4">
-                        <span>{hall.current.toLocaleString()} Attendees</span>
+                        <span>{hall.current.toLocaleString()}</span>
                         <span className="text-ink-primary font-bold">{hall.percentage}% Full</span>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-subtle/75 text-[11px] font-mono space-y-1">
-                      <div className="text-ink-secondary">Hot Zone: <span className="text-ink-primary">{hall.hotZone}</span></div>
-                      <div className="text-brand-deep">HVAC: {hall.hvac}</div>
+                    <div className="pt-3 border-t border-subtle/75 text-xs font-sans space-y-1">
+                      <div className="text-ink-secondary">Hotspot: <span className="text-ink-primary">{hall.hotZone}</span></div>
+                      <div className="text-brand-deep">{hall.hvac}</div>
                     </div>
                   </div>
                 ))}
@@ -449,33 +449,33 @@ export default function OrganizerCommandCenterSection() {
             <div>
               <div className="pb-6 border-b border-subtle/75 mb-6">
                 <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                  Distributed Lock Consensus & Redis Cluster Diagnostics
+                  Distributed Lock Diagnostics
                 </h3>
-                <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                  High-throughput concurrency verification preventing simultaneous booth checkout collisions.
+                <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
+                  Cluster health preventing concurrent booth collisions.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-sans">
                 <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Cluster Topology</div>
-                  <div className="text-base font-bold text-brand-deep mt-1">6 Nodes (3 Master, 3 Replica)</div>
-                  <div className="text-[10px] text-ink-secondary mt-1">0 Partition Splits</div>
+                  <div className="text-base font-bold font-mono text-brand-deep mt-1">6 Nodes</div>
+                  <div className="text-[11px] text-ink-secondary mt-1">0 Partition Splits</div>
                 </div>
                 <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Active Mutex Locks</div>
-                  <div className="text-base font-bold text-brand-deep mt-1">18 Booth Holds Active</div>
-                  <div className="text-[10px] text-ink-secondary mt-1">TTL 120s Auto-Expire</div>
+                  <div className="text-base font-bold font-mono text-brand-deep mt-1">18 Holds</div>
+                  <div className="text-[11px] text-ink-secondary mt-1">Auto-expire TTL</div>
                 </div>
                 <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Consensus Latency</div>
-                  <div className="text-base font-bold text-bronze-ink mt-1">4.2ms P99 Consensus</div>
-                  <div className="text-[10px] text-ink-secondary mt-1">Raft Leader Verified</div>
+                  <div className="text-base font-bold font-mono text-bronze-ink mt-1">4.2ms P99</div>
+                  <div className="text-[11px] text-ink-secondary mt-1">Leader Verified</div>
                 </div>
                 <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
-                  <div className="text-ink-secondary">Offline Fallback Engine</div>
-                  <div className="text-base font-bold text-brand-deep mt-1">SQLite Edge Synced</div>
-                  <div className="text-[10px] text-ink-secondary mt-1">Zero Data Desync</div>
+                  <div className="text-ink-secondary">Edge Fallback</div>
+                  <div className="text-base font-bold font-mono text-brand-deep mt-1">SQLite Synced</div>
+                  <div className="text-[11px] text-ink-secondary mt-1">Zero Desync</div>
                 </div>
               </div>
             </div>
@@ -485,26 +485,26 @@ export default function OrganizerCommandCenterSection() {
 
         {/* 4. Executive Quick Actions Bar */}
         <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/60 border border-subtle/75 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3 text-xs font-mono text-ink-secondary">
+          <div className="flex items-center gap-3 text-xs font-sans text-ink-secondary">
             <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep text-base shrink-0" />
-            <span>EventSphereOS Audit Protocol: SAIF Compliant • ISO-27001 Certified • Real-time Immutable Logging</span>
+            <span>ISO-27001 Certified • Real-time Immutable Audit Logging</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <button
               onClick={() => setIsEmergencyBroadcastOpen(true)}
-              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-brand/20 active:scale-95 w-full sm:w-auto"
+              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-brand/20 active:scale-95 w-full sm:w-auto"
             >
               <FontAwesomeIcon icon={faBell} />
-              <span>Broadcast Venue Notification</span>
+              <span>Broadcast Alert</span>
             </button>
 
             <button
               onClick={() => alert("Audit Log exported to JSON: 14,820 ingress events, 0 mutex conflicts.")}
-              className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary text-xs font-mono font-medium transition-all border border-subtle flex items-center justify-center gap-2 cursor-pointer active:scale-95 w-full sm:w-auto"
+              className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary text-xs font-sans font-medium transition-all border border-subtle flex items-center justify-center gap-2 cursor-pointer active:scale-95 w-full sm:w-auto"
             >
               <FontAwesomeIcon icon={faDownload} />
-              <span>Export Audit Log (.JSON)</span>
+              <span>Export Audit (.JSON)</span>
             </button>
           </div>
         </div>
@@ -517,31 +517,31 @@ export default function OrganizerCommandCenterSection() {
           <div className="relative w-full max-w-lg bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl">
             <h3 className="text-xl font-bold font-display text-ink-primary mb-2 flex items-center gap-2.5">
               <FontAwesomeIcon icon={faBell} className="text-brand-deep" />
-              <span>Venue-Wide Attendee Notification</span>
+              <span>Venue-Wide Alert</span>
             </h3>
-            <p className="text-xs text-ink-secondary font-mono mb-4 leading-relaxed">
-              Dispatches instant push alerts to all 14,820 checked-in attendee mobile apps and turnstile displays.
+            <p className="text-sm text-ink-secondary font-sans mb-4 leading-relaxed">
+              Send an instant push notification to all checked-in badges and gate screens.
             </p>
 
             <textarea
               rows={3}
               value={broadcastMessage}
               onChange={(e) => setBroadcastMessage(e.target.value)}
-              className="w-full bg-surface-deep border border-subtle rounded-xl p-3 text-xs font-mono text-ink-primary focus:outline-none focus:border-brand mb-5 resize-none"
+              className="w-full bg-surface-deep border border-subtle rounded-xl p-3 text-sm font-sans text-ink-primary focus:outline-none focus:border-brand mb-5 resize-none"
             />
 
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setIsEmergencyBroadcastOpen(false)}
-                className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] text-ink-secondary hover:text-ink-primary text-xs font-mono transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] text-ink-secondary hover:text-ink-primary text-xs font-sans font-medium transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSendBroadcast}
-                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all cursor-pointer shadow-lg shadow-brand/30 active:scale-95"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all cursor-pointer shadow-lg shadow-brand/30 active:scale-95"
               >
-                {broadcastSent ? "Dispatched to 14,820 Sockets!" : "Send Broadcast Now"}
+                {broadcastSent ? "Sent to 14,820 Badges!" : "Send Broadcast"}
               </button>
             </div>
           </div>

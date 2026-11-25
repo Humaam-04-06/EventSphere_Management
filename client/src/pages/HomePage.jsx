@@ -98,18 +98,18 @@ export default function HomePage() {
       <div className="fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-50">
         <button
           onClick={() => setIsLoading((prev) => !prev)}
-          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-sidebar/95 hover:bg-surface border border-subtle hover:border-brand text-[11px] font-mono text-ink-secondary hover:text-ink-primary shadow-xl shadow-ink-primary/10 transition-all cursor-pointer backdrop-blur-md"
+          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-sidebar/95 hover:bg-surface border border-subtle hover:border-brand text-[11px] font-sans text-ink-secondary hover:text-ink-primary shadow-xl shadow-ink-primary/10 transition-all cursor-pointer backdrop-blur-md"
           title="Toggle slow network skeleton screen simulation"
         >
           <FontAwesomeIcon
             icon={faWifi}
             className={cn("w-3 h-3", isLoading ? "text-brand-deep animate-pulse" : "text-brand-deep")}
           />
-          <span className="hidden xs:inline">
-            {isLoading ? "Slow 3G Simulation" : "Fast Connection"}
+          <span className="hidden xs:inline font-medium">
+            {isLoading ? "Slow 3G Mode" : "Live Sync"}
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-hover text-brand-deep font-semibold">
-            {isLoading ? "Skeleton ON" : "Test Skeleton"}
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-hover text-brand-deep font-semibold">
+            {isLoading ? "Skeleton ON" : "Preview"}
           </span>
         </button>
       </div>
@@ -162,8 +162,8 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-surface/85 border border-subtle backdrop-blur-md mb-4 sm:mb-6 shadow-lg shadow-black/30 max-w-[92vw]"
               >
                 <span className="inline-block w-2 h-2 rounded-full bg-status-available animate-pulse shrink-0" />
-                <span className="text-[11px] sm:text-xs font-mono text-ink-secondary truncate">
-                  Real-Time Concurrency OS • Socket.io Engine Live
+                <span className="text-xs font-sans font-medium text-ink-secondary truncate">
+                  Real-Time Concurrency OS • Live Floor Sync
                 </span>
               </div>
 
@@ -229,19 +229,19 @@ export default function HomePage() {
               {/* Feature Micro-Badges */}
               <div
                 ref={heroBadgesRef}
-                className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-[11px] sm:text-xs text-ink-secondary font-mono px-2"
+                className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-xs text-ink-secondary font-sans font-medium px-2"
               >
                 <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
                   <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep" />
-                  Zero Double-Booking Guarantee
+                  Zero Double-Booking
                 </span>
                 <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
                   <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
-                  18-Point Security Hardening
+                  Edge Security Hardened
                 </span>
                 <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
                   <FontAwesomeIcon icon={faCalendarDays} className="text-bronze-ink" />
-                  QR Digital Attendee Badges
+                  QR Smart Badges
                 </span>
               </div>
             </div>

@@ -403,12 +403,12 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
 
             {/* Compact Workspace Status Bar */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 pb-3 border-b border-subtle/70">
-              <div className="flex items-center gap-2.5 text-xs font-mono">
-                <span className="text-ink-secondary">Mission Control</span>
+              <div className="flex items-center gap-2.5 text-xs font-sans">
+                <span className="text-ink-secondary font-medium">Dashboard</span>
                 <span className="text-ink-muted">/</span>
                 <span
                   className={cn(
-                    'px-2 py-0.5 rounded-full border text-[11px] font-semibold',
+                    'px-2.5 py-0.5 rounded-full border text-xs font-semibold',
                     currentRoleMeta.badgeClass
                   )}
                 >
@@ -417,22 +417,22 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
               </div>
 
               <div className="flex items-center gap-2 sm:gap-3">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-subtle text-[11px] font-mono text-ink-secondary">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border border-subtle text-xs font-sans text-ink-secondary">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
                       serverOnline ? 'bg-status-available animate-pulse' : 'bg-camel'
                     }`}
                   />
-                  <span>{serverOnline ? 'Node API' : 'Offline'}</span>
+                  <span>{serverOnline ? 'API Online' : 'Offline'}</span>
                   <span className="text-ink-muted">•</span>
-                  <span className={dbConnected ? 'text-brand-deep' : 'text-bronze-ink'}>
-                    {dbConnected ? 'MongoDB Live' : 'Hybrid Store'}
+                  <span className={dbConnected ? 'text-brand-deep font-medium' : 'text-bronze-ink font-medium'}>
+                    {dbConnected ? 'Atlas DB' : 'Fallback'}
                   </span>
                 </div>
 
                 <Link
                   to="/"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface hover:border-brand border border-subtle text-[11px] font-mono text-ink-secondary hover:text-brand-deep transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface hover:border-brand border border-subtle text-xs font-sans font-medium text-ink-secondary hover:text-brand-deep transition-colors"
                 >
                   <IconCompass className="w-3.5 h-3.5" />
                   <span>Public View</span>

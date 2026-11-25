@@ -377,20 +377,20 @@ export default function ExhibitorHubSection() {
           
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
             <FontAwesomeIcon icon={faStore} className="w-3.5 h-3.5 text-brand-deep" />
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
-              Exhibitor Enterprise OS • Turnkey Booth Infrastructure
+            <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
+              Exhibitor Hub • Turnkey Booth Setup
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.16] text-ink-primary">
             Exhibitor Portal &{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
-              B2B Matchmaking Hub
+              B2B Matchmaking
             </span>
           </h2>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl leading-relaxed text-center font-normal">
-            Turnkey booth spaces, dedicated 10Gbps fiber drops, scheduled freight dock logistics, and instant 1-tap CRM lead capture for 800+ exhibiting trade show brands.
+          <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl leading-relaxed text-center font-sans">
+            Turnkey booth setups, 10Gbps fiber, dock scheduling, and 1-tap lead capture.
           </p>
 
         </div>
@@ -404,34 +404,34 @@ export default function ExhibitorHubSection() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16 sm:mb-24">
           
           {/* Wobble Card 1: 1-Tap CRM Retrieval (Spans 2 cols on lg) */}
-          <WobbleCard containerClassName="lg:col-span-2 bg-sidebar/70 min-h-[340px]">
+          <WobbleCard containerClassName="lg:col-span-2 bg-sidebar/70 min-h-[290px]">
             <div className="max-w-md">
               <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-deep mb-4">
                 <FontAwesomeIcon icon={faQrcode} className="text-lg" />
               </div>
               <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-2">
-                1-Tap Instant CRM Lead Capture Engine
+                1-Tap CRM Lead Capture
               </h3>
-              <p className="text-xs sm:text-sm text-ink-secondary font-mono leading-relaxed mb-6">
-                Tap attendee NFC badges to capture verified business credentials, record voice-to-text qualification notes, and trigger instant webhooks directly to Salesforce, HubSpot, and Marketo.
+              <p className="text-sm text-ink-secondary font-sans leading-relaxed mb-6">
+                Scan attendee badges to sync verified leads directly to Salesforce and HubSpot.
               </p>
               
-              <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+              <div className="flex flex-wrap gap-2 text-xs font-sans">
                 <span className="px-2.5 py-1 rounded-lg bg-app/80 border border-subtle/75 text-brand-deep font-semibold">
-                  Sub-180ms Verification
+                  <span className="font-mono">&lt;180ms</span> Scan
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-app/80 border border-subtle/75 text-brand-deep font-semibold">
-                  Offline SQLite Cache
+                  Offline Cache
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-app/80 border border-subtle/75 text-ink-primary font-semibold">
-                  Zero Paper Cards
+                  Instant Sync
                 </span>
               </div>
             </div>
           </WobbleCard>
 
           {/* Wobble Card 2: Freight Loading Dock Logistics (Spans 1 col) */}
-          <WobbleCard containerClassName="bg-sidebar/70 min-h-[340px]">
+          <WobbleCard containerClassName="bg-sidebar/70 min-h-[290px]">
             <div>
               <div className="w-10 h-10 rounded-xl bg-status-available/15 border border-status-available/30 flex items-center justify-center text-brand-deep mb-4">
                 <FontAwesomeIcon icon={faTruckRampBox} className="text-lg" />
@@ -439,11 +439,11 @@ export default function ExhibitorHubSection() {
               <h3 className="text-xl font-bold font-display text-ink-primary mb-2">
                 Loading Dock Logistics
               </h3>
-              <p className="text-xs text-ink-secondary font-mono leading-relaxed mb-6">
-                Scheduled freight dock passes with automated bay assignment and 18-minute robotic truss assembly assistance.
+              <p className="text-sm text-ink-secondary font-sans leading-relaxed mb-6">
+                Assigned bay slots and fast move-in rig support.
               </p>
 
-              <div className="space-y-2 text-xs font-mono text-ink-primary">
+              <div className="space-y-2 text-xs font-sans text-ink-primary">
                 <div className="flex items-center gap-2">
                   <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep" />
                   <span>Loading Bay 01 & 02 Priority</span>
@@ -457,33 +457,33 @@ export default function ExhibitorHubSection() {
           </WobbleCard>
 
           {/* Wobble Card 3: Dual-Redundant Fiber & Power (Spans 3 cols) */}
-          <WobbleCard containerClassName="lg:col-span-3 bg-sidebar/70 min-h-[220px]">
+          <WobbleCard containerClassName="lg:col-span-3 bg-sidebar/70 min-h-[200px]">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-bronze-ink mb-2">
+              <div className="max-w-xl">
+                <div className="inline-flex items-center gap-2 text-xs font-sans font-semibold text-bronze-ink mb-2">
                   <FontAwesomeIcon icon={faBolt} />
-                  <span>99.999% SLA UPTIME GUARANTEE</span>
+                  <span>99.999% Uptime SLA</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-2">
-                  Dual-Redundant 10Gbps Fiber & 3-Phase Industrial Power
+                  10Gbps Fiber & 3-Phase Power
                 </h3>
-                <p className="text-xs sm:text-sm text-ink-secondary font-mono leading-relaxed">
-                  Every inline and island booth receives dedicated multi-gigabit drops, isolated VLAN security, and continuous battery-backed UPS circuits to prevent demonstration outages.
+                <p className="text-sm text-ink-secondary font-sans leading-relaxed">
+                  Isolated gigabit drops and battery-backed UPS feeds at every booth.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
                 <div className="p-3 rounded-xl bg-app/80 border border-subtle/75 text-center">
                   <div className="text-base font-bold font-mono text-brand-deep">10Gbps</div>
-                  <div className="text-[10px] font-mono text-ink-secondary">Symmetric Fiber</div>
+                  <div className="text-[11px] font-sans text-ink-secondary">Fiber Uplink</div>
                 </div>
                 <div className="p-3 rounded-xl bg-app/80 border border-subtle/75 text-center">
                   <div className="text-base font-bold font-mono text-brand-deep">480V / 3Φ</div>
-                  <div className="text-[10px] font-mono text-ink-secondary">Industrial Feed</div>
+                  <div className="text-[11px] font-sans text-ink-secondary">Power Feed</div>
                 </div>
                 <div className="p-3 rounded-xl bg-app/80 border border-subtle/75 text-center col-span-2 sm:col-span-1">
                   <div className="text-base font-bold font-mono text-ink-primary">0ms</div>
-                  <div className="text-[10px] font-mono text-ink-secondary">Failover Latency</div>
+                  <div className="text-[11px] font-sans text-ink-secondary">Failover</div>
                 </div>
               </div>
             </div>
@@ -501,19 +501,19 @@ export default function ExhibitorHubSection() {
               </div>
               <div>
                 <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
-                  Exhibitor Lead Pipeline & ROI Calculator
+                  Exhibitor ROI Calculator
                 </h3>
-                <p className="text-xs text-ink-secondary font-mono mt-0.5">
-                  Calculate expected pipeline generation and hours saved with 1-tap badge retrieval.
+                <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-0.5">
+                  Estimate pipeline generated from 1-tap lead capture.
                 </p>
               </div>
             </div>
 
             <a
               href="#floorplan"
-              className="px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 shrink-0 w-full md:w-auto"
+              className="px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 shrink-0 w-full md:w-auto"
             >
-              <span>Book Your Booth Now</span>
+              <span>Book Your Booth</span>
               <FontAwesomeIcon icon={faArrowRight} />
             </a>
           </div>
@@ -525,9 +525,9 @@ export default function ExhibitorHubSection() {
               
               {/* Slider 1: Attendees Scanned Per Day */}
               <div>
-                <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-ink-secondary">Attendees Scanned Per Day:</span>
-                  <span className="text-ink-primary font-bold">{attendeesPerDay} Attendees / day</span>
+                <div className="flex justify-between text-xs font-sans mb-2">
+                  <span className="text-ink-secondary">Scans Per Day</span>
+                  <span className="text-ink-primary font-mono font-bold">{attendeesPerDay} / day</span>
                 </div>
                 <input
                   type="range"
@@ -542,9 +542,9 @@ export default function ExhibitorHubSection() {
 
               {/* Slider 2: Lead Qualification Rate */}
               <div>
-                <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-ink-secondary">Lead Qualification Rate (%):</span>
-                  <span className="text-brand-deep font-bold">{conversionRate}% Qualified</span>
+                <div className="flex justify-between text-xs font-sans mb-2">
+                  <span className="text-ink-secondary">Qualification Rate</span>
+                  <span className="text-brand-deep font-mono font-bold">{conversionRate}%</span>
                 </div>
                 <input
                   type="range"
@@ -559,9 +559,9 @@ export default function ExhibitorHubSection() {
 
               {/* Slider 3: Average ACV / Deal Size */}
               <div>
-                <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-ink-secondary">Average Deal Size (ACV):</span>
-                  <span className="text-brand-deep font-bold">${avgDealValue.toLocaleString()}</span>
+                <div className="flex justify-between text-xs font-sans mb-2">
+                  <span className="text-ink-secondary">Avg Deal Value (ACV)</span>
+                  <span className="text-brand-deep font-mono font-bold">${avgDealValue.toLocaleString()}</span>
                 </div>
                 <input
                   type="range"
@@ -579,22 +579,22 @@ export default function ExhibitorHubSection() {
             {/* Right Results Dashboard */}
             <div className="p-6 rounded-2xl bg-surface-deep border border-subtle/75 flex flex-col justify-between">
               <div>
-                <div className="text-xs font-mono uppercase text-ink-secondary mb-1">
-                  Projected 3-Day Expo Pipeline
+                <div className="text-xs font-sans font-medium uppercase tracking-wide text-ink-secondary mb-1">
+                  3-Day Est. Pipeline
                 </div>
                 <div className="text-3xl sm:text-4xl font-bold font-mono text-ink-primary tracking-tight">
                   ${pipelineGenerated.toLocaleString()}
                 </div>
-                <div className="text-xs text-brand-deep font-mono mt-1 font-semibold flex items-center gap-1.5">
+                <div className="text-xs text-brand-deep font-sans mt-1.5 font-semibold flex items-center gap-1.5">
                   <FontAwesomeIcon icon={faChartLine} />
-                  <span>{totalLeads} Qualified Enterprise Leads</span>
+                  <span><span className="font-mono">{totalLeads}</span> Qualified Leads</span>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-subtle/75 mt-6 text-xs font-mono text-ink-secondary">
-                <div>Time saved over paper business cards:</div>
-                <div className="text-base font-bold text-brand-deep mt-0.5">
-                  ~{hoursSaved.toFixed(1)} Hours
+              <div className="pt-4 border-t border-subtle/75 mt-6 text-xs font-sans text-ink-secondary">
+                <div>Time saved vs paper cards</div>
+                <div className="text-base font-bold font-mono text-brand-deep mt-0.5">
+                  ~{hoursSaved.toFixed(1)} hrs
                 </div>
               </div>
             </div>

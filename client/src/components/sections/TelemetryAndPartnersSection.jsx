@@ -149,8 +149,8 @@ export default function TelemetryAndPartnersSection() {
         {/* 1. Global Venues Infinite Marquee (Slows smoothly on Hover) */}
         <div ref={marqueeRef} className="w-full mb-14 sm:mb-20">
           <div className="text-center mb-6">
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.25em] text-ink-secondary">
-              Trusted by Premier International Expo Centers & Trade Authorities
+            <span className="text-xs font-sans font-medium uppercase tracking-[0.2em] text-ink-secondary">
+              Trusted by Global Expo Centers
             </span>
           </div>
 
@@ -171,7 +171,7 @@ export default function TelemetryAndPartnersSection() {
                     <span className="text-xs sm:text-sm font-semibold text-ink-primary tracking-tight group-hover:text-ink-primary transition-colors">
                       {venue.name}
                     </span>
-                    <span className="text-[10px] text-ink-secondary font-mono -mt-0.5">
+                    <span className="text-[11px] text-ink-secondary font-sans -mt-0.5">
                       {venue.location}
                     </span>
                   </div>
@@ -186,7 +186,7 @@ export default function TelemetryAndPartnersSection() {
           {/* Eyebrow Status Pill */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle backdrop-blur-md mb-6 shadow-lg shadow-ink-primary/10">
             <FontAwesomeIcon icon={faBolt} className="w-3 h-3 text-brand-deep" />
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
+            <span className="text-xs font-sans font-medium uppercase tracking-wider text-ink-secondary">
               High-Concurrency Telemetry
             </span>
           </div>
@@ -209,8 +209,8 @@ export default function TelemetryAndPartnersSection() {
               className="text-base sm:text-lg md:text-xl text-ink-primary font-normal leading-relaxed text-center"
               cursorClassName="bg-brand h-4 sm:h-5 md:h-6"
             />
-            <p className="mt-2 text-xs sm:text-sm text-ink-secondary text-center max-w-2xl leading-relaxed">
-              Eliminating booth allocation latency and conflict disputes across 32 international convention centers.
+            <p className="mt-2 text-sm text-ink-secondary text-center max-w-xl leading-relaxed font-sans">
+              Zero allocation latency across 32 international convention halls.
             </p>
           </div>
         </div>
@@ -237,12 +237,12 @@ export default function TelemetryAndPartnersSection() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-subtle/75 backdrop-blur-md text-xs font-mono text-ink-secondary">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-subtle/75 backdrop-blur-md text-xs font-sans font-medium text-ink-secondary">
                       <FontAwesomeIcon icon={faGlobe} className="w-3.5 h-3.5 text-brand-deep" />
-                      <span>Global Telemetry OS</span>
+                      <span>Global Telemetry</span>
                     </div>
-                    <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-brand/15 text-brand-deep border border-brand/30">
-                      +28% YoY Surge
+                    <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-brand/15 text-brand-deep border border-brand/30">
+                      +28% YoY
                     </span>
                   </div>
 
@@ -251,25 +251,25 @@ export default function TelemetryAndPartnersSection() {
                     <span className="text-brand-deep">+</span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-ink-primary mt-1 font-display">
-                    Verified Booths Reserved Across 128 Global Expos
+                    Booths Reserved Across 128 Expos
                   </h3>
-                  <p className="text-xs sm:text-sm text-ink-secondary mt-2.5 leading-relaxed max-w-xl">
-                    Instant self-service exhibitor allocation with zero human intervention delay. Powered by Socket.io room broadcasts and live 2D interactive canvas floor plans.
+                  <p className="text-sm text-ink-secondary mt-2 leading-relaxed max-w-xl font-sans">
+                    Self-service exhibitor booking synced live on interactive 2D floor plans.
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-subtle/75 grid grid-cols-3 gap-3 text-[11px] font-mono">
+                <div className="mt-6 pt-4 border-t border-subtle/75 grid grid-cols-3 gap-3 text-xs">
                   <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-subtle/75">
-                    <span className="text-ink-secondary block text-[10px]">HOSTED EXPOS</span>
-                    <span className="text-ink-primary font-bold text-xs sm:text-sm">128 Summits</span>
+                    <span className="text-ink-secondary font-sans block text-[11px]">Hosted Expos</span>
+                    <span className="text-ink-primary font-mono font-bold text-xs sm:text-sm">128</span>
                   </div>
                   <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-subtle/75">
-                    <span className="text-ink-secondary block text-[10px]">COVERAGE</span>
-                    <span className="text-ink-primary font-bold text-xs sm:text-sm">32 Countries</span>
+                    <span className="text-ink-secondary font-sans block text-[11px]">Countries</span>
+                    <span className="text-ink-primary font-mono font-bold text-xs sm:text-sm">32</span>
                   </div>
                   <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-subtle/75">
-                    <span className="text-ink-secondary block text-[10px]">SOCKET LATENCY</span>
-                    <span className="text-brand-deep font-bold text-xs sm:text-sm">&lt; 18ms Ping</span>
+                    <span className="text-ink-secondary font-sans block text-[11px]">Sync Ping</span>
+                    <span className="text-brand-deep font-mono font-bold text-xs sm:text-sm">&lt; 18ms</span>
                   </div>
                 </div>
               </WobbleCard>
@@ -280,9 +280,9 @@ export default function TelemetryAndPartnersSection() {
           <div className="col-span-1">
             <FollowerPointerCard
               title={
-                <div className="flex items-center gap-1.5 font-mono text-xs">
+                <div className="flex items-center gap-1.5 font-sans text-xs">
                   <span className="w-2 h-2 rounded-full bg-status-available animate-ping" />
-                  <span>100% ACID Mutex</span>
+                  <span>ACID Mutex Lock</span>
                 </div>
               }
               className="h-full w-full"
@@ -296,26 +296,26 @@ export default function TelemetryAndPartnersSection() {
                     <div className="w-10 h-10 rounded-xl bg-surface/60 border border-subtle/75 backdrop-blur-md flex items-center justify-center text-brand-deep">
                       <FontAwesomeIcon icon={faCircleCheck} className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
+                    <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
                       ACID Lock
                     </span>
                   </div>
 
                   <div className="text-4xl sm:text-5xl font-bold font-display text-brand-deep tracking-tight flex items-baseline gap-1">
                     <AnimatedNumber key={`num-zero-${scrollTriggerKey}`} value={0} />
-                    <span className="text-xs font-mono text-ink-secondary uppercase tracking-wider ml-1">Conflicts</span>
+                    <span className="text-xs font-sans text-ink-secondary uppercase tracking-wider ml-1">Conflicts</span>
                   </div>
                   <h3 className="text-lg font-bold text-ink-primary mt-1 font-display">
-                    Zero Double-Booking Incidents
+                    Zero Double-Booking
                   </h3>
-                  <p className="text-xs text-ink-secondary mt-2 leading-relaxed">
-                    Distributed Redis locks combined with MongoDB session transactions guarantee zero race conditions when thousands of exhibitors book simultaneously.
+                  <p className="text-sm text-ink-secondary mt-2 leading-relaxed font-sans">
+                    Atomic locks prevent collision when exhibitors book simultaneously.
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-subtle/75 flex items-center justify-between text-xs font-mono">
+                <div className="mt-6 pt-3 border-t border-subtle/75 flex items-center justify-between text-xs font-sans">
                   <span className="text-ink-secondary">Lock Engine</span>
-                  <span className="text-brand-deep font-semibold">100% Guaranteed</span>
+                  <span className="text-brand-deep font-semibold font-mono">100%</span>
                 </div>
               </WobbleCard>
             </FollowerPointerCard>
@@ -325,7 +325,7 @@ export default function TelemetryAndPartnersSection() {
           <div className="col-span-1 lg:col-span-3">
             <FollowerPointerCard
               title={
-                <div className="flex items-center gap-1.5 font-mono text-xs">
+                <div className="flex items-center gap-1.5 font-sans text-xs">
                   <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
                   <span>Sub-180ms Check-in</span>
                 </div>
@@ -340,9 +340,9 @@ export default function TelemetryAndPartnersSection() {
                   
                   {/* Left Column: Stat Details */}
                   <div className="lg:col-span-7">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-subtle/75 backdrop-blur-md text-xs font-mono text-ink-secondary mb-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-subtle/75 backdrop-blur-md text-xs font-sans font-medium text-ink-secondary mb-3">
                       <FontAwesomeIcon icon={faQrcode} className="w-3.5 h-3.5 text-brand-deep" />
-                      <span>Cryptographic Gatekeeper Validation</span>
+                      <span>Gatekeeper Verification</span>
                     </div>
 
                     <div className="text-4xl sm:text-5xl font-bold font-display text-ink-primary tracking-tight flex items-baseline gap-1">
@@ -350,24 +350,24 @@ export default function TelemetryAndPartnersSection() {
                       <span className="text-brand-deep">+</span>
                     </div>
                     <h3 className="text-lg sm:text-2xl font-bold text-ink-primary mt-1 font-display">
-                      Digital QR Passes Scanned with Sub-200ms Telemetry
+                      Digital Passes Scanned Live
                     </h3>
-                    <p className="text-xs sm:text-sm text-ink-secondary mt-2.5 leading-relaxed max-w-xl">
-                      High-throughput gatekeeper mobile scanner eliminates counterfeit tickets, unauthorized pass sharing, and entryway congestion for 50,000+ attendee summits.
+                    <p className="text-sm text-ink-secondary mt-2 leading-relaxed max-w-lg font-sans">
+                      Blocks counterfeit tickets and clears rush-hour entry queues in under 180ms.
                     </p>
 
-                    <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary">
+                    <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-sans text-ink-secondary">
                       <span className="inline-flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
-                        HMAC-SHA256 Encrypted
+                        HMAC-SHA256
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faFingerprint} className="text-brand-deep" />
-                        Anti-Passback Protected
+                        Anti-Passback
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faBolt} className="text-bronze-ink" />
-                        &lt; 180ms Verification Speed
+                        <span className="font-mono">&lt; 180ms</span> Scan
                       </span>
                     </div>
                   </div>
