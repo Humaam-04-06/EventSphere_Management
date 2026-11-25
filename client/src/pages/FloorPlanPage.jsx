@@ -298,8 +298,8 @@ export default function FloorPlanPage() {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -309,7 +309,7 @@ export default function FloorPlanPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-mono text-ink-secondary mb-3">
-              <FontAwesomeIcon icon={faLayerGroup} className="text-brand" />
+              <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
               <span>Real-Time Distributed Floor Plan Simulator • 10-Min Mutex Concurrency</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-ink-primary">
@@ -329,7 +329,7 @@ export default function FloorPlanPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   activeHall === hall
                     ? 'bg-brand text-on-brand shadow-md shadow-brand/30 font-semibold'
-                    : 'text-ink-secondary hover:text-white'
+                    : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 {hall}
@@ -341,7 +341,7 @@ export default function FloorPlanPage() {
         {/* 1. Amenities Infrastructure Ribbon */}
         <div className="mb-6 p-4 rounded-2xl bg-sidebar/90 border border-subtle/70 shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-subtle/50 text-xs font-mono text-ink-secondary">
-            <span className="font-semibold text-white">Concourse Infrastructure & Safety Points</span>
+            <span className="font-semibold text-ink-primary">Concourse Infrastructure & Safety Points</span>
             <span>Hall Capacity: 18,000 Concurrent Delegates</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
@@ -351,7 +351,7 @@ export default function FloorPlanPage() {
                 className="p-2.5 rounded-xl bg-app border border-subtle flex flex-col items-center text-center group hover:border-brand/60 transition-colors"
               >
                 <FontAwesomeIcon icon={amenity.icon} style={{ color: amenity.color }} className="w-4 h-4 mb-1" />
-                <span className="text-[11px] font-semibold text-white truncate max-w-full">
+                <span className="text-[11px] font-semibold text-ink-primary truncate max-w-full">
                   {amenity.name}
                 </span>
                 <span className="text-[9px] font-mono text-ink-secondary truncate max-w-full">
@@ -395,8 +395,8 @@ export default function FloorPlanPage() {
                 onClick={() => setFilterType(f.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer ${
                   filterType === f.id
-                    ? 'bg-surface text-white border border-brand font-semibold'
-                    : 'text-ink-secondary hover:text-white'
+                    ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                    : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 {f.label}
@@ -419,7 +419,7 @@ export default function FloorPlanPage() {
               </div>
 
               {/* Stage Rig Bar */}
-              <div className="w-full h-8 rounded-lg bg-gradient-to-r from-surface via-surface-hover to-surface border border-white/[0.08] flex items-center justify-center text-[11px] font-mono font-bold tracking-widest text-ink-secondary mb-6 select-none">
+              <div className="w-full h-8 rounded-lg bg-gradient-to-r from-surface via-surface-hover to-surface border border-subtle/75 flex items-center justify-center text-[11px] font-mono font-bold tracking-widest text-ink-secondary mb-6 select-none">
                 ▲ MAIN STAGE & KEYNOTE AUDITORIUM ▲
               </div>
 
@@ -427,9 +427,9 @@ export default function FloorPlanPage() {
               <div className="grid grid-cols-6 sm:grid-cols-8 gap-3 select-none">
                 {filteredBooths.map((booth) => {
                   const isSelected = selectedBooth?.id === booth.id;
-                  let bgClass = 'bg-status-available/15 border-status-available/40 text-status-available hover:border-status-available';
+                  let bgClass = 'bg-status-available/15 border-status-available/40 text-brand-deep hover:border-status-available';
                   if (booth.status === 'held') {
-                    bgClass = 'bg-camel/20 border-camel/60 text-camel hover:border-camel animate-pulse';
+                    bgClass = 'bg-camel/20 border-camel/60 text-coral-ink hover:border-camel animate-pulse';
                   } else if (booth.status === 'booked') {
                     bgClass = 'bg-surface border-subtle text-ink-muted cursor-not-allowed';
                   }
@@ -449,7 +449,7 @@ export default function FloorPlanPage() {
                         {booth.status === 'booked' ? 'Booked' : booth.status === 'held' ? 'Held' : `$${booth.price / 1000}k`}
                       </span>
                       {booth.status === 'held' && (
-                        <span className="absolute bottom-1 text-[8px] font-mono text-camel">
+                        <span className="absolute bottom-1 text-[8px] font-mono text-coral-ink">
                           {Math.floor(booth.holdRemainingSeconds / 60)}:
                           {(booth.holdRemainingSeconds % 60).toString().padStart(2, '0')}
                         </span>
@@ -474,13 +474,13 @@ export default function FloorPlanPage() {
                   <span className="text-[10px] font-mono uppercase tracking-wider text-ink-secondary">
                     Selected Booth Inspector
                   </span>
-                  <h3 className="text-2xl font-bold font-display text-white mt-1">
+                  <h3 className="text-2xl font-bold font-display text-ink-primary mt-1">
                     Booth {selectedBooth.number}
                   </h3>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xl font-bold font-mono text-brand">
+                  <span className="text-xl font-bold font-mono text-brand-deep">
                     ${selectedBooth.price.toLocaleString()}
                   </span>
                   <span className="block text-[10px] font-mono text-ink-secondary">Base Space Fee</span>
@@ -491,13 +491,13 @@ export default function FloorPlanPage() {
               <div className="mb-4">
                 <span className="text-[11px] font-mono text-ink-secondary block mb-1">Reservation Status:</span>
                 {selectedBooth.status === 'available' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-available/15 text-status-available text-xs font-mono font-semibold border border-status-available/30">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-available/15 text-brand-deep text-xs font-mono font-semibold border border-status-available/30">
                     <FontAwesomeIcon icon={faCircleCheck} />
                     <span>Available • Zero Conflicts Detected</span>
                   </div>
                 )}
                 {selectedBooth.status === 'held' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-camel/15 text-camel text-xs font-mono font-semibold border border-camel/30">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-camel/15 text-coral-ink text-xs font-mono font-semibold border border-camel/30">
                     <FontAwesomeIcon icon={faClock} />
                     <span>
                       Mutex Hold ({Math.floor(selectedBooth.holdRemainingSeconds / 60)}:
@@ -517,23 +517,23 @@ export default function FloorPlanPage() {
               <div className="space-y-2 text-xs font-mono pb-4 border-b border-subtle/50 mb-4">
                 <div className="flex justify-between">
                   <span className="text-ink-secondary">Category:</span>
-                  <span className="text-white font-medium">{selectedBooth.type}</span>
+                  <span className="text-ink-primary font-medium">{selectedBooth.type}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-ink-secondary">Footprint:</span>
-                  <span className="text-white font-medium">{selectedBooth.dimensions}</span>
+                  <span className="text-ink-primary font-medium">{selectedBooth.dimensions}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-ink-secondary">Floor Clearance:</span>
-                  <span className="text-status-available font-medium">350 lbs/sq ft Approved</span>
+                  <span className="text-brand-deep font-medium">350 lbs/sq ft Approved</span>
                 </div>
               </div>
 
               {/* 4. Technical Utility Add-On Configurator */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <FontAwesomeIcon icon={faSliders} className="text-brand" />
+                  <span className="text-xs font-bold text-ink-primary flex items-center gap-1.5">
+                    <FontAwesomeIcon icon={faSliders} className="text-brand-deep" />
                     <span>Technical Utilities & Add-ons</span>
                   </span>
                   <span className="text-[10px] font-mono text-ink-secondary">Optional Rigs</span>
@@ -548,8 +548,8 @@ export default function FloorPlanPage() {
                         onClick={() => toggleAddon(addon.id)}
                         className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-mono cursor-pointer transition-all ${
                           isChecked
-                            ? 'bg-surface border-brand text-white'
-                            : 'bg-app border-subtle text-ink-secondary hover:text-white'
+                            ? 'bg-surface border-brand text-ink-primary'
+                            : 'bg-app border-subtle text-ink-secondary hover:text-ink-primary'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -561,7 +561,7 @@ export default function FloorPlanPage() {
                           />
                           <span className="text-[11px] font-medium">{addon.name}</span>
                         </div>
-                        <span className="text-[11px] font-bold text-brand">
+                        <span className="text-[11px] font-bold text-brand-deep">
                           +${addon.price}
                         </span>
                       </label>
@@ -573,7 +573,7 @@ export default function FloorPlanPage() {
               {/* Dynamic Investment Total */}
               <div className="mt-4 p-3 rounded-xl bg-app border border-subtle flex items-center justify-between text-xs font-mono">
                 <span className="text-ink-secondary">Calculated Total Investment:</span>
-                <span className="text-base font-bold text-white">${calculatedTotal.toLocaleString()} USD</span>
+                <span className="text-base font-bold text-ink-primary">${calculatedTotal.toLocaleString()} USD</span>
               </div>
             </div>
 
@@ -583,7 +583,7 @@ export default function FloorPlanPage() {
                 <>
                   <button
                     onClick={() => handleHoldBooth(selectedBooth)}
-                    className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-white font-semibold transition-all cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-ink-primary font-semibold transition-all cursor-pointer"
                   >
                     Hold Booth for 10 Min (Lock Mutex)
                   </button>
@@ -621,14 +621,14 @@ export default function FloorPlanPage() {
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-bold font-display text-white">
+              <h2 className="text-xl font-bold font-display text-ink-primary">
                 Union Drayage, Freight & Move-in Protocols
               </h2>
               <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Mandatory build schedules, floor load allowances, and heavy crane access windows
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full bg-status-available/15 text-status-available border border-status-available/30 text-xs font-mono font-semibold">
+            <span className="px-3 py-1 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30 text-xs font-mono font-semibold">
               Live Logistics Dispatch
             </span>
           </div>
@@ -636,47 +636,47 @@ export default function FloorPlanPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {MOVE_IN_SCHEDULE.map((item, idx) => (
               <div key={idx} className="p-4 rounded-2xl bg-app border border-subtle">
-                <div className="flex items-center gap-2 text-xs font-mono text-brand mb-1.5 font-bold">
+                <div className="flex items-center gap-2 text-xs font-mono text-brand-deep mb-1.5 font-bold">
                   <FontAwesomeIcon icon={faClock} />
                   <span>{item.time}</span>
                 </div>
-                <h3 className="text-sm font-bold text-white mb-1">{item.phase}</h3>
+                <h3 className="text-sm font-bold text-ink-primary mb-1">{item.phase}</h3>
                 <p className="text-xs font-mono text-ink-secondary">{item.rules}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-6 pt-4 border-t border-subtle/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-ink-secondary">
-            <span>Floor Load Limit: <strong className="text-white">350 lbs / sq ft (Heavy Bipedal Approved)</strong></span>
-            <span>Marshalling Yard Gate: <strong className="text-sage">Gate 04 • Howard Street Entrance</strong></span>
+            <span>Floor Load Limit: <strong className="text-ink-primary">350 lbs / sq ft (Heavy Bipedal Approved)</strong></span>
+            <span>Marshalling Yard Gate: <strong className="text-bronze-ink">Gate 04 • Howard Street Entrance</strong></span>
           </div>
         </div>
       </div>
 
       {/* Booking Checkout Modal */}
       {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setBookingModalOpen(false)}
-              className="absolute top-5 right-5 text-ink-secondary hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
             </button>
 
             {bookedSuccess ? (
               <div className="py-8 text-center flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-status-available mb-4 text-2xl">
+                <div className="w-14 h-14 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-brand-deep mb-4 text-2xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
-                <h3 className="text-xl font-bold font-display text-white">Booth {selectedBooth.number} Confirmed!</h3>
+                <h3 className="text-xl font-bold font-display text-ink-primary">Booth {selectedBooth.number} Confirmed!</h3>
                 <p className="text-xs text-ink-secondary mt-2 font-mono">
                   The floor plan mutex has permanently locked this footprint for your enterprise.
                 </p>
               </div>
             ) : (
               <div>
-                <h3 className="text-xl font-bold font-display text-white mb-2">
+                <h3 className="text-xl font-bold font-display text-ink-primary mb-2">
                   Confirm Booth {selectedBooth.number} Allocation
                 </h3>
                 <p className="text-xs text-ink-secondary mb-4 font-mono">
@@ -689,7 +689,7 @@ export default function FloorPlanPage() {
                     <input
                       type="text"
                       defaultValue="Tesla Robotics Division"
-                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-white focus:outline-none focus:border-brand"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
@@ -697,7 +697,7 @@ export default function FloorPlanPage() {
                     <input
                       type="email"
                       defaultValue="expo-lead@tesla.com"
-                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-white focus:outline-none focus:border-brand"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
@@ -708,7 +708,7 @@ export default function FloorPlanPage() {
                         return addon ? (
                           <div key={id} className="flex justify-between">
                             <span>• {addon.name}</span>
-                            <span className="text-brand">+${addon.price}</span>
+                            <span className="text-brand-deep">+${addon.price}</span>
                           </div>
                         ) : null;
                       })}
@@ -719,7 +719,7 @@ export default function FloorPlanPage() {
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
                   <button
                     onClick={() => setBookingModalOpen(false)}
-                    className="px-4 py-2 rounded-lg text-xs font-mono text-ink-secondary hover:text-white cursor-pointer"
+                    className="px-4 py-2 rounded-lg text-xs font-mono text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     Cancel
                   </button>

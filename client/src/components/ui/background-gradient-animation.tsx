@@ -13,7 +13,7 @@ export const BackgroundGradientAnimation = ({
   fifthColor = "var(--rgb-bg-surface-hover)",
   pointerColor = "var(--rgb-color-salmon)",
   size = "80%",
-  blendingValue = "hard-light",
+  blendingValue = "multiply",
   children,
   className,
   interactive = true,
@@ -43,18 +43,18 @@ export const BackgroundGradientAnimation = ({
   useEffect(() => {
     document.body.style.setProperty(
       "--gradient-background-start",
-      resolveCssColor(gradientBackgroundStart, "#1d3354")
+      resolveCssColor(gradientBackgroundStart, "#f7ede2")
     );
     document.body.style.setProperty(
       "--gradient-background-end",
-      resolveCssColor(gradientBackgroundEnd, "#172945")
+      resolveCssColor(gradientBackgroundEnd, "#efe0d1")
     );
-    document.body.style.setProperty("--first-color", resolveCssRgbTriplet(firstColor, "214, 64, 69"));
-    document.body.style.setProperty("--second-color", resolveCssRgbTriplet(secondColor, "158, 216, 219"));
-    document.body.style.setProperty("--third-color", resolveCssRgbTriplet(thirdColor, "122, 34, 41"));
-    document.body.style.setProperty("--fourth-color", resolveCssRgbTriplet(fourthColor, "70, 117, 153"));
-    document.body.style.setProperty("--fifth-color", resolveCssRgbTriplet(fifthColor, "45, 74, 117"));
-    document.body.style.setProperty("--pointer-color", resolveCssRgbTriplet(pointerColor, "214, 64, 69"));
+    document.body.style.setProperty("--first-color", resolveCssRgbTriplet(firstColor, "132, 165, 157"));
+    document.body.style.setProperty("--second-color", resolveCssRgbTriplet(secondColor, "246, 189, 96"));
+    document.body.style.setProperty("--third-color", resolveCssRgbTriplet(thirdColor, "245, 202, 195"));
+    document.body.style.setProperty("--fourth-color", resolveCssRgbTriplet(fourthColor, "242, 132, 130"));
+    document.body.style.setProperty("--fifth-color", resolveCssRgbTriplet(fifthColor, "236, 219, 203"));
+    document.body.style.setProperty("--pointer-color", resolveCssRgbTriplet(pointerColor, "242, 132, 130"));
     document.body.style.setProperty("--size", size);
     document.body.style.setProperty("--blending-value", blendingValue);
   }, [

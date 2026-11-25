@@ -31,7 +31,7 @@ export const CardSpotlight = ({
   return (
     <div
       className={cn(
-        "group/spotlight relative p-6 sm:p-8 rounded-2xl border border-white/[0.08] hover:border-white/[0.18] bg-sidebar/70 backdrop-blur-2xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300",
+        "group/spotlight relative p-6 sm:p-8 rounded-2xl border border-subtle/75 hover:border-subtle bg-sidebar/70 backdrop-blur-2xl overflow-hidden shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300",
         className
       )}
       onMouseMove={handleMouseMove}

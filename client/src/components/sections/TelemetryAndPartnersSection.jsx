@@ -55,9 +55,9 @@ export default function TelemetryAndPartnersSection() {
     { text: "where" },
     { text: "booth" },
     { text: "conflicts" },
-    { text: "are", className: "text-brand" },
-    { text: "strictly", className: "text-brand font-semibold" },
-    { text: "zero.", className: "text-brand font-bold" },
+    { text: "are", className: "text-brand-deep" },
+    { text: "strictly", className: "text-brand-deep font-semibold" },
+    { text: "zero.", className: "text-brand-deep font-bold" },
   ];
 
   // GSAP ScrollTrigger Integration: Animate when entering Section 2, and re-trigger on entry
@@ -162,13 +162,13 @@ export default function TelemetryAndPartnersSection() {
               {venues.map((venue, idx) => (
                 <div
                   key={idx}
-                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-sidebar/50 hover:bg-surface/70 backdrop-blur-2xl border border-white/[0.08] hover:border-brand/60 shadow-[0_8px_30px_rgba(0,0,0,0.45),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300 cursor-pointer select-none shrink-0"
+                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-sidebar/50 hover:bg-surface/70 backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_8px_30px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300 cursor-pointer select-none shrink-0"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-surface/60 border border-white/[0.08] flex items-center justify-center text-brand group-hover:scale-105 transition-transform backdrop-blur-md">
+                  <div className="w-8 h-8 rounded-lg bg-surface/60 border border-subtle/75 flex items-center justify-center text-brand-deep group-hover:scale-105 transition-transform backdrop-blur-md">
                     <FontAwesomeIcon icon={venue.icon} className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="text-xs sm:text-sm font-semibold text-ink-primary tracking-tight group-hover:text-white transition-colors">
+                    <span className="text-xs sm:text-sm font-semibold text-ink-primary tracking-tight group-hover:text-ink-primary transition-colors">
                       {venue.name}
                     </span>
                     <span className="text-[10px] text-ink-secondary font-mono -mt-0.5">
@@ -184,8 +184,8 @@ export default function TelemetryAndPartnersSection() {
         {/* 2. Section Header: Eyebrow + Aceternity Cover + Typewriter Paragraph */}
         <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-12 sm:mb-16">
           {/* Eyebrow Status Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle backdrop-blur-md mb-6 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faBolt} className="w-3 h-3 text-brand" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle backdrop-blur-md mb-6 shadow-lg shadow-ink-primary/10">
+            <FontAwesomeIcon icon={faBolt} className="w-3 h-3 text-brand-deep" />
             <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
               High-Concurrency Telemetry
             </span>
@@ -232,23 +232,23 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-white/[0.08] hover:border-brand/60 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300"
+                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-white/[0.08] backdrop-blur-md text-xs font-mono text-ink-secondary">
-                      <FontAwesomeIcon icon={faGlobe} className="w-3.5 h-3.5 text-brand" />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-subtle/75 backdrop-blur-md text-xs font-mono text-ink-secondary">
+                      <FontAwesomeIcon icon={faGlobe} className="w-3.5 h-3.5 text-brand-deep" />
                       <span>Global Telemetry OS</span>
                     </div>
-                    <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-brand/15 text-brand border border-brand/30">
+                    <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-brand/15 text-brand-deep border border-brand/30">
                       +28% YoY Surge
                     </span>
                   </div>
 
                   <div className="text-4xl sm:text-5xl font-bold font-display text-ink-primary tracking-tight flex items-baseline gap-1">
                     <AnimatedNumber key={`num-booths-${scrollTriggerKey}`} value={14250} />
-                    <span className="text-brand">+</span>
+                    <span className="text-brand-deep">+</span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-ink-primary mt-1 font-display">
                     Verified Booths Reserved Across 128 Global Expos
@@ -258,18 +258,18 @@ export default function TelemetryAndPartnersSection() {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-white/[0.08] grid grid-cols-3 gap-3 text-[11px] font-mono">
-                  <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-white/[0.06]">
+                <div className="mt-6 pt-4 border-t border-subtle/75 grid grid-cols-3 gap-3 text-[11px] font-mono">
+                  <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-subtle/75">
                     <span className="text-ink-secondary block text-[10px]">HOSTED EXPOS</span>
                     <span className="text-ink-primary font-bold text-xs sm:text-sm">128 Summits</span>
                   </div>
-                  <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-white/[0.06]">
+                  <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-subtle/75">
                     <span className="text-ink-secondary block text-[10px]">COVERAGE</span>
                     <span className="text-ink-primary font-bold text-xs sm:text-sm">32 Countries</span>
                   </div>
-                  <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-white/[0.06]">
+                  <div className="bg-surface/40 backdrop-blur-md p-2.5 rounded-xl border border-subtle/75">
                     <span className="text-ink-secondary block text-[10px]">SOCKET LATENCY</span>
-                    <span className="text-status-available font-bold text-xs sm:text-sm">&lt; 18ms Ping</span>
+                    <span className="text-brand-deep font-bold text-xs sm:text-sm">&lt; 18ms Ping</span>
                   </div>
                 </div>
               </WobbleCard>
@@ -288,20 +288,20 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-white/[0.08] hover:border-status-available/60 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300"
+                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-status-available/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-surface/60 border border-white/[0.08] backdrop-blur-md flex items-center justify-center text-status-available">
+                    <div className="w-10 h-10 rounded-xl bg-surface/60 border border-subtle/75 backdrop-blur-md flex items-center justify-center text-brand-deep">
                       <FontAwesomeIcon icon={faCircleCheck} className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-status-available/15 text-status-available border border-status-available/30">
+                    <span className="text-[10px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
                       ACID Lock
                     </span>
                   </div>
 
-                  <div className="text-4xl sm:text-5xl font-bold font-display text-status-available tracking-tight flex items-baseline gap-1">
+                  <div className="text-4xl sm:text-5xl font-bold font-display text-brand-deep tracking-tight flex items-baseline gap-1">
                     <AnimatedNumber key={`num-zero-${scrollTriggerKey}`} value={0} />
                     <span className="text-xs font-mono text-ink-secondary uppercase tracking-wider ml-1">Conflicts</span>
                   </div>
@@ -313,9 +313,9 @@ export default function TelemetryAndPartnersSection() {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs font-mono">
+                <div className="mt-6 pt-3 border-t border-subtle/75 flex items-center justify-between text-xs font-mono">
                   <span className="text-ink-secondary">Lock Engine</span>
-                  <span className="text-status-available font-semibold">100% Guaranteed</span>
+                  <span className="text-brand-deep font-semibold">100% Guaranteed</span>
                 </div>
               </WobbleCard>
             </FollowerPointerCard>
@@ -333,21 +333,21 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-sidebar/55 min-h-[300px] lg:min-h-[320px] backdrop-blur-2xl border border-white/[0.08] hover:border-brand/60 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300"
+                containerClassName="h-full bg-sidebar/55 min-h-[300px] lg:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300"
                 className="py-6 px-6 sm:px-8"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                   
                   {/* Left Column: Stat Details */}
                   <div className="lg:col-span-7">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-white/[0.08] backdrop-blur-md text-xs font-mono text-ink-secondary mb-3">
-                      <FontAwesomeIcon icon={faQrcode} className="w-3.5 h-3.5 text-brand" />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface/60 border border-subtle/75 backdrop-blur-md text-xs font-mono text-ink-secondary mb-3">
+                      <FontAwesomeIcon icon={faQrcode} className="w-3.5 h-3.5 text-brand-deep" />
                       <span>Cryptographic Gatekeeper Validation</span>
                     </div>
 
                     <div className="text-4xl sm:text-5xl font-bold font-display text-ink-primary tracking-tight flex items-baseline gap-1">
                       <AnimatedNumber key={`num-passes-${scrollTriggerKey}`} value={480000} />
-                      <span className="text-brand">+</span>
+                      <span className="text-brand-deep">+</span>
                     </div>
                     <h3 className="text-lg sm:text-2xl font-bold text-ink-primary mt-1 font-display">
                       Digital QR Passes Scanned with Sub-200ms Telemetry
@@ -358,15 +358,15 @@ export default function TelemetryAndPartnersSection() {
 
                     <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary">
                       <span className="inline-flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faShieldHalved} className="text-status-available" />
+                        <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
                         HMAC-SHA256 Encrypted
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faFingerprint} className="text-brand" />
+                        <FontAwesomeIcon icon={faFingerprint} className="text-brand-deep" />
                         Anti-Passback Protected
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faBolt} className="text-sage" />
+                        <FontAwesomeIcon icon={faBolt} className="text-bronze-ink" />
                         &lt; 180ms Verification Speed
                       </span>
                     </div>
@@ -374,37 +374,37 @@ export default function TelemetryAndPartnersSection() {
 
                   {/* Right Column: Interactive Digital Pass Preview Widget */}
                   <div className="lg:col-span-5 flex justify-center lg:justify-end">
-                    <div className="w-full max-w-xs p-4 rounded-xl bg-surface/55 backdrop-blur-2xl border border-white/[0.1] shadow-2xl shadow-black/80 relative overflow-hidden group/badge">
+                    <div className="w-full max-w-xs p-4 rounded-xl bg-surface/55 backdrop-blur-2xl border border-subtle shadow-2xl shadow-ink-primary/10 relative overflow-hidden group/badge">
                       <div className="absolute top-0 right-0 w-24 h-24 bg-brand/10 rounded-full blur-xl pointer-events-none" />
                       
-                      <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                      <div className="flex items-center justify-between pb-3 border-b border-subtle/75">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-sidebar/80 border border-white/[0.08] backdrop-blur-md flex items-center justify-center text-brand text-[10px] font-bold font-mono">
+                          <div className="w-6 h-6 rounded-md bg-sidebar/80 border border-subtle/75 backdrop-blur-md flex items-center justify-center text-brand-deep text-[10px] font-bold font-mono">
                             ES
                           </div>
                           <span className="text-xs font-bold text-ink-primary font-display">VIP ACCESS PASS</span>
                         </div>
-                        <span className="flex items-center gap-1 text-[9px] font-mono text-status-available bg-status-available/15 px-2 py-0.5 rounded-full border border-status-available/30">
+                        <span className="flex items-center gap-1 text-[9px] font-mono text-brand-deep bg-status-available/15 px-2 py-0.5 rounded-full border border-status-available/30">
                           <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-ping" />
                           VERIFIED
                         </span>
                       </div>
 
                       <div className="py-3 flex items-center gap-3.5">
-                        <div className="w-16 h-16 rounded-lg bg-app/80 backdrop-blur-md border border-white/[0.08] flex items-center justify-center text-ink-primary p-1.5 shrink-0 group-hover/badge:border-brand transition-colors">
+                        <div className="w-16 h-16 rounded-lg bg-app/80 backdrop-blur-md border border-subtle/75 flex items-center justify-center text-ink-primary p-1.5 shrink-0 group-hover/badge:border-brand transition-colors">
                           <FontAwesomeIcon icon={faQrcode} className="w-11 h-11 text-ink-primary" />
                         </div>
                         <div className="flex flex-col text-left font-mono">
                           <span className="text-[10px] text-ink-secondary">PASS NUMBER</span>
                           <span className="text-xs font-bold text-ink-primary">#ES-2026-9041</span>
                           <span className="text-[10px] text-ink-secondary mt-1">HALL ENTRY</span>
-                          <span className="text-[11px] font-medium text-brand">Hall 4 • Keynote VIP</span>
+                          <span className="text-[11px] font-medium text-brand-deep">Hall 4 • Keynote VIP</span>
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[9px] font-mono text-ink-secondary">
+                      <div className="pt-2 border-t border-subtle/75 flex items-center justify-between text-[9px] font-mono text-ink-secondary">
                         <span>SCAN LATENCY</span>
-                        <span className="text-status-available font-bold">142ms • CLEARED</span>
+                        <span className="text-brand-deep font-bold">142ms • CLEARED</span>
                       </div>
                     </div>
                   </div>

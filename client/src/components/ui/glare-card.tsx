@@ -73,7 +73,7 @@ export const GlareCard = ({
       )}
     >
       <div
-        className="h-full w-full grid [transform:rotateY(var(--r-x))_rotateX(var(--r-y))] overflow-hidden rounded-[24px] border border-white/[0.1] bg-sidebar/90 backdrop-blur-2xl [transform-style:preserve-3d] shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
+        className="h-full w-full grid [transform:rotateY(var(--r-x))_rotateX(var(--r-y))] overflow-hidden rounded-[24px] border border-subtle bg-sidebar/90 backdrop-blur-2xl [transform-style:preserve-3d] shadow-[0_20px_50px_rgb(var(--rgb-text-primary)/0.09)]"
         style={{ "--radius": "24px" } as React.CSSProperties}
       >
         <div className="h-full w-full [transform:translateZ(0)] grid [grid-template-areas:'center'] [&>*]:col-start-1 [&>*]:row-start-1">

@@ -56,8 +56,8 @@ export const SparklesCore = ({
     window.addEventListener("resize", resize);
 
     const render = () => {
-      const resolvedBg = background === "transparent" ? "transparent" : resolveCssColor(background, "#1d3354");
-      const resolvedParticleColor = resolveCssColor(particleColor, "#d64045");
+      const resolvedBg = background === "transparent" ? "transparent" : resolveCssColor(background, "#f7ede2");
+      const resolvedParticleColor = resolveCssColor(particleColor, "#84a59d");
       ctx.clearRect(0, 0, width, height);
       if (resolvedBg !== "transparent") {
         ctx.fillStyle = resolvedBg;

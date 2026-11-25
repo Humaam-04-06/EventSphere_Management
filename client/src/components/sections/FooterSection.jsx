@@ -23,10 +23,10 @@ export default function FooterSection() {
         
         {/* 1. Originkit Morphing Glyph Cloud Component with Website Name "EventSpahre" */}
         <div className="mb-12 w-full flex flex-col items-center justify-center border-b border-subtle/40 pb-10 overflow-hidden">
-          <div className="w-full flex items-center justify-center overflow-hidden rounded-2xl bg-surface-deep/95 border border-white/[0.08] relative shadow-2xl">
+          <div className="w-full flex items-center justify-center overflow-hidden rounded-2xl bg-surface-deep/95 border border-subtle/75 relative shadow-2xl">
             <MorphingGlyphCloud
               background="var(--bg-surface-deep)"
-              baseColor="var(--color-primary)"
+              baseColor="var(--color-primary-deep)"
               style={{
                 minWidth: 0,
                 minHeight: 280,
@@ -53,13 +53,13 @@ export default function FooterSection() {
           {/* Column 1: Brand & Enterprise Mission */}
           <div className="col-span-2 lg:col-span-2 pr-0 lg:pr-8">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center shadow-lg shadow-brand/20 border border-white/[0.1]">
-                <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-white" />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center shadow-lg shadow-brand/20 border border-subtle">
+                <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-ink-primary" />
               </div>
               <span className="text-lg font-bold font-display tracking-tight text-ink-primary">
-                EventSphere<span className="text-brand">OS</span>
+                EventSphere<span className="text-brand-deep">OS</span>
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface border border-white/[0.08] text-status-available">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface border border-subtle/75 text-brand-deep">
                 v4.8.2 Live
               </span>
             </div>
@@ -70,12 +70,12 @@ export default function FooterSection() {
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-mono text-ink-secondary">
-                <FontAwesomeIcon icon={faServer} className="text-status-available w-3 h-3" />
+                <FontAwesomeIcon icon={faServer} className="text-brand-deep w-3 h-3" />
                 <span>Cluster: <strong className="text-ink-primary">us-east-edge-01</strong></span>
               </div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-mono text-ink-secondary">
-                <FontAwesomeIcon icon={faBolt} className="text-brand w-3 h-3" />
-                <span>P99: <strong className="text-status-available">12ms</strong></span>
+                <FontAwesomeIcon icon={faBolt} className="text-brand-deep w-3 h-3" />
+                <span>P99: <strong className="text-brand-deep">12ms</strong></span>
               </div>
             </div>
           </div>
@@ -87,32 +87,32 @@ export default function FooterSection() {
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
               <li>
-                <a href="#floorplan" className="hover:text-brand transition-colors">
+                <a href="#floorplan" className="hover:text-brand-deep transition-colors">
                   2D Interactive Floor Plan
                 </a>
               </li>
               <li>
-                <a href="#telemetry" className="hover:text-brand transition-colors">
+                <a href="#telemetry" className="hover:text-brand-deep transition-colors">
                   Distributed Mutex Engine
                 </a>
               </li>
               <li>
-                <a href="#passports" className="hover:text-brand transition-colors">
+                <a href="#passports" className="hover:text-brand-deep transition-colors">
                   Dynamic NFC Passports
                 </a>
               </li>
               <li>
-                <a href="#agenda" className="hover:text-brand transition-colors">
+                <a href="#agenda" className="hover:text-brand-deep transition-colors">
                   Multi-Track Agenda Sync
                 </a>
               </li>
               <li>
-                <a href="#exhibitors" className="hover:text-brand transition-colors">
+                <a href="#exhibitors" className="hover:text-brand-deep transition-colors">
                   Exhibitor Lead Retrieval
                 </a>
               </li>
               <li>
-                <a href="#command" className="hover:text-brand transition-colors">
+                <a href="#command" className="hover:text-brand-deep transition-colors">
                   Organizer Command Center
                 </a>
               </li>
@@ -153,23 +153,23 @@ export default function FooterSection() {
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
               <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faShieldHalved} className="text-status-available w-3 h-3" />
+                <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep w-3 h-3" />
                 <span>SOC 2 Type II Certified</span>
               </li>
               <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-3 h-3" />
+                <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-3 h-3" />
                 <span>Zero Double-Booking SLA</span>
               </li>
               <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faGlobe} className="text-sage w-3 h-3" />
+                <FontAwesomeIcon icon={faGlobe} className="text-bronze-ink w-3 h-3" />
                 <span>GDPR & CCPA Compliant</span>
               </li>
               <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faBarcode} className="text-brand w-3 h-3" />
+                <FontAwesomeIcon icon={faBarcode} className="text-brand-deep w-3 h-3" />
                 <span>AES-256 Badging Enclave</span>
               </li>
               <li>
-                <a href="#pricing" className="text-brand hover:underline flex items-center gap-1 mt-1">
+                <a href="#pricing" className="text-brand-deep hover:underline flex items-center gap-1 mt-1">
                   <span>View Pricing & SLAs</span>
                   <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
                 </a>

@@ -120,10 +120,10 @@ export default function RegisterPage() {
       <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
         {/* Logo & Headline */}
         <div className="text-center mb-7">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-white/[0.1]">
-            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-white" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
+            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-ink-primary" />
           </div>
-          <h1 className="text-2xl font-bold font-display text-white">Create an Account</h1>
+          <h1 className="text-2xl font-bold font-display text-ink-primary">Create an Account</h1>
           <p className="text-xs text-ink-secondary mt-1 font-mono">
             Join 50,000+ trade show professionals on EventSphere OS
           </p>
@@ -136,11 +136,11 @@ export default function RegisterPage() {
             onClick={() => setRole('attendee')}
             className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'attendee'
-                ? 'bg-surface text-white border border-brand font-semibold'
-                : 'text-ink-secondary hover:text-white'
+                ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
-            <FontAwesomeIcon icon={faIdBadge} className="w-3 h-3 text-brand" />
+            <FontAwesomeIcon icon={faIdBadge} className="w-3 h-3 text-brand-deep" />
             <span>Attendee</span>
           </button>
 
@@ -149,11 +149,11 @@ export default function RegisterPage() {
             onClick={() => setRole('exhibitor')}
             className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'exhibitor'
-                ? 'bg-surface text-white border border-status-available font-semibold'
-                : 'text-ink-secondary hover:text-white'
+                ? 'bg-surface text-ink-primary border border-status-available font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
-            <FontAwesomeIcon icon={faStore} className="w-3 h-3 text-status-available" />
+            <FontAwesomeIcon icon={faStore} className="w-3 h-3 text-brand-deep" />
             <span>Exhibitor</span>
           </button>
 
@@ -162,11 +162,11 @@ export default function RegisterPage() {
             onClick={() => setRole('admin')}
             className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'admin'
-                ? 'bg-surface text-white border border-sage font-semibold'
-                : 'text-ink-secondary hover:text-white'
+                ? 'bg-surface text-ink-primary border border-sage font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
-            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-sage" />
+            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-bronze-ink" />
             <span>Organizer</span>
           </button>
         </div>
@@ -194,7 +194,7 @@ export default function RegisterPage() {
                 placeholder="Dr. Elena Vance"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
               />
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function RegisterPage() {
                   placeholder="DeepTech Labs"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-xs text-white focus:outline-none focus:border-brand font-mono"
+                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-xs text-ink-primary focus:outline-none focus:border-brand font-mono"
                 />
               </div>
             </div>
@@ -230,7 +230,7 @@ export default function RegisterPage() {
                   placeholder="+1 (415) 555-0192"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-xs text-white focus:outline-none focus:border-brand font-mono"
+                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-xs text-ink-primary focus:outline-none focus:border-brand font-mono"
                 />
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function RegisterPage() {
                 placeholder="name@enterprise.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
               />
             </div>
           </div>
@@ -271,12 +271,12 @@ export default function RegisterPage() {
                 placeholder="Minimum 8 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-10 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-white cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink-primary cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="w-3.5 h-3.5" />
@@ -304,7 +304,7 @@ export default function RegisterPage() {
                 placeholder="Re-enter security password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
               />
             </div>
           </div>
@@ -323,7 +323,7 @@ export default function RegisterPage() {
           </label>
 
           {registered && (
-            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-status-available text-xs font-mono flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-mono flex items-center gap-2">
               <FontAwesomeIcon icon={faCircleCheck} />
               <span>Account Provisioned! Launching Portal...</span>
             </div>
@@ -350,7 +350,7 @@ export default function RegisterPage() {
         {/* Footer Link */}
         <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-mono text-ink-secondary">
           <span>Already have an account? </span>
-          <Link to="/login" className="text-brand font-semibold hover:underline">
+          <Link to="/login" className="text-brand-deep font-semibold hover:underline">
             Sign In
           </Link>
         </div>

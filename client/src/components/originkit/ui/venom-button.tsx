@@ -239,7 +239,7 @@ const ADVANCED_DEFAULTS = {
     vignette: 0,
     sense: 290,
     release: 215,
-    shine: "#E9FFF9",
+    shine: "#FFFFFF",
     rim: 100,
     glint: 100,
     shadow: 20,

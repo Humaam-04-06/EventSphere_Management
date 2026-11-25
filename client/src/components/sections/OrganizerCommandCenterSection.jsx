@@ -37,7 +37,7 @@ const INITIAL_INGRESS_FEED = [
     status: 'GRANTED',
     latency: '12ms',
     type: 'VIP Platinum',
-    color: 'var(--status-available)',
+    color: 'var(--color-primary-deep)',
   },
   {
     id: 2,
@@ -48,7 +48,7 @@ const INITIAL_INGRESS_FEED = [
     status: 'GRANTED',
     latency: '15ms',
     type: 'Exhibitor Lead Pass',
-    color: 'var(--status-available)',
+    color: 'var(--color-primary-deep)',
   },
   {
     id: 3,
@@ -59,7 +59,7 @@ const INITIAL_INGRESS_FEED = [
     status: 'GRANTED',
     latency: '11ms',
     type: 'Speaker All-Access',
-    color: 'var(--status-available)',
+    color: 'var(--color-primary-deep)',
   },
   {
     id: 4,
@@ -70,7 +70,7 @@ const INITIAL_INGRESS_FEED = [
     status: 'BLOCKED',
     latency: '8ms',
     type: 'Duplicate Replay Attempt',
-    color: 'var(--status-danger)',
+    color: 'var(--color-coral-ink)',
   },
   {
     id: 5,
@@ -81,7 +81,7 @@ const INITIAL_INGRESS_FEED = [
     status: 'GRANTED',
     latency: '14ms',
     type: 'VIP Platinum',
-    color: 'var(--status-available)',
+    color: 'var(--color-primary-deep)',
   },
 ];
 
@@ -94,7 +94,7 @@ const HALL_OCCUPANCY = [
     max: 4500,
     percentage: 94,
     status: 'Near Capacity',
-    statusColor: 'var(--color-primary)',
+    statusColor: 'var(--color-coral-ink)',
     hotZone: 'Centerpiece Rig A-02 (18.4 min avg dwell)',
     hvac: 'Optimal • 21.2°C',
   },
@@ -105,7 +105,7 @@ const HALL_OCCUPANCY = [
     max: 4000,
     percentage: 78,
     status: 'Steady Ingress',
-    statusColor: 'var(--status-available)',
+    statusColor: 'var(--color-primary-deep)',
     hotZone: 'Stripe Pavilion B-04 (12.1 min avg dwell)',
     hvac: 'Optimal • 20.8°C',
   },
@@ -116,7 +116,7 @@ const HALL_OCCUPANCY = [
     max: 3000,
     percentage: 64,
     status: 'Optimal Flow',
-    statusColor: 'var(--color-sage)',
+    statusColor: 'var(--color-bronze-ink)',
     hotZone: 'Pitch Arena Stage (9.8 min avg dwell)',
     hvac: 'Optimal • 21.5°C',
   },
@@ -202,8 +202,8 @@ export default function OrganizerCommandCenterSection() {
         {/* 1. Header Area: Eyebrow + Title + Paragraph */}
         <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-10 sm:mb-14">
           
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faTowerBroadcast} className="w-3.5 h-3.5 text-status-available animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
+            <FontAwesomeIcon icon={faTowerBroadcast} className="w-3.5 h-3.5 text-brand-deep animate-pulse" />
             <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
               Organizer Mission Control • Real-Time Concurrency Telemetry
             </span>
@@ -221,14 +221,14 @@ export default function OrganizerCommandCenterSection() {
           </p>
 
           {/* Console View Navigation Tabs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-sidebar/85 backdrop-blur-xl border border-white/[0.08] shadow-2xl">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-sidebar/85 backdrop-blur-xl border border-subtle/75 shadow-2xl">
             <button
               onClick={() => setActiveTab('turnstiles')}
               className={cn(
                 "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'turnstiles'
                   ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
-                  : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.04]"
+                  : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
               )}
             >
               <FontAwesomeIcon icon={faDoorOpen} />
@@ -241,7 +241,7 @@ export default function OrganizerCommandCenterSection() {
                 "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'density'
                   ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
-                  : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.04]"
+                  : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
               )}
             >
               <FontAwesomeIcon icon={faUsers} />
@@ -254,7 +254,7 @@ export default function OrganizerCommandCenterSection() {
                 "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'mutex'
                   ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
-                  : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.04]"
+                  : "text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.05]"
               )}
             >
               <FontAwesomeIcon icon={faMicrochip} />
@@ -267,52 +267,52 @@ export default function OrganizerCommandCenterSection() {
         {/* 2. Top Executive Metrics HUD Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
           
-          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-white/[0.08] backdrop-blur-2xl">
+          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
             <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
               <span>CHECKED-IN ATTENDEES</span>
-              <FontAwesomeIcon icon={faUsers} className="text-status-available" />
+              <FontAwesomeIcon icon={faUsers} className="text-brand-deep" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
               {checkedInCount.toLocaleString()}
             </div>
-            <div className="text-[11px] font-mono text-status-available mt-1 flex items-center gap-1.5 font-medium">
+            <div className="text-[11px] font-mono text-brand-deep mt-1 flex items-center gap-1.5 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-pulse" />
               <span>+340 / past 10 mins</span>
             </div>
           </div>
 
-          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-white/[0.08] backdrop-blur-2xl">
+          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
             <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
               <span>AVG TURNSTILE SPEED</span>
-              <FontAwesomeIcon icon={faGaugeHigh} className="text-brand" />
+              <FontAwesomeIcon icon={faGaugeHigh} className="text-brand-deep" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
               13.8ms
             </div>
-            <div className="text-[11px] font-mono text-brand mt-1 flex items-center gap-1.5 font-medium">
+            <div className="text-[11px] font-mono text-brand-deep mt-1 flex items-center gap-1.5 font-medium">
               <span>Sub-180ms SLA Verified</span>
             </div>
           </div>
 
-          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-white/[0.08] backdrop-blur-2xl">
+          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
             <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
               <span>ACTIVE SOCKETS</span>
-              <FontAwesomeIcon icon={faServer} className="text-sage" />
+              <FontAwesomeIcon icon={faServer} className="text-bronze-ink" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
               {liveSocketCount.toLocaleString()}
             </div>
-            <div className="text-[11px] font-mono text-sage mt-1 flex items-center gap-1.5 font-medium">
+            <div className="text-[11px] font-mono text-bronze-ink mt-1 flex items-center gap-1.5 font-medium">
               <span>Redis Cluster • 0 Dropped</span>
             </div>
           </div>
 
-          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-white/[0.08] backdrop-blur-2xl">
+          <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/70 border border-subtle/75 backdrop-blur-2xl">
             <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-2">
               <span>BOOTH CONFLICT RATE</span>
-              <FontAwesomeIcon icon={faShieldHalved} className="text-status-available" />
+              <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-status-available">
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-brand-deep">
               0.00%
             </div>
             <div className="text-[11px] font-mono text-ink-secondary mt-1 flex items-center gap-1.5 font-medium">
@@ -323,12 +323,12 @@ export default function OrganizerCommandCenterSection() {
         </div>
 
         {/* 3. Interactive Main Console View based on activeTab */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-sidebar/85 border border-white/[0.08] shadow-2xl backdrop-blur-2xl mb-8">
+        <div className="p-6 sm:p-8 rounded-3xl bg-sidebar/85 border border-subtle/75 shadow-2xl backdrop-blur-2xl mb-8">
           
           {/* TAB 1: Live Ingress Telemetry & Gate Scanner Feed */}
           {activeTab === 'turnstiles' && (
             <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08] mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-subtle/75 mb-6">
                 <div>
                   <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
                     Live Turnstile Ingress Event Stream
@@ -340,7 +340,7 @@ export default function OrganizerCommandCenterSection() {
 
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-status-available animate-ping" />
-                  <span className="text-xs font-mono text-status-available font-semibold">
+                  <span className="text-xs font-mono text-brand-deep font-semibold">
                     Telemetry Stream Live (0ms jitter)
                   </span>
                 </div>
@@ -351,7 +351,7 @@ export default function OrganizerCommandCenterSection() {
                 {ingressFeed.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 sm:p-4 rounded-xl bg-black/40 border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+                    className="p-3.5 sm:p-4 rounded-xl bg-app/80 border border-subtle/75 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
                   >
                     <div className="flex items-center gap-3">
                       <div
@@ -359,7 +359,7 @@ export default function OrganizerCommandCenterSection() {
                         style={{ backgroundColor: item.color }}
                       />
                       <span className="text-ink-secondary">{item.time}</span>
-                      <span className="px-2 py-0.5 rounded bg-white/[0.06] text-ink-primary font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-ink-primary/[0.05] text-ink-primary font-semibold">
                         {item.gate}
                       </span>
                       <span className="text-ink-primary font-bold">{item.holder}</span>
@@ -391,7 +391,7 @@ export default function OrganizerCommandCenterSection() {
           {/* TAB 2: Venue Crowd Heatmap & Density Monitoring */}
           {activeTab === 'density' && (
             <div>
-              <div className="pb-6 border-b border-white/[0.08] mb-6">
+              <div className="pb-6 border-b border-subtle/75 mb-6">
                 <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
                   Venue Hall Crowd Density & Spatial Dwell Times
                 </h3>
@@ -402,7 +402,7 @@ export default function OrganizerCommandCenterSection() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {HALL_OCCUPANCY.map((hall) => (
-                  <div key={hall.id} className="p-5 rounded-2xl bg-black/40 border border-white/[0.06] flex flex-col justify-between">
+                  <div key={hall.id} className="p-5 rounded-2xl bg-app/80 border border-subtle/75 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-xs font-mono font-bold text-ink-primary">{hall.name}</span>
@@ -418,7 +418,7 @@ export default function OrganizerCommandCenterSection() {
                       </div>
 
                       {/* Progress Bar */}
-                      <div className="w-full bg-white/[0.1] h-2 rounded-full overflow-hidden mb-3">
+                      <div className="w-full bg-ink-primary/[0.09] h-2 rounded-full overflow-hidden mb-3">
                         <div
                           className="h-full rounded-full transition-all duration-500"
                           style={{
@@ -434,9 +434,9 @@ export default function OrganizerCommandCenterSection() {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-white/[0.06] text-[11px] font-mono space-y-1">
+                    <div className="pt-3 border-t border-subtle/75 text-[11px] font-mono space-y-1">
                       <div className="text-ink-secondary">Hot Zone: <span className="text-ink-primary">{hall.hotZone}</span></div>
-                      <div className="text-status-available">HVAC: {hall.hvac}</div>
+                      <div className="text-brand-deep">HVAC: {hall.hvac}</div>
                     </div>
                   </div>
                 ))}
@@ -447,7 +447,7 @@ export default function OrganizerCommandCenterSection() {
           {/* TAB 3: Distributed Mutex & Concurrency Health */}
           {activeTab === 'mutex' && (
             <div>
-              <div className="pb-6 border-b border-white/[0.08] mb-6">
+              <div className="pb-6 border-b border-subtle/75 mb-6">
                 <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
                   Distributed Lock Consensus & Redis Cluster Diagnostics
                 </h3>
@@ -457,24 +457,24 @@ export default function OrganizerCommandCenterSection() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
-                <div className="p-4 rounded-xl bg-black/40 border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Cluster Topology</div>
-                  <div className="text-base font-bold text-status-available mt-1">6 Nodes (3 Master, 3 Replica)</div>
+                  <div className="text-base font-bold text-brand-deep mt-1">6 Nodes (3 Master, 3 Replica)</div>
                   <div className="text-[10px] text-ink-secondary mt-1">0 Partition Splits</div>
                 </div>
-                <div className="p-4 rounded-xl bg-black/40 border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Active Mutex Locks</div>
-                  <div className="text-base font-bold text-brand mt-1">18 Booth Holds Active</div>
+                  <div className="text-base font-bold text-brand-deep mt-1">18 Booth Holds Active</div>
                   <div className="text-[10px] text-ink-secondary mt-1">TTL 120s Auto-Expire</div>
                 </div>
-                <div className="p-4 rounded-xl bg-black/40 border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Consensus Latency</div>
-                  <div className="text-base font-bold text-sage mt-1">4.2ms P99 Consensus</div>
+                  <div className="text-base font-bold text-bronze-ink mt-1">4.2ms P99 Consensus</div>
                   <div className="text-[10px] text-ink-secondary mt-1">Raft Leader Verified</div>
                 </div>
-                <div className="p-4 rounded-xl bg-black/40 border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-app/80 border border-subtle/75">
                   <div className="text-ink-secondary">Offline Fallback Engine</div>
-                  <div className="text-base font-bold text-status-available mt-1">SQLite Edge Synced</div>
+                  <div className="text-base font-bold text-brand-deep mt-1">SQLite Edge Synced</div>
                   <div className="text-[10px] text-ink-secondary mt-1">Zero Data Desync</div>
                 </div>
               </div>
@@ -484,9 +484,9 @@ export default function OrganizerCommandCenterSection() {
         </div>
 
         {/* 4. Executive Quick Actions Bar */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/60 border border-white/[0.08] flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/60 border border-subtle/75 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-xs font-mono text-ink-secondary">
-            <FontAwesomeIcon icon={faShieldHalved} className="text-status-available text-base shrink-0" />
+            <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep text-base shrink-0" />
             <span>EventSphereOS Audit Protocol: SAIF Compliant • ISO-27001 Certified • Real-time Immutable Logging</span>
           </div>
 
@@ -501,7 +501,7 @@ export default function OrganizerCommandCenterSection() {
 
             <button
               onClick={() => alert("Audit Log exported to JSON: 14,820 ingress events, 0 mutex conflicts.")}
-              className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-ink-primary text-xs font-mono font-medium transition-all border border-white/[0.1] flex items-center justify-center gap-2 cursor-pointer active:scale-95 w-full sm:w-auto"
+              className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary text-xs font-mono font-medium transition-all border border-subtle flex items-center justify-center gap-2 cursor-pointer active:scale-95 w-full sm:w-auto"
             >
               <FontAwesomeIcon icon={faDownload} />
               <span>Export Audit Log (.JSON)</span>
@@ -513,10 +513,10 @@ export default function OrganizerCommandCenterSection() {
 
       {/* Emergency Broadcast Modal */}
       {isEmergencyBroadcastOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg bg-sidebar border border-white/[0.14] rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl">
             <h3 className="text-xl font-bold font-display text-ink-primary mb-2 flex items-center gap-2.5">
-              <FontAwesomeIcon icon={faBell} className="text-brand" />
+              <FontAwesomeIcon icon={faBell} className="text-brand-deep" />
               <span>Venue-Wide Attendee Notification</span>
             </h3>
             <p className="text-xs text-ink-secondary font-mono mb-4 leading-relaxed">
@@ -527,13 +527,13 @@ export default function OrganizerCommandCenterSection() {
               rows={3}
               value={broadcastMessage}
               onChange={(e) => setBroadcastMessage(e.target.value)}
-              className="w-full bg-surface-deep border border-white/[0.1] rounded-xl p-3 text-xs font-mono text-ink-primary focus:outline-none focus:border-brand mb-5 resize-none"
+              className="w-full bg-surface-deep border border-subtle rounded-xl p-3 text-xs font-mono text-ink-primary focus:outline-none focus:border-brand mb-5 resize-none"
             />
 
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => setIsEmergencyBroadcastOpen(false)}
-                className="px-4 py-2 rounded-xl bg-white/[0.06] text-ink-secondary hover:text-ink-primary text-xs font-mono transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] text-ink-secondary hover:text-ink-primary text-xs font-mono transition-colors cursor-pointer"
               >
                 Cancel
               </button>

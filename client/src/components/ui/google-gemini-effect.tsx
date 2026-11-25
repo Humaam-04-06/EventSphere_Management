@@ -24,8 +24,8 @@ export const GoogleGeminiEffect = ({
       )}
     >
       <div className="max-w-4xl mx-auto text-center px-4 mb-8 sm:mb-14 relative z-20">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-          <FontAwesomeIcon icon={faBolt} className="w-3.5 h-3.5 text-brand" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
+          <FontAwesomeIcon icon={faBolt} className="w-3.5 h-3.5 text-brand-deep" />
           <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
             Unified Event Intelligence • Real-Time Concurrency
           </span>
@@ -108,11 +108,11 @@ export const GoogleGeminiEffect = ({
         <div className="relative z-30">
           <a
             href="#floorplan"
-            className="group px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-sidebar/90 hover:bg-surface border-2 border-white/[0.2] hover:border-brand text-ink-primary font-mono text-xs sm:text-sm font-bold shadow-[0_0_50px_rgb(var(--rgb-color-primary)/0.35)] transition-all duration-300 flex items-center gap-3 backdrop-blur-xl active:scale-95"
+            className="group px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-sidebar/90 hover:bg-surface border-2 border-subtle hover:border-brand text-ink-primary font-mono text-xs sm:text-sm font-bold shadow-[0_0_50px_rgb(var(--rgb-color-primary)/0.35)] transition-all duration-300 flex items-center gap-3 backdrop-blur-xl active:scale-95"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-status-available animate-pulse" />
             <span>eventsphere.os/live</span>
-            <FontAwesomeIcon icon={faArrowRight} className="text-xs text-brand group-hover:translate-x-1 transition-transform" />
+            <FontAwesomeIcon icon={faArrowRight} className="text-xs text-brand-deep group-hover:translate-x-1 transition-transform" />
           </a>
         </div>
       </div>

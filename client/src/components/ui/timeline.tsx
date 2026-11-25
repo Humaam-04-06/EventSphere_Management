@@ -49,7 +49,7 @@ export const Timeline = ({
     >
       {/* Header section matching Aceternity Timeline Demo */}
       <div className="max-w-7xl mx-auto py-16 sm:py-20 px-4 md:px-8 lg:px-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
           <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
           <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
             Synchronized Timeline • Zero Overlap Conflicts
@@ -71,7 +71,7 @@ export const Timeline = ({
           >
             {/* Sticky Milestone Anchor matching Aceternity Timeline */}
             <div className="sticky flex flex-col md:flex-row z-40 items-center top-40 self-start max-w-xs lg:max-w-sm md:w-full">
-              <div className="h-10 absolute left-3 md:left-3 w-10 rounded-full bg-app border border-white/[0.14] flex items-center justify-center shadow-xl">
+              <div className="h-10 absolute left-3 md:left-3 w-10 rounded-full bg-app border border-subtle flex items-center justify-center shadow-xl">
                 <div className="h-4 w-4 rounded-full bg-surface border border-brand p-2 flex items-center justify-center">
                   <div className="h-1.5 w-1.5 rounded-full bg-brand shadow-[0_0_8px_var(--color-primary)]" />
                 </div>

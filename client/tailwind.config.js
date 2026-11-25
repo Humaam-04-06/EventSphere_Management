@@ -43,6 +43,8 @@ export default {
         },
         camel: "rgb(var(--rgb-color-camel) / <alpha-value>)",
         salmon: "rgb(var(--rgb-color-salmon) / <alpha-value>)",
+        "bronze-ink": "rgb(var(--rgb-color-bronze-ink) / <alpha-value>)",
+        "coral-ink": "rgb(var(--rgb-color-coral-ink) / <alpha-value>)",
         status: {
           available: "rgb(var(--rgb-status-available) / <alpha-value>)",
           "available-hover": "rgb(var(--rgb-status-available-hover) / <alpha-value>)",

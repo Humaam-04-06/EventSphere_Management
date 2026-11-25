@@ -44,7 +44,7 @@ export const Tabs = ({
     <>
       <div
         className={cn(
-          "flex flex-wrap sm:flex-nowrap items-center justify-center [perspective:1000px] relative max-w-full gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-sidebar/85 backdrop-blur-2xl border border-white/[0.1] shadow-2xl shadow-black/60 overflow-x-auto sm:overflow-visible no-scrollbar",
+          "flex flex-wrap sm:flex-nowrap items-center justify-center [perspective:1000px] relative max-w-full gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-sidebar/85 backdrop-blur-2xl border border-subtle shadow-2xl shadow-ink-primary/10 overflow-x-auto sm:overflow-visible no-scrollbar",
           containerClassName
         )}
       >
@@ -85,8 +85,8 @@ export const Tabs = ({
                     className={cn(
                       "text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold transition-colors ml-1",
                       isSelected
-                        ? "bg-black/35 text-white shadow-sm"
-                        : "bg-white/[0.08] text-ink-secondary"
+                        ? "bg-ink-primary/[0.09] text-ink-primary shadow-sm"
+                        : "bg-ink-primary/[0.09] text-ink-secondary"
                     )}
                   >
                     {tab.badge}

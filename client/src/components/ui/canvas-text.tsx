@@ -16,7 +16,7 @@ interface CanvasTextProps {
 }
 
 function resolveColor(color: string): string {
-  return resolveCssColor(color, "#d64045");
+  return resolveCssColor(color, "#3f6159");
 }
 
 export function CanvasText({
@@ -24,10 +24,10 @@ export function CanvasText({
   className = "",
   backgroundClassName = "bg-app",
   colors = [
+    "var(--color-primary-deep)",
+    "var(--color-bronze-ink)",
+    "var(--color-coral-ink)",
     "var(--color-primary)",
-    "var(--color-sage)",
-    "var(--color-camel)",
-    "var(--color-salmon)",
     "var(--text-primary)",
   ],
   animationDuration = 5,
@@ -41,7 +41,7 @@ export function CanvasText({
   const bgRef = useRef<HTMLSpanElement>(null);
   const animationRef = useRef<number>(0);
   const startTimeRef = useRef<number>(0);
-  const [bgColor, setBgColor] = useState("#1d3354");
+  const [bgColor, setBgColor] = useState("#f7ede2");
   const [resolvedColors, setResolvedColors] = useState<string[]>([]);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [font, setFont] = useState("");

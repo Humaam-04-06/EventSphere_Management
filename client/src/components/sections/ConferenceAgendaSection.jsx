@@ -20,7 +20,7 @@ const TIMELINE_DATA = [
     id: 'entry-1',
     title: '09:00 AM',
     trackName: 'Frontier AI & Robotics',
-    trackColor: 'var(--color-primary)',
+    trackColor: 'var(--color-primary-deep)',
     leadText:
       'Opening Keynote & Foundational World Models: Deploying physical multi-articulated robotics rigs across international trade show floors with sub-5ms low latency telemetry.',
     images: [
@@ -73,7 +73,7 @@ const TIMELINE_DATA = [
     id: 'entry-2',
     title: '11:30 AM',
     trackName: 'Cloud & FinTech',
-    trackColor: 'var(--status-available)',
+    trackColor: 'var(--color-bronze-ink)',
     leadText:
       'Distributed Systems & Mutex Consensus: Eradicating booth double-booking and achieving sub-180ms turnstile clearance across 50,000+ simultaneous attendees.',
     images: [
@@ -126,7 +126,7 @@ const TIMELINE_DATA = [
     id: 'entry-3',
     title: '02:00 PM',
     trackName: 'Frontier AI & Robotics',
-    trackColor: 'var(--color-primary)',
+    trackColor: 'var(--color-primary-deep)',
     leadText:
       'Live Hardware Showcase: Multi-arm autonomous robotic manipulators assembling double-deck exhibition trusses in under 18 minutes with millimeter spatial precision.',
     images: [
@@ -179,7 +179,7 @@ const TIMELINE_DATA = [
     id: 'entry-4',
     title: '04:30 PM',
     trackName: 'Global Startups & Venture',
-    trackColor: 'var(--color-sage)',
+    trackColor: 'var(--color-coral-ink)',
     leadText:
       'The Next 100 DeepTech Giants: 12 curated frontier seed startups present 3-minute lightning demos with live on-stage term sheet allocations and real-time audience voting.',
     images: [
@@ -271,14 +271,14 @@ export default function ConferenceAgendaSection() {
             {/* 2. Responsive 2x2 Image Grid matching Aceternity Timeline Demo screenshot */}
             <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
               {item.images.map((img, idx) => (
-                <div key={idx} className="relative group overflow-hidden rounded-xl border border-white/[0.08] shadow-lg">
+                <div key={idx} className="relative group overflow-hidden rounded-xl border border-subtle/75 shadow-lg">
                   <img
                     src={img.url}
                     alt={img.caption}
                     className="rounded-xl object-cover h-28 sm:h-44 md:h-52 lg:h-60 w-full transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2.5 sm:p-3.5">
-                    <span className="text-[10px] sm:text-xs font-mono text-white/90 truncate">
+                    <span className="text-[10px] sm:text-xs font-mono text-ink-primary/90 truncate">
                       {img.caption}
                     </span>
                   </div>
@@ -287,10 +287,10 @@ export default function ConferenceAgendaSection() {
             </div>
 
             {/* 3. Session Detail Card */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/85 backdrop-blur-2xl border border-white/[0.08] hover:border-white/[0.18] transition-all duration-300 shadow-xl mb-8 group/card">
+            <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/85 backdrop-blur-2xl border border-subtle/75 hover:border-subtle transition-all duration-300 shadow-xl mb-8 group/card">
               
               {/* Card Top: Type pill + Live status + Bookmark */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/[0.08]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-subtle/75">
                 <div className="flex items-center gap-2">
                   <span
                     className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold"
@@ -304,12 +304,12 @@ export default function ConferenceAgendaSection() {
                   </span>
 
                   {item.session.status.includes('LIVE') ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-available/15 text-status-available border border-status-available/30 text-[10px] font-mono font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30 text-[10px] font-mono font-bold">
                       <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-ping shrink-0" />
                       {item.session.status}
                     </span>
                   ) : (
-                    <span className="text-[10px] font-mono text-ink-secondary px-2 py-0.5 rounded-full bg-white/[0.04]">
+                    <span className="text-[10px] font-mono text-ink-secondary px-2 py-0.5 rounded-full bg-ink-primary/[0.05]">
                       {item.session.status}
                     </span>
                   )}
@@ -320,18 +320,18 @@ export default function ConferenceAgendaSection() {
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-colors cursor-pointer select-none border",
                     isBookmarked
-                      ? "bg-brand/20 border-brand text-brand"
-                      : "bg-white/[0.04] border-white/[0.08] text-ink-secondary hover:text-ink-primary hover:bg-white/[0.08]"
+                      ? "bg-brand/20 border-brand text-brand-deep"
+                      : "bg-ink-primary/[0.05] border-subtle/75 text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.09]"
                   )}
                   title={isBookmarked ? "Remove from my schedule" : "Bookmark this session"}
                 >
-                  <FontAwesomeIcon icon={faBookmark} className={isBookmarked ? "text-brand" : "opacity-40"} />
+                  <FontAwesomeIcon icon={faBookmark} className={isBookmarked ? "text-brand-deep" : "opacity-40"} />
                   <span className="hidden xs:inline">{isBookmarked ? "Saved" : "Save"}</span>
                 </button>
               </div>
 
               {/* Title & Abstract */}
-              <h4 className="text-base sm:text-lg md:text-xl font-bold font-display text-ink-primary mt-3.5 mb-1.5 group-hover/card:text-brand transition-colors">
+              <h4 className="text-base sm:text-lg md:text-xl font-bold font-display text-ink-primary mt-3.5 mb-1.5 group-hover/card:text-brand-deep transition-colors">
                 {item.session.title}
               </h4>
               <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mb-4">
@@ -341,7 +341,7 @@ export default function ConferenceAgendaSection() {
               {/* Venue & Capacity */}
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary mb-4">
                 <div className="flex items-center gap-1.5 text-ink-primary">
-                  <FontAwesomeIcon icon={faLocationDot} className="text-brand" />
+                  <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep" />
                   <span>{item.session.location}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -351,7 +351,7 @@ export default function ConferenceAgendaSection() {
               </div>
 
               {/* Speakers Stack & Action Button */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 border-t border-white/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 border-t border-subtle/75">
                 <div className="flex items-center gap-3">
                   <AnimatedTooltip items={item.session.speakers} />
                   <div className="text-xs font-mono">
@@ -366,10 +366,10 @@ export default function ConferenceAgendaSection() {
 
                 <button
                   onClick={() => setSelectedSessionModal(item.session)}
-                  className="px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-ink-primary font-mono text-xs font-semibold transition-all border border-white/[0.1] flex items-center gap-1.5 cursor-pointer active:scale-95 w-fit"
+                  className="px-3.5 py-1.5 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary font-mono text-xs font-semibold transition-all border border-subtle flex items-center gap-1.5 cursor-pointer active:scale-95 w-fit"
                 >
                   <span>Abstract & Slides</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] text-brand" />
+                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] text-brand-deep" />
                 </button>
               </div>
 
@@ -378,7 +378,7 @@ export default function ConferenceAgendaSection() {
                 {item.session.tags.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-2 py-0.5 rounded-md bg-surface-deep text-[10px] font-mono text-ink-secondary border border-white/[0.05]"
+                    className="px-2 py-0.5 rounded-md bg-surface-deep text-[10px] font-mono text-ink-secondary border border-subtle/75"
                   >
                     #{tag}
                   </span>
@@ -409,18 +409,18 @@ export default function ConferenceAgendaSection() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search timeline sessions or speakers..."
-            className="w-full bg-sidebar/90 border border-white/[0.08] focus:border-brand/60 rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none transition-colors"
+            className="w-full bg-sidebar/90 border border-subtle/75 focus:border-brand/60 rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none transition-colors"
           />
         </div>
 
         {/* Live Stage Stream pill & Saved Bookmarks */}
         <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-status-available/10 border border-status-available/30 text-xs font-mono text-status-available">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-status-available/10 border border-status-available/30 text-xs font-mono text-brand-deep">
             <FontAwesomeIcon icon={faTowerBroadcast} className="animate-pulse text-[11px]" />
             <span>Hall A Stream Live</span>
           </div>
 
-          <div className="px-3 py-1.5 rounded-xl bg-surface border border-white/[0.08] text-xs font-mono text-brand flex items-center gap-1.5">
+          <div className="px-3 py-1.5 rounded-xl bg-surface border border-subtle/75 text-xs font-mono text-brand-deep flex items-center gap-1.5">
             <FontAwesomeIcon icon={faBookmark} />
             <span>{bookmarkedSessionIds.length} Bookmarked</span>
           </div>
@@ -437,18 +437,18 @@ export default function ConferenceAgendaSection() {
 
       {/* Abstract Modal */}
       {selectedSessionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl bg-sidebar border border-white/[0.12] rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="relative w-full max-w-2xl bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setSelectedSessionModal(null)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-ink-primary/[0.09] hover:bg-ink-primary/[0.09] text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} />
             </button>
 
             <div className="flex items-center gap-2 mb-3">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-brand/20 text-brand">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-brand/20 text-brand-deep">
                 {selectedSessionModal.type}
               </span>
               <span className="text-xs font-mono text-ink-secondary">
@@ -472,18 +472,18 @@ export default function ConferenceAgendaSection() {
                 {selectedSessionModal.speakers.map((speaker) => (
                   <div
                     key={speaker.id}
-                    className="flex items-center gap-3.5 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]"
+                    className="flex items-center gap-3.5 p-3 rounded-2xl bg-ink-primary/[0.05] border border-subtle/75"
                   >
                     <img
                       src={speaker.image}
                       alt={speaker.name}
-                      className="w-11 h-11 rounded-full object-cover border border-white/[0.14]"
+                      className="w-11 h-11 rounded-full object-cover border border-subtle"
                     />
                     <div>
                       <h5 className="text-sm font-bold font-display text-ink-primary">
                         {speaker.name}
                       </h5>
-                      <span className="text-xs font-mono text-brand">
+                      <span className="text-xs font-mono text-brand-deep">
                         {speaker.designation} • {speaker.company}
                       </span>
                     </div>
@@ -492,10 +492,10 @@ export default function ConferenceAgendaSection() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-subtle/75">
               <button
                 onClick={() => setSelectedSessionModal(null)}
-                className="px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] text-ink-primary text-xs font-mono font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-ink-primary/[0.09] hover:bg-ink-primary/[0.09] text-ink-primary text-xs font-mono font-medium transition-colors cursor-pointer"
               >
                 Close Window
               </button>

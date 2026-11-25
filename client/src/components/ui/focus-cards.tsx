@@ -52,9 +52,9 @@ export const FocusCard = React.memo(
         onMouseLeave={() => setHovered(null)}
         onClick={onSelect}
         className={cn(
-          "relative h-[480px] sm:h-[510px] rounded-3xl overflow-hidden transition-all duration-300 ease-out cursor-pointer select-none border border-white/[0.1] bg-sidebar/90 shadow-2xl flex flex-col justify-between p-6",
+          "relative h-[480px] sm:h-[510px] rounded-3xl overflow-hidden transition-all duration-300 ease-out cursor-pointer select-none border border-subtle bg-sidebar/90 shadow-2xl flex flex-col justify-between p-6",
           isOtherHovered && "blur-[3px] opacity-40 scale-[0.98]",
-          isHovered && "scale-[1.02] shadow-[0_24px_60px_rgba(0,0,0,0.8)]",
+          isHovered && "scale-[1.02] shadow-[0_24px_60px_rgb(var(--rgb-text-primary)/0.09)]",
           isSelected && "ring-2 ring-brand border-brand/60"
         )}
         style={{
@@ -79,7 +79,7 @@ export const FocusCard = React.memo(
 
         {/* Top Header: Brand OS + NFC Tag + Tier Badge */}
         <div className="relative z-10">
-          <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between pb-3.5 border-b border-subtle/75">
             <div className="flex items-center gap-2">
               <span
                 className="w-2.5 h-2.5 rounded-full"
@@ -90,7 +90,7 @@ export const FocusCard = React.memo(
               </span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/[0.1] text-[10px] font-mono text-ink-secondary">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface/90 backdrop-blur-md border border-subtle text-[10px] font-mono text-ink-secondary">
               <FontAwesomeIcon icon={faWifi} className="text-[9px]" style={{ color: card.color }} />
               <span>{card.nfcEnclave}</span>
             </div>
@@ -102,7 +102,7 @@ export const FocusCard = React.memo(
               <img
                 src={card.avatar}
                 alt={card.holder}
-                className="w-12 h-12 rounded-2xl object-cover border-2 border-white/[0.14] shadow-xl"
+                className="w-12 h-12 rounded-2xl object-cover border-2 border-subtle shadow-xl"
               />
               <span
                 className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border border-surface-deep flex items-center justify-center text-[7px] text-on-sage"
@@ -127,9 +127,9 @@ export const FocusCard = React.memo(
         </div>
 
         {/* Center: Dynamic QR Cryptography Badge */}
-        <div className="relative z-10 my-4 p-3.5 rounded-2xl bg-surface-deep/85 backdrop-blur-md border border-white/[0.08] flex items-center justify-between gap-3">
+        <div className="relative z-10 my-4 p-3.5 rounded-2xl bg-surface-deep/85 backdrop-blur-md border border-subtle/75 flex items-center justify-between gap-3">
           <div className="shrink-0 p-1.5 rounded-xl bg-white flex items-center justify-center shadow-lg">
-            <FontAwesomeIcon icon={faQrcode} className="w-12 h-12 text-surface-deep" />
+            <FontAwesomeIcon icon={faQrcode} className="w-12 h-12 text-[#1f2d2b]" />
           </div>
 
           <div className="flex flex-col justify-between text-left text-xs font-mono">
@@ -140,7 +140,7 @@ export const FocusCard = React.memo(
             <span className="text-ink-primary font-bold text-xs truncate">
               {card.qrSeed}
             </span>
-            <span className="text-[10px] text-status-available font-semibold mt-0.5">
+            <span className="text-[10px] text-brand-deep font-semibold mt-0.5">
               Revolving SHA-256
             </span>
           </div>
@@ -154,13 +154,13 @@ export const FocusCard = React.memo(
           <div className="space-y-1.5 text-[11px] font-mono">
             {card.perks.slice(0, 3).map((perk, i) => (
               <div key={i} className="flex items-center gap-2 text-ink-primary/90">
-                <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-[10px] shrink-0" />
+                <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-[10px] shrink-0" />
                 <span className="truncate">{perk}</span>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-[10px] font-mono text-ink-secondary">
+          <div className="mt-4 pt-3 border-t border-subtle/75 flex items-center justify-between text-[10px] font-mono text-ink-secondary">
             <span className="tracking-widest">||| |||| | |||||</span>
             <span className="font-bold font-mono" style={{ color: card.color }}>
               {card.stats.speed} Verification

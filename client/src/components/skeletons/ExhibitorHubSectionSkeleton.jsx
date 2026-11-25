@@ -16,9 +16,9 @@ export default function ExhibitorHubSectionSkeleton() {
         {/* Carousel Skeleton Cards */}
         <div className="flex gap-6 overflow-hidden mb-16 sm:mb-24">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="w-[320px] h-[480px] shrink-0 rounded-3xl bg-sidebar/60 border border-white/[0.08] p-6 flex flex-col justify-between">
+            <div key={i} className="w-[320px] h-[480px] shrink-0 rounded-3xl bg-sidebar/60 border border-subtle/75 p-6 flex flex-col justify-between">
               <div>
-                <div className="flex justify-between items-center pb-3 border-b border-white/[0.08]">
+                <div className="flex justify-between items-center pb-3 border-b border-subtle/75">
                   <Skeleton className="w-24 h-4 rounded" />
                   <Skeleton className="w-20 h-4 rounded-full" />
                 </div>
@@ -36,7 +36,7 @@ export default function ExhibitorHubSectionSkeleton() {
 
         {/* Wobble Cards Skeleton Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16">
-          <div className="lg:col-span-2 p-8 rounded-2xl bg-sidebar/60 border border-white/[0.08] h-[340px] flex flex-col justify-between">
+          <div className="lg:col-span-2 p-8 rounded-2xl bg-sidebar/60 border border-subtle/75 h-[340px] flex flex-col justify-between">
             <div>
               <Skeleton className="w-10 h-10 rounded-xl mb-4" />
               <Skeleton className="w-64 h-7 rounded mb-2" />
@@ -47,7 +47,7 @@ export default function ExhibitorHubSectionSkeleton() {
               <Skeleton className="w-28 h-6 rounded-lg" />
             </div>
           </div>
-          <div className="p-8 rounded-2xl bg-sidebar/60 border border-white/[0.08] h-[340px] flex flex-col justify-between">
+          <div className="p-8 rounded-2xl bg-sidebar/60 border border-subtle/75 h-[340px] flex flex-col justify-between">
             <div>
               <Skeleton className="w-10 h-10 rounded-xl mb-4" />
               <Skeleton className="w-40 h-7 rounded mb-2" />
@@ -58,8 +58,8 @@ export default function ExhibitorHubSectionSkeleton() {
         </div>
 
         {/* Calculator Skeleton */}
-        <div className="p-8 rounded-3xl bg-sidebar/60 border border-white/[0.08] h-[320px]">
-          <div className="flex justify-between pb-6 border-b border-white/[0.08]">
+        <div className="p-8 rounded-3xl bg-sidebar/60 border border-subtle/75 h-[320px]">
+          <div className="flex justify-between pb-6 border-b border-subtle/75">
             <Skeleton className="w-64 h-8 rounded" />
             <Skeleton className="w-36 h-9 rounded-full" />
           </div>

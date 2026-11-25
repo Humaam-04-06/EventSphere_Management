@@ -20,7 +20,7 @@ export default function FloorPlanSectionSkeleton() {
         {/* Floor Plan & Drawer Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Floor Plan Canvas Skeleton */}
-          <div className="lg:col-span-8 bg-sidebar/55 backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-6 h-[480px] flex flex-col justify-between">
+          <div className="lg:col-span-8 bg-sidebar/55 backdrop-blur-2xl rounded-2xl border border-subtle/75 p-6 h-[480px] flex flex-col justify-between">
             <div className="flex justify-between">
               <Skeleton className="w-32 h-6 rounded" />
               <div className="flex gap-3">
@@ -33,14 +33,14 @@ export default function FloorPlanSectionSkeleton() {
                 <Skeleton key={i} className="h-16 rounded-xl" />
               ))}
             </div>
-            <div className="flex justify-between pt-4 border-t border-white/[0.08]">
+            <div className="flex justify-between pt-4 border-t border-subtle/75">
               <Skeleton className="w-40 h-4 rounded" />
               <Skeleton className="w-24 h-4 rounded" />
             </div>
           </div>
 
           {/* Drawer Skeleton */}
-          <div className="lg:col-span-4 bg-sidebar/55 backdrop-blur-2xl rounded-2xl border border-white/[0.08] p-6 h-[480px] flex flex-col justify-between">
+          <div className="lg:col-span-4 bg-sidebar/55 backdrop-blur-2xl rounded-2xl border border-subtle/75 p-6 h-[480px] flex flex-col justify-between">
             <div>
               <Skeleton className="w-24 h-5 rounded-full mb-4" />
               <Skeleton className="w-3/4 h-8 rounded mb-2" />

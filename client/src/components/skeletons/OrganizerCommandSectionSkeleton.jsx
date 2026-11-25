@@ -17,7 +17,7 @@ export default function OrganizerCommandSectionSkeleton() {
         {/* 4 HUD Cards Skeleton */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="p-5 rounded-2xl bg-sidebar/60 border border-white/[0.08] h-28 flex flex-col justify-between">
+            <div key={i} className="p-5 rounded-2xl bg-sidebar/60 border border-subtle/75 h-28 flex flex-col justify-between">
               <div className="flex justify-between items-center">
                 <Skeleton className="w-24 h-4 rounded" />
                 <Skeleton className="w-4 h-4 rounded-full" />
@@ -29,8 +29,8 @@ export default function OrganizerCommandSectionSkeleton() {
         </div>
 
         {/* Console Box Skeleton */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-sidebar/60 border border-white/[0.08] h-80 space-y-4 mb-8">
-          <div className="flex justify-between pb-4 border-b border-white/[0.08]">
+        <div className="p-6 sm:p-8 rounded-3xl bg-sidebar/60 border border-subtle/75 h-80 space-y-4 mb-8">
+          <div className="flex justify-between pb-4 border-b border-subtle/75">
             <Skeleton className="w-48 h-6 rounded" />
             <Skeleton className="w-32 h-4 rounded-full" />
           </div>
@@ -40,7 +40,7 @@ export default function OrganizerCommandSectionSkeleton() {
         </div>
 
         {/* Actions Bar Skeleton */}
-        <div className="p-6 rounded-2xl bg-sidebar/60 border border-white/[0.08] flex justify-between items-center">
+        <div className="p-6 rounded-2xl bg-sidebar/60 border border-subtle/75 flex justify-between items-center">
           <Skeleton className="w-72 h-5 rounded" />
           <div className="flex gap-3">
             <Skeleton className="w-36 h-9 rounded-xl" />

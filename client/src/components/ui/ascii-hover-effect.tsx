@@ -84,7 +84,7 @@ export const AsciiHoverEffect = ({
         setMousePos(null);
       }}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl bg-surface-deep border border-white/[0.08] p-4 font-mono select-none cursor-crosshair group",
+        "relative w-full overflow-hidden rounded-2xl bg-surface-deep border border-subtle/75 p-4 font-mono select-none cursor-crosshair group",
         className
       )}
     >
@@ -94,7 +94,7 @@ export const AsciiHoverEffect = ({
       </div>
 
       <pre
-        className="text-[9px] sm:text-[11px] leading-tight text-ink-secondary group-hover:text-brand transition-colors duration-200 overflow-x-hidden whitespace-pre font-mono pt-4 select-none opacity-80"
+        className="text-[9px] sm:text-[11px] leading-tight text-ink-secondary group-hover:text-brand-deep transition-colors duration-200 overflow-x-hidden whitespace-pre font-mono pt-4 select-none opacity-80"
         style={{
           fontFamily: "'Courier New', Courier, monospace",
           letterSpacing: "0.15em",

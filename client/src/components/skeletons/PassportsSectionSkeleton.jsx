@@ -16,9 +16,9 @@ export default function PassportsSectionSkeleton() {
         {/* 3 Glare Cards Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-14">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="rounded-3xl border border-white/[0.08] bg-sidebar/60 p-6 h-[490px] flex flex-col justify-between">
+            <div key={i} className="rounded-3xl border border-subtle/75 bg-sidebar/60 p-6 h-[490px] flex flex-col justify-between">
               <div>
-                <div className="flex justify-between pb-4 border-b border-white/[0.08]">
+                <div className="flex justify-between pb-4 border-b border-subtle/75">
                   <Skeleton className="w-28 h-5 rounded" />
                   <Skeleton className="w-20 h-5 rounded-full" />
                 </div>
@@ -46,7 +46,7 @@ export default function PassportsSectionSkeleton() {
         {/* 3 Bento Cards Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="p-6 rounded-2xl bg-sidebar/55 border border-white/[0.08] h-48 flex flex-col justify-between">
+            <div key={i} className="p-6 rounded-2xl bg-sidebar/55 border border-subtle/75 h-48 flex flex-col justify-between">
               <Skeleton className="w-10 h-10 rounded-xl mb-4" />
               <div className="space-y-2">
                 <Skeleton className="w-48 h-5 rounded" />

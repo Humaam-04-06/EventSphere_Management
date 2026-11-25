@@ -39,7 +39,7 @@ export const Cover = ({
       onMouseLeave={() => setHovered(false)}
       ref={ref}
       className={cn(
-        "relative group/cover inline-block bg-sidebar/70 hover:bg-surface/90 border border-subtle hover:border-brand px-3.5 py-1 sm:px-4 sm:py-1.5 transition-all duration-300 rounded-lg shadow-lg shadow-black/40 backdrop-blur-md overflow-hidden",
+        "relative group/cover inline-block bg-sidebar/70 hover:bg-surface/90 border border-subtle hover:border-brand px-3.5 py-1 sm:px-4 sm:py-1.5 transition-all duration-300 rounded-lg shadow-lg shadow-ink-primary/10 backdrop-blur-md overflow-hidden",
         className
       )}
     >
@@ -119,7 +119,7 @@ export const Cover = ({
           ease: "easeOut",
         }}
         className={cn(
-          "text-ink-primary inline-block relative z-20 group-hover/cover:text-white transition duration-200 drop-shadow-[0_0_12px_rgb(var(--rgb-color-primary)/0.35)]",
+          "text-ink-primary inline-block relative z-20 group-hover/cover:text-brand-deep transition duration-200 drop-shadow-[0_0_12px_rgb(var(--rgb-color-primary)/0.35)]",
           className
         )}
       >

@@ -12,8 +12,8 @@ export default function TopHeader() {
         to="/"
         className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group"
       >
-        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-surface border border-subtle flex items-center justify-center font-bold text-ink-primary shadow-md shadow-black/40 group-hover:border-brand transition-colors shrink-0">
-          <span className="text-brand font-mono text-base sm:text-xl font-bold">E</span>
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-surface border border-subtle flex items-center justify-center font-bold text-ink-primary shadow-md shadow-ink-primary/10 group-hover:border-brand transition-colors shrink-0">
+          <span className="text-brand-deep font-mono text-base sm:text-xl font-bold">E</span>
         </div>
         <div className="flex flex-col">
           <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-ink-primary flex items-center gap-1 font-display leading-tight">

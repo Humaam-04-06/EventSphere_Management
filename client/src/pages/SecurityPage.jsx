@@ -362,8 +362,8 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
 
       {/* Toast Notice for Downloads */}
       {downloadNotice && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-sidebar border border-status-available text-white shadow-2xl backdrop-blur-md animate-fade-in">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-sidebar border border-status-available text-ink-primary shadow-2xl backdrop-blur-md animate-fade-in">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-4 h-4" />
           <span className="text-xs font-mono">{downloadNotice}</span>
         </div>
       )}
@@ -372,22 +372,22 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
         {/* Header & Badges */}
         <div className="flex flex-col items-center text-center mb-10">
           <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md shadow-lg shadow-black/40">
-              <FontAwesomeIcon icon={faShieldHalved} className="w-3.5 h-3.5 text-status-available" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md shadow-lg shadow-ink-primary/10">
+              <FontAwesomeIcon icon={faShieldHalved} className="w-3.5 h-3.5 text-brand-deep" />
               <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary">
                 Hardware Security Enclave • AES-256 Distributed Mesh
               </span>
             </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sidebar border border-subtle backdrop-blur-md shadow-lg shadow-black/40">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sidebar border border-subtle backdrop-blur-md shadow-lg shadow-ink-primary/10">
               <span className={`w-2 h-2 rounded-full ${serverHealth.status === 'online' ? 'bg-status-available animate-pulse' : 'bg-camel'}`} />
               <span className="text-xs font-mono text-ink-primary">
                 Gateway:{' '}
-                <span className={serverHealth.status === 'online' ? 'text-status-available font-semibold' : 'text-camel'}>
+                <span className={serverHealth.status === 'online' ? 'text-brand-deep font-semibold' : 'text-coral-ink'}>
                   {serverHealth.status === 'online' ? `ONLINE (${serverHealth.uptime})` : 'OFFLINE'}
                 </span>
                 <span className="text-ink-muted mx-1.5">•</span>
                 MongoDB:{' '}
-                <span className={serverHealth.database?.connected ? 'text-status-available font-semibold' : 'text-camel'}>
+                <span className={serverHealth.database?.connected ? 'text-brand-deep font-semibold' : 'text-coral-ink'}>
                   {serverHealth.database?.connected ? 'CONNECTED' : 'HYBRID MEMORY'}
                 </span>
               </span>
@@ -411,10 +411,10 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>Edge P99 Latency</span>
-              <FontAwesomeIcon icon={faBolt} className="text-status-available" />
+              <FontAwesomeIcon icon={faBolt} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">11.8 ms</span>
-            <span className="block text-[11px] font-mono text-status-available mt-1 flex items-center gap-1">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">11.8 ms</span>
+            <span className="block text-[11px] font-mono text-brand-deep mt-1 flex items-center gap-1">
               <FontAwesomeIcon icon={faCircleCheck} className="text-[10px]" /> Sub-180ms SLA Verified
             </span>
           </div>
@@ -422,9 +422,9 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>Distributed Mutex</span>
-              <FontAwesomeIcon icon={faLock} className="text-brand" />
+              <FontAwesomeIcon icon={faLock} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">4 Held</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">4 Held</span>
             <span className="block text-[11px] font-mono text-ink-secondary mt-1">
               0 Double-Booking Race
             </span>
@@ -433,10 +433,10 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>Edge Clusters</span>
-              <FontAwesomeIcon icon={faServer} className="text-sage" />
+              <FontAwesomeIcon icon={faServer} className="text-bronze-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">6 Nodes</span>
-            <span className="block text-[11px] font-mono text-status-available mt-1">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">6 Nodes</span>
+            <span className="block text-[11px] font-mono text-brand-deep mt-1">
               24 Turnstiles 100% Synced
             </span>
           </div>
@@ -444,10 +444,10 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>Audit Compliance</span>
-              <FontAwesomeIcon icon={faCertificate} className="text-camel" />
+              <FontAwesomeIcon icon={faCertificate} className="text-coral-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-white">SOC 2 / ISO</span>
-            <span className="block text-[11px] font-mono text-sage mt-1">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">SOC 2 / ISO</span>
+            <span className="block text-[11px] font-mono text-bronze-ink mt-1">
               FIPS 140-3 Hardware Safe
             </span>
           </div>
@@ -458,8 +458,8 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-subtle/60">
             <div>
               <div className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faFingerprint} className="text-brand text-sm" />
-                <h3 className="text-lg font-bold font-display text-white">
+                <FontAwesomeIcon icon={faFingerprint} className="text-brand-deep text-sm" />
+                <h3 className="text-lg font-bold font-display text-ink-primary">
                   Sub-180ms DESFire EV3 + TOTP Verification Pipeline
                 </h3>
               </div>
@@ -473,7 +473,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={isSimulatingPipeline}
               className={`px-4 py-2 rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 isSimulatingPipeline
-                  ? 'bg-surface text-ink-secondary border border-white/[0.08]'
+                  ? 'bg-surface text-ink-secondary border border-subtle/75'
                   : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/20'
               }`}
             >
@@ -492,18 +492,18 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
             }`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono text-ink-secondary uppercase">Stage 01</span>
-                <span className="text-[11px] font-mono font-bold text-brand">
+                <span className="text-[11px] font-mono font-bold text-brand-deep">
                   {simLatency.stage1 ? `${simLatency.stage1}ms` : '~12ms'}
                 </span>
               </div>
-              <div className="text-sm font-bold text-white font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faSignal} className="text-brand text-xs" />
+              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faSignal} className="text-brand-deep text-xs" />
                 <span>NFC / QR Capture</span>
               </div>
               <p className="text-[11px] text-ink-secondary leading-relaxed">
                 13.56 MHz ISO/IEC 14443 Type A contactless carrier induction. Reads encrypted application AID.
               </p>
-              <div className="mt-3 pt-2 border-t border-white/[0.05] text-[10px] font-mono text-status-available">
+              <div className="mt-3 pt-2 border-t border-subtle/75 text-[10px] font-mono text-brand-deep">
                 DESFire EV3 3DES/AES Handshake
               </div>
             </div>
@@ -516,18 +516,18 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
             }`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono text-ink-secondary uppercase">Stage 02</span>
-                <span className="text-[11px] font-mono font-bold text-sage">
+                <span className="text-[11px] font-mono font-bold text-bronze-ink">
                   {simLatency.stage2 ? `${simLatency.stage2}ms` : '~4ms'}
                 </span>
               </div>
-              <div className="text-sm font-bold text-white font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faKey} className="text-sage text-xs" />
+              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faKey} className="text-bronze-ink text-xs" />
                 <span>HMAC & TOTP Proof</span>
               </div>
               <p className="text-[11px] text-ink-secondary leading-relaxed">
                 HMAC-SHA256 timestamped challenge validation against edge hardware security enclave seed epoch.
               </p>
-              <div className="mt-3 pt-2 border-t border-white/[0.05] text-[10px] font-mono text-sage">
+              <div className="mt-3 pt-2 border-t border-subtle/75 text-[10px] font-mono text-bronze-ink">
                 Zero-Knowledge Proof Verified
               </div>
             </div>
@@ -540,18 +540,18 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
             }`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono text-ink-secondary uppercase">Stage 03</span>
-                <span className="text-[11px] font-mono font-bold text-camel">
+                <span className="text-[11px] font-mono font-bold text-coral-ink">
                   {simLatency.stage3 ? `${simLatency.stage3}ms` : '~6ms'}
                 </span>
               </div>
-              <div className="text-sm font-bold text-white font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faLock} className="text-camel text-xs" />
+              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faLock} className="text-coral-ink text-xs" />
                 <span>Anti-Passback Mutex</span>
               </div>
               <p className="text-[11px] text-ink-secondary leading-relaxed">
                 Atomic check in Redis edge cache. Verifies attendee has not passed turnstile in the past 300 seconds.
               </p>
-              <div className="mt-3 pt-2 border-t border-white/[0.05] text-[10px] font-mono text-camel">
+              <div className="mt-3 pt-2 border-t border-subtle/75 text-[10px] font-mono text-coral-ink">
                 Sub-1ms Atomic Mutex Lock
               </div>
             </div>
@@ -564,18 +564,18 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
             }`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-mono text-ink-secondary uppercase">Stage 04</span>
-                <span className="text-[11px] font-mono font-bold text-status-available">
+                <span className="text-[11px] font-mono font-bold text-brand-deep">
                   {simLatency.stage4 ? `${simLatency.stage4}ms` : '~16ms'}
                 </span>
               </div>
-              <div className="text-sm font-bold text-white font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-xs" />
+              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
+                <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs" />
                 <span>Turnstile Solenoid</span>
               </div>
               <p className="text-[11px] text-ink-secondary leading-relaxed">
                 Microcontroller GPIO triggers turnstile electro-mechanical solenoid. Green indicator & biometric haptic.
               </p>
-              <div className="mt-3 pt-2 border-t border-white/[0.05] text-[10px] font-mono text-status-available">
+              <div className="mt-3 pt-2 border-t border-subtle/75 text-[10px] font-mono text-brand-deep">
                 Ingress Permitted & Logged
               </div>
             </div>
@@ -585,9 +585,9 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
           {simLatency.total > 0 && (
             <div className="mt-5 p-3 rounded-xl bg-app border border-status-available/50 flex items-center justify-between text-xs font-mono">
               <span className="text-ink-secondary">
-                Verification Round-Trip Complete: <strong className="text-white">{simLatency.total}ms</strong>
+                Verification Round-Trip Complete: <strong className="text-ink-primary">{simLatency.total}ms</strong>
               </span>
-              <span className="text-status-available font-bold">
+              <span className="text-brand-deep font-bold">
                 ✓ 142ms faster than maximum 180ms threshold SLA
               </span>
             </div>
@@ -598,12 +598,12 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
         <div className="mb-10 p-6 rounded-2xl bg-sidebar/90 border border-subtle shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-subtle/60">
             <div className="flex items-center gap-2">
-              <FontAwesomeIcon icon={faBug} className="text-brand text-sm" />
-              <h3 className="text-lg font-bold font-display text-white">
+              <FontAwesomeIcon icon={faBug} className="text-brand-deep text-sm" />
+              <h3 className="text-lg font-bold font-display text-ink-primary">
                 Live Anomaly & Threat Simulation Testbed
               </h3>
             </div>
-            <span className="text-xs font-mono text-status-available flex items-center gap-1.5">
+            <span className="text-xs font-mono text-brand-deep flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
               DEFCON 5 / Nominal Mode
             </span>
@@ -619,11 +619,11 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={attackActive !== null}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 attackActive === 'REPLAY'
-                  ? 'bg-red-500/20 border-red-500 text-white ring-2 ring-red-500/40'
-                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-white'
+                  ? 'bg-red-500/20 border-red-500 text-ink-primary ring-2 ring-red-500/40'
+                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold font-display text-white mb-1">
+              <div className="flex items-center justify-between text-xs font-bold font-display text-ink-primary mb-1">
                 <span>Simulate Replay Attack</span>
                 <FontAwesomeIcon icon={faBan} className="text-red-400 text-xs" />
               </div>
@@ -637,13 +637,13 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={attackActive !== null}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 attackActive === 'ANTI_PASSBACK'
-                  ? 'bg-red-500/20 border-red-500 text-white ring-2 ring-red-500/40'
-                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-white'
+                  ? 'bg-red-500/20 border-red-500 text-ink-primary ring-2 ring-red-500/40'
+                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold font-display text-white mb-1">
+              <div className="flex items-center justify-between text-xs font-bold font-display text-ink-primary mb-1">
                 <span>Simulate Double-Tap</span>
-                <FontAwesomeIcon icon={faTriangleExclamation} className="text-camel text-xs" />
+                <FontAwesomeIcon icon={faTriangleExclamation} className="text-coral-ink text-xs" />
               </div>
               <div className="text-[11px] font-mono text-ink-secondary">
                 Tap the same credential simultaneously at Gate-01 and Gate-04.
@@ -655,13 +655,13 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={attackActive !== null}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 attackActive === 'MUTEX_RACE'
-                  ? 'bg-red-500/20 border-red-500 text-white ring-2 ring-red-500/40'
-                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-white'
+                  ? 'bg-red-500/20 border-red-500 text-ink-primary ring-2 ring-red-500/40'
+                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold font-display text-white mb-1">
+              <div className="flex items-center justify-between text-xs font-bold font-display text-ink-primary mb-1">
                 <span>Simulate Mutex Race</span>
-                <FontAwesomeIcon icon={faLock} className="text-sage text-xs" />
+                <FontAwesomeIcon icon={faLock} className="text-bronze-ink text-xs" />
               </div>
               <div className="text-[11px] font-mono text-ink-secondary">
                 Send concurrent lock writes on Island Rig Booth A-14.
@@ -674,10 +674,10 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary flex items-center gap-2">
-              <FontAwesomeIcon icon={faServer} className="text-brand" />
+              <FontAwesomeIcon icon={faServer} className="text-brand-deep" />
               Distributed Venue Edge Micro-Datacenters (6 Enclaves):
             </span>
-            <span className="text-xs font-mono text-status-available flex items-center gap-1.5">
+            <span className="text-xs font-mono text-brand-deep flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
               All 6 Clusters Operational
             </span>
@@ -690,25 +690,25 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                 className="p-4 rounded-xl bg-sidebar border border-subtle/80 hover:border-brand/50 transition-colors"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold font-display text-white">{node.name}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-status-available/15 text-status-available border border-status-available/30">
+                  <span className="text-xs font-bold font-display text-ink-primary">{node.name}</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-status-available/15 text-brand-deep border border-status-available/30">
                     {node.status}
                   </span>
                 </div>
-                <div className="text-[11px] font-mono text-brand mb-3">{node.location}</div>
+                <div className="text-[11px] font-mono text-brand-deep mb-3">{node.location}</div>
 
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.05] text-[10px] font-mono text-ink-secondary">
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-subtle/75 text-[10px] font-mono text-ink-secondary">
                   <div>
                     <span className="block text-[9px] text-ink-secondary/70">TURNSTILES</span>
-                    <strong className="text-white">{node.turnstiles} Active</strong>
+                    <strong className="text-ink-primary">{node.turnstiles} Active</strong>
                   </div>
                   <div>
                     <span className="block text-[9px] text-ink-secondary/70">LOCAL PING</span>
-                    <strong className="text-status-available">{node.ping}</strong>
+                    <strong className="text-brand-deep">{node.ping}</strong>
                   </div>
                   <div>
                     <span className="block text-[9px] text-ink-secondary/70">CORE LOAD</span>
-                    <strong className="text-white">{node.load}</strong>
+                    <strong className="text-ink-primary">{node.load}</strong>
                   </div>
                 </div>
               </div>
@@ -720,7 +720,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
         <div className="rounded-2xl bg-surface-deep border border-subtle shadow-2xl p-6 font-mono mb-10">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-subtle/50 mb-4">
             <div className="flex items-center gap-2 text-xs font-mono text-ink-secondary">
-              <FontAwesomeIcon icon={faTerminal} className="text-brand" />
+              <FontAwesomeIcon icon={faTerminal} className="text-brand-deep" />
               <span>LIVE EDGE AUDIT STREAM • DISTRIBUTED WEBSOCKET PROTOCOL</span>
             </div>
 
@@ -734,7 +734,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                     className={`px-2 py-1 rounded text-[10px] transition-colors cursor-pointer ${
                       activeFilter === filter
                         ? 'bg-brand text-on-brand font-bold'
-                        : 'text-ink-secondary hover:text-white'
+                        : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
                     {filter}
@@ -744,14 +744,14 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
 
               <button
                 onClick={() => setIsPaused(!isPaused)}
-                className="px-2.5 py-1 rounded text-[10px] bg-surface hover:bg-surface-hover text-white border border-subtle cursor-pointer"
+                className="px-2.5 py-1 rounded text-[10px] bg-surface hover:bg-surface-hover text-ink-primary border border-subtle cursor-pointer"
               >
                 {isPaused ? 'Resume' : 'Pause'}
               </button>
 
               <button
                 onClick={() => setLogs([])}
-                className="px-2.5 py-1 rounded text-[10px] bg-surface hover:bg-surface-hover text-ink-secondary hover:text-white border border-subtle cursor-pointer"
+                className="px-2.5 py-1 rounded text-[10px] bg-surface hover:bg-surface-hover text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
               >
                 Clear
               </button>
@@ -766,7 +766,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                 className={`flex items-center justify-between py-2 px-3 rounded-lg border transition-colors text-[11px] sm:text-xs ${
                   log.status === 'SECURITY_ALERT'
                     ? 'bg-red-500/15 border-red-500/50'
-                    : 'bg-app border-white/[0.04]'
+                    : 'bg-app border-subtle/75'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -774,15 +774,15 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                   <span
                     className={`px-2 py-0.5 rounded font-bold text-[10px] ${
                       log.status === 'AUTHORIZED'
-                        ? 'bg-status-available/20 text-status-available'
+                        ? 'bg-status-available/20 text-brand-deep'
                         : log.status === 'DENIED' || log.status === 'SECURITY_ALERT'
                         ? 'bg-red-500/25 text-red-400'
-                        : 'bg-brand/20 text-brand'
+                        : 'bg-brand/20 text-brand-deep'
                     }`}
                   >
                     {log.event}
                   </span>
-                  <span className="text-white truncate max-w-xs sm:max-w-md font-mono">
+                  <span className="text-ink-primary truncate max-w-xs sm:max-w-md font-mono">
                     {log.gate || log.booth || log.attendee} {log.reason ? `— ${log.reason}` : ''}
                   </span>
                 </div>
@@ -802,8 +802,8 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
         <div className="p-6 sm:p-8 rounded-2xl bg-sidebar/90 border border-subtle shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-subtle/60">
             <div className="flex items-center gap-2">
-              <FontAwesomeIcon icon={faFileContract} className="text-brand text-sm" />
-              <h3 className="text-lg font-bold font-display text-white">
+              <FontAwesomeIcon icon={faFileContract} className="text-brand-deep text-sm" />
+              <h3 className="text-lg font-bold font-display text-ink-primary">
                 Compliance Attestations & Security Whitepapers
               </h3>
             </div>
@@ -822,16 +822,16 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <h4 className="text-sm font-bold font-display text-white">{doc.title}</h4>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface text-sage border border-white/[0.08] shrink-0">
+                    <h4 className="text-sm font-bold font-display text-ink-primary">{doc.title}</h4>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface text-bronze-ink border border-subtle/75 shrink-0">
                       {doc.pages}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono text-brand mb-2">{doc.auditor}</div>
+                  <div className="text-[11px] font-mono text-brand-deep mb-2">{doc.auditor}</div>
                   <p className="text-xs text-ink-secondary leading-relaxed mb-4">{doc.scope}</p>
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.05] flex items-center justify-between">
+                <div className="pt-3 border-t border-subtle/75 flex items-center justify-between">
                   <span className="text-[10px] font-mono text-ink-secondary">{doc.code}</span>
                   <button
                     onClick={() => handleDownloadComplianceDoc(doc)}

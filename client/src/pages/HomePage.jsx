@@ -98,17 +98,17 @@ export default function HomePage() {
       <div className="fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-50">
         <button
           onClick={() => setIsLoading((prev) => !prev)}
-          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-sidebar/95 hover:bg-surface border border-subtle hover:border-brand text-[11px] font-mono text-ink-secondary hover:text-ink-primary shadow-xl shadow-black/60 transition-all cursor-pointer backdrop-blur-md"
+          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-sidebar/95 hover:bg-surface border border-subtle hover:border-brand text-[11px] font-mono text-ink-secondary hover:text-ink-primary shadow-xl shadow-ink-primary/10 transition-all cursor-pointer backdrop-blur-md"
           title="Toggle slow network skeleton screen simulation"
         >
           <FontAwesomeIcon
             icon={faWifi}
-            className={cn("w-3 h-3", isLoading ? "text-brand animate-pulse" : "text-status-available")}
+            className={cn("w-3 h-3", isLoading ? "text-brand-deep animate-pulse" : "text-brand-deep")}
           />
           <span className="hidden xs:inline">
             {isLoading ? "Slow 3G Simulation" : "Fast Connection"}
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-hover text-brand font-semibold">
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-hover text-brand-deep font-semibold">
             {isLoading ? "Skeleton ON" : "Test Skeleton"}
           </span>
         </button>
@@ -143,7 +143,7 @@ export default function HomePage() {
               gap={0.04}
               backgroundColor="var(--bg-app)"
               baseColor="var(--bg-sidebar)"
-              waveColor="var(--color-primary-deep)"
+              waveColor="var(--color-salmon)"
               glow={0.25}
               amplitude={0.38}
               tilt={0.65}
@@ -192,7 +192,7 @@ export default function HomePage() {
                 Unifying organizers, exhibitors, and attendees with interactive 2D floor plans,{' '}
                 <PointerHighlight
                   rectangleClassName="border-brand bg-brand/15 rounded-md"
-                  pointerClassName="text-brand fill-brand"
+                  pointerClassName="text-brand-deep fill-brand"
                   containerClassName="inline-block mx-0.5 sm:mx-1 font-semibold text-ink-primary"
                 >
                   conflict-free booth reservations
@@ -208,19 +208,19 @@ export default function HomePage() {
                 {/* Explore Active Expos Button */}
                 <Link
                   to="/expos"
-                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-brand to-brand-hover hover:from-brand-hover hover:to-brand text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto border border-white/[0.12]"
+                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-brand to-brand-hover hover:from-brand-hover hover:to-brand text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto border border-subtle"
                 >
-                  <FontAwesomeIcon icon={faCompass} className="w-4 h-4 text-white" />
+                  <FontAwesomeIcon icon={faCompass} className="w-4 h-4 text-ink-primary" />
                   <span>Explore Active Expos</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-white/80 ml-1" />
+                  <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-ink-primary/80 ml-1" />
                 </Link>
 
                 {/* Secondary Action: Interactive Floor Plan */}
                 <Link
                   to="/floor-plan"
-                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-surface/90 hover:bg-surface-hover text-ink-primary font-semibold text-xs sm:text-sm transition-all border border-subtle hover:border-brand/60 shadow-lg shadow-black/40 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto"
+                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-surface/90 hover:bg-surface-hover text-ink-primary font-semibold text-xs sm:text-sm transition-all border border-subtle hover:border-brand/60 shadow-lg shadow-ink-primary/10 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto"
                 >
-                  <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-brand" />
+                  <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-brand-deep" />
                   <span>Interactive Floor Plan</span>
                   <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-ink-secondary ml-1" />
                 </Link>
@@ -232,15 +232,15 @@ export default function HomePage() {
                 className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-[11px] sm:text-xs text-ink-secondary font-mono px-2"
               >
                 <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep" />
                   Zero Double-Booking Guarantee
                 </span>
                 <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faShieldHalved} className="text-brand" />
+                  <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
                   18-Point Security Hardening
                 </span>
                 <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faCalendarDays} className="text-sage" />
+                  <FontAwesomeIcon icon={faCalendarDays} className="text-bronze-ink" />
                   QR Digital Attendee Badges
                 </span>
               </div>

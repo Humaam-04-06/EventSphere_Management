@@ -38,15 +38,15 @@ export const WobbleCard = ({
         transition: "transform 0.1s ease-out",
       }}
       className={cn(
-        "mx-auto w-full relative rounded-2xl overflow-hidden backdrop-blur-2xl border border-white/[0.08] shadow-[0_12px_40px_rgba(0,0,0,0.5)]",
+        "mx-auto w-full relative rounded-2xl overflow-hidden backdrop-blur-2xl border border-subtle/75 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09)]",
         containerClassName
       )}
     >
       <div
-        className="relative h-full [background-image:radial-gradient(88%_100%_at_top,rgba(255,255,255,0.08),rgba(255,255,255,0))] sm:mx-0 sm:rounded-2xl overflow-hidden"
+        className="relative h-full [background-image:radial-gradient(88%_100%_at_top,rgba(255,255,255,0.75),rgba(255,255,255,0))] sm:mx-0 sm:rounded-2xl overflow-hidden"
         style={{
           boxShadow:
-            "0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
+            "0 12px 36px rgb(var(--rgb-text-primary)/0.09), inset 0 1px 0 rgba(255,255,255,0.75)",
         }}
       >
         <motion.div

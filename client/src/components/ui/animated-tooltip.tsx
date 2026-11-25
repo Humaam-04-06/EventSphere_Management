@@ -71,7 +71,7 @@ export const AnimatedTooltip = ({
                   rotate: rotate,
                   whiteSpace: "nowrap",
                 }}
-                className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs flex-col items-center justify-center rounded-xl bg-sidebar/95 backdrop-blur-2xl border border-white/[0.14] z-50 shadow-2xl px-3.5 py-1.5 pointer-events-none"
+                className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs flex-col items-center justify-center rounded-xl bg-sidebar/95 backdrop-blur-2xl border border-subtle z-50 shadow-2xl px-3.5 py-1.5 pointer-events-none"
               >
                 <div className="absolute inset-x-6 -bottom-px bg-gradient-to-r from-transparent via-brand to-transparent h-px" />
                 <div className="font-bold text-ink-primary relative z-30 text-xs font-display">

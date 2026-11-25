@@ -23,7 +23,7 @@ export default function ShowcaseAndCtaSection() {
     <div className="relative w-full bg-surface-deep overflow-hidden">
       
       {/* 1. Aceternity Macbook Scroll Section (Official Aceternity Implementation) */}
-      <section className="w-full overflow-hidden bg-white dark:bg-surface-deep border-t border-subtle/40">
+      <section className="w-full overflow-hidden bg-surface-deep border-t border-subtle/40">
         <MacbookScroll
           title={
             <span className="font-display">

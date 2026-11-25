@@ -485,8 +485,8 @@ GENERATED: ${new Date().toISOString()}
     <DashboardLayout activeRole="attendee">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-sage text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-sage w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-sage text-ink-primary text-xs font-mono shadow-2xl backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-bronze-ink w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -495,13 +495,13 @@ GENERATED: ${new Date().toISOString()}
       {liveAlert && (
         <div className="mb-6 px-4 py-3 rounded-2xl bg-sage/10 border border-sage/35 flex items-center justify-between gap-3 text-xs font-mono">
           <div className="flex items-center gap-2.5 text-ink-primary">
-            <FontAwesomeIcon icon={faBell} className="text-sage animate-pulse shrink-0" />
+            <FontAwesomeIcon icon={faBell} className="text-bronze-ink animate-pulse shrink-0" />
             <span>{liveAlert}</span>
           </div>
           <button
             type="button"
             onClick={() => setLiveAlert('')}
-            className="text-ink-secondary hover:text-white cursor-pointer shrink-0"
+            className="text-ink-secondary hover:text-ink-primary cursor-pointer shrink-0"
             title="Dismiss notification"
           >
             <FontAwesomeIcon icon={faXmark} />
@@ -519,7 +519,7 @@ GENERATED: ${new Date().toISOString()}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
                 ? 'bg-sage border-sage text-on-sage font-semibold shadow-md shadow-sage/25'
-                : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
+                : 'bg-sidebar border-subtle text-ink-secondary hover:text-ink-primary'
             }`}
           >
             {tab.label}
@@ -539,12 +539,12 @@ GENERATED: ${new Date().toISOString()}
                 <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-ink-secondary">
                   EventSphere PassOS
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand text-[10px] font-mono font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-[10px] font-mono font-bold uppercase tracking-wider">
                   VIP Platinum
                 </span>
               </div>
 
-              <h2 className="text-xl font-bold font-display text-white">Dr. Elena Vance</h2>
+              <h2 className="text-xl font-bold font-display text-ink-primary">Dr. Elena Vance</h2>
               <p className="text-xs font-mono text-ink-secondary">Managing Partner • DeepTech Ventures</p>
             </div>
 
@@ -560,7 +560,7 @@ GENERATED: ${new Date().toISOString()}
               <div className="w-48 mt-4">
                 <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mb-1">
                   <span>Revolving TOTP</span>
-                  <span className="text-brand font-semibold">{countdown}s</span>
+                  <span className="text-brand-deep font-semibold">{countdown}s</span>
                 </div>
                 <div className="w-full bg-surface h-1 rounded-full overflow-hidden">
                   <div
@@ -580,10 +580,10 @@ GENERATED: ${new Date().toISOString()}
               className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 border ${
                 nfcTapped
                   ? 'bg-status-available text-on-status font-semibold border-status-available'
-                  : 'bg-surface hover:bg-surface-hover text-white border-subtle'
+                  : 'bg-surface hover:bg-surface-hover text-ink-primary border-subtle'
               }`}
             >
-              <FontAwesomeIcon icon={nfcTapped ? faCircleCheck : faBolt} className="text-camel" />
+              <FontAwesomeIcon icon={nfcTapped ? faCircleCheck : faBolt} className="text-coral-ink" />
               <span>{nfcTapped ? 'Access Authorized (14ms)' : 'Simulate NFC Turnstile Tap'}</span>
             </button>
           </div>
@@ -593,30 +593,30 @@ GENERATED: ${new Date().toISOString()}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
                 <span className="text-xs font-mono text-ink-secondary block mb-1">Access Level</span>
-                <span className="text-lg font-bold font-mono text-white block">All Halls & VIP</span>
-                <span className="text-[10px] font-mono text-status-available">Keynote Priority Row 1-4</span>
+                <span className="text-lg font-bold font-mono text-ink-primary block">All Halls & VIP</span>
+                <span className="text-[10px] font-mono text-brand-deep">Keynote Priority Row 1-4</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
                 <span className="text-xs font-mono text-ink-secondary block mb-1">My Saved Agenda</span>
-                <span className="text-lg font-bold font-mono text-white block">{sessions.length} Sessions</span>
-                <span className="text-[10px] font-mono text-sage">
+                <span className="text-lg font-bold font-mono text-ink-primary block">{sessions.length} Sessions</span>
+                <span className="text-[10px] font-mono text-bronze-ink">
                   {sessions.filter((s) => s.reminder).length} Reminders Active
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
                 <span className="text-xs font-mono text-ink-secondary block mb-1">B2B Meetings</span>
-                <span className="text-lg font-bold font-mono text-white block">{meetings.length} Scheduled</span>
-                <span className="text-[10px] font-mono text-brand">Exhibitor Appointments</span>
+                <span className="text-lg font-bold font-mono text-ink-primary block">{meetings.length} Scheduled</span>
+                <span className="text-[10px] font-mono text-brand-deep">Exhibitor Appointments</span>
               </div>
             </div>
 
             {/* Keynote Resources & Downloads Box */}
             <div className="rounded-2xl bg-sidebar border border-subtle p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold font-display text-white">Event Materials & Floor Plan</h3>
-                <Link to="/floor-plan" className="text-[11px] font-mono text-sage hover:underline flex items-center gap-1">
+                <h3 className="text-sm font-bold font-display text-ink-primary">Event Materials & Floor Plan</h3>
+                <Link to="/floor-plan" className="text-[11px] font-mono text-bronze-ink hover:underline flex items-center gap-1">
                   <FontAwesomeIcon icon={faLayerGroup} className="w-3" />
                   <span>Open 2D Vector Floor Plan</span>
                 </Link>
@@ -632,8 +632,8 @@ GENERATED: ${new Date().toISOString()}
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
-                  <FontAwesomeIcon icon={faFilePdf} className="text-brand mb-1.5 block" />
-                  <span className="text-xs font-semibold text-white block group-hover:text-brand transition-colors truncate">
+                  <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep mb-1.5 block" />
+                  <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
                     Keynote Slides Pack
                   </span>
                   <span className="text-[10px] font-mono text-ink-secondary">Full Technical Brief</span>
@@ -649,8 +649,8 @@ GENERATED: ${new Date().toISOString()}
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
-                  <FontAwesomeIcon icon={faDownload} className="text-sage mb-1.5 block" />
-                  <span className="text-xs font-semibold text-white block group-hover:text-sage transition-colors truncate">
+                  <FontAwesomeIcon icon={faDownload} className="text-bronze-ink mb-1.5 block" />
+                  <span className="text-xs font-semibold text-ink-primary block group-hover:text-bronze-ink transition-colors truncate">
                     Concourse Vector Map
                   </span>
                   <span className="text-[10px] font-mono text-ink-secondary">1:50 Scale • Level 1-3</span>
@@ -666,8 +666,8 @@ GENERATED: ${new Date().toISOString()}
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-status-available mb-1.5 block" />
-                  <span className="text-xs font-semibold text-white block group-hover:text-status-available transition-colors truncate">
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep mb-1.5 block" />
+                  <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
                     Tax / VAT Invoice
                   </span>
                   <span className="text-[10px] font-mono text-ink-secondary">Receipt #INV-8492</span>
@@ -677,7 +677,7 @@ GENERATED: ${new Date().toISOString()}
 
             {/* Confirmed & Requested B2B Exhibitor Appointments Card */}
             <div className="rounded-2xl bg-sidebar border border-subtle p-5">
-              <h3 className="text-sm font-bold font-display text-white mb-3">
+              <h3 className="text-sm font-bold font-display text-ink-primary mb-3">
                 Exhibitor Appointments & Inquiries
               </h3>
               <div className="space-y-2.5 max-h-48 overflow-y-auto no-scrollbar">
@@ -688,12 +688,12 @@ GENERATED: ${new Date().toISOString()}
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white">{m.company}</span>
+                        <span className="text-xs font-bold text-ink-primary">{m.company}</span>
                         <span
                           className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-semibold ${
                             m.status === 'requested'
-                              ? 'bg-camel/15 text-camel'
-                              : 'bg-status-available/15 text-status-available'
+                              ? 'bg-camel/15 text-coral-ink'
+                              : 'bg-status-available/15 text-brand-deep'
                           }`}
                         >
                           {m.status}
@@ -701,7 +701,7 @@ GENERATED: ${new Date().toISOString()}
                       </div>
                       <span className="text-[11px] font-mono text-ink-secondary block">{m.topic}</span>
                     </div>
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[10px] font-mono text-brand">
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[10px] font-mono text-brand-deep">
                       <span>{m.booth}</span>
                       <span className="text-ink-secondary">{m.time}</span>
                     </div>
@@ -720,14 +720,14 @@ GENERATED: ${new Date().toISOString()}
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
-                <h2 className="text-lg font-bold font-display text-white">
+                <h2 className="text-lg font-bold font-display text-ink-primary">
                   My Bookmarked Sessions & Reminders
                 </h2>
                 <p className="text-xs text-ink-secondary font-mono mt-0.5">
                   Toggle push reminders per keynote or remove from agenda
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-sage/15 border border-sage/30 text-xs font-mono text-sage">
+              <span className="px-3 py-1 rounded-full bg-sage/15 border border-sage/30 text-xs font-mono text-bronze-ink">
                 {sessions.length} Saved
               </span>
             </div>
@@ -746,27 +746,27 @@ GENERATED: ${new Date().toISOString()}
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-brand/20 text-brand font-semibold">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-brand/20 text-brand-deep font-semibold">
                             {sess.track}
                           </span>
                           <span className="text-xs font-mono text-ink-secondary">{sess.day}</span>
                         </div>
-                        <h3 className="text-sm font-semibold text-white">{sess.title}</h3>
+                        <h3 className="text-sm font-semibold text-ink-primary">{sess.title}</h3>
                       </div>
 
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface text-status-available font-semibold shrink-0">
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface text-brand-deep font-semibold shrink-0">
                         {sess.startsIn}
                       </span>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-subtle/50">
                       <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-ink-secondary">
-                        <span className="flex items-center gap-1 text-white">
-                          <FontAwesomeIcon icon={faClock} className="text-sage" />
+                        <span className="flex items-center gap-1 text-ink-primary">
+                          <FontAwesomeIcon icon={faClock} className="text-bronze-ink" />
                           {sess.time}
                         </span>
                         <span className="flex items-center gap-1">
-                          <FontAwesomeIcon icon={faLocationDot} className="text-brand" />
+                          <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep" />
                           {sess.stage}
                         </span>
                       </div>
@@ -777,7 +777,7 @@ GENERATED: ${new Date().toISOString()}
                           onClick={() => handleToggleReminder(sess.id)}
                           className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono transition-colors cursor-pointer flex items-center gap-1 ${
                             sess.reminder
-                              ? 'bg-sage/20 border-sage text-sage font-semibold'
+                              ? 'bg-sage/20 border-sage text-bronze-ink font-semibold'
                               : 'bg-surface border-subtle text-ink-secondary'
                           }`}
                         >
@@ -788,7 +788,7 @@ GENERATED: ${new Date().toISOString()}
                           type="button"
                           onClick={() => handleRemoveSession(sess.id)}
                           title="Remove from agenda"
-                          className="p-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-status-danger border border-subtle transition-colors cursor-pointer text-xs"
+                          className="p-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle transition-colors cursor-pointer text-xs"
                         >
                           <FontAwesomeIcon icon={faTrashCan} />
                         </button>
@@ -804,14 +804,14 @@ GENERATED: ${new Date().toISOString()}
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
-                <h2 className="text-lg font-bold font-display text-white">
+                <h2 className="text-lg font-bold font-display text-ink-primary">
                   Browse & Register for Workshops
                 </h2>
                 <p className="text-xs text-ink-secondary font-mono mt-0.5">
                   Reserve open seats directly from your delegate portal
                 </p>
               </div>
-              <Link to="/schedule" className="text-xs font-mono text-brand hover:underline">
+              <Link to="/schedule" className="text-xs font-mono text-brand-deep hover:underline">
                 Full Schedule →
               </Link>
             </div>
@@ -826,12 +826,12 @@ GENERATED: ${new Date().toISOString()}
                   >
                     <div>
                       <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                        <span className="text-sage font-semibold">{workshop.track}</span>
+                        <span className="text-bronze-ink font-semibold">{workshop.track}</span>
                         <span className="text-ink-secondary">
                           {workshop.day} • {workshop.time}
                         </span>
                       </div>
-                      <h3 className="text-sm font-bold font-display text-white">{workshop.title}</h3>
+                      <h3 className="text-sm font-bold font-display text-ink-primary">{workshop.title}</h3>
                       <p className="text-xs font-mono text-ink-secondary mt-1">
                         Speaker: <span className="text-ink-primary">{workshop.speaker}</span> • {workshop.stage}
                       </p>
@@ -844,7 +844,7 @@ GENERATED: ${new Date().toISOString()}
                         onClick={() => handleRegisterSession(workshop)}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 ${
                           isRegistered
-                            ? 'bg-status-available/15 text-status-available border border-status-available/30 cursor-default'
+                            ? 'bg-status-available/15 text-brand-deep border border-status-available/30 cursor-default'
                             : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer'
                         }`}
                       >
@@ -865,8 +865,8 @@ GENERATED: ${new Date().toISOString()}
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="text-lg font-bold font-display text-white flex items-center gap-2">
-                <FontAwesomeIcon icon={faStore} className="text-brand" />
+              <h2 className="text-lg font-bold font-display text-ink-primary flex items-center gap-2">
+                <FontAwesomeIcon icon={faStore} className="text-brand-deep" />
                 <span>Exhibitor Search & Appointment Requests</span>
               </h2>
               <p className="text-xs text-ink-secondary font-mono mt-0.5">
@@ -885,14 +885,14 @@ GENERATED: ${new Date().toISOString()}
                   placeholder="Search company or product..."
                   value={exhibitorQuery}
                   onChange={(e) => setExhibitorQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-white placeholder-ink-muted focus:outline-none focus:border-sage"
+                  className="pl-8 pr-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary placeholder-ink-muted focus:outline-none focus:border-sage"
                 />
               </div>
 
               <select
                 value={exhibitorCategory}
                 onChange={(e) => setExhibitorCategory(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-white focus:outline-none focus:border-sage"
+                className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-ink-primary focus:outline-none focus:border-sage"
               >
                 {exhibitorCategories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -911,12 +911,12 @@ GENERATED: ${new Date().toISOString()}
               >
                 <div>
                   <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                    <span className="text-brand">{ex.category}</span>
-                    <Link to="/floor-plan" className="text-sage hover:underline">
+                    <span className="text-brand-deep">{ex.category}</span>
+                    <Link to="/floor-plan" className="text-bronze-ink hover:underline">
                       {ex.booth}
                     </Link>
                   </div>
-                  <h3 className="text-sm font-bold font-display text-white">{ex.name}</h3>
+                  <h3 className="text-sm font-bold font-display text-ink-primary">{ex.name}</h3>
                   <div className="flex flex-wrap gap-1 mt-2">
                     {ex.products.map((prod, idx) => (
                       <span
@@ -950,8 +950,8 @@ GENERATED: ${new Date().toISOString()}
       {showSection('feedback') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
-            <h2 className="text-lg font-bold font-display text-white flex items-center gap-2 mb-1">
-              <FontAwesomeIcon icon={faCommentDots} className="text-sage" />
+            <h2 className="text-lg font-bold font-display text-ink-primary flex items-center gap-2 mb-1">
+              <FontAwesomeIcon icon={faCommentDots} className="text-bronze-ink" />
               <span>Submit Summit Feedback or Support Issue</span>
             </h2>
             <p className="text-xs text-ink-secondary font-mono mb-4">
@@ -965,7 +965,7 @@ GENERATED: ${new Date().toISOString()}
                   <select
                     value={feedbackCategory}
                     onChange={(e) => setFeedbackCategory(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-sage focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-sage focus:outline-none"
                   >
                     <option value="General Experience">General Summit Experience</option>
                     <option value="Session & Speaker Review">Session & Speaker Review</option>
@@ -983,7 +983,7 @@ GENERATED: ${new Date().toISOString()}
                         type="button"
                         onClick={() => setFeedbackRating(star)}
                         className={`text-sm cursor-pointer transition-colors ${
-                          star <= feedbackRating ? 'text-camel' : 'text-subtle'
+                          star <= feedbackRating ? 'text-coral-ink' : 'text-subtle'
                         }`}
                       >
                         <FontAwesomeIcon icon={faStar} />
@@ -1002,7 +1002,7 @@ GENERATED: ${new Date().toISOString()}
                   placeholder="Share feedback on speakers, hall wayfinding, or technical issues..."
                   value={feedbackNotes}
                   onChange={(e) => setFeedbackNotes(e.target.value)}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-sage focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-sage focus:outline-none resize-none"
                 />
               </div>
 
@@ -1017,7 +1017,7 @@ GENERATED: ${new Date().toISOString()}
           </div>
 
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
-            <h3 className="text-base font-bold font-display text-white mb-1">My Submitted Feedback & Issues</h3>
+            <h3 className="text-base font-bold font-display text-ink-primary mb-1">My Submitted Feedback & Issues</h3>
             <p className="text-xs text-ink-secondary font-mono mb-4">
               Tracked in real time by Organizer Command Center
             </p>
@@ -1029,10 +1029,10 @@ GENERATED: ${new Date().toISOString()}
                   className="p-3.5 rounded-2xl bg-app border border-subtle text-xs font-mono"
                 >
                   <div className="flex items-center justify-between text-[10px] mb-1">
-                    <span className="text-sage font-semibold">{t.category}</span>
-                    <span className="text-camel">★ {t.rating}/5 • {t.time}</span>
+                    <span className="text-bronze-ink font-semibold">{t.category}</span>
+                    <span className="text-coral-ink">★ {t.rating}/5 • {t.time}</span>
                   </div>
-                  <p className="text-white">{t.message}</p>
+                  <p className="text-ink-primary">{t.message}</p>
                 </div>
               ))}
             </div>
@@ -1042,21 +1042,21 @@ GENERATED: ${new Date().toISOString()}
 
       {/* Modal: Exhibitor Appointment & Inquiry */}
       {inquiryExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-lg font-bold font-display text-white">
+                <h3 className="text-lg font-bold font-display text-ink-primary">
                   Message {inquiryExhibitor.name}
                 </h3>
-                <p className="text-[11px] font-mono text-brand">
+                <p className="text-[11px] font-mono text-brand-deep">
                   {inquiryExhibitor.booth} • Rep: {inquiryExhibitor.rep}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInquiryExhibitor(null)}
-                className="p-2 rounded-xl text-ink-secondary hover:text-white cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1068,7 +1068,7 @@ GENERATED: ${new Date().toISOString()}
                 <select
                   value={inquiryForm.time}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, time: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-sage focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-sage focus:outline-none"
                 >
                   <option value="Today • 04:00 PM - 04:30 PM">Today • 04:00 PM - 04:30 PM</option>
                   <option value="Tomorrow • 01:30 PM - 02:00 PM">Tomorrow • 01:30 PM - 02:00 PM</option>
@@ -1083,7 +1083,7 @@ GENERATED: ${new Date().toISOString()}
                   required
                   value={inquiryForm.topic}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, topic: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-sage focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-sage focus:outline-none resize-none"
                 />
               </div>
 

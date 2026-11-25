@@ -203,10 +203,10 @@ export default function LoginPage() {
       <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
         {/* Logo & Headline */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-white/[0.1]">
-            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-white" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
+            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-ink-primary" />
           </div>
-          <h1 className="text-2xl font-bold font-display text-white">Sign In to EventSphere</h1>
+          <h1 className="text-2xl font-bold font-display text-ink-primary">Sign In to EventSphere</h1>
           <p className="text-xs text-ink-secondary mt-1 font-mono">
             Unified authentication portal for attendees, exhibitors & organizers
           </p>
@@ -219,11 +219,11 @@ export default function LoginPage() {
             onClick={() => fillDemoAccount('attendee')}
             className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'attendee'
-                ? 'bg-surface text-white border border-brand font-semibold'
-                : 'text-ink-secondary hover:text-white'
+                ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
-            <FontAwesomeIcon icon={faIdBadge} className="w-3 h-3 text-brand" />
+            <FontAwesomeIcon icon={faIdBadge} className="w-3 h-3 text-brand-deep" />
             <span>Attendee</span>
           </button>
 
@@ -232,11 +232,11 @@ export default function LoginPage() {
             onClick={() => fillDemoAccount('exhibitor')}
             className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'exhibitor'
-                ? 'bg-surface text-white border border-status-available font-semibold'
-                : 'text-ink-secondary hover:text-white'
+                ? 'bg-surface text-ink-primary border border-status-available font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
-            <FontAwesomeIcon icon={faStore} className="w-3 h-3 text-status-available" />
+            <FontAwesomeIcon icon={faStore} className="w-3 h-3 text-brand-deep" />
             <span>Exhibitor</span>
           </button>
 
@@ -245,11 +245,11 @@ export default function LoginPage() {
             onClick={() => fillDemoAccount('admin')}
             className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'admin'
-                ? 'bg-surface text-white border border-sage font-semibold'
-                : 'text-ink-secondary hover:text-white'
+                ? 'bg-surface text-ink-primary border border-sage font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
-            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-sage" />
+            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-bronze-ink" />
             <span>Organizer</span>
           </button>
         </div>
@@ -276,7 +276,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={openForgotModal}
-                className="text-brand hover:underline cursor-pointer"
+                className="text-brand-deep hover:underline cursor-pointer"
               >
                 Forgot Password?
               </button>
@@ -302,12 +302,12 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white focus:outline-none focus:border-brand font-mono"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-ink-primary focus:outline-none focus:border-brand font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-white cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink-primary cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="w-3.5 h-3.5" />
@@ -316,13 +316,13 @@ export default function LoginPage() {
           </div>
 
           {/* Quick Demo Credentials Pill */}
-          <div className="p-2.5 rounded-xl bg-app border border-white/[0.05] text-[11px] font-mono text-ink-secondary flex items-center justify-between">
+          <div className="p-2.5 rounded-xl bg-app border border-subtle/75 text-[11px] font-mono text-ink-secondary flex items-center justify-between">
             <span>JWT & Bcrypt Enclave Active</span>
-            <span className="text-status-available">Role Auto-Fill</span>
+            <span className="text-brand-deep">Role Auto-Fill</span>
           </div>
 
           {loginSuccess && (
-            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-status-available text-xs font-mono flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-mono flex items-center gap-2">
               <FontAwesomeIcon icon={faCircleCheck} />
               <span>Authentication Successful! Redirecting...</span>
             </div>
@@ -347,7 +347,7 @@ export default function LoginPage() {
         {/* Footer Link */}
         <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-mono text-ink-secondary">
           <span>New to EventSphere? </span>
-          <Link to="/register" className="text-brand font-semibold hover:underline">
+          <Link to="/register" className="text-brand-deep font-semibold hover:underline">
             Create an Account
           </Link>
         </div>
@@ -355,22 +355,22 @@ export default function LoginPage() {
 
       {/* Password Recovery Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
           <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               type="button"
               onClick={() => setShowForgotModal(false)}
-              className="absolute top-5 right-5 text-ink-secondary hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
             </button>
 
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-brand/20 border border-brand/40 flex items-center justify-center text-brand">
+              <div className="w-9 h-9 rounded-xl bg-brand/20 border border-brand/40 flex items-center justify-center text-brand-deep">
                 <FontAwesomeIcon icon={faKey} className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-lg font-bold font-display text-white">Password Recovery</h3>
+                <h3 className="text-lg font-bold font-display text-ink-primary">Password Recovery</h3>
                 <p className="text-[11px] font-mono text-ink-secondary">
                   SHA-256 single-use token verification (15m TTL)
                 </p>
@@ -393,7 +393,7 @@ export default function LoginPage() {
                     placeholder="name@enterprise.com"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
                 <button
@@ -408,9 +408,9 @@ export default function LoginPage() {
 
             {resetStep === 2 && (
               <form onSubmit={handleConfirmResetPassword} className="space-y-3.5 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-sage/15 border border-sage/30 text-sage text-[11px]">
+                <div className="p-2.5 rounded-xl bg-sage/15 border border-sage/30 text-bronze-ink text-[11px]">
                   Recovery code dispatched to {resetEmail}:{' '}
-                  <strong className="text-white select-all">{issuedCodePreview}</strong>
+                  <strong className="text-ink-primary select-all">{issuedCodePreview}</strong>
                 </div>
 
                 <div>
@@ -420,7 +420,7 @@ export default function LoginPage() {
                     required
                     value={resetCode}
                     onChange={(e) => setResetCode(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-white focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
@@ -432,7 +432,7 @@ export default function LoginPage() {
                     minLength={8}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-white focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
@@ -444,7 +444,7 @@ export default function LoginPage() {
                     minLength={8}
                     value={confirmNewPassword}
                     onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-white focus:border-brand focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
@@ -460,10 +460,10 @@ export default function LoginPage() {
 
             {resetStep === 3 && (
               <div className="py-4 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-status-available mx-auto text-xl">
+                <div className="w-12 h-12 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-brand-deep mx-auto text-xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
-                <h4 className="text-base font-bold font-display text-white">Password Reset Complete!</h4>
+                <h4 className="text-base font-bold font-display text-ink-primary">Password Reset Complete!</h4>
                 <p className="text-xs font-mono text-ink-secondary">
                   Your new credentials have been encrypted and pre-filled into the Sign In form.
                 </p>

@@ -1,43 +1,45 @@
 export const THEME_FALLBACKS = {
-  "--bg-app": "#1d3354",
-  "--bg-sidebar": "#172945",
-  "--bg-surface": "#243d63",
-  "--bg-surface-hover": "#2d4a75",
-  "--bg-surface-deep": "#111e33",
-  "--bg-input": "#14233b",
-  "--border-subtle": "#385a8a",
-  "--border-focus": "#d64045",
-  "--text-primary": "#e9fff9",
-  "--text-secondary": "#9ed8db",
-  "--text-muted": "#7098ba",
-  "--text-on-brand": "#ffffff",
-  "--text-on-status": "#111e33",
-  "--text-on-sage": "#111e33",
-  "--text-on-camel": "#e9fff9",
-  "--color-primary": "#d64045",
-  "--color-primary-hover": "#b83237",
-  "--color-primary-deep": "#7a2229",
-  "--color-accent": "#9ed8db",
-  "--color-sage": "#9ed8db",
-  "--color-sage-hover": "#7fc8cd",
-  "--color-camel": "#467599",
-  "--color-salmon": "#d64045",
-  "--status-available": "#9ed8db",
-  "--status-available-hover": "#7fc8cd",
-  "--status-pending": "#467599",
-  "--status-occupied": "#2a4469",
-  "--status-danger": "#d64045",
-  "--rgb-bg-app": "29 51 84",
-  "--rgb-bg-sidebar": "23 41 69",
-  "--rgb-bg-surface": "36 61 99",
-  "--rgb-bg-surface-hover": "45 74 117",
-  "--rgb-bg-surface-deep": "17 30 51",
-  "--rgb-color-primary": "214 64 69",
-  "--rgb-color-primary-deep": "122 34 41",
-  "--rgb-color-sage": "158 216 219",
-  "--rgb-color-camel": "70 117 153",
-  "--rgb-color-salmon": "214 64 69",
-  "--rgb-text-primary": "233 255 249",
+  "--bg-app": "#f7ede2",
+  "--bg-sidebar": "#efe0d1",
+  "--bg-surface": "#fffbf6",
+  "--bg-surface-hover": "#f5e2d8",
+  "--bg-surface-deep": "#ecdbcb",
+  "--bg-input": "#fffdf9",
+  "--border-subtle": "#e0c7b8",
+  "--border-focus": "#84a59d",
+  "--text-primary": "#1f2d2b",
+  "--text-secondary": "#4a605c",
+  "--text-muted": "#677d79",
+  "--text-on-brand": "#162422",
+  "--text-on-status": "#162422",
+  "--text-on-sage": "#241b11",
+  "--text-on-camel": "#291b1a",
+  "--color-primary": "#84a59d",
+  "--color-primary-hover": "#6d9289",
+  "--color-primary-deep": "#3f6159",
+  "--color-accent": "#f28482",
+  "--color-sage": "#f6bd60",
+  "--color-sage-hover": "#e5aa4a",
+  "--color-camel": "#f5cac3",
+  "--color-salmon": "#f28482",
+  "--color-bronze-ink": "#8f5c0d",
+  "--color-coral-ink": "#b53d3b",
+  "--status-available": "#84a59d",
+  "--status-available-hover": "#6d9289",
+  "--status-pending": "#f6bd60",
+  "--status-occupied": "#c9b5a6",
+  "--status-danger": "#f28482",
+  "--rgb-bg-app": "247 237 226",
+  "--rgb-bg-sidebar": "239 224 209",
+  "--rgb-bg-surface": "255 251 246",
+  "--rgb-bg-surface-hover": "245 226 216",
+  "--rgb-bg-surface-deep": "236 219 203",
+  "--rgb-color-primary": "132 165 157",
+  "--rgb-color-primary-deep": "63 97 89",
+  "--rgb-color-sage": "246 189 96",
+  "--rgb-color-camel": "245 202 195",
+  "--rgb-color-salmon": "242 132 130",
+  "--rgb-text-primary": "31 45 43",
 };
 
 /**
@@ -45,7 +47,7 @@ export const THEME_FALLBACKS = {
  * or raw color literal against `:root` computed styles so Canvas, WebGL, and SVG
  * renderers stay reactive to global theme edits in `src/index.css`.
  */
-export function resolveCssColor(input, fallback = "#d64045") {
+export function resolveCssColor(input, fallback = "#84a59d") {
   if (!input || typeof input !== "string") return fallback;
   const trimmed = input.trim();
 
@@ -71,9 +73,9 @@ export function resolveCssColor(input, fallback = "#d64045") {
 
 /**
  * Resolves a CSS color or `--rgb-*` variable into a comma-separated RGB triplet
- * string (e.g. `"214, 64, 69"`) for WebGL/gradient string interpolation.
+ * string (e.g. `"132, 165, 157"`) for WebGL/gradient string interpolation.
  */
-export function resolveCssRgbTriplet(input, fallback = "214, 64, 69") {
+export function resolveCssRgbTriplet(input, fallback = "132, 165, 157") {
   const resolved = resolveCssColor(input, fallback);
   if (resolved.startsWith("#")) {
     const clean = resolved.slice(1);

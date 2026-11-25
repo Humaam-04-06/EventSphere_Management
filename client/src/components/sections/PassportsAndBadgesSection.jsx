@@ -142,8 +142,8 @@ export default function PassportsAndBadgesSection() {
           <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-12 sm:mb-16">
             
             {/* Eyebrow Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.08] backdrop-blur-md mb-5 shadow-lg shadow-black/40">
-              <FontAwesomeIcon icon={faFingerprint} className="w-3.5 h-3.5 text-brand" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-5 shadow-lg shadow-ink-primary/10">
+              <FontAwesomeIcon icon={faFingerprint} className="w-3.5 h-3.5 text-brand-deep" />
               <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
                 Cryptographic Credentials • Sub-180ms Turnstiles
               </span>
@@ -176,14 +176,14 @@ export default function PassportsAndBadgesSection() {
             <CardSpotlight
               color="var(--color-primary)"
               radius={350}
-              className="border-white/[0.08] bg-sidebar/70 flex flex-col justify-between"
+              className="border-subtle/75 bg-sidebar/70 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand shadow-md shadow-brand/20">
+                  <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-deep shadow-md shadow-brand/20">
                     <FontAwesomeIcon icon={faBolt} className="text-base" />
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand/15 text-brand font-semibold border border-brand/25">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand/15 text-brand-deep font-semibold border border-brand/25">
                     14ms Verified
                   </span>
                 </div>
@@ -197,25 +197,25 @@ export default function PassportsAndBadgesSection() {
 
                 <div className="space-y-2.5 text-xs text-ink-primary font-mono">
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Local offline fallback edge nodes at every turnstile gate</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Sub-180ms biometric and encrypted NFC-216 token handshake</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Continuous latency telemetry broadcast across 32 entry lanes</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Zero queue backpressure during 15,000+ attendee morning rush</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/[0.08] text-[11px] text-ink-secondary font-mono leading-relaxed">
+              <div className="mt-6 pt-4 border-t border-subtle/75 text-[11px] text-ink-secondary font-mono leading-relaxed">
                 Ensuring seamless venue throughput without bottlenecks or latency spikes across all international halls.
               </div>
             </CardSpotlight>
@@ -224,14 +224,14 @@ export default function PassportsAndBadgesSection() {
             <CardSpotlight
               color="var(--status-available)"
               radius={350}
-              className="border-white/[0.08] bg-sidebar/70 flex flex-col justify-between"
+              className="border-subtle/75 bg-sidebar/70 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-status-available/15 border border-status-available/30 flex items-center justify-center text-status-available shadow-md shadow-status-available/20">
+                  <div className="w-10 h-10 rounded-xl bg-status-available/15 border border-status-available/30 flex items-center justify-center text-brand-deep shadow-md shadow-status-available/20">
                     <FontAwesomeIcon icon={faShieldHalved} className="text-base" />
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-status-available/15 text-status-available font-semibold border border-status-available/25">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-status-available/15 text-brand-deep font-semibold border border-status-available/25">
                     AES-GCM Enclave
                   </span>
                 </div>
@@ -245,25 +245,25 @@ export default function PassportsAndBadgesSection() {
 
                 <div className="space-y-2.5 text-xs text-ink-primary font-mono">
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Revolving dynamic HMAC-SHA256 tokens refresh every 30 seconds</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>NFC-424 DESFire EV3 hardware enclave with encrypted challenges</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Instant anti-passback rule blocks simultaneous or duplicate scans</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs mt-0.5 shrink-0" />
                     <span>Automatic credential invalidation on unauthorized transfer attempts</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/[0.08] text-[11px] text-ink-secondary font-mono leading-relaxed">
+              <div className="mt-6 pt-4 border-t border-subtle/75 text-[11px] text-ink-secondary font-mono leading-relaxed">
                 Strict cryptographic isolation guarantees passes cannot be shared, cloned, or screenshotted.
               </div>
             </CardSpotlight>
@@ -272,14 +272,14 @@ export default function PassportsAndBadgesSection() {
             <CardSpotlight
               color="var(--color-sage)"
               radius={350}
-              className="border-white/[0.08] bg-sidebar/70 flex flex-col justify-between"
+              className="border-subtle/75 bg-sidebar/70 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-sage/15 border border-sage/30 flex items-center justify-center text-sage shadow-md shadow-sage/20">
+                  <div className="w-10 h-10 rounded-xl bg-sage/15 border border-sage/30 flex items-center justify-center text-bronze-ink shadow-md shadow-sage/20">
                     <FontAwesomeIcon icon={faChartLine} className="text-base" />
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sage/15 text-sage font-semibold border border-sage/25">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-sage/15 text-bronze-ink font-semibold border border-sage/25">
                     Real-Time CRM
                   </span>
                 </div>
@@ -293,25 +293,25 @@ export default function PassportsAndBadgesSection() {
 
                 <div className="space-y-2.5 text-xs text-ink-primary font-mono">
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-sage text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-bronze-ink text-xs mt-0.5 shrink-0" />
                     <span>1-tap NFC badge scan with instant contact verification</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-sage text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-bronze-ink text-xs mt-0.5 shrink-0" />
                     <span>Voice-to-text qualification tagging & custom buyer notes</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-sage text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-bronze-ink text-xs mt-0.5 shrink-0" />
                     <span>Real-time webhook sync to Salesforce, HubSpot, and Marketo</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <FontAwesomeIcon icon={faCircleCheck} className="text-sage text-xs mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCircleCheck} className="text-bronze-ink text-xs mt-0.5 shrink-0" />
                     <span>Offline SQLite sync with automated cloud reconciliation</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/[0.08] text-[11px] text-ink-secondary font-mono leading-relaxed">
+              <div className="mt-6 pt-4 border-t border-subtle/75 text-[11px] text-ink-secondary font-mono leading-relaxed">
                 Exhibitors capture verified attendee data instantly with zero paper business cards or manual data entry.
               </div>
             </CardSpotlight>

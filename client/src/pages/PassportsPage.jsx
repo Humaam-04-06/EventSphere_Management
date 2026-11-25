@@ -177,8 +177,8 @@ export default function PassportsPage() {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -186,8 +186,8 @@ export default function PassportsPage() {
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faIdBadge} className="w-3.5 h-3.5 text-brand" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
+            <FontAwesomeIcon icon={faIdBadge} className="w-3.5 h-3.5 text-brand-deep" />
             <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary">
               Dynamic Digital Credentials • Zero-Counterfeit Hardware NFC
             </span>
@@ -213,7 +213,7 @@ export default function PassportsPage() {
                 className={`px-4 py-2 rounded-full text-xs font-mono transition-all cursor-pointer ${
                   selectedTier.id === tier.id
                     ? 'bg-brand text-on-brand font-bold shadow-md shadow-brand/30'
-                    : 'text-ink-secondary hover:text-white'
+                    : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 {tier.name}
@@ -226,20 +226,20 @@ export default function PassportsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
           {/* Left Column: Interactive Digital Passport Hologram (5 Cols) */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-sidebar via-sidebar to-surface-deep border-2 border-white/[0.12] p-6 sm:p-8 shadow-2xl shadow-black/80 overflow-hidden">
+            <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-sidebar via-sidebar to-surface-deep border-2 border-subtle p-6 sm:p-8 shadow-2xl shadow-ink-primary/10 overflow-hidden">
               {/* Subtle NFC antenna line loop on badge border */}
-              <div className="absolute inset-2 rounded-2xl border border-dashed border-white/[0.06] pointer-events-none" />
+              <div className="absolute inset-2 rounded-2xl border border-dashed border-subtle/75 pointer-events-none" />
 
               {/* Badge Top Header */}
               <div className="flex items-center justify-between pb-4 border-b border-subtle/50 relative z-10">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-brand animate-pulse" />
-                  <span className="text-sm font-bold font-display tracking-tight text-white">
-                    EventSphere<span className="text-brand">OS</span>
+                  <span className="text-sm font-bold font-display tracking-tight text-ink-primary">
+                    EventSphere<span className="text-brand-deep">OS</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[10px] font-mono text-ink-secondary">
-                  <FontAwesomeIcon icon={faWifi} className="text-status-available" />
+                  <FontAwesomeIcon icon={faWifi} className="text-brand-deep" />
                   <span>{selectedTier.id === 'vip' ? 'DESFire EV3' : 'NFC-216'}</span>
                 </div>
               </div>
@@ -247,12 +247,12 @@ export default function PassportsPage() {
               {/* Attendee Details */}
               <div className="my-6 text-center relative z-10">
                 <div className="w-16 h-16 rounded-full mx-auto bg-gradient-to-tr from-brand to-camel p-0.5 mb-3 shadow-xl shadow-brand/20">
-                  <div className="w-full h-full rounded-full bg-sidebar flex items-center justify-center text-xl font-bold font-display text-white">
+                  <div className="w-full h-full rounded-full bg-sidebar flex items-center justify-center text-xl font-bold font-display text-ink-primary">
                     {selectedTier.attendee.charAt(0)}
                   </div>
                 </div>
-                <h3 className="text-xl font-bold font-display text-white">{selectedTier.attendee}</h3>
-                <p className="text-xs text-brand font-mono mt-0.5">{selectedTier.role}</p>
+                <h3 className="text-xl font-bold font-display text-ink-primary">{selectedTier.attendee}</h3>
+                <p className="text-xs text-brand-deep font-mono mt-0.5">{selectedTier.role}</p>
                 <p className="text-[11px] text-ink-secondary font-mono">{selectedTier.company}</p>
               </div>
 
@@ -299,7 +299,7 @@ export default function PassportsPage() {
               {/* Micro Barcode / NFC footer */}
               <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-[10px] font-mono text-ink-secondary flex items-center justify-between">
                 <span>Pass ID: #8492-VIP</span>
-                <span className="text-status-available flex items-center gap-1">
+                <span className="text-brand-deep flex items-center gap-1">
                   <FontAwesomeIcon icon={faShieldHalved} />
                   Signed by Vault
                 </span>
@@ -312,27 +312,27 @@ export default function PassportsPage() {
                 <button
                   onClick={simulateTurnstileTap}
                   disabled={turnstileTesting}
-                  className="flex-1 py-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand text-xs font-mono text-white font-semibold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                  className="flex-1 py-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle hover:border-brand text-xs font-mono text-ink-primary font-semibold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <FontAwesomeIcon icon={faWifi} className="text-status-available" />
+                  <FontAwesomeIcon icon={faWifi} className="text-brand-deep" />
                   <span>{turnstileTesting ? 'Verifying 14ms...' : 'Simulate NFC Tap'}</span>
                 </button>
 
                 <button
                   onClick={() => handleWalletDownload('Apple Wallet')}
-                  className="py-3 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-white transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                  className="py-3 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-ink-primary transition-all shadow-md cursor-pointer flex items-center gap-1.5"
                   title="Add to Apple Wallet"
                 >
-                  <FontAwesomeIcon icon={faDownload} className="text-sage" />
+                  <FontAwesomeIcon icon={faDownload} className="text-bronze-ink" />
                   <span className="hidden sm:inline">Apple</span>
                 </button>
 
                 <button
                   onClick={() => handleWalletDownload('Google Wallet')}
-                  className="py-3 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-white transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                  className="py-3 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-ink-primary transition-all shadow-md cursor-pointer flex items-center gap-1.5"
                   title="Add to Google Wallet"
                 >
-                  <FontAwesomeIcon icon={faDownload} className="text-status-available" />
+                  <FontAwesomeIcon icon={faDownload} className="text-brand-deep" />
                   <span className="hidden sm:inline">Google</span>
                 </button>
               </div>
@@ -341,23 +341,23 @@ export default function PassportsPage() {
               <button
                 type="button"
                 onClick={handleSimulatePassbackAttack}
-                className="w-full py-2 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-status-danger text-[11px] font-mono text-ink-secondary hover:text-status-danger transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-status-danger text-[11px] font-mono text-ink-secondary hover:text-coral-ink transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <FontAwesomeIcon icon={faBan} className="text-status-danger" />
+                <FontAwesomeIcon icon={faBan} className="text-coral-ink" />
                 <span>Test Anti-Passback Violation Lockout</span>
               </button>
             </div>
 
             {/* Turnstile Verification Toast */}
             {turnstileVerified && (
-              <div className="w-full max-w-sm mt-3 p-3 rounded-xl bg-status-available/20 border border-status-available text-status-available text-xs font-mono flex items-center gap-2 animate-bounce">
+              <div className="w-full max-w-sm mt-3 p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-mono flex items-center gap-2 animate-bounce">
                 <FontAwesomeIcon icon={faCircleCheck} className="text-base" />
                 <span>Turnstile Gate 04: ACCESS GRANTED (12.4ms Edge Response)</span>
               </div>
             )}
 
             {passbackBreachActive && (
-              <div className="w-full max-w-sm mt-3 p-3 rounded-xl bg-status-danger/20 border border-status-danger text-status-danger text-xs font-mono flex items-center gap-2 animate-pulse">
+              <div className="w-full max-w-sm mt-3 p-3 rounded-xl bg-status-danger/20 border border-status-danger text-coral-ink text-xs font-mono flex items-center gap-2 animate-pulse">
                 <FontAwesomeIcon icon={faTriangleExclamation} className="text-base" />
                 <span>Gate 04: DENIED — Anti-Passback Violation (Cooldown 48s)</span>
               </div>
@@ -368,13 +368,13 @@ export default function PassportsPage() {
           <div className="lg:col-span-7 space-y-6">
             {/* Tier Clearance Box */}
             <div className="rounded-3xl bg-sidebar border border-subtle/80 p-6 sm:p-8 shadow-xl">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-brand font-semibold block mb-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-brand-deep font-semibold block mb-2">
                 Clearance Matrix & Zone Authorizations
               </span>
-              <h2 className="text-2xl font-bold font-display text-white mb-2">
+              <h2 className="text-2xl font-bold font-display text-ink-primary mb-2">
                 {selectedTier.name}
               </h2>
-              <p className="text-xs font-mono text-sage mb-4">
+              <p className="text-xs font-mono text-bronze-ink mb-4">
                 Hardware Protocol: {selectedTier.nfcSpec}
               </p>
               <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mb-6 font-normal">
@@ -384,7 +384,7 @@ export default function PassportsPage() {
               <div className="space-y-3 pt-4 border-t border-subtle/50">
                 {selectedTier.zones.map((zone, idx) => (
                   <div key={idx} className="flex items-start gap-3 text-xs sm:text-sm font-mono text-ink-primary">
-                    <FontAwesomeIcon icon={faCheck} className="text-status-available mt-0.5 shrink-0" />
+                    <FontAwesomeIcon icon={faCheck} className="text-brand-deep mt-0.5 shrink-0" />
                     <span>{zone}</span>
                   </div>
                 ))}
@@ -394,10 +394,10 @@ export default function PassportsPage() {
             {/* Anti-Passback & Fraud Protection Architecture */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-5 rounded-2xl bg-sidebar border border-subtle/70">
-                <div className="w-9 h-9 rounded-xl bg-brand/15 text-brand flex items-center justify-center mb-3">
+                <div className="w-9 h-9 rounded-xl bg-brand/15 text-brand-deep flex items-center justify-center mb-3">
                   <FontAwesomeIcon icon={faRotate} className="w-4 h-4" />
                 </div>
-                <h4 className="text-sm font-bold font-display text-white mb-1">
+                <h4 className="text-sm font-bold font-display text-ink-primary mb-1">
                   Revolving QR Cryptography
                 </h4>
                 <p className="text-xs text-ink-secondary leading-relaxed font-normal">
@@ -406,10 +406,10 @@ export default function PassportsPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-sidebar border border-subtle/70">
-                <div className="w-9 h-9 rounded-xl bg-status-available/15 text-status-available flex items-center justify-center mb-3">
+                <div className="w-9 h-9 rounded-xl bg-status-available/15 text-brand-deep flex items-center justify-center mb-3">
                   <FontAwesomeIcon icon={faBolt} className="w-4 h-4" />
                 </div>
-                <h4 className="text-sm font-bold font-display text-white mb-1">
+                <h4 className="text-sm font-bold font-display text-ink-primary mb-1">
                   Sub-180ms Edge Verification
                 </h4>
                 <p className="text-xs text-ink-secondary leading-relaxed font-normal">
@@ -422,8 +422,8 @@ export default function PassportsPage() {
             <div className="p-5 rounded-2xl bg-sidebar border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <FontAwesomeIcon icon={faUserCheck} className="text-sage w-4 h-4" />
-                  <span className="text-sm font-bold text-white">Facial Recognition FastTrack Lane</span>
+                  <FontAwesomeIcon icon={faUserCheck} className="text-bronze-ink w-4 h-4" />
+                  <span className="text-sm font-bold text-ink-primary">Facial Recognition FastTrack Lane</span>
                 </div>
                 <p className="text-xs text-ink-secondary font-mono max-w-md">
                   Zero-Knowledge Proof (ZKP) biometric matching. Mathematical hashes remain in the local hardware enclave and are permanently deleted post-event.
@@ -453,7 +453,7 @@ export default function PassportsPage() {
         {/* 2. On-Site Kiosk & Badge Printing Guide */}
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-10 mb-16 shadow-xl">
           <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-white">
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
               Self-Service Badge Printing & Hardware Pairing
             </h2>
             <p className="text-xs sm:text-sm text-ink-secondary font-mono mt-1">
@@ -469,12 +469,12 @@ export default function PassportsPage() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-bold font-mono text-brand">{step.step}</span>
+                    <span className="text-2xl font-bold font-mono text-brand-deep">{step.step}</span>
                     <div className="w-8 h-8 rounded-xl bg-surface border border-subtle flex items-center justify-center text-ink-primary">
                       <FontAwesomeIcon icon={step.icon} className="w-3.5 h-3.5" />
                     </div>
                   </div>
-                  <h3 className="text-base font-bold text-white mb-2">{step.title}</h3>
+                  <h3 className="text-base font-bold text-ink-primary mb-2">{step.title}</h3>
                   <p className="text-xs text-ink-secondary font-mono leading-relaxed">{step.desc}</p>
                 </div>
               </div>
@@ -482,19 +482,19 @@ export default function PassportsPage() {
           </div>
 
           <div className="mt-8 pt-4 border-t border-subtle/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-ink-secondary">
-            <span>Kiosk Locations: <strong className="text-white">Moscone Center Level 1 Main Lobby & South Concourse</strong></span>
-            <span>Operating Hours: <strong className="text-status-available">24 Hours During Summit Week</strong></span>
+            <span>Kiosk Locations: <strong className="text-ink-primary">Moscone Center Level 1 Main Lobby & South Concourse</strong></span>
+            <span>Operating Hours: <strong className="text-brand-deep">24 Hours During Summit Week</strong></span>
           </div>
         </div>
 
         {/* 3. Offline Emergency Fallback Protocol */}
         <div className="rounded-3xl bg-gradient-to-r from-sidebar to-sidebar border border-subtle p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-camel text-xs font-mono mb-2 font-bold">
+            <div className="flex items-center gap-2 text-coral-ink text-xs font-mono mb-2 font-bold">
               <FontAwesomeIcon icon={faFileShield} />
               <span>Offline Fault-Tolerant Architecture</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-white mb-2">
+            <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-2">
               Zero Downtime Even During Complete Internet Severance
             </h3>
             <p className="text-xs sm:text-sm text-ink-secondary font-mono leading-relaxed">
@@ -504,11 +504,11 @@ export default function PassportsPage() {
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-              <span className="text-2xl font-bold font-mono text-status-available block">99.999%</span>
+              <span className="text-2xl font-bold font-mono text-brand-deep block">99.999%</span>
               <span className="text-[10px] font-mono text-ink-secondary">Ingress SLA</span>
             </div>
             <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-              <span className="text-2xl font-bold font-mono text-sage block">&lt; 14 ms</span>
+              <span className="text-2xl font-bold font-mono text-bronze-ink block">&lt; 14 ms</span>
               <span className="text-[10px] font-mono text-ink-secondary">P99 Turnstile Tap</span>
             </div>
           </div>

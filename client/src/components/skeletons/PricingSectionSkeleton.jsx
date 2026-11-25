@@ -17,12 +17,12 @@ export default function PricingSectionSkeleton() {
         {/* 3 Pricing Cards Skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-16">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="p-7 sm:p-8 rounded-3xl bg-sidebar/60 border border-white/[0.08] h-[520px] flex flex-col justify-between">
+            <div key={i} className="p-7 sm:p-8 rounded-3xl bg-sidebar/60 border border-subtle/75 h-[520px] flex flex-col justify-between">
               <div>
                 <Skeleton className="w-36 h-5 rounded mb-4" />
                 <Skeleton className="w-48 h-12 rounded mb-2" />
                 <Skeleton className="w-40 h-4 rounded mb-6" />
-                <div className="space-y-3 pt-4 border-t border-white/[0.08]">
+                <div className="space-y-3 pt-4 border-t border-subtle/75">
                   <Skeleton className="w-full h-4 rounded" />
                   <Skeleton className="w-4/5 h-4 rounded" />
                   <Skeleton className="w-3/4 h-4 rounded" />
@@ -35,7 +35,7 @@ export default function PricingSectionSkeleton() {
         </div>
 
         {/* Calculator Skeleton */}
-        <div className="p-8 rounded-3xl bg-sidebar/60 border border-white/[0.08] h-64 mb-16">
+        <div className="p-8 rounded-3xl bg-sidebar/60 border border-subtle/75 h-64 mb-16">
           <Skeleton className="w-72 h-8 rounded mb-6" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">

@@ -4,75 +4,81 @@
 
 @layer base {
   :root {
-    /* Palette: Scarlet Rush (#D64045) + Frozen Water (#E9FFF9) + Frosted Blue (#9ED8DB) + Rich Cerulean (#467599) + Twilight Indigo (#1D3354) */
-    --bg-app: #1d3354;             /* Twilight Indigo (Primary Canvas) */
-    --bg-sidebar: #172945;         /* Deep Indigo Panel */
-    --bg-surface: #243d63;         /* Elevated Indigo Cards & Modals */
-    --bg-surface-hover: #2d4a75;   /* Elevated Surface Hover */
-    --bg-surface-deep: #111e33;    /* Midnight Naval Contrast Bands & Footer */
-    --bg-input: #14233b;           /* Recessed Input Wells */
+    /* Palette: Honey Bronze (#F6BD60) + Linen (#F7EDE2) + Cotton Rose (#F5CAC3) + Muted Teal (#84A59D) + Light Coral (#F28482) */
+    --bg-app: #f7ede2;             /* Linen (Primary Warm Editorial Canvas) */
+    --bg-sidebar: #efe0d1;         /* Warm Toasted Linen Panel */
+    --bg-surface: #fffbf6;         /* Crisp Ivory-Linen Cards & Modals */
+    --bg-surface-hover: #f5e2d8;   /* Soft Cotton-Rose Blushed Hover */
+    --bg-surface-deep: #ecdbcb;    /* Warm Sandstone Contrast Bands & Footer */
+    --bg-input: #fffdf9;           /* Clean Light Input Wells */
 
     /* Hairline Borders */
-    --border-subtle: #385a8a;      /* Rich Cerulean-Indigo 1px Boundary */
-    --border-focus: #d64045;       /* Active Focus Border (Scarlet Rush) */
+    --border-subtle: #e0c7b8;      /* Cotton-Rose Sand 1px Boundary */
+    --border-focus: #84a59d;       /* Active Focus Border (Muted Teal) */
 
-    /* Typography / Ink */
-    --text-primary: #e9fff9;       /* Frozen Water (Headings & Primary Ink) */
-    --text-secondary: #9ed8db;     /* Frosted Blue (Body Copy & Subtitles) */
-    --text-muted: #7098ba;         /* Soft Rich Cerulean (Footnotes & Meta) */
+    /* Typography / Ink (Dark Eucalyptus Charcoal derived from Muted Teal) */
+    --text-primary: #1f2d2b;       /* Deep Eucalyptus Charcoal (12.3:1 on Linen) */
+    --text-secondary: #4a605c;     /* Calm Muted Eucalyptus Slate (5.9:1 on Linen) */
+    --text-muted: #677d79;         /* Soft Sage Taupe (4.0:1 on Linen) */
 
     /* Adaptive Foreground Ink on Solid Colored Surfaces */
-    --text-on-brand: #ffffff;      /* Crisp White on Scarlet Rush (#D64045) */
-    --text-on-status: #111e33;     /* Midnight Indigo on Frosted Blue (#9ED8DB) */
-    --text-on-sage: #111e33;       /* Midnight Indigo on Frosted Blue (#9ED8DB) */
-    --text-on-camel: #e9fff9;      /* Frozen Water on Rich Cerulean (#467599) */
+    --text-on-brand: #162422;      /* Deep Charcoal Ink on Muted Teal (#84A59D) */
+    --text-on-status: #162422;     /* Deep Charcoal Ink on Muted Teal (#84A59D) */
+    --text-on-sage: #241b11;       /* Espresso Charcoal on Honey Bronze (#F6BD60) */
+    --text-on-camel: #291b1a;      /* Deep Espresso on Cotton Rose (#F5CAC3) */
 
     /* Brand & Accent Tokens */
-    --color-primary: #d64045;      /* Scarlet Rush (Primary Action & Focus) */
-    --color-primary-hover: #b83237;/* Deepened Scarlet on Hover */
-    --color-primary-deep: #7a2229; /* Crimson Ambient Wave Tint */
-    --color-accent: #9ed8db;       /* Frosted Blue (Secondary Highlight) */
-    --color-sage: #9ed8db;         /* Frosted Blue */
-    --color-sage-hover: #7fc8cd;   /* Deeper Frosted Blue on Hover */
-    --color-camel: #467599;        /* Rich Cerulean */
-    --color-salmon: #d64045;       /* Scarlet Rush */
+    --color-primary: #84a59d;      /* Muted Teal (Primary Action & Focus) */
+    --color-primary-hover: #6d9289;/* Richer Muted Teal on Hover */
+    --color-primary-deep: #3f6159; /* Deep Accessible Muted Teal Ink & Wave */
+    --color-accent: #f28482;       /* Light Coral */
+    --color-sage: #f6bd60;         /* Honey Bronze */
+    --color-sage-hover: #e5aa4a;   /* Deeper Honey Bronze on Hover */
+    --color-camel: #f5cac3;        /* Cotton Rose */
+    --color-salmon: #f28482;       /* Light Coral */
+
+    /* High-Contrast Ink Versions of Pastel Accents on Linen Light Mode */
+    --color-bronze-ink: #8f5c0d;   /* Readable Honey Bronze Text on Linen */
+    --color-coral-ink: #b53d3b;    /* Readable Light Coral Text on Linen */
 
     /* Floor Plan & Operations Status */
-    --status-available: #9ed8db;   /* Available Booth (Frosted Blue) */
-    --status-available-hover: #7fc8cd;
-    --status-pending: #467599;     /* Reserved / Pending Booth (Rich Cerulean) */
-    --status-occupied: #2a4469;    /* Booked Booth (Muted Indigo) */
-    --status-danger: #d64045;      /* Error / Mutex Lock (Scarlet Rush) */
+    --status-available: #84a59d;   /* Available Booth (Muted Teal) */
+    --status-available-hover: #6d9289;
+    --status-pending: #f6bd60;     /* Reserved / Pending Booth (Honey Bronze) */
+    --status-occupied: #c9b5a6;    /* Booked Booth (Muted Warm Stone) */
+    --status-danger: #f28482;      /* Error / Mutex Lock (Light Coral) */
 
     /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
-    --rgb-bg-app: 29 51 84;
-    --rgb-bg-sidebar: 23 41 69;
-    --rgb-bg-surface: 36 61 99;
-    --rgb-bg-surface-hover: 45 74 117;
-    --rgb-bg-surface-deep: 17 30 51;
-    --rgb-bg-input: 20 35 59;
-    --rgb-border-subtle: 56 90 138;
-    --rgb-border-focus: 214 64 69;
-    --rgb-text-primary: 233 255 249;
-    --rgb-text-secondary: 158 216 219;
-    --rgb-text-muted: 112 152 186;
-    --rgb-text-on-brand: 255 255 255;
-    --rgb-text-on-status: 17 30 51;
-    --rgb-text-on-sage: 17 30 51;
-    --rgb-text-on-camel: 233 255 249;
-    --rgb-color-primary: 214 64 69;
-    --rgb-color-primary-hover: 184 50 55;
-    --rgb-color-primary-deep: 122 34 41;
-    --rgb-color-accent: 158 216 219;
-    --rgb-color-sage: 158 216 219;
-    --rgb-color-sage-hover: 127 200 205;
-    --rgb-color-camel: 70 117 153;
-    --rgb-color-salmon: 214 64 69;
-    --rgb-status-available: 158 216 219;
-    --rgb-status-available-hover: 127 200 205;
-    --rgb-status-pending: 70 117 153;
-    --rgb-status-occupied: 42 68 105;
-    --rgb-status-danger: 214 64 69;
+    --rgb-bg-app: 247 237 226;
+    --rgb-bg-sidebar: 239 224 209;
+    --rgb-bg-surface: 255 251 246;
+    --rgb-bg-surface-hover: 245 226 216;
+    --rgb-bg-surface-deep: 236 219 203;
+    --rgb-bg-input: 255 253 249;
+    --rgb-border-subtle: 224 199 184;
+    --rgb-border-focus: 132 165 157;
+    --rgb-text-primary: 31 45 43;
+    --rgb-text-secondary: 74 96 92;
+    --rgb-text-muted: 103 125 121;
+    --rgb-text-on-brand: 22 36 34;
+    --rgb-text-on-status: 22 36 34;
+    --rgb-text-on-sage: 36 27 17;
+    --rgb-text-on-camel: 41 27 26;
+    --rgb-color-primary: 132 165 157;
+    --rgb-color-primary-hover: 109 146 137;
+    --rgb-color-primary-deep: 63 97 89;
+    --rgb-color-accent: 242 132 130;
+    --rgb-color-sage: 246 189 96;
+    --rgb-color-sage-hover: 229 170 74;
+    --rgb-color-camel: 245 202 195;
+    --rgb-color-salmon: 242 132 130;
+    --rgb-color-bronze-ink: 143 92 13;
+    --rgb-color-coral-ink: 181 61 59;
+    --rgb-status-available: 132 165 157;
+    --rgb-status-available-hover: 109 146 137;
+    --rgb-status-pending: 246 189 96;
+    --rgb-status-occupied: 201 181 166;
+    --rgb-status-danger: 242 132 130;
   }
 
   body {
