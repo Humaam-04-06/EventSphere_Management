@@ -9,7 +9,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { useAnimationFrame, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { resolveCssColor } from "@/lib/theme";
+import { resolveCssColor, useTheme } from "@/lib/theme";
 
 /* -------------------------------------------------------------------------- */
 /* Isometric variant: a flat field of cubes that ripples under the pointer.   */
@@ -421,6 +421,7 @@ function IsometricCubes({
   const updateRef = useRef<((delta: number) => void) | null>(null);
   const reduceMotion = useReducedMotion();
   const idle = idleRipples && !reduceMotion;
+  const { theme } = useTheme();
 
   useEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
@@ -443,7 +444,7 @@ function IsometricCubes({
       updateRef.current = null;
       dispose();
     };
-  }, [cellSize, gap, topColor, leftColor, rightColor, amplitude, speed, damping, idle, idleDelay, glowColor, glow]);
+  }, [cellSize, gap, topColor, leftColor, rightColor, amplitude, speed, damping, idle, idleDelay, glowColor, glow, theme]);
 
   useAnimationFrame((_, delta) => {
     updateRef.current?.(Math.min(delta / 1000, 0.1));
@@ -910,6 +911,7 @@ function PerspectiveCubes({
   const updateRef = useRef<((delta: number) => void) | null>(null);
   const reduceMotion = useReducedMotion();
   const idle = idleRipples && !reduceMotion;
+  const { theme } = useTheme();
 
   useEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
@@ -930,7 +932,7 @@ function PerspectiveCubes({
       updateRef.current = null;
       dispose();
     };
-  }, [gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle]);
+  }, [gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle, theme]);
 
   useAnimationFrame((_, delta) => {
     updateRef.current?.(Math.min(delta / 1000, 0.1));

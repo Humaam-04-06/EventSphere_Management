@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import VenomButton from '../originkit/ui/venom-button';
+import ThemeToggle from '../common/ThemeToggle';
 
 export default function TopHeader() {
   const navigate = useNavigate();
@@ -26,8 +27,10 @@ export default function TopHeader() {
         </div>
       </Link>
 
-      {/* Top Right: Sign In + Book a Booth Venom Button */}
-      <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto">
+      {/* Top Right: Theme Toggle + Sign In + Book a Booth Venom Button */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 pointer-events-auto">
+        <ThemeToggle />
+
         <Link
           to="/login"
           className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"

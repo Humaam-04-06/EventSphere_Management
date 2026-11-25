@@ -1,6 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { resolveCssColor, resolveCssRgbTriplet } from "@/lib/theme";
+import { resolveCssColor, resolveCssRgbTriplet, useTheme } from "@/lib/theme";
 import { useEffect, useRef, useState } from "react";
 
 export const BackgroundGradientAnimation = ({
@@ -35,6 +35,7 @@ export const BackgroundGradientAnimation = ({
   containerClassName?: string;
 }) => {
   const interactiveRef = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
 
   const [curX, setCurX] = useState(0);
   const [curY, setCurY] = useState(0);
@@ -68,6 +69,7 @@ export const BackgroundGradientAnimation = ({
     pointerColor,
     size,
     blendingValue,
+    theme,
   ]);
 
   useEffect(() => {

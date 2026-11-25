@@ -552,7 +552,7 @@ GENERATED: ${new Date().toISOString()}
             <div className="my-6 flex flex-col items-center">
               <div className="relative p-4 rounded-2xl bg-white border-2 border-brand shadow-xl">
                 <div className="w-36 h-36 flex flex-col items-center justify-center bg-white text-black font-mono select-none">
-                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-app" />
+                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-[#1f2d2b]" />
                 </div>
                 <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-status-available border-2 border-app animate-ping" />
               </div>

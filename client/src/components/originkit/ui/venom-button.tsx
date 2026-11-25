@@ -291,6 +291,9 @@ type Advanced = typeof ADVANCED_DEFAULTS
 type RGB = [number, number, number]
 
 const RGB_CACHE = new Map<string, RGB | null>()
+if (typeof window !== "undefined") {
+    window.addEventListener("eventsphere:themechange", () => RGB_CACHE.clear())
+}
 function toRgb(input: unknown, fallback: RGB): RGB {
     if (typeof input !== "string") return fallback
     let hit = RGB_CACHE.get(input)

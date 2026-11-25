@@ -4,6 +4,7 @@ import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { BackgroundGradientAnimation } from '@/components/ui/background-gradient-animation';
 import { CanvasText } from '@/components/ui/canvas-text';
 import { LampContainer } from '@/components/ui/lamp';
+import { useTheme } from '@/lib/theme';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
 import { LinkPreview } from '@/components/ui/link-preview';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -478,6 +479,7 @@ export default function FloorPlanSection() {
     return () => ctx.revert();
   }, []);
 
+  const { isDark } = useTheme();
   const currentHall = hallsState[activeHallKey];
 
   const hallTabs = [
@@ -504,8 +506,8 @@ export default function FloorPlanSection() {
       ref={sectionRef}
       className="relative w-full bg-app overflow-hidden border-t border-subtle/40 pt-10 sm:pt-16 pb-24 sm:pb-32"
     >
-      {/* 1. Aceternity Background Gradient Animation (Warm Pastel Shifting Ambience) */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden opacity-25">
+      {/* 1. Aceternity Background Gradient Animation (Warm Pastel / Dark Obsidian Ambience) */}
+      <div className={`absolute inset-0 pointer-events-none z-0 overflow-hidden ${isDark ? 'opacity-40' : 'opacity-25'}`}>
         <BackgroundGradientAnimation
           gradientBackgroundStart="var(--bg-app)"
           gradientBackgroundEnd="var(--bg-sidebar)"
@@ -516,7 +518,7 @@ export default function FloorPlanSection() {
           fifthColor="var(--rgb-bg-surface-deep)"
           pointerColor="var(--rgb-color-salmon)"
           size="65%"
-          blendingValue="multiply"
+          blendingValue={isDark ? 'screen' : 'multiply'}
           containerClassName="w-full h-full absolute inset-0"
         />
       </div>

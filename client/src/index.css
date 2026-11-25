@@ -81,6 +81,84 @@
     --rgb-status-danger: 242 132 130;
   }
 
+  html.dark {
+    /* Dark Variant of Linen + Honey Bronze + Cotton Rose + Muted Teal + Light Coral */
+    --bg-app: #161e1d;             /* Deep Eucalyptus Obsidian Canvas */
+    --bg-sidebar: #1b2624;         /* Charcoal-Teal Side Panel */
+    --bg-surface: #222f2d;         /* Elevated Surface Cards & Modals */
+    --bg-surface-hover: #2a3a37;   /* Elevated Surface Hover */
+    --bg-surface-deep: #101716;    /* Abyssal Footer & Contrast Bands */
+    --bg-input: #141c1b;           /* Recessed Dark Input Wells */
+
+    /* Hairline Borders */
+    --border-subtle: #314542;      /* Muted Eucalyptus Hairline */
+    --border-focus: #84a59d;       /* Muted Teal Focus Border */
+
+    /* Typography / Ink */
+    --text-primary: #f7ede2;       /* Linen (Crisp High-Emphasis Ink) */
+    --text-secondary: #f5cac3;     /* Cotton Rose (Warm Body Copy & Labels) */
+    --text-muted: #84a59d;         /* Muted Teal (Footnotes & Meta) */
+
+    /* Adaptive Foreground Ink on Solid Colored Surfaces */
+    --text-on-brand: #162422;      /* Deep Charcoal Ink on Muted Teal (#84A59D) */
+    --text-on-status: #162422;     /* Deep Charcoal Ink on Muted Teal (#84A59D) */
+    --text-on-sage: #241b11;       /* Espresso Ink on Honey Bronze (#F6BD60) */
+    --text-on-camel: #291b1a;      /* Deep Espresso on Cotton Rose (#F5CAC3) */
+
+    /* Brand & Accent Tokens */
+    --color-primary: #84a59d;      /* Muted Teal */
+    --color-primary-hover: #6d9289;
+    --color-primary-deep: #84a59d; /* Luminous Muted Teal Ink on Dark Surface */
+    --color-accent: #f28482;       /* Light Coral */
+    --color-sage: #f6bd60;         /* Honey Bronze */
+    --color-sage-hover: #e5aa4a;
+    --color-camel: #f5cac3;        /* Cotton Rose */
+    --color-salmon: #f28482;       /* Light Coral */
+
+    /* Luminous Ink Versions on Dark Obsidian-Teal */
+    --color-bronze-ink: #f6bd60;   /* Luminous Honey Bronze on Dark Surface */
+    --color-coral-ink: #f28482;    /* Luminous Light Coral on Dark Surface */
+
+    /* Floor Plan & Operations Status */
+    --status-available: #84a59d;
+    --status-available-hover: #6d9289;
+    --status-pending: #f6bd60;
+    --status-occupied: #2e3d3b;
+    --status-danger: #f28482;
+
+    /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
+    --rgb-bg-app: 22 30 29;
+    --rgb-bg-sidebar: 27 38 36;
+    --rgb-bg-surface: 34 47 45;
+    --rgb-bg-surface-hover: 42 58 55;
+    --rgb-bg-surface-deep: 16 23 22;
+    --rgb-bg-input: 20 28 27;
+    --rgb-border-subtle: 49 69 66;
+    --rgb-border-focus: 132 165 157;
+    --rgb-text-primary: 247 237 226;
+    --rgb-text-secondary: 245 202 195;
+    --rgb-text-muted: 132 165 157;
+    --rgb-text-on-brand: 22 36 34;
+    --rgb-text-on-status: 22 36 34;
+    --rgb-text-on-sage: 36 27 17;
+    --rgb-text-on-camel: 41 27 26;
+    --rgb-color-primary: 132 165 157;
+    --rgb-color-primary-hover: 109 146 137;
+    --rgb-color-primary-deep: 132 165 157;
+    --rgb-color-accent: 242 132 130;
+    --rgb-color-sage: 246 189 96;
+    --rgb-color-sage-hover: 229 170 74;
+    --rgb-color-camel: 245 202 195;
+    --rgb-color-salmon: 242 132 130;
+    --rgb-color-bronze-ink: 246 189 96;
+    --rgb-color-coral-ink: 242 132 130;
+    --rgb-status-available: 132 165 157;
+    --rgb-status-available-hover: 109 146 137;
+    --rgb-status-pending: 246 189 96;
+    --rgb-status-occupied: 46 61 59;
+    --rgb-status-danger: 242 132 130;
+  }
+
   body {
     @apply bg-app text-ink-primary font-sans antialiased selection:bg-brand selection:text-on-brand;
     margin: 0;

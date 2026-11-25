@@ -2,7 +2,7 @@
 "use client"
 
 import { useRef, useEffect, type CSSProperties } from "react"
-import { resolveCssColor } from "@/lib/theme"
+import { resolveCssColor, useTheme } from "@/lib/theme"
 const useIsStaticRenderer = () => false
 
 interface KineticGridProps {
@@ -48,6 +48,7 @@ export default function KineticGrid(props: KineticGridProps) {
     const mouseRef = useRef({ x: -9999, y: -9999, active: false })
     const trailRef = useRef<{ x: number; y: number; t: number }[]>([])
     const isStatic = useIsStaticRenderer()
+    const { theme } = useTheme()
 
     useEffect(() => {
         const host = hostRef.current
@@ -327,6 +328,7 @@ export default function KineticGrid(props: KineticGridProps) {
         strength,
         trail,
         isStatic,
+        theme,
     ])
 
     return (

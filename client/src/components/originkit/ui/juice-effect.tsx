@@ -3,7 +3,7 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { resolveCssColor } from "@/lib/theme";
+import { resolveCssColor, useTheme } from "@/lib/theme";
 
 interface Particle {
   x: number;
@@ -47,6 +47,7 @@ export function JuiceEffect({
 }: JuiceEffectProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
   const [dimensions, setDimensions] = useState({ width: 900, height: 260 });
   const mouseRef = useRef<{ x: number; y: number; active: boolean }>({
     x: -9999,
@@ -228,7 +229,7 @@ export function JuiceEffect({
     return () => {
       cancelAnimationFrame(animId);
     };
-  }, [dimensions, text, color, bubbleColor, fontSize, density, scatterRadius, scatterStrength, viscosity]);
+  }, [dimensions, text, color, bubbleColor, fontSize, density, scatterRadius, scatterStrength, viscosity, theme]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!canvasRef.current) return;
