@@ -22,6 +22,7 @@ import {
   faCircleXmark,
   faMicrochip,
   faSignal,
+  faCertificate,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
 import { onTurnstileIngress, onBoothLocked } from '../lib/socket';
