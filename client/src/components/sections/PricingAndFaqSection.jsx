@@ -215,7 +215,7 @@ export default function PricingAndFaqSection() {
               className={cn(
                 "px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none",
                 billingCycle === 'per-expo'
-                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary"
               )}
             >
@@ -226,12 +226,12 @@ export default function PricingAndFaqSection() {
               className={cn(
                 "px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 billingCycle === 'annual'
-                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary"
               )}
             >
               <span>Annual Multi-Summit</span>
-              <span className="px-2 py-0.5 rounded-full bg-status-available text-app text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-status-available text-on-status text-[10px] font-bold">
                 Save 20%
               </span>
             </button>
@@ -256,7 +256,7 @@ export default function PricingAndFaqSection() {
               >
                 {/* Highlighted Banner */}
                 {tier.highlighted && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-brand text-app text-[11px] font-mono font-bold uppercase tracking-wider shadow-lg flex items-center gap-1.5">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-brand text-on-brand text-[11px] font-mono font-bold uppercase tracking-wider shadow-lg flex items-center gap-1.5">
                     <FontAwesomeIcon icon={faStar} className="text-[10px]" />
                     <span>{tier.badge}</span>
                   </div>
@@ -307,7 +307,7 @@ export default function PricingAndFaqSection() {
                     className={cn(
                       "w-full py-3.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-lg",
                       tier.highlighted
-                        ? "bg-brand hover:bg-brand-hover text-app font-semibold shadow-brand/30"
+                        ? "bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-brand/30"
                         : "bg-white/[0.08] hover:bg-white/[0.14] text-ink-primary border border-white/[0.1]"
                     )}
                   >

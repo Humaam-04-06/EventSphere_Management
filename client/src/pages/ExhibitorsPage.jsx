@@ -669,7 +669,7 @@ Accreditation and B2B Trade Agreement NDA.
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-brand text-app font-bold shadow-md shadow-brand/30'
+                    ? 'bg-brand text-on-brand font-bold shadow-md shadow-brand/30'
                     : 'bg-surface text-ink-secondary hover:text-white'
                 }`}
               >
@@ -806,7 +806,7 @@ Accreditation and B2B Trade Agreement NDA.
 
                   <button
                     onClick={() => setActiveMeetingExhibitor(ex)}
-                    className="py-2 px-3 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-brand/20"
+                    className="py-2 px-3 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-brand/20"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
                     <span>Book B2B</span>
@@ -831,7 +831,7 @@ Accreditation and B2B Trade Agreement NDA.
                 setSelectedCategory('All Categories');
                 setSearchQuery('');
               }}
-              className="mt-4 px-4 py-2 rounded-lg bg-brand text-app font-semibold text-xs font-mono cursor-pointer"
+              className="mt-4 px-4 py-2 rounded-lg bg-brand text-on-brand font-semibold text-xs font-mono cursor-pointer"
             >
               Reset Filters
             </button>
@@ -930,7 +930,7 @@ Accreditation and B2B Trade Agreement NDA.
                   </button>
                   <button
                     onClick={handleBookMeeting}
-                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
                     <span>Confirm B2B Invitation</span>
@@ -1049,7 +1049,7 @@ Accreditation and B2B Trade Agreement NDA.
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-lg bg-sage hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-lg bg-sage hover:bg-sage-hover text-on-sage font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <FontAwesomeIcon icon={faDollarSign} />
                     <span>Submit Formal RFP</span>

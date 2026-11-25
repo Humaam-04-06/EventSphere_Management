@@ -518,7 +518,7 @@ GENERATED: ${new Date().toISOString()}
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-sage border-sage text-app font-semibold shadow-md shadow-sage/25'
+                ? 'bg-sage border-sage text-on-sage font-semibold shadow-md shadow-sage/25'
                 : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
             }`}
           >
@@ -579,7 +579,7 @@ GENERATED: ${new Date().toISOString()}
               onClick={handleSimulateNfcTap}
               className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 border ${
                 nfcTapped
-                  ? 'bg-status-available text-app font-semibold border-status-available'
+                  ? 'bg-status-available text-on-status font-semibold border-status-available'
                   : 'bg-surface hover:bg-surface-hover text-white border-subtle'
               }`}
             >
@@ -845,7 +845,7 @@ GENERATED: ${new Date().toISOString()}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 ${
                           isRegistered
                             ? 'bg-status-available/15 text-status-available border border-status-available/30 cursor-default'
-                            : 'bg-brand hover:bg-brand-hover text-app font-semibold cursor-pointer'
+                            : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer'
                         }`}
                       >
                         <FontAwesomeIcon icon={isRegistered ? faCircleCheck : faPlus} />
@@ -934,7 +934,7 @@ GENERATED: ${new Date().toISOString()}
                   <button
                     type="button"
                     onClick={() => handleOpenInquiry(ex)}
-                    className="px-3 py-1 rounded-lg bg-sage hover:bg-brand-hover text-app text-[11px] font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1 rounded-lg bg-sage hover:bg-sage-hover text-on-sage text-[11px] font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
                     <span>Message / Meet</span>
@@ -1008,7 +1008,7 @@ GENERATED: ${new Date().toISOString()}
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-sage hover:bg-brand-hover text-app font-semibold transition-colors cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold transition-colors cursor-pointer flex items-center gap-2"
               >
                 <FontAwesomeIcon icon={faPaperPlane} />
                 <span>Submit to Operations Desk</span>
@@ -1097,7 +1097,7 @@ GENERATED: ${new Date().toISOString()}
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-sage hover:bg-brand-hover text-app font-semibold cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold cursor-pointer flex items-center gap-1.5"
                 >
                   <FontAwesomeIcon icon={faPaperPlane} />
                   <span>Send Request</span>

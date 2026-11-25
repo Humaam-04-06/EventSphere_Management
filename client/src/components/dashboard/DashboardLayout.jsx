@@ -376,7 +376,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   label: user?.name || 'EventSphere Executive',
                   href: '#profile',
                   icon: (
-                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center text-app font-mono text-xs font-bold shadow-md border border-white/15">
+                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md border border-white/15">
                       {user?.name ? user.name[0].toUpperCase() : 'E'}
                     </div>
                   ),
@@ -460,7 +460,7 @@ const DashboardLogo = ({ onClick }) => {
       }}
       className="relative z-20 flex items-center space-x-2.5 py-1 text-sm font-normal text-black dark:text-white cursor-pointer"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-app font-mono text-xs font-bold shadow-md shadow-brand/30">
+      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md shadow-brand/30">
         E
       </div>
       <motion.span
@@ -487,7 +487,7 @@ const DashboardLogoIcon = ({ onClick }) => {
       }}
       className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black dark:text-white cursor-pointer"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-app font-mono text-xs font-bold shadow-md shadow-brand/30">
+      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md shadow-brand/30">
         E
       </div>
     </a>

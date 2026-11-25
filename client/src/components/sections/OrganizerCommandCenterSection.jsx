@@ -227,7 +227,7 @@ export default function OrganizerCommandCenterSection() {
               className={cn(
                 "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'turnstiles'
-                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.04]"
               )}
             >
@@ -240,7 +240,7 @@ export default function OrganizerCommandCenterSection() {
               className={cn(
                 "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'density'
-                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.04]"
               )}
             >
@@ -253,7 +253,7 @@ export default function OrganizerCommandCenterSection() {
               className={cn(
                 "px-4 sm:px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 activeTab === 'mutex'
-                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  ? "bg-brand text-on-brand font-semibold shadow-lg shadow-brand/30"
                   : "text-ink-secondary hover:text-ink-primary hover:bg-white/[0.04]"
               )}
             >
@@ -493,7 +493,7 @@ export default function OrganizerCommandCenterSection() {
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <button
               onClick={() => setIsEmergencyBroadcastOpen(true)}
-              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-brand/20 active:scale-95 w-full sm:w-auto"
+              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-brand/20 active:scale-95 w-full sm:w-auto"
             >
               <FontAwesomeIcon icon={faBell} />
               <span>Broadcast Venue Notification</span>
@@ -539,7 +539,7 @@ export default function OrganizerCommandCenterSection() {
               </button>
               <button
                 onClick={handleSendBroadcast}
-                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all cursor-pointer shadow-lg shadow-brand/30 active:scale-95"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all cursor-pointer shadow-lg shadow-brand/30 active:scale-95"
               >
                 {broadcastSent ? "Dispatched to 14,820 Sockets!" : "Send Broadcast Now"}
               </button>

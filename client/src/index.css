@@ -4,65 +4,79 @@
 
 @layer base {
   :root {
-    /* Palette: Pitch Black (#131200) + Moss Green (#78BC61) + Dry Sage (#C0C781) + Camel (#C59B76) + Salmon (#E9806E) */
-    --bg-app: #131200;             /* Pitch Black (Primary Obsidian Canvas) */
-    --bg-sidebar: #191806;         /* Deep Olive-Obsidian Panel */
-    --bg-surface: #211f0a;         /* Elevated Surface Cards & Modals */
-    --bg-surface-hover: #2c2910;   /* Elevated Surface Hover */
-    --bg-surface-deep: #0b0a00;    /* Abyssal Footer & Nested Wells */
-    --bg-input: #0e0d00;           /* Form Input Wells */
+    /* Palette: Scarlet Rush (#D64045) + Frozen Water (#E9FFF9) + Frosted Blue (#9ED8DB) + Rich Cerulean (#467599) + Twilight Indigo (#1D3354) */
+    --bg-app: #1d3354;             /* Twilight Indigo (Primary Canvas) */
+    --bg-sidebar: #172945;         /* Deep Indigo Panel */
+    --bg-surface: #243d63;         /* Elevated Indigo Cards & Modals */
+    --bg-surface-hover: #2d4a75;   /* Elevated Surface Hover */
+    --bg-surface-deep: #111e33;    /* Midnight Naval Contrast Bands & Footer */
+    --bg-input: #14233b;           /* Recessed Input Wells */
 
     /* Hairline Borders */
-    --border-subtle: #333015;      /* Warm Moss-Charcoal 1px Boundary */
-    --border-focus: #78bc61;       /* Active Focus Border (Moss Green) */
+    --border-subtle: #385a8a;      /* Rich Cerulean-Indigo 1px Boundary */
+    --border-focus: #d64045;       /* Active Focus Border (Scarlet Rush) */
 
     /* Typography / Ink */
-    --text-primary: #f3f4e8;       /* Crisp Sage-Tinted Bone Ivory */
-    --text-secondary: #c59b76;     /* Camel (Warm Muted Body Copy & Labels) */
-    --text-muted: #8b7358;         /* Warm Umber (Footnotes & Metadata) */
+    --text-primary: #e9fff9;       /* Frozen Water (Headings & Primary Ink) */
+    --text-secondary: #9ed8db;     /* Frosted Blue (Body Copy & Subtitles) */
+    --text-muted: #7098ba;         /* Soft Rich Cerulean (Footnotes & Meta) */
+
+    /* Adaptive Foreground Ink on Solid Colored Surfaces */
+    --text-on-brand: #ffffff;      /* Crisp White on Scarlet Rush (#D64045) */
+    --text-on-status: #111e33;     /* Midnight Indigo on Frosted Blue (#9ED8DB) */
+    --text-on-sage: #111e33;       /* Midnight Indigo on Frosted Blue (#9ED8DB) */
+    --text-on-camel: #e9fff9;      /* Frozen Water on Rich Cerulean (#467599) */
 
     /* Brand & Accent Tokens */
-    --color-primary: #78bc61;      /* Moss Green (Primary Action & Highlights) */
-    --color-primary-hover: #64a64e;
-    --color-primary-deep: #3d6330; /* Subtle Forest-Moss Tint */
-    --color-accent: #e9806e;       /* Salmon (High-Contrast Warm Accent) */
-    --color-sage: #c0c781;         /* Dry Sage (Secondary Highlight & Telemetry) */
-    --color-camel: #c59b76;        /* Camel (Tertiary Accent & Warm Gold) */
-    --color-salmon: #e9806e;       /* Salmon (Alert / Hot CTA Accent) */
+    --color-primary: #d64045;      /* Scarlet Rush (Primary Action & Focus) */
+    --color-primary-hover: #b83237;/* Deepened Scarlet on Hover */
+    --color-primary-deep: #7a2229; /* Crimson Ambient Wave Tint */
+    --color-accent: #9ed8db;       /* Frosted Blue (Secondary Highlight) */
+    --color-sage: #9ed8db;         /* Frosted Blue */
+    --color-sage-hover: #7fc8cd;   /* Deeper Frosted Blue on Hover */
+    --color-camel: #467599;        /* Rich Cerulean */
+    --color-salmon: #d64045;       /* Scarlet Rush */
 
     /* Floor Plan & Operations Status */
-    --status-available: #78bc61;   /* Available booth (Moss Green) */
-    --status-pending: #c59b76;     /* Reserved / Pending booth (Camel) */
-    --status-occupied: #4a4626;    /* Booked booth (Muted Olive Neutral) */
-    --status-danger: #e9806e;      /* Error / Cancelled (Salmon) */
+    --status-available: #9ed8db;   /* Available Booth (Frosted Blue) */
+    --status-available-hover: #7fc8cd;
+    --status-pending: #467599;     /* Reserved / Pending Booth (Rich Cerulean) */
+    --status-occupied: #2a4469;    /* Booked Booth (Muted Indigo) */
+    --status-danger: #d64045;      /* Error / Mutex Lock (Scarlet Rush) */
 
     /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
-    --rgb-bg-app: 19 18 0;
-    --rgb-bg-sidebar: 25 24 6;
-    --rgb-bg-surface: 33 31 10;
-    --rgb-bg-surface-hover: 44 41 16;
-    --rgb-bg-surface-deep: 11 10 0;
-    --rgb-bg-input: 14 13 0;
-    --rgb-border-subtle: 51 48 21;
-    --rgb-border-focus: 120 188 97;
-    --rgb-text-primary: 243 244 232;
-    --rgb-text-secondary: 197 155 118;
-    --rgb-text-muted: 139 115 88;
-    --rgb-color-primary: 120 188 97;
-    --rgb-color-primary-hover: 100 166 78;
-    --rgb-color-primary-deep: 61 99 48;
-    --rgb-color-accent: 233 128 110;
-    --rgb-color-sage: 192 199 129;
-    --rgb-color-camel: 197 155 118;
-    --rgb-color-salmon: 233 128 110;
-    --rgb-status-available: 120 188 97;
-    --rgb-status-pending: 197 155 118;
-    --rgb-status-occupied: 74 70 38;
-    --rgb-status-danger: 233 128 110;
+    --rgb-bg-app: 29 51 84;
+    --rgb-bg-sidebar: 23 41 69;
+    --rgb-bg-surface: 36 61 99;
+    --rgb-bg-surface-hover: 45 74 117;
+    --rgb-bg-surface-deep: 17 30 51;
+    --rgb-bg-input: 20 35 59;
+    --rgb-border-subtle: 56 90 138;
+    --rgb-border-focus: 214 64 69;
+    --rgb-text-primary: 233 255 249;
+    --rgb-text-secondary: 158 216 219;
+    --rgb-text-muted: 112 152 186;
+    --rgb-text-on-brand: 255 255 255;
+    --rgb-text-on-status: 17 30 51;
+    --rgb-text-on-sage: 17 30 51;
+    --rgb-text-on-camel: 233 255 249;
+    --rgb-color-primary: 214 64 69;
+    --rgb-color-primary-hover: 184 50 55;
+    --rgb-color-primary-deep: 122 34 41;
+    --rgb-color-accent: 158 216 219;
+    --rgb-color-sage: 158 216 219;
+    --rgb-color-sage-hover: 127 200 205;
+    --rgb-color-camel: 70 117 153;
+    --rgb-color-salmon: 214 64 69;
+    --rgb-status-available: 158 216 219;
+    --rgb-status-available-hover: 127 200 205;
+    --rgb-status-pending: 70 117 153;
+    --rgb-status-occupied: 42 68 105;
+    --rgb-status-danger: 214 64 69;
   }
 
   body {
-    @apply bg-app text-ink-primary font-sans antialiased selection:bg-brand selection:text-white;
+    @apply bg-app text-ink-primary font-sans antialiased selection:bg-brand selection:text-on-brand;
     margin: 0;
     min-height: 100vh;
   }

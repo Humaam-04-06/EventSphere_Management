@@ -1,37 +1,43 @@
 export const THEME_FALLBACKS = {
-  "--bg-app": "#131200",
-  "--bg-sidebar": "#191806",
-  "--bg-surface": "#211f0a",
-  "--bg-surface-hover": "#2c2910",
-  "--bg-surface-deep": "#0b0a00",
-  "--bg-input": "#0e0d00",
-  "--border-subtle": "#333015",
-  "--border-focus": "#78bc61",
-  "--text-primary": "#f3f4e8",
-  "--text-secondary": "#c59b76",
-  "--text-muted": "#8b7358",
-  "--color-primary": "#78bc61",
-  "--color-primary-hover": "#64a64e",
-  "--color-primary-deep": "#3d6330",
-  "--color-accent": "#e9806e",
-  "--color-sage": "#c0c781",
-  "--color-camel": "#c59b76",
-  "--color-salmon": "#e9806e",
-  "--status-available": "#78bc61",
-  "--status-pending": "#c59b76",
-  "--status-occupied": "#4a4626",
-  "--status-danger": "#e9806e",
-  "--rgb-bg-app": "19 18 0",
-  "--rgb-bg-sidebar": "25 24 6",
-  "--rgb-bg-surface": "33 31 10",
-  "--rgb-bg-surface-hover": "44 41 16",
-  "--rgb-bg-surface-deep": "11 10 0",
-  "--rgb-color-primary": "120 188 97",
-  "--rgb-color-primary-deep": "61 99 48",
-  "--rgb-color-sage": "192 199 129",
-  "--rgb-color-camel": "197 155 118",
-  "--rgb-color-salmon": "233 128 110",
-  "--rgb-text-primary": "243 244 232",
+  "--bg-app": "#1d3354",
+  "--bg-sidebar": "#172945",
+  "--bg-surface": "#243d63",
+  "--bg-surface-hover": "#2d4a75",
+  "--bg-surface-deep": "#111e33",
+  "--bg-input": "#14233b",
+  "--border-subtle": "#385a8a",
+  "--border-focus": "#d64045",
+  "--text-primary": "#e9fff9",
+  "--text-secondary": "#9ed8db",
+  "--text-muted": "#7098ba",
+  "--text-on-brand": "#ffffff",
+  "--text-on-status": "#111e33",
+  "--text-on-sage": "#111e33",
+  "--text-on-camel": "#e9fff9",
+  "--color-primary": "#d64045",
+  "--color-primary-hover": "#b83237",
+  "--color-primary-deep": "#7a2229",
+  "--color-accent": "#9ed8db",
+  "--color-sage": "#9ed8db",
+  "--color-sage-hover": "#7fc8cd",
+  "--color-camel": "#467599",
+  "--color-salmon": "#d64045",
+  "--status-available": "#9ed8db",
+  "--status-available-hover": "#7fc8cd",
+  "--status-pending": "#467599",
+  "--status-occupied": "#2a4469",
+  "--status-danger": "#d64045",
+  "--rgb-bg-app": "29 51 84",
+  "--rgb-bg-sidebar": "23 41 69",
+  "--rgb-bg-surface": "36 61 99",
+  "--rgb-bg-surface-hover": "45 74 117",
+  "--rgb-bg-surface-deep": "17 30 51",
+  "--rgb-color-primary": "214 64 69",
+  "--rgb-color-primary-deep": "122 34 41",
+  "--rgb-color-sage": "158 216 219",
+  "--rgb-color-camel": "70 117 153",
+  "--rgb-color-salmon": "214 64 69",
+  "--rgb-text-primary": "233 255 249",
 };
 
 /**
@@ -39,7 +45,7 @@ export const THEME_FALLBACKS = {
  * or raw color literal against `:root` computed styles so Canvas, WebGL, and SVG
  * renderers stay reactive to global theme edits in `src/index.css`.
  */
-export function resolveCssColor(input, fallback = "#78bc61") {
+export function resolveCssColor(input, fallback = "#d64045") {
   if (!input || typeof input !== "string") return fallback;
   const trimmed = input.trim();
 
@@ -65,9 +71,9 @@ export function resolveCssColor(input, fallback = "#78bc61") {
 
 /**
  * Resolves a CSS color or `--rgb-*` variable into a comma-separated RGB triplet
- * string (e.g. `"120, 188, 97"`) for WebGL/gradient string interpolation.
+ * string (e.g. `"214, 64, 69"`) for WebGL/gradient string interpolation.
  */
-export function resolveCssRgbTriplet(input, fallback = "120, 188, 97") {
+export function resolveCssRgbTriplet(input, fallback = "214, 64, 69") {
   const resolved = resolveCssColor(input, fallback);
   if (resolved.startsWith("#")) {
     const clean = resolved.slice(1);

@@ -43,7 +43,7 @@ export default function ShowcaseAndCtaSection() {
                 <circle cx="28" cy="28" r="26" stroke="var(--color-sage)" strokeWidth="2" />
                 <path
                   d="M18 20L38 28L18 36V20Z"
-                  fill="var(--bg-app)"
+                  fill="var(--text-on-brand)"
                 />
               </svg>
             </div>

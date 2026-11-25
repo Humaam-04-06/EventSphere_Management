@@ -571,7 +571,7 @@ export default function ExhibitorDashboard() {
       <div className="rounded-3xl bg-gradient-to-br from-sidebar via-sidebar to-app border border-subtle p-6 sm:p-8 mb-6 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-status-available to-brand-deep flex items-center justify-center font-mono font-bold text-xl text-app shadow-lg shrink-0 border border-white/15">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-status-available to-camel flex items-center justify-center font-mono font-bold text-xl text-app shadow-lg shrink-0 border border-white/15">
               {profile.logoText}
             </div>
             <div>
@@ -602,7 +602,7 @@ export default function ExhibitorDashboard() {
               <button
                 type="button"
                 onClick={() => setShowProfileModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-status-available hover:bg-brand-hover text-[11px] font-mono text-app font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-status-available hover:bg-status-available-hover text-[11px] font-mono text-on-status font-semibold transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faPenToSquare} />
                 <span>Edit Company Profile</span>
@@ -666,7 +666,7 @@ export default function ExhibitorDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-status-available border-status-available text-app font-semibold shadow-md shadow-status-available/25'
+                ? 'bg-status-available border-status-available text-on-status font-semibold shadow-md shadow-status-available/25'
                 : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
             }`}
           >
@@ -709,7 +709,7 @@ export default function ExhibitorDashboard() {
               <button
                 type="button"
                 onClick={() => setShowAddLeadModal(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-status-available hover:bg-brand-hover text-app text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-status-available/20"
+                className="px-3.5 py-1.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-status-available/20"
               >
                 <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
                 <span>Add Walkup Lead</span>
@@ -813,7 +813,7 @@ export default function ExhibitorDashboard() {
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase ${
                         b.status === 'mine'
-                          ? 'bg-status-available text-app font-semibold'
+                          ? 'bg-status-available text-on-status font-semibold'
                           : b.status === 'available'
                           ? 'bg-brand/20 text-brand'
                           : 'bg-subtle text-ink-secondary'
@@ -874,7 +874,7 @@ export default function ExhibitorDashboard() {
                 <button
                   type="button"
                   onClick={handleAddProduct}
-                  className="px-3.5 py-2 rounded-xl bg-surface hover:bg-status-available border border-subtle text-xs font-mono text-ink-primary hover:text-app hover:text-app transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-surface hover:bg-status-available border border-subtle text-xs font-mono text-ink-primary hover:text-on-status transition-colors cursor-pointer"
                 >
                   + Add
                 </button>
@@ -903,7 +903,7 @@ export default function ExhibitorDashboard() {
                       <button
                         type="button"
                         onClick={() => handleUploadDocument(doc.id)}
-                        className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand-hover text-app text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand-hover text-on-brand text-[10px] font-semibold cursor-pointer flex items-center gap-1"
                       >
                         <FontAwesomeIcon icon={faFileArrowUp} />
                         <span>Upload</span>
@@ -932,7 +932,7 @@ export default function ExhibitorDashboard() {
               <button
                 type="button"
                 onClick={() => setShowAddStaffModal(true)}
-                className="px-2.5 py-1 rounded-lg bg-surface hover:bg-sage border border-subtle text-xs font-mono text-ink-primary hover:text-app hover:text-app transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface hover:bg-sage border border-subtle text-xs font-mono text-ink-primary hover:text-on-sage transition-colors cursor-pointer"
               >
                 + Issue Pass ({staff.length}/6)
               </button>
@@ -1015,7 +1015,7 @@ export default function ExhibitorDashboard() {
                       <button
                         type="button"
                         onClick={() => handleConfirmMeeting(m.id)}
-                        className="px-2 py-0.5 rounded bg-status-available hover:bg-brand-hover text-app font-semibold transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-status-available hover:bg-status-available-hover text-on-status font-semibold transition-colors cursor-pointer"
                       >
                         Confirm
                       </button>
@@ -1078,7 +1078,7 @@ export default function ExhibitorDashboard() {
                       <button
                         type="button"
                         onClick={() => handleExchangeContact(nb.id, nb.company)}
-                        className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-brand-hover text-app text-[10px] font-mono font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-status-available-hover text-on-status text-[10px] font-mono font-semibold cursor-pointer"
                       >
                         Share Contact
                       </button>
@@ -1130,7 +1130,7 @@ export default function ExhibitorDashboard() {
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-sage hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                   >
                     <FontAwesomeIcon icon={faPaperPlane} className="w-3" />
                     <span>Send</span>
@@ -1228,7 +1228,7 @@ export default function ExhibitorDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-status-available hover:bg-brand-hover text-app font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold cursor-pointer"
                 >
                   Save Profile
                 </button>
@@ -1287,7 +1287,7 @@ export default function ExhibitorDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-sage hover:bg-brand-hover text-app font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold cursor-pointer"
                 >
                   Issue Pass
                 </button>
@@ -1396,7 +1396,7 @@ export default function ExhibitorDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-brand-hover text-app font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
                 >
                   Save Lead
                 </button>

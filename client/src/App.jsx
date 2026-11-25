@@ -28,7 +28,7 @@ export default function App() {
   const isDashboard = location.pathname.startsWith('/dashboard');
 
   return (
-    <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-hidden selection:bg-brand selection:text-app">
+    <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-hidden selection:bg-brand selection:text-on-brand">
       {/* Scroll to Top on Route Navigation */}
       <ScrollToTop />
 

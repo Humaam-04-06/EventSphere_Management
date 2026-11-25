@@ -331,7 +331,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading || loginSuccess}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <span>Authenticating Session...</span>
@@ -399,7 +399,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer"
                 >
                   {resetLoading ? 'Generating Token...' : 'Send Verification Recovery Code'}
                 </button>
@@ -451,7 +451,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="w-full py-2.5 rounded-xl bg-status-available hover:bg-brand-hover text-app font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold cursor-pointer"
                 >
                   {resetLoading ? 'Encrypting & Updating...' : 'Update Password'}
                 </button>
@@ -470,7 +470,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(false)}
-                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold cursor-pointer"
                 >
                   Return to Sign In
                 </button>

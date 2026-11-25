@@ -212,7 +212,7 @@ export default function PassportsPage() {
                 onClick={() => setSelectedTier(tier)}
                 className={`px-4 py-2 rounded-full text-xs font-mono transition-all cursor-pointer ${
                   selectedTier.id === tier.id
-                    ? 'bg-brand text-app font-bold shadow-md shadow-brand/30'
+                    ? 'bg-brand text-on-brand font-bold shadow-md shadow-brand/30'
                     : 'text-ink-secondary hover:text-white'
                 }`}
               >
@@ -275,7 +275,7 @@ export default function PassportsPage() {
 
                   {/* Rotating center badge */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-10 h-10 rounded-full bg-brand border-2 border-white flex items-center justify-center text-app text-xs font-bold font-mono shadow-md">
+                    <div className="w-10 h-10 rounded-full bg-brand border-2 border-white flex items-center justify-center text-on-brand text-xs font-bold font-mono shadow-md">
                       EOS
                     </div>
                   </div>
@@ -440,7 +440,7 @@ export default function PassportsPage() {
                 }}
                 className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
                   biometricsOptIn
-                    ? 'bg-status-available text-app font-semibold shadow-md shadow-status-available/30'
+                    ? 'bg-status-available text-on-status font-semibold shadow-md shadow-status-available/30'
                     : 'bg-surface text-ink-secondary border border-subtle'
                 }`}
               >

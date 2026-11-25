@@ -332,7 +332,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={isLoading || registered}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <span>Encrypting & Registering...</span>

@@ -696,7 +696,7 @@ export default function OrganizerDashboard() {
           <button
             type="button"
             onClick={openCreateExpoModal}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-medium text-xs font-mono transition-all flex items-center gap-2 shadow-lg shadow-brand/30 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium text-xs font-mono transition-all flex items-center gap-2 shadow-lg shadow-brand/30 cursor-pointer"
           >
             <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
             <span>Create New Expo</span>
@@ -769,7 +769,7 @@ export default function OrganizerDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-brand border-brand text-app font-semibold shadow-md shadow-brand/25'
+                ? 'bg-brand border-brand text-on-brand font-semibold shadow-md shadow-brand/25'
                 : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
             }`}
           >
@@ -793,7 +793,7 @@ export default function OrganizerDashboard() {
             <button
               type="button"
               onClick={openCreateExpoModal}
-              className="px-3 py-1.5 rounded-xl bg-surface hover:bg-brand border border-subtle hover:border-brand text-ink-primary hover:text-app hover:text-app text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3 py-1.5 rounded-xl bg-surface hover:bg-brand border border-subtle hover:border-brand text-ink-primary hover:text-on-brand text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
             >
               <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
               <span>Provision Expo</span>
@@ -970,7 +970,7 @@ export default function OrganizerDashboard() {
                           <button
                             type="button"
                             onClick={() => handleApprove(app.id)}
-                            className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-brand-hover text-app text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-status-available-hover text-on-status text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
                           >
                             <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5" />
                             <span>Approve</span>
@@ -1011,7 +1011,7 @@ export default function OrganizerDashboard() {
             <button
               type="button"
               onClick={openCreateSessionModal}
-              className="px-3.5 py-1.5 rounded-xl bg-sage hover:bg-brand-hover text-app text-xs font-mono font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3.5 py-1.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-mono font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
             >
               <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
               <span>Add Keynote / Session</span>
@@ -1102,7 +1102,7 @@ export default function OrganizerDashboard() {
                 <button
                   type="button"
                   onClick={handleExportAnalyticsReport}
-                  className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-[11px] font-mono text-ink-primary hover:text-app hover:text-app transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-[11px] font-mono text-ink-primary hover:text-on-brand transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <FontAwesomeIcon icon={faDownload} className="w-2.5" />
                   <span>CSV</span>
@@ -1169,7 +1169,7 @@ export default function OrganizerDashboard() {
                       <button
                         type="button"
                         onClick={() => handleResolveTicket(tkt.id)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-available text-ink-primary hover:text-app hover:text-app border border-subtle text-[10px] font-mono transition-colors cursor-pointer self-start sm:self-center shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-available text-ink-primary hover:text-on-status border border-subtle text-[10px] font-mono transition-colors cursor-pointer self-start sm:self-center shrink-0"
                       >
                         Mark Resolved
                       </button>
@@ -1253,8 +1253,8 @@ export default function OrganizerDashboard() {
                     disabled={broadcastSent}
                     className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
                       broadcastSent
-                        ? 'bg-status-available text-app font-semibold shadow-status-available/30'
-                        : 'bg-brand hover:bg-brand-hover text-app font-semibold shadow-brand/30'
+                        ? 'bg-status-available text-on-status font-semibold shadow-status-available/30'
+                        : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-brand/30'
                     }`}
                   >
                     <FontAwesomeIcon icon={broadcastSent ? faCheck : faBullhorn} className="w-3 h-3" />
@@ -1406,7 +1406,7 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-medium shadow-lg shadow-brand/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium shadow-lg shadow-brand/30 transition-all cursor-pointer"
                 >
                   {editingExpoId ? 'Save Changes' : 'Publish Expo to Directory'}
                 </button>
@@ -1534,7 +1534,7 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-sage hover:bg-brand-hover text-app font-medium shadow-lg shadow-sage/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-medium shadow-lg shadow-sage/30 transition-all cursor-pointer"
                 >
                   {editingSessionId ? 'Update Session' : 'Publish Session'}
                 </button>
@@ -1591,7 +1591,7 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-brand-hover text-app font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
                 >
                   Confirm & Broadcast Lock
                 </button>

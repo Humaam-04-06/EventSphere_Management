@@ -474,7 +474,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               className={`px-4 py-2 rounded-xl font-mono text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                 isSimulatingPipeline
                   ? 'bg-surface text-ink-secondary border border-white/[0.08]'
-                  : 'bg-brand hover:bg-brand-hover text-app font-semibold shadow-lg shadow-brand/20'
+                  : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/20'
               }`}
             >
               <FontAwesomeIcon icon={isSimulatingPipeline ? faRotate : faBolt} className={isSimulatingPipeline ? 'animate-spin' : ''} />
@@ -733,7 +733,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                     onClick={() => setActiveFilter(filter)}
                     className={`px-2 py-1 rounded text-[10px] transition-colors cursor-pointer ${
                       activeFilter === filter
-                        ? 'bg-brand text-app font-bold'
+                        ? 'bg-brand text-on-brand font-bold'
                         : 'text-ink-secondary hover:text-white'
                     }`}
                   >
@@ -835,7 +835,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                   <span className="text-[10px] font-mono text-ink-secondary">{doc.code}</span>
                   <button
                     onClick={() => handleDownloadComplianceDoc(doc)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-brand text-ink-primary hover:text-app hover:text-app text-xs font-mono transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-brand text-ink-primary hover:text-on-brand text-xs font-mono transition-colors cursor-pointer"
                   >
                     <FontAwesomeIcon icon={faDownload} className="text-[10px]" />
                     <span>Download (.PDF)</span>

@@ -447,7 +447,7 @@ export default function SchedulePage() {
                   onClick={() => setSelectedDay(d)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer whitespace-nowrap ${
                     selectedDay === d
-                      ? 'bg-brand text-app shadow-md shadow-brand/30 font-bold'
+                      ? 'bg-brand text-on-brand shadow-md shadow-brand/30 font-bold'
                       : 'bg-surface text-ink-secondary hover:text-white'
                   }`}
                 >
@@ -461,7 +461,7 @@ export default function SchedulePage() {
                 onClick={() => setOnlyMyAgenda(!onlyMyAgenda)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 transition-all cursor-pointer ${
                   onlyMyAgenda
-                    ? 'bg-status-available text-app font-semibold shadow-lg shadow-status-available/30'
+                    ? 'bg-status-available text-on-status font-semibold shadow-lg shadow-status-available/30'
                     : 'bg-surface text-ink-secondary hover:text-white border border-subtle'
                 }`}
               >
@@ -523,7 +523,7 @@ export default function SchedulePage() {
                   onClick={() => setSelectedFormat(f)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap cursor-pointer ${
                     selectedFormat === f
-                      ? 'bg-brand text-app font-semibold'
+                      ? 'bg-brand text-on-brand font-semibold'
                       : 'bg-app text-ink-secondary hover:text-white'
                   }`}
                 >
@@ -596,7 +596,7 @@ export default function SchedulePage() {
                     onClick={() => toggleBookmark(session.id, session.title)}
                     className={`w-full md:w-auto px-4 py-2.5 rounded-xl font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                       isBookmarked
-                        ? 'bg-status-available text-app font-semibold shadow-md shadow-status-available/25'
+                        ? 'bg-status-available text-on-status font-semibold shadow-md shadow-status-available/25'
                         : 'bg-surface hover:bg-surface-hover text-ink-secondary hover:text-white border border-subtle'
                     }`}
                   >
@@ -668,7 +668,7 @@ export default function SchedulePage() {
                   toggleBookmark(activeSpeaker.id, activeSpeaker.title);
                   setActiveSpeaker(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-mono transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <FontAwesomeIcon icon={faBookmark} />
                 <span>Bookmark Keynote</span>

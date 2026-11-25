@@ -59,7 +59,7 @@ export const Tabs = ({
               className={cn(
                 "relative px-5 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none whitespace-nowrap flex items-center justify-center gap-2",
                 isSelected
-                  ? "text-app font-bold"
+                  ? "text-on-brand font-bold"
                   : "text-ink-secondary hover:text-ink-primary",
                 tabClassName
               )}

@@ -91,7 +91,7 @@ const BOOTH_PACKAGES = [
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -166,7 +166,7 @@ const BOOTH_PACKAGES = [
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -241,7 +241,7 @@ const BOOTH_PACKAGES = [
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -296,7 +296,7 @@ const BOOTH_PACKAGES = [
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -511,7 +511,7 @@ export default function ExhibitorHubSection() {
 
             <a
               href="#floorplan"
-              className="px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 shrink-0 w-full md:w-auto"
+              className="px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 shrink-0 w-full md:w-auto"
             >
               <span>Book Your Booth Now</span>
               <FontAwesomeIcon icon={faArrowRight} />

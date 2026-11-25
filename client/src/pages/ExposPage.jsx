@@ -427,7 +427,7 @@ export default function ExposPage() {
                 onClick={() => setSelectedIndustry(ind)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                   selectedIndustry === ind
-                    ? 'bg-brand text-app font-semibold shadow-md shadow-brand/30'
+                    ? 'bg-brand text-on-brand font-semibold shadow-md shadow-brand/30'
                     : 'bg-surface text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                 }`}
               >
@@ -494,7 +494,7 @@ export default function ExposPage() {
 
                 <button
                   onClick={() => handleRegister(expo)}
-                  className="px-4 py-2 rounded-xl bg-surface hover:bg-brand text-ink-primary hover:text-app font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface hover:bg-brand text-ink-primary hover:text-on-brand font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
                 >
                   Register Pass
                 </button>
@@ -546,7 +546,7 @@ export default function ExposPage() {
               <div className="flex flex-wrap items-center gap-4">
                 <Link
                   to="/floor-plan"
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-all shadow-lg shadow-brand/30 flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-mono transition-all shadow-lg shadow-brand/30 flex items-center gap-2"
                 >
                   <FontAwesomeIcon icon={faLayerGroup} />
                   <span>Reserve Booth on Vector Floor Plan</span>
@@ -607,7 +607,7 @@ export default function ExposPage() {
                 }`}
               >
                 {tier.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-app text-[10px] font-mono font-bold uppercase tracking-wider shadow-md">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-on-brand text-[10px] font-mono font-bold uppercase tracking-wider shadow-md">
                     {tier.badge}
                   </span>
                 )}
@@ -635,7 +635,7 @@ export default function ExposPage() {
                   onClick={() => handleRegister(exposList[0] || EXPOS_DATA[0])}
                   className={`w-full py-3 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer ${
                     tier.highlight
-                      ? 'bg-brand hover:bg-brand-hover text-app font-semibold shadow-lg shadow-brand/30'
+                      ? 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/30'
                       : 'bg-surface hover:bg-surface-hover text-white border border-subtle'
                   }`}
                 >
@@ -784,7 +784,7 @@ export default function ExposPage() {
                 </p>
                 <Link
                   to="/passports"
-                  className="mt-6 px-6 py-2.5 rounded-full bg-brand text-app font-semibold text-xs"
+                  className="mt-6 px-6 py-2.5 rounded-full bg-brand text-on-brand font-semibold text-xs"
                 >
                   View Digital Passport →
                 </Link>
@@ -844,7 +844,7 @@ export default function ExposPage() {
                   </button>
                   <button
                     onClick={confirmRegistration}
-                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer"
                   >
                     Confirm & Issue Digital Badge
                   </button>

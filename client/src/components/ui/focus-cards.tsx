@@ -105,7 +105,7 @@ export const FocusCard = React.memo(
                 className="w-12 h-12 rounded-2xl object-cover border-2 border-white/[0.14] shadow-xl"
               />
               <span
-                className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border border-surface-deep flex items-center justify-center text-[7px] text-app"
+                className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border border-surface-deep flex items-center justify-center text-[7px] text-on-sage"
                 style={{ backgroundColor: card.color }}
               >
                 <FontAwesomeIcon icon={faCircleCheck} />

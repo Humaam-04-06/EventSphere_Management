@@ -328,7 +328,7 @@ export default function FloorPlanPage() {
                 onClick={() => setActiveHall(hall)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   activeHall === hall
-                    ? 'bg-brand text-app shadow-md shadow-brand/30 font-semibold'
+                    ? 'bg-brand text-on-brand shadow-md shadow-brand/30 font-semibold'
                     : 'text-ink-secondary hover:text-white'
                 }`}
               >
@@ -589,7 +589,7 @@ export default function FloorPlanPage() {
                   </button>
                   <button
                     onClick={() => setBookingModalOpen(true)}
-                    className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold text-xs transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer"
                   >
                     Reserve Booth {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
                   </button>
@@ -725,7 +725,7 @@ export default function FloorPlanPage() {
                   </button>
                   <button
                     onClick={handleConfirmReservation}
-                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer"
                   >
                     Authorize Reservation (${calculatedTotal.toLocaleString()})
                   </button>

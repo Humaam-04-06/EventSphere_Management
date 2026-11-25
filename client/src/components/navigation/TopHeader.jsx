@@ -42,7 +42,7 @@ export default function TopHeader() {
             size={36}
             font={{ fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em' }}
             gooColor="var(--color-primary)"
-            textColor="var(--bg-app)"
+            textColor="var(--text-on-brand)"
             background="transparent"
             cursor="glove"
             reach={65}
