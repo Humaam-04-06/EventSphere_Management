@@ -53,8 +53,8 @@ export default function FooterSection() {
           {/* Column 1: Brand & Enterprise Mission */}
           <div className="col-span-2 lg:col-span-2 pr-0 lg:pr-8">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center shadow-lg shadow-brand/20 border border-subtle">
-                <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-ink-primary" />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-sage flex items-center justify-center shadow-lg shadow-brand/20 border border-subtle">
+                <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-on-brand" />
               </div>
               <span className="text-lg font-bold font-display tracking-tight text-ink-primary">
                 EventSphere<span className="text-brand-deep">OS</span>

@@ -651,7 +651,7 @@ export default function FloorPlanPage() {
 
       {/* Booking Checkout Modal */}
       {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setBookingModalOpen(false)}

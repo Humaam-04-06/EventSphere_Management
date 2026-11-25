@@ -203,12 +203,12 @@ export default function LoginPage() {
       <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
         {/* Logo & Headline */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
-            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-ink-primary" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-sage flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
+            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-on-brand" />
           </div>
           <h1 className="text-2xl font-bold font-display text-ink-primary">Sign In to EventSphere</h1>
-          <p className="text-xs text-ink-secondary mt-1 font-mono">
-            Unified authentication portal for attendees, exhibitors & organizers
+          <p className="text-xs text-ink-secondary mt-1 font-sans">
+            Unified access for attendees, exhibitors & organizers
           </p>
         </div>
 
@@ -217,7 +217,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => fillDemoAccount('attendee')}
-            className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-xl text-xs font-sans font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'attendee'
                 ? 'bg-surface text-ink-primary border border-brand font-semibold'
                 : 'text-ink-secondary hover:text-ink-primary'
@@ -355,7 +355,7 @@ export default function LoginPage() {
 
       {/* Password Recovery Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
             <button
               type="button"

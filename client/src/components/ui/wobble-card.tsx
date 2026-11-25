@@ -43,10 +43,12 @@ export const WobbleCard = ({
       )}
     >
       <div
-        className="relative h-full [background-image:radial-gradient(88%_100%_at_top,rgba(255,255,255,0.75),rgba(255,255,255,0))] sm:mx-0 sm:rounded-2xl overflow-hidden"
+        className="relative h-full sm:mx-0 sm:rounded-2xl overflow-hidden"
         style={{
+          backgroundImage:
+            "radial-gradient(88% 100% at top, var(--glass-specular), transparent)",
           boxShadow:
-            "0 12px 36px rgb(var(--rgb-text-primary)/0.09), inset 0 1px 0 rgba(255,255,255,0.75)",
+            "0 12px 36px rgb(var(--rgb-text-primary)/0.09), inset 0 1px 0 var(--glass-specular)",
         }}
       >
         <motion.div

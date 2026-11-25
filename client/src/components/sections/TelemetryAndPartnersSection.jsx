@@ -162,7 +162,7 @@ export default function TelemetryAndPartnersSection() {
               {venues.map((venue, idx) => (
                 <div
                   key={idx}
-                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-sidebar/50 hover:bg-surface/70 backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_8px_30px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300 cursor-pointer select-none shrink-0"
+                  className="group inline-flex items-center gap-3.5 px-5 py-3 rounded-xl bg-sidebar/55 hover:bg-surface/75 backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_8px_30px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] transition-all duration-300 cursor-pointer select-none shrink-0"
                 >
                   <div className="w-8 h-8 rounded-lg bg-surface/60 border border-subtle/75 flex items-center justify-center text-brand-deep group-hover:scale-105 transition-transform backdrop-blur-md">
                     <FontAwesomeIcon icon={venue.icon} className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300"
+                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] transition-all duration-300"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
@@ -288,7 +288,7 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-status-available/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300"
+                containerClassName="h-full bg-sidebar/55 min-h-[340px] sm:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-status-available/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] transition-all duration-300"
                 className="flex flex-col justify-between py-6 px-6 sm:px-8"
               >
                 <div>
@@ -333,7 +333,7 @@ export default function TelemetryAndPartnersSection() {
               className="h-full w-full"
             >
               <WobbleCard
-                containerClassName="h-full bg-sidebar/55 min-h-[300px] lg:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)] transition-all duration-300"
+                containerClassName="h-full bg-sidebar/55 min-h-[300px] lg:min-h-[320px] backdrop-blur-2xl border border-subtle/75 hover:border-brand/60 shadow-[0_12px_40px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] transition-all duration-300"
                 className="py-6 px-6 sm:px-8"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">

@@ -580,7 +580,7 @@ export default function FloorPlanSection() {
         <div ref={mainGridRef} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           
           {/* Left Canvas: Interactive 2D Floor Plan Map (Span 8 Cols) */}
-          <div className="lg:col-span-8 bg-sidebar/55 backdrop-blur-2xl rounded-2xl border border-subtle/75 p-4 sm:p-6 shadow-[0_16px_48px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_rgba(255,255,255,0.75)]">
+          <div className="lg:col-span-8 bg-sidebar/55 backdrop-blur-2xl rounded-2xl border border-subtle/75 p-4 sm:p-6 shadow-[0_16px_48px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)]">
             
             {/* Floor Plan Architectural Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-subtle/75 mb-5">

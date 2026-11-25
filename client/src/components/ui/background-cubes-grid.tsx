@@ -121,10 +121,10 @@ function createIsometricScene(
     glow,
   } = options;
 
-  const resolvedTop = resolveCssColor(topColor, "#fffbf6");
-  const resolvedLeft = resolveCssColor(leftColor, "#efe0d1");
-  const resolvedRight = resolveCssColor(rightColor, "#f7ede2");
-  const resolvedGlow = resolveCssColor(glowColor, "#f28482");
+  const resolvedTop = resolveCssColor(topColor, "#ffffff");
+  const resolvedLeft = resolveCssColor(leftColor, "#ebe3dd");
+  const resolvedRight = resolveCssColor(rightColor, "#f6f2ef");
+  const resolvedGlow = resolveCssColor(glowColor, "#ff4a1c");
 
   const c2 = Math.min((speed / SIM_HZ) ** 2, 0.5);
   // Per-second rates. While the pointer moves (or auto mode runs), waves travel freely and a
@@ -612,9 +612,9 @@ function createPerspectiveScene(
 ) {
   const { gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idleRipples } =
     options;
-  const resolvedBase = resolveCssColor(baseColor, "#efe0d1");
-  const resolvedWave = resolveCssColor(waveColor, "#f28482");
-  const resolvedBg = resolveCssColor(backgroundColor, "#f7ede2");
+  const resolvedBase = resolveCssColor(baseColor, "#ebe3dd");
+  const resolvedWave = resolveCssColor(waveColor, "#ff4a1c");
+  const resolvedBg = resolveCssColor(backgroundColor, "#f6f2ef");
   const cubeWidth = cubeSize || DEFAULT_CUBE_WIDTH;
   const cubeHeight = cubeWidth * 4.4;
   let width = container.clientWidth;

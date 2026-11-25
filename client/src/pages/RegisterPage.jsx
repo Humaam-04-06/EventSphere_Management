@@ -120,11 +120,11 @@ export default function RegisterPage() {
       <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
         {/* Logo & Headline */}
         <div className="text-center mb-7">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
-            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-ink-primary" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-sage flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
+            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-on-brand" />
           </div>
           <h1 className="text-2xl font-bold font-display text-ink-primary">Create an Account</h1>
-          <p className="text-xs text-ink-secondary mt-1 font-mono">
+          <p className="text-xs text-ink-secondary mt-1 font-sans">
             Join 50,000+ trade show professionals on EventSphere OS
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setRole('attendee')}
-            className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`py-2 rounded-xl text-xs font-sans font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               role === 'attendee'
                 ? 'bg-surface text-ink-primary border border-brand font-semibold'
                 : 'text-ink-secondary hover:text-ink-primary'

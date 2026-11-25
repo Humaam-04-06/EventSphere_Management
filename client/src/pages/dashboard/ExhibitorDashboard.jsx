@@ -571,7 +571,7 @@ export default function ExhibitorDashboard() {
       <div className="rounded-3xl bg-gradient-to-br from-sidebar via-sidebar to-app border border-subtle p-6 sm:p-8 mb-6 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-status-available to-camel flex items-center justify-center font-display font-bold text-xl text-app shadow-lg shrink-0 border border-subtle">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-sage flex items-center justify-center font-display font-bold text-xl text-on-brand shadow-lg shrink-0 border border-subtle">
               {profile.logoText}
             </div>
             <div>
@@ -1160,7 +1160,7 @@ export default function ExhibitorDashboard() {
 
       {/* Modal: Edit Company Profile */}
       {showProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">Edit Company Profile</h3>
@@ -1240,7 +1240,7 @@ export default function ExhibitorDashboard() {
 
       {/* Modal: Issue New Staff Badge */}
       {showAddStaffModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="w-full max-w-sm rounded-3xl bg-sidebar border border-subtle p-6 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold font-display text-ink-primary">Issue Staff Badge</h3>
@@ -1299,7 +1299,7 @@ export default function ExhibitorDashboard() {
 
       {/* Modal: Add Walkup Lead */}
       {showAddLeadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">Capture Lead</h3>

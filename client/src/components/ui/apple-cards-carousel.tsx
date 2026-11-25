@@ -204,7 +204,7 @@ export const AppleCard = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleClose}
-              className="bg-[#1f2d2b]/55 backdrop-blur-xl h-full w-full fixed inset-0 cursor-pointer"
+              className="bg-[#1c1213]/65 backdrop-blur-xl h-full w-full fixed inset-0 cursor-pointer"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}

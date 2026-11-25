@@ -157,8 +157,8 @@ export function JuiceEffect({
 
     let animId: number;
     let time = 0;
-    const resolvedColor = resolveCssColor(color, "#1f2d2b");
-    const resolvedBubbleColor = resolveCssColor(bubbleColor, "#84a59d");
+    const resolvedColor = resolveCssColor(color, "#3f2a2b");
+    const resolvedBubbleColor = resolveCssColor(bubbleColor, "#ff4a1c");
 
     const render = () => {
       time += 1;

@@ -167,7 +167,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
             'h-5 w-5 shrink-0 transition-colors',
             activeRole === 'organizer'
               ? 'text-brand-deep'
-              : 'text-ink-secondary group-hover/sidebar:text-brand-deep-deep'
+              : 'text-ink-secondary group-hover/sidebar:text-brand-deep'
           )}
         />
       ),
@@ -187,7 +187,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
             'h-5 w-5 shrink-0 transition-colors',
             activeRole === 'exhibitor'
               ? 'text-brand-deep'
-              : 'text-ink-secondary group-hover/sidebar:text-brand-deep-deep'
+              : 'text-ink-secondary group-hover/sidebar:text-brand-deep'
           )}
         />
       ),
@@ -223,7 +223,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: '2D Floor Plan',
       href: '/floor-plan',
       icon: (
-        <IconMap2 className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep-deep transition-colors" />
+        <IconMap2 className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -234,7 +234,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Expos & Summits',
       href: '/expos',
       icon: (
-        <IconCompass className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep-deep transition-colors" />
+        <IconCompass className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -245,7 +245,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Track Schedule',
       href: '/schedule',
       icon: (
-        <IconCalendarEvent className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep-deep transition-colors" />
+        <IconCalendarEvent className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -256,7 +256,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Security Telemetry',
       href: '/security',
       icon: (
-        <IconActivityHeartbeat className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep-deep transition-colors" />
+        <IconActivityHeartbeat className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -270,7 +270,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Public Home',
       href: '/',
       icon: (
-        <IconHome className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep-deep transition-colors" />
+        <IconHome className="h-5 w-5 shrink-0 text-ink-secondary group-hover/sidebar:text-brand-deep transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -377,7 +377,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   label: user?.name || 'EventSphere Executive',
                   href: '#profile',
                   icon: (
-                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md border border-subtle">
+                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-brand to-sage flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md border border-subtle">
                       {user?.name ? user.name[0].toUpperCase() : 'E'}
                     </div>
                   ),

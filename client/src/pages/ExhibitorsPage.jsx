@@ -772,7 +772,7 @@ Accreditation and B2B Trade Agreement NDA.
 
       {/* Exhibitor Details, Specs & RFP Modal (Progressive Disclosure) */}
       {activeSpecModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="relative w-full max-w-xl rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setActiveSpecModal(null)}
@@ -866,7 +866,7 @@ Accreditation and B2B Trade Agreement NDA.
 
       {/* B2B Executive Meeting Request Modal */}
       {activeMeetingExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveMeetingExhibitor(null)}
@@ -969,7 +969,7 @@ Accreditation and B2B Trade Agreement NDA.
 
       {/* Direct RFP (Request for Proposal) Modal */}
       {activeRfpExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f2d2b]/55 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveRfpExhibitor(null)}
