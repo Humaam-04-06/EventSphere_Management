@@ -21,7 +21,6 @@ import {
   faChevronDown,
   faFilePdf,
   faDownload,
-  faCheck,
   faShieldHalved,
   faCar,
   faHotel,
@@ -137,56 +136,6 @@ const INDUSTRIES = [
   'Energy & Climate',
 ];
 
-const PRICING_TIERS = [
-  {
-    name: 'Standard Trade Pass',
-    price: '$499',
-    badge: 'Standard Ingress',
-    description: 'Full 3-day access to general expo floor, innovation pavilions, and product demo theaters.',
-    features: [
-      'Access to All Exhibition Halls (A, B, C)',
-      'Digital Attendee Passport with TOTP QR',
-      'Daily Keynote Access (General Seating)',
-      'Standard WiFi 6 Concourse Coverage',
-      'EventSphere Networking App Access',
-    ],
-    highlight: false,
-    cta: 'Select Standard',
-  },
-  {
-    name: 'Exhibitor Delegate',
-    price: '$899',
-    badge: 'Most Popular for Teams',
-    description: 'Designed for company representatives, hardware vendors, and technology developers.',
-    features: [
-      'Early Hall Entry (1 Hour Before Public Opening)',
-      'Lead Scanner CRM Integration (Unlimited Scans)',
-      'Freight Dock & Setup Access Credentials',
-      'Exhibitor Networking Lounge & Coffee Bar',
-      'B2B Meeting Room Booking (3 Slots / Day)',
-      'All Standard Trade Pass Inclusions',
-    ],
-    highlight: true,
-    cta: 'Register Exhibitor',
-  },
-  {
-    name: 'VIP Platinum Keynote',
-    price: '$1,499',
-    badge: 'Executive All-Access',
-    description: 'Premium access for C-suite executives, institutional investors, and sovereign delegations.',
-    features: [
-      'Sub-180ms Priority FastTrack Concourse Turnstiles',
-      'Front-Row Reserved Keynote Theater Seating',
-      'Private VIP Executive Lounge & Hosted Catering',
-      'Exclusive Investor & Founder Dinner Invitation',
-      'Full Keynote Slide Decks & Whitepaper Bundle',
-      'Dedicated On-Site Concierge Hotline',
-    ],
-    highlight: false,
-    cta: 'Secure VIP Pass',
-  },
-];
-
 const VENUE_LOGISTICS = [
   {
     name: 'Moscone Convention Center',
@@ -232,9 +181,9 @@ const FAQS = [
       'Yes. Once your registration is confirmed, your account portal generates an authorized, cryptographically stamped Visa Support Letter compliant with consular requirements.',
   },
   {
-    question: 'What is the refund and badge transfer policy?',
+    question: 'Can a teammate use or transfer my registration badge?',
     answer:
-      'All passes can be transferred to a colleague within your organization at zero fee up to 48 hours before the summit opening day. Full refunds are eligible up to 30 calendar days before the event.',
+      'All passes can be transferred to a colleague within your organization up to 48 hours before the summit opening day directly from your dashboard.',
   },
   {
     question: 'How do exhibitors reserve booths and request 3-phase power drops?',
@@ -585,68 +534,7 @@ export default function ExposPage() {
           </div>
         </div>
 
-        {/* 5. Pricing Tiers & Pass Comparison Matrix */}
-        <div className="mb-16">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
-              Attendee Passes
-            </h2>
-            <p className="text-sm text-ink-secondary font-sans mt-1.5">
-              Choose the right pass tier for keynotes, floor access, and lounges.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PRICING_TIERS.map((tier, idx) => (
-              <div
-                key={idx}
-                className={`rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 relative ${
-                  tier.highlight
-                    ? 'bg-sidebar border-2 border-brand shadow-2xl shadow-brand/20'
-                    : 'bg-sidebar border border-subtle'
-                }`}
-              >
-                {tier.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-on-brand text-[10px] font-sans font-bold uppercase tracking-wider shadow-md">
-                    {tier.badge}
-                  </span>
-                )}
-
-                <div>
-                  <h3 className="text-xl font-bold font-display text-ink-primary mb-1">{tier.name}</h3>
-                  <p className="text-sm text-ink-secondary font-sans mb-4 leading-relaxed">{tier.description}</p>
-                  <div className="flex items-baseline gap-1 mb-6">
-                    <span className="text-3xl sm:text-4xl font-bold font-mono text-ink-primary">{tier.price}</span>
-                    <span className="text-xs font-sans text-ink-secondary">/ pass</span>
-                  </div>
-
-                  <div className="space-y-3 pt-4 border-t border-subtle/50 mb-8">
-                    {tier.features.slice(0, 4).map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-start gap-2.5 text-sm font-sans text-ink-primary">
-                        <FontAwesomeIcon icon={faCheck} className="text-brand-deep w-3.5 h-3.5 mt-1 shrink-0" />
-                        <span>{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleRegister(exposList[0] || EXPOS_DATA[0])}
-                  className={`w-full py-3 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer ${
-                    tier.highlight
-                      ? 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/30'
-                      : 'bg-surface hover:bg-surface-hover text-ink-primary border border-subtle'
-                  }`}
-                >
-                  {tier.cta}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 6. Venue Transit & Logistics Information */}
+        {/* 5. Venue Transit & Logistics Information */}
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 mb-16 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
@@ -822,15 +710,15 @@ export default function ExposPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-ink-secondary mb-1">Pass Tier</label>
+                    <label className="block text-xs font-medium text-ink-secondary mb-1">Badge Role</label>
                     <select
                       value={regForm.passType}
                       onChange={(e) => setRegForm({ ...regForm, passType: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand"
                     >
-                      <option value="vip">VIP All-Access ($1,499)</option>
-                      <option value="exhibitor">Exhibitor Delegate ($899)</option>
-                      <option value="general">Standard Trade Pass ($499)</option>
+                      <option value="vip">VIP All-Access</option>
+                      <option value="exhibitor">Exhibitor Delegate</option>
+                      <option value="general">Standard Attendee</option>
                     </select>
                   </div>
                 </div>

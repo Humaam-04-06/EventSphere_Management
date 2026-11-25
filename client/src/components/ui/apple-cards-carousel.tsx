@@ -29,7 +29,7 @@ export type CarouselCardData = {
   src: string;
   title: string;
   category: string;
-  price: string;
+  price?: string;
   badge: string;
   dimensions: string;
   features: string[];
@@ -229,13 +229,9 @@ export const AppleCard = ({
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mt-2 mb-2">
+              <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mt-2 mb-6">
                 {card.title}
               </h2>
-
-              <div className="text-2xl font-mono font-bold text-brand-deep mb-6">
-                {card.price} <span className="text-xs text-ink-secondary font-normal">/ expo duration</span>
-              </div>
 
               {card.content}
             </motion.div>
@@ -273,9 +269,9 @@ export const AppleCard = ({
           <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mt-4 mb-1 group-hover:text-brand-deep transition-colors leading-tight">
             {card.title}
           </h3>
-          <div className="text-lg font-mono font-bold text-brand-deep">
-            {card.price}
-          </div>
+          <span className="text-xs font-sans font-semibold text-brand-deep">
+            {card.badge}
+          </span>
         </div>
 
         {/* Bottom Specs & Action Hint */}
