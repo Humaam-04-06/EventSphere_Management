@@ -85,7 +85,7 @@ export const FollowPointer = ({
         fill="currentColor"
         strokeWidth="1"
         viewBox="0 0 16 16"
-        className="h-5 w-5 -translate-x-[10px] -translate-y-[8px] -rotate-[70deg] transform stroke-[#c86142] text-[#c86142]"
+        className="h-5 w-5 -translate-x-[10px] -translate-y-[8px] -rotate-[70deg] transform stroke-brand text-brand"
         height="1em"
         width="1em"
         xmlns="http://www.w3.org/2000/svg"
@@ -105,7 +105,7 @@ export const FollowPointer = ({
           scale: 0.8,
           opacity: 0,
         }}
-        className="min-w-max rounded-full bg-[#1e2024]/95 border border-[#30343a] px-3 py-1 text-xs whitespace-nowrap text-[#f4f1eb] font-mono shadow-xl shadow-black/80 flex items-center gap-1.5 backdrop-blur-md"
+        className="min-w-max rounded-full bg-surface/95 border border-subtle px-3 py-1 text-xs whitespace-nowrap text-ink-primary font-mono shadow-xl shadow-black/80 flex items-center gap-1.5 backdrop-blur-md"
       >
         {title || "Live Telemetry"}
       </motion.div>

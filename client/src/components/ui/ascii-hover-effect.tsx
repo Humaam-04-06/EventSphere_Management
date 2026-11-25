@@ -84,17 +84,17 @@ export const AsciiHoverEffect = ({
         setMousePos(null);
       }}
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl bg-[#0e0f12] border border-white/[0.08] p-4 font-mono select-none cursor-crosshair group",
+        "relative w-full overflow-hidden rounded-2xl bg-surface-deep border border-white/[0.08] p-4 font-mono select-none cursor-crosshair group",
         className
       )}
     >
-      <div className="absolute top-2 left-4 text-[10px] font-mono uppercase text-[#a19d95] tracking-widest flex items-center gap-2 z-10 pointer-events-none">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#c86142] animate-pulse" />
+      <div className="absolute top-2 left-4 text-[10px] font-mono uppercase text-ink-secondary tracking-widest flex items-center gap-2 z-10 pointer-events-none">
+        <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
         <span>CYBERNETIC ASCII CONCURRENCY MATRIX • HOVER TO ILLUMINATE</span>
       </div>
 
       <pre
-        className="text-[9px] sm:text-[11px] leading-tight text-[#a19d95] group-hover:text-[#c86142] transition-colors duration-200 overflow-x-hidden whitespace-pre font-mono pt-4 select-none opacity-80"
+        className="text-[9px] sm:text-[11px] leading-tight text-ink-secondary group-hover:text-brand transition-colors duration-200 overflow-x-hidden whitespace-pre font-mono pt-4 select-none opacity-80"
         style={{
           fontFamily: "'Courier New', Courier, monospace",
           letterSpacing: "0.15em",
@@ -103,7 +103,7 @@ export const AsciiHoverEffect = ({
         {renderGrid()}
       </pre>
 
-      <div className="absolute bottom-2 right-4 text-[9px] font-mono text-[#a19d95]/70 pointer-events-none">
+      <div className="absolute bottom-2 right-4 text-[9px] font-mono text-ink-secondary/70 pointer-events-none">
         <span>70-Level Grayscale Density Mapping Engine</span>
       </div>
     </div>

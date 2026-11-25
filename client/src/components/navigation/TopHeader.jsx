@@ -6,21 +6,21 @@ export default function TopHeader() {
   const navigate = useNavigate();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-4 pointer-events-none backdrop-blur-sm sm:backdrop-blur-none bg-[#141517]/60 sm:bg-transparent border-b border-[#30343a]/40 sm:border-b-0 transition-all">
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-4 pointer-events-none backdrop-blur-sm sm:backdrop-blur-none bg-app/60 sm:bg-transparent border-b border-subtle/40 sm:border-b-0 transition-all">
       {/* Top Left: Website Name / Brand */}
       <Link
         to="/"
         className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group"
       >
-        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-bold text-[#f4f1eb] shadow-md shadow-black/40 group-hover:border-[#c86142] transition-colors shrink-0">
-          <span className="text-[#c86142] font-mono text-base sm:text-xl font-bold">E</span>
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-surface border border-subtle flex items-center justify-center font-bold text-ink-primary shadow-md shadow-black/40 group-hover:border-brand transition-colors shrink-0">
+          <span className="text-brand font-mono text-base sm:text-xl font-bold">E</span>
         </div>
         <div className="flex flex-col">
-          <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-[#f4f1eb] flex items-center gap-1 font-display leading-tight">
+          <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-ink-primary flex items-center gap-1 font-display leading-tight">
             EventSphere
-            <span className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#c86142] animate-pulse"></span>
+            <span className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-brand animate-pulse"></span>
           </span>
-          <span className="hidden xs:block text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold text-[#a19d95] font-mono -mt-0.5">
+          <span className="hidden xs:block text-[9px] sm:text-[10px] tracking-widest uppercase font-semibold text-ink-secondary font-mono -mt-0.5">
             Expo Management OS
           </span>
         </div>
@@ -30,7 +30,7 @@ export default function TopHeader() {
       <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 pointer-events-auto">
         <Link
           to="/login"
-          className="text-xs sm:text-sm font-medium text-[#a19d95] hover:text-[#f4f1eb] px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"
+          className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"
         >
           Sign In
         </Link>
@@ -41,8 +41,8 @@ export default function TopHeader() {
             label="Book a Booth →"
             size={36}
             font={{ fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em' }}
-            gooColor="#c86142"
-            textColor="#f4f1eb"
+            gooColor="var(--color-primary)"
+            textColor="var(--bg-app)"
             background="transparent"
             cursor="glove"
             reach={65}

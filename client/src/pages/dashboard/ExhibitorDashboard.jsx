@@ -561,28 +561,28 @@ export default function ExhibitorDashboard() {
     <DashboardLayout activeRole="exhibitor">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Hero Header & Booth Rig Specs Capsule */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#181a1e] via-[#1c1a18] to-[#141517] border border-[#30343a] p-6 sm:p-8 mb-6 shadow-2xl">
+      <div className="rounded-3xl bg-gradient-to-br from-sidebar via-sidebar to-app border border-subtle p-6 sm:p-8 mb-6 shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#16a34a] to-[#0f766e] flex items-center justify-center font-mono font-bold text-xl text-white shadow-lg shrink-0 border border-white/15">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-status-available to-brand-deep flex items-center justify-center font-mono font-bold text-xl text-app shadow-lg shrink-0 border border-white/15">
               {profile.logoText}
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16a34a]/15 border border-[#16a34a]/30 text-xs font-mono text-[#16a34a] mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-status-available/15 border border-status-available/30 text-xs font-mono text-status-available mb-2">
                 <FontAwesomeIcon icon={faStore} />
                 <span>Verified Exhibitor Rig • Booth {activeBooth.id} Live</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-bold font-display text-white">
                 {profile.company}
               </h1>
-              <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
+              <p className="text-xs sm:text-sm text-ink-secondary font-mono mt-1">
                 {activeBooth.hall} • {activeBooth.size} • {profile.tagline}
               </p>
             </div>
@@ -590,19 +590,19 @@ export default function ExhibitorDashboard() {
 
           <div className="flex flex-col items-start lg:items-end gap-3">
             {/* Technical Specs Pill Box */}
-            <div className="flex flex-wrap items-center gap-2 bg-[#141517] p-2.5 rounded-2xl border border-[#30343a]">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#222428] text-[11px] font-mono text-[#f4f1eb]">
-                <FontAwesomeIcon icon={faBolt} className="text-[#eab308]" />
+            <div className="flex flex-wrap items-center gap-2 bg-app p-2.5 rounded-2xl border border-subtle">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-surface text-[11px] font-mono text-ink-primary">
+                <FontAwesomeIcon icon={faBolt} className="text-camel" />
                 <span>{activeBooth.power}</span>
               </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#222428] text-[11px] font-mono text-[#f4f1eb]">
-                <FontAwesomeIcon icon={faWifi} className="text-[#0ea5e9]" />
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-surface text-[11px] font-mono text-ink-primary">
+                <FontAwesomeIcon icon={faWifi} className="text-sage" />
                 <span>1Gbps Fiber</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowProfileModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-[11px] font-mono text-white font-semibold transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-status-available hover:bg-brand-hover text-[11px] font-mono text-app font-semibold transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faPenToSquare} />
                 <span>Edit Company Profile</span>
@@ -614,44 +614,44 @@ export default function ExhibitorDashboard() {
 
       {/* 1. Metric Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>Total Captured Leads</span>
-            <FontAwesomeIcon icon={faUsers} className="text-[#16a34a]" />
+            <FontAwesomeIcon icon={faUsers} className="text-status-available" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{leads.length} Contacts</span>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">+12 Scanned this hour</span>
+          <span className="block text-[10px] font-mono text-status-available mt-2">+12 Scanned this hour</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>High-Value "Hot" Leads</span>
-            <FontAwesomeIcon icon={faBolt} className="text-[#c86142]" />
+            <FontAwesomeIcon icon={faBolt} className="text-brand" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">
             {leads.filter((l) => l.score === 'Hot').length} Opportunities
           </span>
-          <span className="block text-[10px] font-mono text-[#c86142] mt-2">Click score badge to update</span>
+          <span className="block text-[10px] font-mono text-brand mt-2">Click score badge to update</span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>Allocated Staff Passes</span>
-            <FontAwesomeIcon icon={faIdBadge} className="text-[#0ea5e9]" />
+            <FontAwesomeIcon icon={faIdBadge} className="text-sage" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{staff.length} / 6 Used</span>
-          <span className="block text-[10px] font-mono text-[#a19d95] mt-2">
+          <span className="block text-[10px] font-mono text-ink-secondary mt-2">
             {6 - staff.length} Remaining Badges
           </span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>B2B Meetings Booked</span>
-            <FontAwesomeIcon icon={faCalendarCheck} className="text-[#0ea5e9]" />
+            <FontAwesomeIcon icon={faCalendarCheck} className="text-sage" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">{meetings.length} Sessions</span>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">
+          <span className="block text-[10px] font-mono text-status-available mt-2">
             {meetings.filter((m) => m.status === 'confirmed').length} Confirmed On-Rig
           </span>
         </div>
@@ -666,8 +666,8 @@ export default function ExhibitorDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-[#16a34a] border-[#16a34a] text-white font-semibold shadow-md shadow-[#16a34a]/25'
-                : 'bg-[#181a1e] border-[#30343a] text-[#a19d95] hover:text-white'
+                ? 'bg-status-available border-status-available text-app font-semibold shadow-md shadow-status-available/25'
+                : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
             }`}
           >
             {tab.label}
@@ -677,19 +677,19 @@ export default function ExhibitorDashboard() {
 
       {/* 2. Live Lead Scanner & CRM Table */}
       {showSection('crm') && (
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold font-display text-white">
                 Real-Time Attendee Lead Scanner CRM
               </h2>
-              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+              <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Live scanned badges with NFC token extraction and direct CRM export
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1 bg-[#141517] p-1 rounded-xl border border-[#30343a]">
+              <div className="flex items-center gap-1 bg-app p-1 rounded-xl border border-subtle">
                 {['all', 'hot', 'warm', 'cold'].map((score) => (
                   <button
                     key={score}
@@ -697,8 +697,8 @@ export default function ExhibitorDashboard() {
                     onClick={() => setFilterScore(score)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
                       filterScore === score
-                        ? 'bg-[#222428] text-white border border-[#16a34a] font-semibold'
-                        : 'text-[#a19d95] hover:text-white'
+                        ? 'bg-surface text-white border border-status-available font-semibold'
+                        : 'text-ink-secondary hover:text-white'
                     }`}
                   >
                     {score}
@@ -709,7 +709,7 @@ export default function ExhibitorDashboard() {
               <button
                 type="button"
                 onClick={() => setShowAddLeadModal(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-[#16a34a]/20"
+                className="px-3.5 py-1.5 rounded-xl bg-status-available hover:bg-brand-hover text-app text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-status-available/20"
               >
                 <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
                 <span>Add Walkup Lead</span>
@@ -718,9 +718,9 @@ export default function ExhibitorDashboard() {
               <button
                 type="button"
                 onClick={handleExportCSV}
-                className="px-3.5 py-1.5 rounded-xl bg-[#222428] hover:bg-[#2b2e34] text-white border border-[#30343a] text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-surface hover:bg-surface-hover text-white border border-subtle text-xs font-mono font-medium transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <FontAwesomeIcon icon={faFileCsv} className="w-3 h-3 text-[#16a34a]" />
+                <FontAwesomeIcon icon={faFileCsv} className="w-3 h-3 text-status-available" />
                 <span>Export CSV</span>
               </button>
             </div>
@@ -729,7 +729,7 @@ export default function ExhibitorDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr className="border-b border-[#30343a] text-[#a19d95] text-[11px] uppercase tracking-wider">
+                <tr className="border-b border-subtle text-ink-secondary text-[11px] uppercase tracking-wider">
                   <th className="py-3 px-4">Attendee & Title</th>
                   <th className="py-3 px-4">Organization</th>
                   <th className="py-3 px-4">Badge ID</th>
@@ -738,18 +738,18 @@ export default function ExhibitorDashboard() {
                   <th className="py-3 px-4 text-right">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#30343a]/50">
+              <tbody className="divide-y divide-subtle/50">
                 {filteredLeads.map((lead) => (
-                  <tr key={lead.id} className="hover:bg-[#222428]/40 transition-colors">
+                  <tr key={lead.id} className="hover:bg-surface/40 transition-colors">
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-white block">{lead.name}</span>
-                      <span className="text-[10px] text-[#a19d95] block">{lead.role}</span>
+                      <span className="text-[10px] text-ink-secondary block">{lead.role}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-[#f4f1eb]">
+                    <td className="py-3.5 px-4 text-ink-primary">
                       <span>{lead.company}</span>
-                      <span className="text-[10px] text-[#a19d95] block">{lead.email}</span>
+                      <span className="text-[10px] text-ink-secondary block">{lead.email}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-[#a19d95]">{lead.badgeId}</td>
+                    <td className="py-3.5 px-4 text-ink-secondary">{lead.badgeId}</td>
                     <td className="py-3.5 px-4">
                       <button
                         type="button"
@@ -757,17 +757,17 @@ export default function ExhibitorDashboard() {
                         title="Click to cycle Hot / Warm / Cold"
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
                           lead.score === 'Hot'
-                            ? 'bg-[#c86142]/20 text-[#c86142] border border-[#c86142]/40'
+                            ? 'bg-brand/20 text-brand border border-brand/40'
                             : lead.score === 'Warm'
-                            ? 'bg-[#eab308]/20 text-[#eab308] border border-[#eab308]/40'
-                            : 'bg-[#94a3b8]/20 text-[#94a3b8] border border-[#94a3b8]/40'
+                            ? 'bg-camel/20 text-camel border border-camel/40'
+                            : 'bg-ink-muted/20 text-ink-muted border border-ink-muted/40'
                         }`}
                       >
                         {lead.score}
                       </button>
                     </td>
-                    <td className="py-3.5 px-4 text-[#a19d95] max-w-xs truncate">{lead.notes}</td>
-                    <td className="py-3.5 px-4 text-right text-[#a19d95]">{lead.scannedAt}</td>
+                    <td className="py-3.5 px-4 text-ink-secondary max-w-xs truncate">{lead.notes}</td>
+                    <td className="py-3.5 px-4 text-right text-ink-secondary">{lead.scannedAt}</td>
                   </tr>
                 ))}
               </tbody>
@@ -780,14 +780,14 @@ export default function ExhibitorDashboard() {
       {showSection('booth') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Interactive Floor Plan Booth Picker */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
-                  <FontAwesomeIcon icon={faLayerGroup} className="text-[#16a34a]" />
+                  <FontAwesomeIcon icon={faLayerGroup} className="text-status-available" />
                   <span>Booth Selection & Relocation Picker</span>
                 </h3>
-                <p className="text-xs text-[#a19d95] font-mono">
+                <p className="text-xs text-ink-secondary font-mono">
                   Select an available floor slot to reserve or switch your active rig space
                 </p>
               </div>
@@ -802,10 +802,10 @@ export default function ExhibitorDashboard() {
                   onClick={() => handleSelectBooth(b)}
                   className={`p-3.5 rounded-2xl border text-left transition-all ${
                     b.status === 'mine'
-                      ? 'bg-[#16a34a]/15 border-[#16a34a] cursor-default'
+                      ? 'bg-status-available/15 border-status-available cursor-default'
                       : b.status === 'available'
-                      ? 'bg-[#141517] border-[#30343a] hover:border-[#c86142] cursor-pointer'
-                      : 'bg-[#141517]/50 border-[#30343a]/50 opacity-55 cursor-not-allowed'
+                      ? 'bg-app border-subtle hover:border-brand cursor-pointer'
+                      : 'bg-app/50 border-subtle/50 opacity-55 cursor-not-allowed'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
@@ -813,19 +813,19 @@ export default function ExhibitorDashboard() {
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase ${
                         b.status === 'mine'
-                          ? 'bg-[#16a34a] text-white'
+                          ? 'bg-status-available text-app font-semibold'
                           : b.status === 'available'
-                          ? 'bg-[#c86142]/20 text-[#c86142]'
-                          : 'bg-[#30343a] text-[#a19d95]'
+                          ? 'bg-brand/20 text-brand'
+                          : 'bg-subtle text-ink-secondary'
                       }`}
                     >
                       {b.status === 'mine' ? 'Assigned' : b.status}
                     </span>
                   </div>
-                  <div className="text-xs text-[#f4f1eb] font-mono">
+                  <div className="text-xs text-ink-primary font-mono">
                     {b.hall} • {b.size}
                   </div>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#a19d95] mt-2 pt-2 border-t border-white/[0.05]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-ink-secondary mt-2 pt-2 border-t border-white/[0.05]">
                     <span>{b.power}</span>
                     <strong className="text-white">{b.price}</strong>
                   </div>
@@ -835,12 +835,12 @@ export default function ExhibitorDashboard() {
           </div>
 
           {/* Showcased Products & Required Compliance Documents */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between gap-6">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl flex flex-col justify-between gap-6">
             <div>
               <h3 className="text-base font-bold font-display text-white mb-1">
                 Showcased Rigs & Products
               </h3>
-              <p className="text-xs text-[#a19d95] font-mono mb-3">
+              <p className="text-xs text-ink-secondary font-mono mb-3">
                 Published live on the public Exhibitor Directory & Attendee app
               </p>
 
@@ -848,13 +848,13 @@ export default function ExhibitorDashboard() {
                 {profile.products.map((prod, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-white"
+                    className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-app border border-subtle text-xs font-mono text-white"
                   >
                     <span>{prod}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveProduct(idx)}
-                      className="text-[#a19d95] hover:text-red-400 cursor-pointer"
+                      className="text-ink-secondary hover:text-red-400 cursor-pointer"
                       title="Remove item"
                     >
                       <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
@@ -869,41 +869,41 @@ export default function ExhibitorDashboard() {
                   placeholder="Add new hardware model or rig..."
                   value={newProductText}
                   onChange={(e) => setNewProductText(e.target.value)}
-                  className="flex-1 px-3 py-2 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-white placeholder-[#706b63] focus:outline-none focus:border-[#16a34a]"
+                  className="flex-1 px-3 py-2 rounded-xl bg-app border border-subtle text-xs font-mono text-white placeholder-ink-muted focus:outline-none focus:border-status-available"
                 />
                 <button
                   type="button"
                   onClick={handleAddProduct}
-                  className="px-3.5 py-2 rounded-xl bg-[#222428] hover:bg-[#16a34a] border border-[#30343a] text-xs font-mono text-white transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-surface hover:bg-status-available border border-subtle text-xs font-mono text-ink-primary hover:text-app hover:text-app transition-colors cursor-pointer"
                 >
                   + Add
                 </button>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#30343a]/70">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-[#a19d95] mb-3">
+            <div className="pt-4 border-t border-subtle/70">
+              <h4 className="text-xs font-mono uppercase tracking-wider text-ink-secondary mb-3">
                 Required Expo Registration Documents
               </h4>
               <div className="space-y-2">
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="p-2.5 rounded-xl bg-[#141517] border border-[#30343a] flex items-center justify-between gap-2 text-xs font-mono"
+                    className="p-2.5 rounded-xl bg-app border border-subtle flex items-center justify-between gap-2 text-xs font-mono"
                   >
                     <div>
                       <span className="text-white block">{doc.name}</span>
-                      <span className="text-[10px] text-[#a19d95]">{doc.updated}</span>
+                      <span className="text-[10px] text-ink-secondary">{doc.updated}</span>
                     </div>
                     {doc.status === 'verified' ? (
-                      <span className="px-2 py-0.5 rounded bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-status-available/15 text-status-available text-[10px] font-semibold">
                         VERIFIED
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleUploadDocument(doc.id)}
-                        className="px-2.5 py-1 rounded-lg bg-[#c86142] hover:bg-[#b05337] text-white text-[10px] font-semibold cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand-hover text-app text-[10px] font-semibold cursor-pointer flex items-center gap-1"
                       >
                         <FontAwesomeIcon icon={faFileArrowUp} />
                         <span>Upload</span>
@@ -921,18 +921,18 @@ export default function ExhibitorDashboard() {
       {showSection('staff') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Allocated Staff Badges */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold font-display text-white">Allocated Staff Badges</h3>
-                <p className="text-xs text-[#a19d95] font-mono">
+                <p className="text-xs text-ink-secondary font-mono">
                   Revolving TOTP exhibitor badges with dock & rig access
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddStaffModal(true)}
-                className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#0ea5e9] border border-[#30343a] text-xs font-mono text-white transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface hover:bg-sage border border-subtle text-xs font-mono text-ink-primary hover:text-app hover:text-app transition-colors cursor-pointer"
               >
                 + Issue Pass ({staff.length}/6)
               </button>
@@ -942,26 +942,26 @@ export default function ExhibitorDashboard() {
               {staff.map((st) => (
                 <div
                   key={st.id}
-                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex items-center justify-between"
+                  className="p-3.5 rounded-2xl bg-app border border-subtle flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-[#222428] border border-[#30343a] flex items-center justify-center font-mono text-xs text-[#16a34a] font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-surface border border-subtle flex items-center justify-center font-mono text-xs text-status-available font-bold">
                       {st.name[0]}
                     </div>
                     <div>
                       <span className="text-xs font-semibold text-white block">{st.name}</span>
-                      <span className="text-[10px] text-[#a19d95] font-mono">{st.role}</span>
+                      <span className="text-[10px] text-ink-secondary font-mono">{st.role}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-mono text-[#a19d95]">{st.badgeId}</span>
+                    <span className="text-[11px] font-mono text-ink-secondary">{st.badgeId}</span>
                     <button
                       type="button"
                       onClick={() => handleToggleStaffStatus(st.id)}
                       className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold cursor-pointer ${
                         st.status === 'Active'
-                          ? 'bg-[#16a34a]/15 text-[#16a34a]'
-                          : 'bg-[#f59e0b]/15 text-[#f59e0b]'
+                          ? 'bg-status-available/15 text-status-available'
+                          : 'bg-camel/15 text-camel'
                       }`}
                       title="Toggle badge activation"
                     >
@@ -974,40 +974,40 @@ export default function ExhibitorDashboard() {
           </div>
 
           {/* B2B Scheduled Meetings */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold font-display text-white">Scheduled B2B Meetings</h3>
-                <p className="text-xs text-[#a19d95] font-mono">
+                <p className="text-xs text-ink-secondary font-mono">
                   Buyer & investor appointments on Booth {activeBooth.id}
                 </p>
               </div>
-              <span className="text-xs font-mono text-[#0ea5e9]">{meetings.length} Booked</span>
+              <span className="text-xs font-mono text-sage">{meetings.length} Booked</span>
             </div>
 
             <div className="space-y-3">
               {meetings.map((m) => (
                 <div
                   key={m.id}
-                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col gap-2"
+                  className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col gap-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white">
-                      {m.attendee} • <span className="text-[#a19d95]">{m.company}</span>
+                      {m.attendee} • <span className="text-ink-secondary">{m.company}</span>
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase ${
                         m.status === 'confirmed'
-                          ? 'bg-[#16a34a]/15 text-[#16a34a]'
-                          : 'bg-[#f59e0b]/15 text-[#f59e0b]'
+                          ? 'bg-status-available/15 text-status-available'
+                          : 'bg-camel/15 text-camel'
                       }`}
                     >
                       {m.status}
                     </span>
                   </div>
-                  <p className="text-[11px] font-mono text-[#f4f1eb]">{m.topic}</p>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] pt-1 border-t border-[#30343a]/50">
-                    <span className="flex items-center gap-1.5 text-[#0ea5e9]">
+                  <p className="text-[11px] font-mono text-ink-primary">{m.topic}</p>
+                  <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary pt-1 border-t border-subtle/50">
+                    <span className="flex items-center gap-1.5 text-sage">
                       <FontAwesomeIcon icon={faClock} />
                       <span>{m.time}</span>
                     </span>
@@ -1015,7 +1015,7 @@ export default function ExhibitorDashboard() {
                       <button
                         type="button"
                         onClick={() => handleConfirmMeeting(m.id)}
-                        className="px-2 py-0.5 rounded bg-[#16a34a] hover:bg-[#15803d] text-white transition-colors cursor-pointer"
+                        className="px-2 py-0.5 rounded bg-status-available hover:bg-brand-hover text-app font-semibold transition-colors cursor-pointer"
                       >
                         Confirm
                       </button>
@@ -1032,14 +1032,14 @@ export default function ExhibitorDashboard() {
       {showSection('comm') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Neighboring Exhibitors Directory & Contact Exchange */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
-                  <FontAwesomeIcon icon={faHandshake} className="text-[#c86142]" />
+                  <FontAwesomeIcon icon={faHandshake} className="text-brand" />
                   <span>Neighboring Exhibitors & Collaboration</span>
                 </h3>
-                <p className="text-xs text-[#a19d95] font-mono">
+                <p className="text-xs text-ink-secondary font-mono">
                   Exchange booth ops contacts & coordinate live Hall A demonstrations
                 </p>
               </div>
@@ -1049,13 +1049,13 @@ export default function ExhibitorDashboard() {
               {neighbors.map((nb) => (
                 <div
                   key={nb.id}
-                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div>
                     <div className="text-xs font-bold text-white">{nb.company}</div>
-                    <div className="text-[10px] font-mono text-[#c86142]">{nb.booth}</div>
-                    <div className="text-[11px] font-mono text-[#a19d95] mt-0.5">
-                      {nb.rep} • <span className="text-[#0ea5e9]">{nb.contact}</span>
+                    <div className="text-[10px] font-mono text-brand">{nb.booth}</div>
+                    <div className="text-[11px] font-mono text-ink-secondary mt-0.5">
+                      {nb.rep} • <span className="text-sage">{nb.contact}</span>
                     </div>
                   </div>
 
@@ -1066,19 +1066,19 @@ export default function ExhibitorDashboard() {
                         setCommTarget(`Neighbor • ${nb.company}`);
                         showToast(`Selected ${nb.company} in message box.`);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-[10px] font-mono text-white cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover border border-subtle text-[10px] font-mono text-white cursor-pointer"
                     >
                       Message
                     </button>
                     {nb.shared ? (
-                      <span className="px-2 py-1 rounded-lg bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-mono font-semibold">
+                      <span className="px-2 py-1 rounded-lg bg-status-available/15 text-status-available text-[10px] font-mono font-semibold">
                         Card Exchanged
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleExchangeContact(nb.id, nb.company)}
-                        className="px-2.5 py-1 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[10px] font-mono font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-brand-hover text-app text-[10px] font-mono font-semibold cursor-pointer"
                       >
                         Share Contact
                       </button>
@@ -1090,15 +1090,15 @@ export default function ExhibitorDashboard() {
           </div>
 
           {/* Direct Support & Inquiry Console */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between gap-4">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
-                    <FontAwesomeIcon icon={faHeadset} className="text-[#0ea5e9]" />
+                    <FontAwesomeIcon icon={faHeadset} className="text-sage" />
                     <span>Organizer Support & Neighbor Chat</span>
                   </h3>
-                  <p className="text-xs text-[#a19d95] font-mono">
+                  <p className="text-xs text-ink-secondary font-mono">
                     Open rigging support requests or dispatch collaboration messages
                   </p>
                 </div>
@@ -1106,11 +1106,11 @@ export default function ExhibitorDashboard() {
 
               <form onSubmit={handleSendCommunication} className="space-y-3 mb-5">
                 <div>
-                  <label className="block text-[10px] font-mono text-[#a19d95] mb-1">Recipient Channel</label>
+                  <label className="block text-[10px] font-mono text-ink-secondary mb-1">Recipient Channel</label>
                   <select
                     value={commTarget}
                     onChange={(e) => setCommTarget(e.target.value)}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-xs font-mono text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-xs font-mono text-white focus:border-sage focus:outline-none"
                   >
                     <option value="Organizer Command">Organizer Command (Power, Freight & IT Desk)</option>
                     <option value="Neighbor • Unitree Robotics Inc.">Neighbor • Unitree Robotics Inc. (A-12)</option>
@@ -1126,11 +1126,11 @@ export default function ExhibitorDashboard() {
                     placeholder="Type support ticket or collaboration message..."
                     value={commMessage}
                     onChange={(e) => setCommMessage(e.target.value)}
-                    className="flex-1 rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2 text-xs font-mono text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none"
+                    className="flex-1 rounded-xl bg-app border border-subtle px-3.5 py-2 text-xs font-mono text-white placeholder-ink-muted focus:border-sage focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white text-xs font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                    className="px-4 py-2 rounded-xl bg-sage hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
                   >
                     <FontAwesomeIcon icon={faPaperPlane} className="w-3" />
                     <span>Send</span>
@@ -1142,14 +1142,14 @@ export default function ExhibitorDashboard() {
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className="p-3 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono"
+                    className="p-3 rounded-xl bg-app border border-subtle text-xs font-mono"
                   >
-                    <div className="flex items-center justify-between text-[10px] text-[#a19d95] mb-1">
-                      <span className="text-[#0ea5e9] font-semibold">{inq.target}</span>
+                    <div className="flex items-center justify-between text-[10px] text-ink-secondary mb-1">
+                      <span className="text-sage font-semibold">{inq.target}</span>
                       <span>{inq.time}</span>
                     </div>
                     <p className="text-white">{inq.subject}</p>
-                    <p className="text-[11px] text-[#16a34a] mt-1">↳ {inq.reply}</p>
+                    <p className="text-[11px] text-status-available mt-1">↳ {inq.reply}</p>
                   </div>
                 ))}
               </div>
@@ -1161,13 +1161,13 @@ export default function ExhibitorDashboard() {
       {/* Modal: Edit Company Profile */}
       {showProfileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-white">Update Exhibitor Profile</h3>
               <button
                 type="button"
                 onClick={() => setShowProfileModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white hover:bg-surface cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1176,59 +1176,59 @@ export default function ExhibitorDashboard() {
             <form onSubmit={handleSaveProfile} className="space-y-3.5 text-xs font-mono">
               <div className="grid grid-cols-4 gap-3">
                 <div className="col-span-3">
-                  <label className="block text-[#a19d95] mb-1">Company Name</label>
+                  <label className="block text-ink-secondary mb-1">Company Name</label>
                   <input
                     type="text"
                     required
                     value={profile.company}
                     onChange={(e) => setProfile({ ...profile, company: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#16a34a] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-status-available focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Logo Mark</label>
+                  <label className="block text-ink-secondary mb-1">Logo Mark</label>
                   <input
                     type="text"
                     maxLength={3}
                     value={profile.logoText}
                     onChange={(e) => setProfile({ ...profile, logoText: e.target.value.toUpperCase() })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white text-center font-bold focus:border-[#16a34a] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white text-center font-bold focus:border-status-available focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Official Contact Email</label>
+                <label className="block text-ink-secondary mb-1">Official Contact Email</label>
                 <input
                   type="email"
                   required
                   value={profile.email}
                   onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#16a34a] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-status-available focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Showcase Description / Tagline</label>
+                <label className="block text-ink-secondary mb-1">Showcase Description / Tagline</label>
                 <textarea
                   rows={3}
                   value={profile.tagline}
                   onChange={(e) => setProfile({ ...profile, tagline: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#16a34a] focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-status-available focus:outline-none resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#30343a]/70">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setShowProfileModal(false)}
-                  className="px-4 py-2 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-white border border-subtle cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-status-available hover:bg-brand-hover text-app font-semibold cursor-pointer"
                 >
                   Save Profile
                 </button>
@@ -1241,13 +1241,13 @@ export default function ExhibitorDashboard() {
       {/* Modal: Issue New Staff Badge */}
       {showAddStaffModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-sm rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-2xl relative">
+          <div className="w-full max-w-sm rounded-3xl bg-sidebar border border-subtle p-6 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold font-display text-white">Issue Staff TOTP Badge</h3>
               <button
                 type="button"
                 onClick={() => setShowAddStaffModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1255,39 +1255,39 @@ export default function ExhibitorDashboard() {
 
             <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-mono">
               <div>
-                <label className="block text-[#a19d95] mb-1">Staff Member Name</label>
+                <label className="block text-ink-secondary mb-1">Staff Member Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Jordan Patel"
                   value={newStaff.name}
                   onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-sage focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[#a19d95] mb-1">Booth Role / Function</label>
+                <label className="block text-ink-secondary mb-1">Booth Role / Function</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Hardware Demo Engineer"
                   value={newStaff.role}
                   onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-sage focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#30343a]/70">
+              <div className="flex justify-end gap-2 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setShowAddStaffModal(false)}
-                  className="px-3.5 py-2 rounded-xl bg-[#222428] text-[#a19d95] cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-surface text-ink-secondary cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-sage hover:bg-brand-hover text-app font-semibold cursor-pointer"
                 >
                   Issue Pass
                 </button>
@@ -1300,13 +1300,13 @@ export default function ExhibitorDashboard() {
       {/* Modal: Add Walkup Lead */}
       {showAddLeadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-white">Capture Attendee Lead</h3>
               <button
                 type="button"
                 onClick={() => setShowAddLeadModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1314,35 +1314,35 @@ export default function ExhibitorDashboard() {
 
             <form onSubmit={handleAddLeadSubmit} className="space-y-3.5 text-xs font-mono">
               <div>
-                <label className="block text-[#a19d95] mb-1">Attendee Name</label>
+                <label className="block text-ink-secondary mb-1">Attendee Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Johnathan Mercer"
                   value={newLead.name}
                   onChange={(e) => setNewLead({ ...newLead, name: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#16a34a] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-status-available focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Title / Role</label>
+                  <label className="block text-ink-secondary mb-1">Title / Role</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Head of AI"
                     value={newLead.role}
                     onChange={(e) => setNewLead({ ...newLead, role: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#16a34a] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-status-available focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Lead Score</label>
+                  <label className="block text-ink-secondary mb-1">Lead Score</label>
                   <select
                     value={newLead.score}
                     onChange={(e) => setNewLead({ ...newLead, score: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#16a34a] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-white focus:border-status-available focus:outline-none"
                   >
                     <option value="Hot">Hot (Immediate POC)</option>
                     <option value="Warm">Warm (Follow-up)</option>
@@ -1352,51 +1352,51 @@ export default function ExhibitorDashboard() {
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Company / Organization</label>
+                <label className="block text-ink-secondary mb-1">Company / Organization</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Boston Robotics Ventures"
                   value={newLead.company}
                   onChange={(e) => setNewLead({ ...newLead, company: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#16a34a] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-status-available focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Email Address</label>
+                <label className="block text-ink-secondary mb-1">Email Address</label>
                 <input
                   type="email"
                   required
                   placeholder="e.g. jmercer@bostonrobotics.com"
                   value={newLead.email}
                   onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#16a34a] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-status-available focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Discussion Notes</label>
+                <label className="block text-ink-secondary mb-1">Discussion Notes</label>
                 <textarea
                   rows={2}
                   placeholder="e.g. Evaluating 50x Jetson Orin modules for autonomous quadrupeds."
                   value={newLead.notes}
                   onChange={(e) => setNewLead({ ...newLead, notes: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2 text-white placeholder-[#706b63] focus:border-[#16a34a] focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-white placeholder-ink-muted focus:border-status-available focus:outline-none resize-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#30343a]/70">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setShowAddLeadModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-white border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-medium shadow-lg shadow-[#16a34a]/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-brand-hover text-app font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
                 >
                   Save Lead
                 </button>

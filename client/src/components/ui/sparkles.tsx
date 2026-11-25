@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { resolveCssColor } from "@/lib/theme";
 
 type ParticlesProps = {
   id?: string;
@@ -20,7 +21,7 @@ export const SparklesCore = ({
   minSize = 0.4,
   maxSize = 1.2,
   speed = 1,
-  particleColor = "#c86142",
+  particleColor = "var(--color-primary)",
   particleDensity = 120,
 }: ParticlesProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -55,13 +56,15 @@ export const SparklesCore = ({
     window.addEventListener("resize", resize);
 
     const render = () => {
+      const resolvedBg = background === "transparent" ? "transparent" : resolveCssColor(background, "#131200");
+      const resolvedParticleColor = resolveCssColor(particleColor, "#78bc61");
       ctx.clearRect(0, 0, width, height);
-      if (background !== "transparent") {
-        ctx.fillStyle = background;
+      if (resolvedBg !== "transparent") {
+        ctx.fillStyle = resolvedBg;
         ctx.fillRect(0, 0, width, height);
       }
 
-      ctx.fillStyle = particleColor;
+      ctx.fillStyle = resolvedParticleColor;
       for (const p of particles) {
         p.x += p.speedX;
         p.y += p.speedY;

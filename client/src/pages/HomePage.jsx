@@ -98,17 +98,17 @@ export default function HomePage() {
       <div className="fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-50">
         <button
           onClick={() => setIsLoading((prev) => !prev)}
-          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1c1e22]/95 hover:bg-[#222428] border border-[#30343a] hover:border-[#c86142] text-[11px] font-mono text-[#a19d95] hover:text-[#f4f1eb] shadow-xl shadow-black/60 transition-all cursor-pointer backdrop-blur-md"
+          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-sidebar/95 hover:bg-surface border border-subtle hover:border-brand text-[11px] font-mono text-ink-secondary hover:text-ink-primary shadow-xl shadow-black/60 transition-all cursor-pointer backdrop-blur-md"
           title="Toggle slow network skeleton screen simulation"
         >
           <FontAwesomeIcon
             icon={faWifi}
-            className={cn("w-3 h-3", isLoading ? "text-[#c86142] animate-pulse" : "text-[#16a34a]")}
+            className={cn("w-3 h-3", isLoading ? "text-brand animate-pulse" : "text-status-available")}
           />
           <span className="hidden xs:inline">
             {isLoading ? "Slow 3G Simulation" : "Fast Connection"}
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#2b2e34] text-[#c86142] font-semibold">
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-hover text-brand font-semibold">
             {isLoading ? "Skeleton ON" : "Test Skeleton"}
           </span>
         </button>
@@ -135,15 +135,15 @@ export default function HomePage() {
             ref={heroRef}
             className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6"
           >
-            {/* Aceternity 3D Perspective Cubes Grid (Half-size boxes, darkened terracotta wave, soothing ember glow) */}
+            {/* Aceternity 3D Perspective Cubes Grid (Pitch Black base with Deep Moss ambient wave) */}
             <BackgroundCubesGrid
               variant="perspective"
               cubeSize={0.36}
               gridSize={76}
               gap={0.04}
-              backgroundColor="#141517"
-              baseColor="#1c1e22"
-              waveColor="#8c3b24"
+              backgroundColor="var(--bg-app)"
+              baseColor="var(--bg-sidebar)"
+              waveColor="var(--color-primary-deep)"
               glow={0.25}
               amplitude={0.38}
               tilt={0.65}
@@ -152,17 +152,17 @@ export default function HomePage() {
             />
 
             {/* Soft Radial Ambient Vignette for visual depth */}
-            <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#141517]/40 to-[#141517] pointer-events-none z-10" />
+            <div className="absolute inset-0 bg-radial-gradient from-transparent via-app/40 to-app pointer-events-none z-10" />
 
             {/* Hero Content (Centered, 100% responsive on all screen sizes) */}
             <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center w-full px-2 sm:px-4">
               {/* Eyebrow Status Pill */}
               <div
                 ref={heroEyebrowRef}
-                className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#222428]/85 border border-[#30343a] backdrop-blur-md mb-4 sm:mb-6 shadow-lg shadow-black/30 max-w-[92vw]"
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-surface/85 border border-subtle backdrop-blur-md mb-4 sm:mb-6 shadow-lg shadow-black/30 max-w-[92vw]"
               >
-                <span className="inline-block w-2 h-2 rounded-full bg-[#16a34a] animate-pulse shrink-0" />
-                <span className="text-[11px] sm:text-xs font-mono text-[#a19d95] truncate">
+                <span className="inline-block w-2 h-2 rounded-full bg-status-available animate-pulse shrink-0" />
+                <span className="text-[11px] sm:text-xs font-mono text-ink-secondary truncate">
                   Real-Time Concurrency OS • Socket.io Engine Live
                 </span>
               </div>
@@ -170,9 +170,9 @@ export default function HomePage() {
               {/* Main Headline with Aceternity Layout Text Flip */}
               <h1
                 ref={heroTitleRef}
-                className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-[#f4f1eb] font-display leading-[1.14] sm:leading-[1.1] max-w-5xl flex flex-col items-center justify-center gap-2 sm:gap-4 text-center px-1"
+                className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-ink-primary font-display leading-[1.14] sm:leading-[1.1] max-w-5xl flex flex-col items-center justify-center gap-2 sm:gap-4 text-center px-1"
               >
-                <span className="text-[#f4f1eb]">The Modern Operating System for</span>
+                <span className="text-ink-primary">The Modern Operating System for</span>
                 <LayoutTextFlip
                   words={[
                     "Global Expos",
@@ -187,13 +187,13 @@ export default function HomePage() {
               {/* Subtitle with Aceternity Pointer Highlight */}
               <p
                 ref={heroSubtitleRef}
-                className="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg lg:text-xl text-[#a19d95] max-w-3xl font-normal leading-relaxed text-center px-2 sm:px-4"
+                className="mt-4 sm:mt-6 text-sm sm:text-base md:text-lg lg:text-xl text-ink-secondary max-w-3xl font-normal leading-relaxed text-center px-2 sm:px-4"
               >
                 Unifying organizers, exhibitors, and attendees with interactive 2D floor plans,{' '}
                 <PointerHighlight
-                  rectangleClassName="border-[#c86142] bg-[#c86142]/15 rounded-md"
-                  pointerClassName="text-[#c86142] fill-[#c86142]"
-                  containerClassName="inline-block mx-0.5 sm:mx-1 font-semibold text-[#f4f1eb]"
+                  rectangleClassName="border-brand bg-brand/15 rounded-md"
+                  pointerClassName="text-brand fill-brand"
+                  containerClassName="inline-block mx-0.5 sm:mx-1 font-semibold text-ink-primary"
                 >
                   conflict-free booth reservations
                 </PointerHighlight>
@@ -208,7 +208,7 @@ export default function HomePage() {
                 {/* Explore Active Expos Button */}
                 <Link
                   to="/expos"
-                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#c86142] to-[#b34f32] hover:from-[#d97253] hover:to-[#c86142] text-[#f4f1eb] font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-[#c86142]/25 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto border border-white/[0.12]"
+                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-brand to-brand-hover hover:from-sage hover:to-brand text-app font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto border border-white/[0.12]"
                 >
                   <FontAwesomeIcon icon={faCompass} className="w-4 h-4 text-white" />
                   <span>Explore Active Expos</span>
@@ -218,29 +218,29 @@ export default function HomePage() {
                 {/* Secondary Action: Interactive Floor Plan */}
                 <Link
                   to="/floor-plan"
-                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#222428]/90 hover:bg-[#2c2f35] text-[#f4f1eb] font-semibold text-xs sm:text-sm transition-all border border-[#30343a] hover:border-[#c86142]/60 shadow-lg shadow-black/40 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto"
+                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-surface/90 hover:bg-surface-hover text-ink-primary font-semibold text-xs sm:text-sm transition-all border border-subtle hover:border-brand/60 shadow-lg shadow-black/40 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto"
                 >
-                  <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-[#c86142]" />
+                  <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-brand" />
                   <span>Interactive Floor Plan</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-[#a19d95] ml-1" />
+                  <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-ink-secondary ml-1" />
                 </Link>
               </div>
 
               {/* Feature Micro-Badges */}
               <div
                 ref={heroBadgesRef}
-                className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-[11px] sm:text-xs text-[#a19d95] font-mono px-2"
+                className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-[11px] sm:text-xs text-ink-secondary font-mono px-2"
               >
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[#1a1c1e]/60 border border-[#30343a]/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
                   Zero Double-Booking Guarantee
                 </span>
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[#1a1c1e]/60 border border-[#30343a]/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faShieldHalved} className="text-[#c86142]" />
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
+                  <FontAwesomeIcon icon={faShieldHalved} className="text-brand" />
                   18-Point Security Hardening
                 </span>
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-[#1a1c1e]/60 border border-[#30343a]/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faCalendarDays} className="text-[#d87253]" />
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
+                  <FontAwesomeIcon icon={faCalendarDays} className="text-sage" />
                   QR Digital Attendee Badges
                 </span>
               </div>

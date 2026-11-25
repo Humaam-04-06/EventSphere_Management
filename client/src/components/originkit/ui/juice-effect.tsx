@@ -3,6 +3,7 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { resolveCssColor } from "@/lib/theme";
 
 interface Particle {
   x: number;
@@ -35,8 +36,8 @@ export interface JuiceEffectProps {
 export function JuiceEffect({
   text = "EVENTSPHERE",
   className,
-  color = "#f4f1eb",
-  bubbleColor = "#c86142",
+  color = "var(--text-primary)",
+  bubbleColor = "var(--color-primary)",
   fontSize = 90,
   density = 6,
   scatterRadius = 120,
@@ -155,6 +156,8 @@ export function JuiceEffect({
 
     let animId: number;
     let time = 0;
+    const resolvedColor = resolveCssColor(color, "#f3f4e8");
+    const resolvedBubbleColor = resolveCssColor(bubbleColor, "#78bc61");
 
     const render = () => {
       time += 1;
@@ -212,7 +215,7 @@ export function JuiceEffect({
         // Draw particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.isBubble ? bubbleColor : color;
+        ctx.fillStyle = p.isBubble ? resolvedBubbleColor : resolvedColor;
         ctx.fill();
       }
 
@@ -280,8 +283,8 @@ export function JuiceEffect({
 
       {/* Micro Status Subtext */}
       {subtext && (
-        <div className="mt-3 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-[#a19d95]/70 flex items-center gap-2 pointer-events-none">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#c86142] animate-pulse" />
+        <div className="mt-3 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-ink-secondary/70 flex items-center gap-2 pointer-events-none">
+          <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
           <span>{subtext}</span>
         </div>
       )}

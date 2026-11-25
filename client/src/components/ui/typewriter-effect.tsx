@@ -85,7 +85,7 @@ export const TypewriterEffect = ({
                   initial={{}}
                   key={`char-${index}`}
                   className={cn(
-                    `text-[#f4f1eb] opacity-0 hidden`,
+                    `text-ink-primary opacity-0 hidden`,
                     word.className
                   )}
                 >
@@ -145,7 +145,7 @@ export const TypewriterEffect = ({
               repeatType: "reverse",
             }}
             className={cn(
-              "inline-block rounded-sm w-[4px] h-4 md:h-6 lg:h-8 bg-[#c86142]",
+              "inline-block rounded-sm w-[4px] h-4 md:h-6 lg:h-8 bg-brand",
               cursorClassName
             )}
           ></motion.span>
@@ -183,7 +183,7 @@ export const TypewriterEffectSmooth = ({
               {word.text.map((char, index) => (
                 <span
                   key={`char-${index}`}
-                  className={cn(`text-[#f4f1eb]`, word.className)}
+                  className={cn(`text-ink-primary`, word.className)}
                 >
                   {char}
                 </span>
@@ -235,7 +235,7 @@ export const TypewriterEffectSmooth = ({
           repeatType: "reverse",
         }}
         className={cn(
-          "block rounded-sm w-[4px]  h-4 sm:h-6 xl:h-12 bg-[#c86142]",
+          "block rounded-sm w-[4px]  h-4 sm:h-6 xl:h-12 bg-brand",
           cursorClassName
         )}
       ></motion.span>

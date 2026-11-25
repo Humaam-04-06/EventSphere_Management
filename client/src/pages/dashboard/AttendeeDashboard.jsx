@@ -485,23 +485,23 @@ GENERATED: ${new Date().toISOString()}
     <DashboardLayout activeRole="attendee">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#0ea5e9] text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-[#0ea5e9] w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-sage text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-sage w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Real-time Notification & Reminder Banner */}
       {liveAlert && (
-        <div className="mb-6 px-4 py-3 rounded-2xl bg-[#0ea5e9]/10 border border-[#0ea5e9]/35 flex items-center justify-between gap-3 text-xs font-mono">
-          <div className="flex items-center gap-2.5 text-[#f4f1eb]">
-            <FontAwesomeIcon icon={faBell} className="text-[#0ea5e9] animate-pulse shrink-0" />
+        <div className="mb-6 px-4 py-3 rounded-2xl bg-sage/10 border border-sage/35 flex items-center justify-between gap-3 text-xs font-mono">
+          <div className="flex items-center gap-2.5 text-ink-primary">
+            <FontAwesomeIcon icon={faBell} className="text-sage animate-pulse shrink-0" />
             <span>{liveAlert}</span>
           </div>
           <button
             type="button"
             onClick={() => setLiveAlert('')}
-            className="text-[#a19d95] hover:text-white cursor-pointer shrink-0"
+            className="text-ink-secondary hover:text-white cursor-pointer shrink-0"
             title="Dismiss notification"
           >
             <FontAwesomeIcon icon={faXmark} />
@@ -518,8 +518,8 @@ GENERATED: ${new Date().toISOString()}
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-[#0ea5e9] border-[#0ea5e9] text-white font-semibold shadow-md shadow-[#0ea5e9]/25'
-                : 'bg-[#181a1e] border-[#30343a] text-[#a19d95] hover:text-white'
+                ? 'bg-sage border-sage text-app font-semibold shadow-md shadow-sage/25'
+                : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
             }`}
           >
             {tab.label}
@@ -531,44 +531,44 @@ GENERATED: ${new Date().toISOString()}
       {showSection('passport') && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Pass Card with 30s Revolving TOTP QR */}
-          <div className="lg:col-span-1 rounded-3xl bg-gradient-to-b from-[#222428] via-[#1a1c20] to-[#141517] border border-[#30343a] p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[#c86142]/15 blur-3xl pointer-events-none" />
+          <div className="lg:col-span-1 rounded-3xl bg-gradient-to-b from-surface via-sidebar to-app border border-subtle p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-brand/15 blur-3xl pointer-events-none" />
 
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#a19d95]">
+                <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-ink-secondary">
                   EventSphere PassOS
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#c86142]/20 border border-[#c86142]/40 text-[#c86142] text-[10px] font-mono font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand text-[10px] font-mono font-bold uppercase tracking-wider">
                   VIP Platinum
                 </span>
               </div>
 
               <h2 className="text-xl font-bold font-display text-white">Dr. Elena Vance</h2>
-              <p className="text-xs font-mono text-[#a19d95]">Managing Partner • DeepTech Ventures</p>
+              <p className="text-xs font-mono text-ink-secondary">Managing Partner • DeepTech Ventures</p>
             </div>
 
             {/* Rotating TOTP QR Code Container */}
             <div className="my-6 flex flex-col items-center">
-              <div className="relative p-4 rounded-2xl bg-white border-2 border-[#c86142] shadow-xl">
+              <div className="relative p-4 rounded-2xl bg-white border-2 border-brand shadow-xl">
                 <div className="w-36 h-36 flex flex-col items-center justify-center bg-white text-black font-mono select-none">
-                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-[#141517]" />
+                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-app" />
                 </div>
-                <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#16a34a] border-2 border-[#141517] animate-ping" />
+                <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-status-available border-2 border-app animate-ping" />
               </div>
 
               <div className="w-48 mt-4">
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mb-1">
+                <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mb-1">
                   <span>Revolving TOTP</span>
-                  <span className="text-[#c86142] font-semibold">{countdown}s</span>
+                  <span className="text-brand font-semibold">{countdown}s</span>
                 </div>
-                <div className="w-full bg-[#222428] h-1 rounded-full overflow-hidden">
+                <div className="w-full bg-surface h-1 rounded-full overflow-hidden">
                   <div
-                    className="bg-[#c86142] h-full transition-all duration-1000 ease-linear rounded-full"
+                    className="bg-brand h-full transition-all duration-1000 ease-linear rounded-full"
                     style={{ width: `${(countdown / 30) * 100}%` }}
                   />
                 </div>
-                <span className="block text-[9px] font-mono text-center text-[#706b63] mt-1.5 truncate">
+                <span className="block text-[9px] font-mono text-center text-ink-muted mt-1.5 truncate">
                   Token: {qrToken}
                 </span>
               </div>
@@ -579,11 +579,11 @@ GENERATED: ${new Date().toISOString()}
               onClick={handleSimulateNfcTap}
               className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 border ${
                 nfcTapped
-                  ? 'bg-[#16a34a] text-white border-[#16a34a]'
-                  : 'bg-[#222428] hover:bg-[#2b2e34] text-white border-[#30343a]'
+                  ? 'bg-status-available text-app font-semibold border-status-available'
+                  : 'bg-surface hover:bg-surface-hover text-white border-subtle'
               }`}
             >
-              <FontAwesomeIcon icon={nfcTapped ? faCircleCheck : faBolt} className="text-[#eab308]" />
+              <FontAwesomeIcon icon={nfcTapped ? faCircleCheck : faBolt} className="text-camel" />
               <span>{nfcTapped ? 'Access Authorized (14ms)' : 'Simulate NFC Turnstile Tap'}</span>
             </button>
           </div>
@@ -591,32 +591,32 @@ GENERATED: ${new Date().toISOString()}
           {/* Right 2 Columns: Summit Telemetry, Materials & Exhibitor Meetings */}
           <div className="lg:col-span-2 flex flex-col justify-between gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl bg-[#181a1e] border border-[#30343a]">
-                <span className="text-xs font-mono text-[#a19d95] block mb-1">Access Level</span>
+              <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
+                <span className="text-xs font-mono text-ink-secondary block mb-1">Access Level</span>
                 <span className="text-lg font-bold font-mono text-white block">All Halls & VIP</span>
-                <span className="text-[10px] font-mono text-[#16a34a]">Keynote Priority Row 1-4</span>
+                <span className="text-[10px] font-mono text-status-available">Keynote Priority Row 1-4</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#181a1e] border border-[#30343a]">
-                <span className="text-xs font-mono text-[#a19d95] block mb-1">My Saved Agenda</span>
+              <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
+                <span className="text-xs font-mono text-ink-secondary block mb-1">My Saved Agenda</span>
                 <span className="text-lg font-bold font-mono text-white block">{sessions.length} Sessions</span>
-                <span className="text-[10px] font-mono text-[#0ea5e9]">
+                <span className="text-[10px] font-mono text-sage">
                   {sessions.filter((s) => s.reminder).length} Reminders Active
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#181a1e] border border-[#30343a]">
-                <span className="text-xs font-mono text-[#a19d95] block mb-1">B2B Meetings</span>
+              <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
+                <span className="text-xs font-mono text-ink-secondary block mb-1">B2B Meetings</span>
                 <span className="text-lg font-bold font-mono text-white block">{meetings.length} Scheduled</span>
-                <span className="text-[10px] font-mono text-[#c86142]">Exhibitor Appointments</span>
+                <span className="text-[10px] font-mono text-brand">Exhibitor Appointments</span>
               </div>
             </div>
 
             {/* Keynote Resources & Downloads Box */}
-            <div className="rounded-2xl bg-[#181a1e] border border-[#30343a] p-5">
+            <div className="rounded-2xl bg-sidebar border border-subtle p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-bold font-display text-white">Event Materials & Floor Plan</h3>
-                <Link to="/floor-plan" className="text-[11px] font-mono text-[#0ea5e9] hover:underline flex items-center gap-1">
+                <Link to="/floor-plan" className="text-[11px] font-mono text-sage hover:underline flex items-center gap-1">
                   <FontAwesomeIcon icon={faLayerGroup} className="w-3" />
                   <span>Open 2D Vector Floor Plan</span>
                 </Link>
@@ -630,13 +630,13 @@ GENERATED: ${new Date().toISOString()}
                       'World Robotics 2026 Keynote Presentation Notes & Technical Abstracts'
                     )
                   }
-                  className="p-3 rounded-xl bg-[#141517] hover:bg-[#222428] border border-[#30343a] text-left transition-colors cursor-pointer group"
+                  className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
-                  <FontAwesomeIcon icon={faFilePdf} className="text-[#c86142] mb-1.5 block" />
-                  <span className="text-xs font-semibold text-white block group-hover:text-[#c86142] transition-colors truncate">
+                  <FontAwesomeIcon icon={faFilePdf} className="text-brand mb-1.5 block" />
+                  <span className="text-xs font-semibold text-white block group-hover:text-brand transition-colors truncate">
                     Keynote Slides Pack
                   </span>
-                  <span className="text-[10px] font-mono text-[#a19d95]">Full Technical Brief</span>
+                  <span className="text-[10px] font-mono text-ink-secondary">Full Technical Brief</span>
                 </button>
 
                 <button
@@ -647,13 +647,13 @@ GENERATED: ${new Date().toISOString()}
                       'Moscone Level 1-3 Vector Wayfinding Coordinates & Hall A/B Booth Index'
                     )
                   }
-                  className="p-3 rounded-xl bg-[#141517] hover:bg-[#222428] border border-[#30343a] text-left transition-colors cursor-pointer group"
+                  className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
-                  <FontAwesomeIcon icon={faDownload} className="text-[#0ea5e9] mb-1.5 block" />
-                  <span className="text-xs font-semibold text-white block group-hover:text-[#0ea5e9] transition-colors truncate">
+                  <FontAwesomeIcon icon={faDownload} className="text-sage mb-1.5 block" />
+                  <span className="text-xs font-semibold text-white block group-hover:text-sage transition-colors truncate">
                     Concourse Vector Map
                   </span>
-                  <span className="text-[10px] font-mono text-[#a19d95]">1:50 Scale • Level 1-3</span>
+                  <span className="text-[10px] font-mono text-ink-secondary">1:50 Scale • Level 1-3</span>
                 </button>
 
                 <button
@@ -664,19 +664,19 @@ GENERATED: ${new Date().toISOString()}
                       'Official VIP Platinum Delegate Pass Receipt ($1,499 USD)'
                     )
                   }
-                  className="p-3 rounded-xl bg-[#141517] hover:bg-[#222428] border border-[#30343a] text-left transition-colors cursor-pointer group"
+                  className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] mb-1.5 block" />
-                  <span className="text-xs font-semibold text-white block group-hover:text-[#16a34a] transition-colors truncate">
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-status-available mb-1.5 block" />
+                  <span className="text-xs font-semibold text-white block group-hover:text-status-available transition-colors truncate">
                     Tax / VAT Invoice
                   </span>
-                  <span className="text-[10px] font-mono text-[#a19d95]">Receipt #INV-8492</span>
+                  <span className="text-[10px] font-mono text-ink-secondary">Receipt #INV-8492</span>
                 </button>
               </div>
             </div>
 
             {/* Confirmed & Requested B2B Exhibitor Appointments Card */}
-            <div className="rounded-2xl bg-[#181a1e] border border-[#30343a] p-5">
+            <div className="rounded-2xl bg-sidebar border border-subtle p-5">
               <h3 className="text-sm font-bold font-display text-white mb-3">
                 Exhibitor Appointments & Inquiries
               </h3>
@@ -684,7 +684,7 @@ GENERATED: ${new Date().toISOString()}
                 {meetings.map((m) => (
                   <div
                     key={m.id}
-                    className="p-3 rounded-xl bg-[#141517] border border-[#30343a] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    className="p-3 rounded-xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -692,18 +692,18 @@ GENERATED: ${new Date().toISOString()}
                         <span
                           className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-semibold ${
                             m.status === 'requested'
-                              ? 'bg-[#f59e0b]/15 text-[#f59e0b]'
-                              : 'bg-[#16a34a]/15 text-[#16a34a]'
+                              ? 'bg-camel/15 text-camel'
+                              : 'bg-status-available/15 text-status-available'
                           }`}
                         >
                           {m.status}
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono text-[#a19d95] block">{m.topic}</span>
+                      <span className="text-[11px] font-mono text-ink-secondary block">{m.topic}</span>
                     </div>
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[10px] font-mono text-[#c86142]">
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[10px] font-mono text-brand">
                       <span>{m.booth}</span>
-                      <span className="text-[#a19d95]">{m.time}</span>
+                      <span className="text-ink-secondary">{m.time}</span>
                     </div>
                   </div>
                 ))}
@@ -717,23 +717,23 @@ GENERATED: ${new Date().toISOString()}
       {showSection('schedule') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Personalized Bookmarked Sessions with Reminder Toggle */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-lg font-bold font-display text-white">
                   My Bookmarked Sessions & Reminders
                 </h2>
-                <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                <p className="text-xs text-ink-secondary font-mono mt-0.5">
                   Toggle push reminders per keynote or remove from agenda
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[#0ea5e9]/15 border border-[#0ea5e9]/30 text-xs font-mono text-[#0ea5e9]">
+              <span className="px-3 py-1 rounded-full bg-sage/15 border border-sage/30 text-xs font-mono text-sage">
                 {sessions.length} Saved
               </span>
             </div>
 
             {sessions.length === 0 ? (
-              <div className="text-center py-8 text-[#a19d95] font-mono text-xs">
+              <div className="text-center py-8 text-ink-secondary font-mono text-xs">
                 No saved sessions. Register for a workshop or keynote on the right!
               </div>
             ) : (
@@ -741,32 +741,32 @@ GENERATED: ${new Date().toISOString()}
                 {sessions.map((sess) => (
                   <div
                     key={sess.id}
-                    className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col gap-3 hover:border-[#c86142]/40 transition-colors"
+                    className="p-4 rounded-2xl bg-app border border-subtle flex flex-col gap-3 hover:border-brand/40 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#c86142]/20 text-[#c86142] font-semibold">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-brand/20 text-brand font-semibold">
                             {sess.track}
                           </span>
-                          <span className="text-xs font-mono text-[#a19d95]">{sess.day}</span>
+                          <span className="text-xs font-mono text-ink-secondary">{sess.day}</span>
                         </div>
                         <h3 className="text-sm font-semibold text-white">{sess.title}</h3>
                       </div>
 
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#222428] text-[#16a34a] font-semibold shrink-0">
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface text-status-available font-semibold shrink-0">
                         {sess.startsIn}
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#30343a]/50">
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[#a19d95]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-subtle/50">
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-ink-secondary">
                         <span className="flex items-center gap-1 text-white">
-                          <FontAwesomeIcon icon={faClock} className="text-[#0ea5e9]" />
+                          <FontAwesomeIcon icon={faClock} className="text-sage" />
                           {sess.time}
                         </span>
                         <span className="flex items-center gap-1">
-                          <FontAwesomeIcon icon={faLocationDot} className="text-[#c86142]" />
+                          <FontAwesomeIcon icon={faLocationDot} className="text-brand" />
                           {sess.stage}
                         </span>
                       </div>
@@ -777,8 +777,8 @@ GENERATED: ${new Date().toISOString()}
                           onClick={() => handleToggleReminder(sess.id)}
                           className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono transition-colors cursor-pointer flex items-center gap-1 ${
                             sess.reminder
-                              ? 'bg-[#0ea5e9]/20 border-[#0ea5e9] text-[#0ea5e9] font-semibold'
-                              : 'bg-[#222428] border-[#30343a] text-[#a19d95]'
+                              ? 'bg-sage/20 border-sage text-sage font-semibold'
+                              : 'bg-surface border-subtle text-ink-secondary'
                           }`}
                         >
                           <FontAwesomeIcon icon={faBell} />
@@ -788,7 +788,7 @@ GENERATED: ${new Date().toISOString()}
                           type="button"
                           onClick={() => handleRemoveSession(sess.id)}
                           title="Remove from agenda"
-                          className="p-1.5 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] transition-colors cursor-pointer text-xs"
+                          className="p-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-status-danger border border-subtle transition-colors cursor-pointer text-xs"
                         >
                           <FontAwesomeIcon icon={faTrashCan} />
                         </button>
@@ -801,17 +801,17 @@ GENERATED: ${new Date().toISOString()}
           </div>
 
           {/* Open Workshops & Sessions Registration Catalog */}
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <div className="flex items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-lg font-bold font-display text-white">
                   Browse & Register for Workshops
                 </h2>
-                <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                <p className="text-xs text-ink-secondary font-mono mt-0.5">
                   Reserve open seats directly from your delegate portal
                 </p>
               </div>
-              <Link to="/schedule" className="text-xs font-mono text-[#c86142] hover:underline">
+              <Link to="/schedule" className="text-xs font-mono text-brand hover:underline">
                 Full Schedule →
               </Link>
             </div>
@@ -822,30 +822,30 @@ GENERATED: ${new Date().toISOString()}
                 return (
                   <div
                     key={workshop.id}
-                    className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col justify-between gap-3"
+                    className="p-4 rounded-2xl bg-app border border-subtle flex flex-col justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                        <span className="text-[#0ea5e9] font-semibold">{workshop.track}</span>
-                        <span className="text-[#a19d95]">
+                        <span className="text-sage font-semibold">{workshop.track}</span>
+                        <span className="text-ink-secondary">
                           {workshop.day} • {workshop.time}
                         </span>
                       </div>
                       <h3 className="text-sm font-bold font-display text-white">{workshop.title}</h3>
-                      <p className="text-xs font-mono text-[#a19d95] mt-1">
-                        Speaker: <span className="text-[#f4f1eb]">{workshop.speaker}</span> • {workshop.stage}
+                      <p className="text-xs font-mono text-ink-secondary mt-1">
+                        Speaker: <span className="text-ink-primary">{workshop.speaker}</span> • {workshop.stage}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-end pt-2 border-t border-[#30343a]/50">
+                    <div className="flex items-center justify-end pt-2 border-t border-subtle/50">
                       <button
                         type="button"
                         disabled={isRegistered}
                         onClick={() => handleRegisterSession(workshop)}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-all flex items-center gap-1.5 ${
                           isRegistered
-                            ? 'bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30 cursor-default'
-                            : 'bg-[#c86142] hover:bg-[#b05337] text-white cursor-pointer'
+                            ? 'bg-status-available/15 text-status-available border border-status-available/30 cursor-default'
+                            : 'bg-brand hover:bg-brand-hover text-app font-semibold cursor-pointer'
                         }`}
                       >
                         <FontAwesomeIcon icon={isRegistered ? faCircleCheck : faPlus} />
@@ -862,14 +862,14 @@ GENERATED: ${new Date().toISOString()}
 
       {/* 3. Exhibitor Discovery, Floor Locator & Inquiry Modal Trigger */}
       {showSection('exhibitors') && (
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="text-lg font-bold font-display text-white flex items-center gap-2">
-                <FontAwesomeIcon icon={faStore} className="text-[#c86142]" />
+                <FontAwesomeIcon icon={faStore} className="text-brand" />
                 <span>Exhibitor Search & Appointment Requests</span>
               </h2>
-              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+              <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Filter exhibitors by category or hardware rig, locate booths, and message booth hosts
               </p>
             </div>
@@ -878,21 +878,21 @@ GENERATED: ${new Date().toISOString()}
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faSearch}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a19d95] text-xs"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-secondary text-xs"
                 />
                 <input
                   type="text"
                   placeholder="Search company or product..."
                   value={exhibitorQuery}
                   onChange={(e) => setExhibitorQuery(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-white placeholder-[#706b63] focus:outline-none focus:border-[#0ea5e9]"
+                  className="pl-8 pr-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-white placeholder-ink-muted focus:outline-none focus:border-sage"
                 />
               </div>
 
               <select
                 value={exhibitorCategory}
                 onChange={(e) => setExhibitorCategory(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs font-mono text-white focus:outline-none focus:border-[#0ea5e9]"
+                className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-mono text-white focus:outline-none focus:border-sage"
               >
                 {exhibitorCategories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -907,12 +907,12 @@ GENERATED: ${new Date().toISOString()}
             {filteredExhibitors.map((ex) => (
               <div
                 key={ex.id}
-                className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] hover:border-[#0ea5e9]/50 transition-all flex flex-col justify-between gap-3"
+                className="p-4 rounded-2xl bg-app border border-subtle hover:border-sage/50 transition-all flex flex-col justify-between gap-3"
               >
                 <div>
                   <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                    <span className="text-[#c86142]">{ex.category}</span>
-                    <Link to="/floor-plan" className="text-[#0ea5e9] hover:underline">
+                    <span className="text-brand">{ex.category}</span>
+                    <Link to="/floor-plan" className="text-sage hover:underline">
                       {ex.booth}
                     </Link>
                   </div>
@@ -921,7 +921,7 @@ GENERATED: ${new Date().toISOString()}
                     {ex.products.map((prod, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded bg-[#222428] text-[10px] font-mono text-[#f4f1eb]"
+                        className="px-2 py-0.5 rounded bg-surface text-[10px] font-mono text-ink-primary"
                       >
                         {prod}
                       </span>
@@ -929,12 +929,12 @@ GENERATED: ${new Date().toISOString()}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-[#30343a]/50">
-                  <span className="text-[10px] font-mono text-[#a19d95]">Rep: {ex.rep}</span>
+                <div className="flex items-center justify-between pt-3 border-t border-subtle/50">
+                  <span className="text-[10px] font-mono text-ink-secondary">Rep: {ex.rep}</span>
                   <button
                     type="button"
                     onClick={() => handleOpenInquiry(ex)}
-                    className="px-3 py-1 rounded-lg bg-[#0ea5e9] hover:bg-[#0284c7] text-white text-[11px] font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1 rounded-lg bg-sage hover:bg-brand-hover text-app text-[11px] font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
                     <span>Message / Meet</span>
@@ -949,23 +949,23 @@ GENERATED: ${new Date().toISOString()}
       {/* 4. Feedback & Support Mechanism */}
       {showSection('feedback') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <h2 className="text-lg font-bold font-display text-white flex items-center gap-2 mb-1">
-              <FontAwesomeIcon icon={faCommentDots} className="text-[#0ea5e9]" />
+              <FontAwesomeIcon icon={faCommentDots} className="text-sage" />
               <span>Submit Summit Feedback or Support Issue</span>
             </h2>
-            <p className="text-xs text-[#a19d95] font-mono mb-4">
+            <p className="text-xs text-ink-secondary font-mono mb-4">
               Rate sessions, suggest improvements, or report venue operational issues directly to Organizers
             </p>
 
             <form onSubmit={handleFeedbackSubmit} className="space-y-3.5 text-xs font-mono">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Topic / Category</label>
+                  <label className="block text-ink-secondary mb-1">Topic / Category</label>
                   <select
                     value={feedbackCategory}
                     onChange={(e) => setFeedbackCategory(e.target.value)}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-sage focus:outline-none"
                   >
                     <option value="General Experience">General Summit Experience</option>
                     <option value="Session & Speaker Review">Session & Speaker Review</option>
@@ -975,7 +975,7 @@ GENERATED: ${new Date().toISOString()}
                 </div>
 
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Rating Score</label>
+                  <label className="block text-ink-secondary mb-1">Rating Score</label>
                   <div className="flex items-center gap-1.5 py-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -983,32 +983,32 @@ GENERATED: ${new Date().toISOString()}
                         type="button"
                         onClick={() => setFeedbackRating(star)}
                         className={`text-sm cursor-pointer transition-colors ${
-                          star <= feedbackRating ? 'text-[#f59e0b]' : 'text-[#30343a]'
+                          star <= feedbackRating ? 'text-camel' : 'text-subtle'
                         }`}
                       >
                         <FontAwesomeIcon icon={faStar} />
                       </button>
                     ))}
-                    <span className="ml-2 text-[#a19d95]">{feedbackRating}/5</span>
+                    <span className="ml-2 text-ink-secondary">{feedbackRating}/5</span>
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Your Message or Issue Report</label>
+                <label className="block text-ink-secondary mb-1">Your Message or Issue Report</label>
                 <textarea
                   rows={3}
                   required
                   placeholder="Share feedback on speakers, hall wayfinding, or technical issues..."
                   value={feedbackNotes}
                   onChange={(e) => setFeedbackNotes(e.target.value)}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-sage focus:outline-none resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-semibold transition-colors cursor-pointer flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-sage hover:bg-brand-hover text-app font-semibold transition-colors cursor-pointer flex items-center gap-2"
               >
                 <FontAwesomeIcon icon={faPaperPlane} />
                 <span>Submit to Operations Desk</span>
@@ -1016,9 +1016,9 @@ GENERATED: ${new Date().toISOString()}
             </form>
           </div>
 
-          <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <h3 className="text-base font-bold font-display text-white mb-1">My Submitted Feedback & Issues</h3>
-            <p className="text-xs text-[#a19d95] font-mono mb-4">
+            <p className="text-xs text-ink-secondary font-mono mb-4">
               Tracked in real time by Organizer Command Center
             </p>
 
@@ -1026,11 +1026,11 @@ GENERATED: ${new Date().toISOString()}
               {submittedTickets.map((t) => (
                 <div
                   key={t.id}
-                  className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] text-xs font-mono"
+                  className="p-3.5 rounded-2xl bg-app border border-subtle text-xs font-mono"
                 >
                   <div className="flex items-center justify-between text-[10px] mb-1">
-                    <span className="text-[#0ea5e9] font-semibold">{t.category}</span>
-                    <span className="text-[#f59e0b]">★ {t.rating}/5 • {t.time}</span>
+                    <span className="text-sage font-semibold">{t.category}</span>
+                    <span className="text-camel">★ {t.rating}/5 • {t.time}</span>
                   </div>
                   <p className="text-white">{t.message}</p>
                 </div>
@@ -1043,20 +1043,20 @@ GENERATED: ${new Date().toISOString()}
       {/* Modal: Exhibitor Appointment & Inquiry */}
       {inquiryExhibitor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-bold font-display text-white">
                   Message {inquiryExhibitor.name}
                 </h3>
-                <p className="text-[11px] font-mono text-[#c86142]">
+                <p className="text-[11px] font-mono text-brand">
                   {inquiryExhibitor.booth} • Rep: {inquiryExhibitor.rep}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInquiryExhibitor(null)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1064,11 +1064,11 @@ GENERATED: ${new Date().toISOString()}
 
             <form onSubmit={handleSubmitInquiry} className="space-y-3.5 text-xs font-mono">
               <div>
-                <label className="block text-[#a19d95] mb-1">Requested Meeting Slot</label>
+                <label className="block text-ink-secondary mb-1">Requested Meeting Slot</label>
                 <select
                   value={inquiryForm.time}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, time: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-white focus:border-sage focus:outline-none"
                 >
                   <option value="Today • 04:00 PM - 04:30 PM">Today • 04:00 PM - 04:30 PM</option>
                   <option value="Tomorrow • 01:30 PM - 02:00 PM">Tomorrow • 01:30 PM - 02:00 PM</option>
@@ -1077,27 +1077,27 @@ GENERATED: ${new Date().toISOString()}
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Inquiry / Meeting Topic</label>
+                <label className="block text-ink-secondary mb-1">Inquiry / Meeting Topic</label>
                 <textarea
                   rows={3}
                   required
                   value={inquiryForm.topic}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, topic: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none resize-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-sage focus:outline-none resize-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#30343a]/70">
+              <div className="flex justify-end gap-2 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setInquiryExhibitor(null)}
-                  className="px-4 py-2 rounded-xl bg-[#222428] text-[#a19d95] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface text-ink-secondary cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-semibold cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-sage hover:bg-brand-hover text-app font-semibold cursor-pointer flex items-center gap-1.5"
                 >
                   <FontAwesomeIcon icon={faPaperPlane} />
                   <span>Send Request</span>

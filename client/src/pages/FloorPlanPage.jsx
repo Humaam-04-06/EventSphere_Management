@@ -50,14 +50,14 @@ const INITIAL_BOOTHS = Array.from({ length: 48 }, (_, i) => {
 });
 
 const HALL_AMENITIES = [
-  { icon: faMicrophone, name: 'Keynote Stage A', desc: 'Main Theater & AV Truss', color: '#c86142' },
-  { icon: faTruck, name: 'Freight Docks 01-08', desc: 'Direct Marshalling Ramp', color: '#0ea5e9' },
-  { icon: faMugHot, name: 'VIP Lounge', desc: 'Hosted Barista & Meeting Pods', color: '#eab308' },
-  { icon: faRestroom, name: 'Restroom Concourse', desc: 'North & South Clusters', color: '#a19d95' },
-  { icon: faUtensils, name: 'Food Court Pavilion', desc: 'Executive Catering Bar', color: '#16a34a' },
-  { icon: faHeartPulse, name: 'Paramedic Station', desc: '24/7 First Aid Post', color: '#dc2626' },
-  { icon: faElevator, name: 'Heavy Freight Lifts', desc: '5,000kg Capacity', color: '#a19d95' },
-  { icon: faShieldHalved, name: 'Enclave Turnstiles', desc: 'DESFire EV3 Gates', color: '#16a34a' },
+  { icon: faMicrophone, name: 'Keynote Stage A', desc: 'Main Theater & AV Truss', color: 'var(--color-primary)' },
+  { icon: faTruck, name: 'Freight Docks 01-08', desc: 'Direct Marshalling Ramp', color: 'var(--color-sage)' },
+  { icon: faMugHot, name: 'VIP Lounge', desc: 'Hosted Barista & Meeting Pods', color: 'var(--color-camel)' },
+  { icon: faRestroom, name: 'Restroom Concourse', desc: 'North & South Clusters', color: 'var(--text-secondary)' },
+  { icon: faUtensils, name: 'Food Court Pavilion', desc: 'Executive Catering Bar', color: 'var(--status-available)' },
+  { icon: faHeartPulse, name: 'Paramedic Station', desc: '24/7 First Aid Post', color: 'var(--status-danger)' },
+  { icon: faElevator, name: 'Heavy Freight Lifts', desc: '5,000kg Capacity', color: 'var(--text-secondary)' },
+  { icon: faShieldHalved, name: 'Enclave Turnstiles', desc: 'DESFire EV3 Gates', color: 'var(--status-available)' },
 ];
 
 const UTILITY_ADDONS = [
@@ -292,14 +292,14 @@ export default function FloorPlanPage() {
   });
 
   return (
-    <div className="min-h-screen w-full bg-[#141517] text-[#f4f1eb] pt-24 pb-28 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">
       {/* Background ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-brand/10 blur-[160px] pointer-events-none rounded-full" />
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-white text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -308,28 +308,28 @@ export default function FloorPlanPage() {
         {/* Header Title & Hall Switcher */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428] border border-[#30343a] text-xs font-mono text-[#a19d95] mb-3">
-              <FontAwesomeIcon icon={faLayerGroup} className="text-[#c86142]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-mono text-ink-secondary mb-3">
+              <FontAwesomeIcon icon={faLayerGroup} className="text-brand" />
               <span>Real-Time Distributed Floor Plan Simulator • 10-Min Mutex Concurrency</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-[#f4f1eb]">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-ink-primary">
               {activeHall}
             </h1>
-            <p className="text-xs sm:text-sm text-[#a19d95] mt-1 font-mono">
+            <p className="text-xs sm:text-sm text-ink-secondary mt-1 font-mono">
               Moscone Center North • Level 2 Main Concourse • Scale 1:50 High-Fidelity Vector Grid
             </p>
           </div>
 
           {/* Hall Switcher Tabs */}
-          <div className="flex items-center gap-2 bg-[#1c1e22] p-1.5 rounded-xl border border-[#30343a]">
+          <div className="flex items-center gap-2 bg-sidebar p-1.5 rounded-xl border border-subtle">
             {['Hall A (Robotics)', 'Hall B (AI Cloud)', 'Hall C (Biotech)'].map((hall) => (
               <button
                 key={hall}
                 onClick={() => setActiveHall(hall)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   activeHall === hall
-                    ? 'bg-[#c86142] text-white shadow-md shadow-[#c86142]/30 font-semibold'
-                    : 'text-[#a19d95] hover:text-white'
+                    ? 'bg-brand text-app shadow-md shadow-brand/30 font-semibold'
+                    : 'text-ink-secondary hover:text-white'
                 }`}
               >
                 {hall}
@@ -339,8 +339,8 @@ export default function FloorPlanPage() {
         </div>
 
         {/* 1. Amenities Infrastructure Ribbon */}
-        <div className="mb-6 p-4 rounded-2xl bg-[#181a1e]/90 border border-[#30343a]/70 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#30343a]/50 text-xs font-mono text-[#a19d95]">
+        <div className="mb-6 p-4 rounded-2xl bg-sidebar/90 border border-subtle/70 shadow-xl backdrop-blur-md">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-subtle/50 text-xs font-mono text-ink-secondary">
             <span className="font-semibold text-white">Concourse Infrastructure & Safety Points</span>
             <span>Hall Capacity: 18,000 Concurrent Delegates</span>
           </div>
@@ -348,13 +348,13 @@ export default function FloorPlanPage() {
             {HALL_AMENITIES.map((amenity, idx) => (
               <div
                 key={idx}
-                className="p-2.5 rounded-xl bg-[#141517] border border-[#30343a] flex flex-col items-center text-center group hover:border-[#c86142]/60 transition-colors"
+                className="p-2.5 rounded-xl bg-app border border-subtle flex flex-col items-center text-center group hover:border-brand/60 transition-colors"
               >
                 <FontAwesomeIcon icon={amenity.icon} style={{ color: amenity.color }} className="w-4 h-4 mb-1" />
                 <span className="text-[11px] font-semibold text-white truncate max-w-full">
                   {amenity.name}
                 </span>
-                <span className="text-[9px] font-mono text-[#a19d95] truncate max-w-full">
+                <span className="text-[9px] font-mono text-ink-secondary truncate max-w-full">
                   {amenity.desc}
                 </span>
               </div>
@@ -363,25 +363,25 @@ export default function FloorPlanPage() {
         </div>
 
         {/* 2. Legend & Booth Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#1a1c20]/90 border border-[#30343a]/70 p-3.5 rounded-xl mb-6 text-xs font-mono backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-sidebar/90 border border-subtle/70 p-3.5 rounded-xl mb-6 text-xs font-mono backdrop-blur-md">
           {/* Status Indicators */}
           <div className="flex items-center gap-5">
             <div className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 rounded bg-[#16a34a] border border-[#22c55e]" />
+              <span className="w-3.5 h-3.5 rounded bg-status-available border border-status-available" />
               <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 rounded bg-[#f59e0b] border border-[#fbbf24] animate-pulse" />
+              <span className="w-3.5 h-3.5 rounded bg-camel border border-camel animate-pulse" />
               <span>10-Min Mutex Hold</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 rounded bg-[#2b2e34] border border-[#444a54]" />
+              <span className="w-3.5 h-3.5 rounded bg-surface-hover border border-subtle" />
               <span>Confirmed Booked</span>
             </div>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-[#141517] p-1 rounded-xl border border-[#30343a]">
+          <div className="flex items-center gap-1.5 bg-app p-1 rounded-xl border border-subtle">
             {[
               { id: 'all', label: 'All 48' },
               { id: 'available', label: 'Available Only' },
@@ -395,8 +395,8 @@ export default function FloorPlanPage() {
                 onClick={() => setFilterType(f.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer ${
                   filterType === f.id
-                    ? 'bg-[#222428] text-white border border-[#c86142] font-semibold'
-                    : 'text-[#a19d95] hover:text-white'
+                    ? 'bg-surface text-white border border-brand font-semibold'
+                    : 'text-ink-secondary hover:text-white'
                 }`}
               >
                 {f.label}
@@ -408,18 +408,18 @@ export default function FloorPlanPage() {
         {/* 3. Main Floor Plan & Inspector Split */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
           {/* Main 2D Interactive Grid (2 Cols) */}
-          <div className="lg:col-span-2 rounded-2xl bg-[#121316] border border-[#30343a]/80 p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+          <div className="lg:col-span-2 rounded-2xl bg-surface-deep border border-subtle/80 p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#30343a]/50 text-xs font-mono text-[#a19d95]">
+              <div className="flex items-center justify-between pb-4 mb-6 border-b border-subtle/50 text-xs font-mono text-ink-secondary">
                 <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#16a34a]" />
+                  <span className="w-2 h-2 rounded-full bg-status-available" />
                   NORTH PRESENTATION STAGE & VIP KEYNOTE SCREEN
                 </span>
                 <span>{filteredBooths.length} Matching Booths</span>
               </div>
 
               {/* Stage Rig Bar */}
-              <div className="w-full h-8 rounded-lg bg-gradient-to-r from-[#222428] via-[#2d3036] to-[#222428] border border-white/[0.08] flex items-center justify-center text-[11px] font-mono font-bold tracking-widest text-[#a19d95] mb-6 select-none">
+              <div className="w-full h-8 rounded-lg bg-gradient-to-r from-surface via-surface-hover to-surface border border-white/[0.08] flex items-center justify-center text-[11px] font-mono font-bold tracking-widest text-ink-secondary mb-6 select-none">
                 ▲ MAIN STAGE & KEYNOTE AUDITORIUM ▲
               </div>
 
@@ -427,15 +427,15 @@ export default function FloorPlanPage() {
               <div className="grid grid-cols-6 sm:grid-cols-8 gap-3 select-none">
                 {filteredBooths.map((booth) => {
                   const isSelected = selectedBooth?.id === booth.id;
-                  let bgClass = 'bg-[#16a34a]/15 border-[#16a34a]/40 text-[#22c55e] hover:border-[#16a34a]';
+                  let bgClass = 'bg-status-available/15 border-status-available/40 text-status-available hover:border-status-available';
                   if (booth.status === 'held') {
-                    bgClass = 'bg-[#f59e0b]/20 border-[#f59e0b]/60 text-[#f59e0b] hover:border-[#f59e0b] animate-pulse';
+                    bgClass = 'bg-camel/20 border-camel/60 text-camel hover:border-camel animate-pulse';
                   } else if (booth.status === 'booked') {
-                    bgClass = 'bg-[#222428] border-[#30343a] text-[#6b7280] cursor-not-allowed';
+                    bgClass = 'bg-surface border-subtle text-ink-muted cursor-not-allowed';
                   }
 
                   if (isSelected) {
-                    bgClass += ' ring-2 ring-[#c86142] ring-offset-2 ring-offset-[#121316]';
+                    bgClass += ' ring-2 ring-brand ring-offset-2 ring-offset-surface-deep';
                   }
 
                   return (
@@ -449,7 +449,7 @@ export default function FloorPlanPage() {
                         {booth.status === 'booked' ? 'Booked' : booth.status === 'held' ? 'Held' : `$${booth.price / 1000}k`}
                       </span>
                       {booth.status === 'held' && (
-                        <span className="absolute bottom-1 text-[8px] font-mono text-[#f59e0b]">
+                        <span className="absolute bottom-1 text-[8px] font-mono text-camel">
                           {Math.floor(booth.holdRemainingSeconds / 60)}:
                           {(booth.holdRemainingSeconds % 60).toString().padStart(2, '0')}
                         </span>
@@ -461,17 +461,17 @@ export default function FloorPlanPage() {
             </div>
 
             {/* South Entrance Freight Dock Bar */}
-            <div className="w-full h-8 rounded-lg bg-[#1a1c20] border border-dashed border-[#30343a] flex items-center justify-center text-[10px] font-mono text-[#a19d95]/70 mt-6 select-none">
+            <div className="w-full h-8 rounded-lg bg-sidebar border border-dashed border-subtle flex items-center justify-center text-[10px] font-mono text-ink-secondary/70 mt-6 select-none">
               ▼ FREIGHT DOCK 02 & MAIN INGRESS TURNSTILES ▼
             </div>
           </div>
 
           {/* Booth Inspector & Addon Configurator Sidebar (1 Col) */}
-          <div className="rounded-2xl bg-[#181a1e] border border-[#30343a]/80 p-6 shadow-2xl flex flex-col justify-between">
+          <div className="rounded-2xl bg-sidebar border border-subtle/80 p-6 shadow-2xl flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#30343a]/50 mb-4">
+              <div className="flex items-center justify-between pb-4 border-b border-subtle/50 mb-4">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#a19d95]">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-ink-secondary">
                     Selected Booth Inspector
                   </span>
                   <h3 className="text-2xl font-bold font-display text-white mt-1">
@@ -480,24 +480,24 @@ export default function FloorPlanPage() {
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xl font-bold font-mono text-[#c86142]">
+                  <span className="text-xl font-bold font-mono text-brand">
                     ${selectedBooth.price.toLocaleString()}
                   </span>
-                  <span className="block text-[10px] font-mono text-[#a19d95]">Base Space Fee</span>
+                  <span className="block text-[10px] font-mono text-ink-secondary">Base Space Fee</span>
                 </div>
               </div>
 
               {/* Status Pill */}
               <div className="mb-4">
-                <span className="text-[11px] font-mono text-[#a19d95] block mb-1">Reservation Status:</span>
+                <span className="text-[11px] font-mono text-ink-secondary block mb-1">Reservation Status:</span>
                 {selectedBooth.status === 'available' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#16a34a]/15 text-[#16a34a] text-xs font-mono font-semibold border border-[#16a34a]/30">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-available/15 text-status-available text-xs font-mono font-semibold border border-status-available/30">
                     <FontAwesomeIcon icon={faCircleCheck} />
                     <span>Available • Zero Conflicts Detected</span>
                   </div>
                 )}
                 {selectedBooth.status === 'held' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f59e0b]/15 text-[#f59e0b] text-xs font-mono font-semibold border border-[#f59e0b]/30">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-camel/15 text-camel text-xs font-mono font-semibold border border-camel/30">
                     <FontAwesomeIcon icon={faClock} />
                     <span>
                       Mutex Hold ({Math.floor(selectedBooth.holdRemainingSeconds / 60)}:
@@ -506,7 +506,7 @@ export default function FloorPlanPage() {
                   </div>
                 )}
                 {selectedBooth.status === 'booked' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#222428] text-[#a19d95] text-xs font-mono border border-[#30343a]">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface text-ink-secondary text-xs font-mono border border-subtle">
                     <FontAwesomeIcon icon={faLock} />
                     <span>Occupied by {selectedBooth.bookedCompany}</span>
                   </div>
@@ -514,18 +514,18 @@ export default function FloorPlanPage() {
               </div>
 
               {/* Base Specifications */}
-              <div className="space-y-2 text-xs font-mono pb-4 border-b border-[#30343a]/50 mb-4">
+              <div className="space-y-2 text-xs font-mono pb-4 border-b border-subtle/50 mb-4">
                 <div className="flex justify-between">
-                  <span className="text-[#a19d95]">Category:</span>
+                  <span className="text-ink-secondary">Category:</span>
                   <span className="text-white font-medium">{selectedBooth.type}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#a19d95]">Footprint:</span>
+                  <span className="text-ink-secondary">Footprint:</span>
                   <span className="text-white font-medium">{selectedBooth.dimensions}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#a19d95]">Floor Clearance:</span>
-                  <span className="text-[#16a34a] font-medium">350 lbs/sq ft Approved</span>
+                  <span className="text-ink-secondary">Floor Clearance:</span>
+                  <span className="text-status-available font-medium">350 lbs/sq ft Approved</span>
                 </div>
               </div>
 
@@ -533,10 +533,10 @@ export default function FloorPlanPage() {
               <div>
                 <div className="flex items-center justify-between mb-2.5">
                   <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <FontAwesomeIcon icon={faSliders} className="text-[#c86142]" />
+                    <FontAwesomeIcon icon={faSliders} className="text-brand" />
                     <span>Technical Utilities & Add-ons</span>
                   </span>
-                  <span className="text-[10px] font-mono text-[#a19d95]">Optional Rigs</span>
+                  <span className="text-[10px] font-mono text-ink-secondary">Optional Rigs</span>
                 </div>
 
                 <div className="space-y-2">
@@ -548,8 +548,8 @@ export default function FloorPlanPage() {
                         onClick={() => toggleAddon(addon.id)}
                         className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-mono cursor-pointer transition-all ${
                           isChecked
-                            ? 'bg-[#222428] border-[#c86142] text-white'
-                            : 'bg-[#141517] border-[#30343a] text-[#a19d95] hover:text-white'
+                            ? 'bg-surface border-brand text-white'
+                            : 'bg-app border-subtle text-ink-secondary hover:text-white'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -557,11 +557,11 @@ export default function FloorPlanPage() {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => {}}
-                            className="accent-[#c86142]"
+                            className="accent-brand"
                           />
                           <span className="text-[11px] font-medium">{addon.name}</span>
                         </div>
-                        <span className="text-[11px] font-bold text-[#c86142]">
+                        <span className="text-[11px] font-bold text-brand">
                           +${addon.price}
                         </span>
                       </label>
@@ -571,8 +571,8 @@ export default function FloorPlanPage() {
               </div>
 
               {/* Dynamic Investment Total */}
-              <div className="mt-4 p-3 rounded-xl bg-[#141517] border border-[#30343a] flex items-center justify-between text-xs font-mono">
-                <span className="text-[#a19d95]">Calculated Total Investment:</span>
+              <div className="mt-4 p-3 rounded-xl bg-app border border-subtle flex items-center justify-between text-xs font-mono">
+                <span className="text-ink-secondary">Calculated Total Investment:</span>
                 <span className="text-base font-bold text-white">${calculatedTotal.toLocaleString()} USD</span>
               </div>
             </div>
@@ -583,13 +583,13 @@ export default function FloorPlanPage() {
                 <>
                   <button
                     onClick={() => handleHoldBooth(selectedBooth)}
-                    className="w-full py-2.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-xs font-mono text-white font-semibold transition-all cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-mono text-white font-semibold transition-all cursor-pointer"
                   >
                     Hold Booth for 10 Min (Lock Mutex)
                   </button>
                   <button
                     onClick={() => setBookingModalOpen(true)}
-                    className="w-full py-3 rounded-xl bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs transition-all shadow-xl shadow-[#c86142]/25 active:scale-95 cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-app font-semibold text-xs transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer"
                   >
                     Reserve Booth {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
                   </button>
@@ -599,7 +599,7 @@ export default function FloorPlanPage() {
               {selectedBooth.status === 'held' && (
                 <button
                   onClick={() => setBookingModalOpen(true)}
-                  className="w-full py-3.5 rounded-xl bg-[#f59e0b] hover:bg-[#f6a928] text-black font-semibold text-xs transition-all shadow-xl shadow-[#f59e0b]/25 active:scale-95 cursor-pointer"
+                  className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-black font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
                 >
                   Checkout Held Booth ({selectedBooth.number}) →
                 </button>
@@ -608,7 +608,7 @@ export default function FloorPlanPage() {
               {selectedBooth.status === 'booked' && (
                 <button
                   disabled
-                  className="w-full py-3 rounded-xl bg-[#222428] border border-[#30343a] text-xs font-mono text-[#6b7280] cursor-not-allowed"
+                  className="w-full py-3 rounded-xl bg-surface border border-subtle text-xs font-mono text-ink-muted cursor-not-allowed"
                 >
                   Booth Fully Reserved
                 </button>
@@ -618,37 +618,37 @@ export default function FloorPlanPage() {
         </div>
 
         {/* 5. Contractor Drayage & Move-in Logistics Guide */}
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-xl">
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-xl font-bold font-display text-white">
                 Union Drayage, Freight & Move-in Protocols
               </h2>
-              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+              <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Mandatory build schedules, floor load allowances, and heavy crane access windows
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30 text-xs font-mono font-semibold">
+            <span className="px-3 py-1 rounded-full bg-status-available/15 text-status-available border border-status-available/30 text-xs font-mono font-semibold">
               Live Logistics Dispatch
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {MOVE_IN_SCHEDULE.map((item, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-[#141517] border border-[#30343a]">
-                <div className="flex items-center gap-2 text-xs font-mono text-[#c86142] mb-1.5 font-bold">
+              <div key={idx} className="p-4 rounded-2xl bg-app border border-subtle">
+                <div className="flex items-center gap-2 text-xs font-mono text-brand mb-1.5 font-bold">
                   <FontAwesomeIcon icon={faClock} />
                   <span>{item.time}</span>
                 </div>
                 <h3 className="text-sm font-bold text-white mb-1">{item.phase}</h3>
-                <p className="text-xs font-mono text-[#a19d95]">{item.rules}</p>
+                <p className="text-xs font-mono text-ink-secondary">{item.rules}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-[#30343a]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-[#a19d95]">
+          <div className="mt-6 pt-4 border-t border-subtle/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-ink-secondary">
             <span>Floor Load Limit: <strong className="text-white">350 lbs / sq ft (Heavy Bipedal Approved)</strong></span>
-            <span>Marshalling Yard Gate: <strong className="text-[#0ea5e9]">Gate 04 • Howard Street Entrance</strong></span>
+            <span>Marshalling Yard Gate: <strong className="text-sage">Gate 04 • Howard Street Entrance</strong></span>
           </div>
         </div>
       </div>
@@ -656,21 +656,21 @@ export default function FloorPlanPage() {
       {/* Booking Checkout Modal */}
       {bookingModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#1c1e22] border border-[#30343a] p-6 sm:p-8 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setBookingModalOpen(false)}
-              className="absolute top-5 right-5 text-[#a19d95] hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-ink-secondary hover:text-white cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
             </button>
 
             {bookedSuccess ? (
               <div className="py-8 text-center flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-[#16a34a]/20 border border-[#16a34a] flex items-center justify-center text-[#16a34a] mb-4 text-2xl">
+                <div className="w-14 h-14 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-status-available mb-4 text-2xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
                 <h3 className="text-xl font-bold font-display text-white">Booth {selectedBooth.number} Confirmed!</h3>
-                <p className="text-xs text-[#a19d95] mt-2 font-mono">
+                <p className="text-xs text-ink-secondary mt-2 font-mono">
                   The floor plan mutex has permanently locked this footprint for your enterprise.
                 </p>
               </div>
@@ -679,36 +679,36 @@ export default function FloorPlanPage() {
                 <h3 className="text-xl font-bold font-display text-white mb-2">
                   Confirm Booth {selectedBooth.number} Allocation
                 </h3>
-                <p className="text-xs text-[#a19d95] mb-4 font-mono">
+                <p className="text-xs text-ink-secondary mb-4 font-mono">
                   {selectedBooth.type} • Total: ${calculatedTotal.toLocaleString()} USD (Includes Add-ons)
                 </p>
 
                 <div className="space-y-3.5 mb-6 text-xs font-mono">
                   <div>
-                    <label className="block text-[#a19d95] mb-1">Company / Exhibitor Name</label>
+                    <label className="block text-ink-secondary mb-1">Company / Exhibitor Name</label>
                     <input
                       type="text"
                       defaultValue="Tesla Robotics Division"
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-white focus:outline-none focus:border-[#c86142]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-white focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#a19d95] mb-1">Primary Pavilion Contact Email</label>
+                    <label className="block text-ink-secondary mb-1">Primary Pavilion Contact Email</label>
                     <input
                       type="email"
                       defaultValue="expo-lead@tesla.com"
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-white focus:outline-none focus:border-[#c86142]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-white focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#a19d95] mb-1">Configured Add-on Packages</label>
-                    <div className="p-2.5 rounded-lg bg-[#141517] border border-[#30343a] text-[11px] text-[#f4f1eb] space-y-1">
+                    <label className="block text-ink-secondary mb-1">Configured Add-on Packages</label>
+                    <div className="p-2.5 rounded-lg bg-app border border-subtle text-[11px] text-ink-primary space-y-1">
                       {selectedAddons.map((id) => {
                         const addon = UTILITY_ADDONS.find((a) => a.id === id);
                         return addon ? (
                           <div key={id} className="flex justify-between">
                             <span>• {addon.name}</span>
-                            <span className="text-[#c86142]">+${addon.price}</span>
+                            <span className="text-brand">+${addon.price}</span>
                           </div>
                         ) : null;
                       })}
@@ -716,16 +716,16 @@ export default function FloorPlanPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/50">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
                   <button
                     onClick={() => setBookingModalOpen(false)}
-                    className="px-4 py-2 rounded-lg text-xs font-mono text-[#a19d95] hover:text-white cursor-pointer"
+                    className="px-4 py-2 rounded-lg text-xs font-mono text-ink-secondary hover:text-white cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleConfirmReservation}
-                    className="px-5 py-2.5 rounded-lg bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs transition-colors cursor-pointer"
                   >
                     Authorize Reservation (${calculatedTotal.toLocaleString()})
                   </button>

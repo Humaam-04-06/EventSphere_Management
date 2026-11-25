@@ -39,7 +39,7 @@ export const Cover = ({
       onMouseLeave={() => setHovered(false)}
       ref={ref}
       className={cn(
-        "relative group/cover inline-block bg-[#1c1e22]/70 hover:bg-[#222428]/90 border border-[#30343a] hover:border-[#c86142] px-3.5 py-1 sm:px-4 sm:py-1.5 transition-all duration-300 rounded-lg shadow-lg shadow-black/40 backdrop-blur-md overflow-hidden",
+        "relative group/cover inline-block bg-sidebar/70 hover:bg-surface/90 border border-subtle hover:border-brand px-3.5 py-1 sm:px-4 sm:py-1.5 transition-all duration-300 rounded-lg shadow-lg shadow-black/40 backdrop-blur-md overflow-hidden",
         className
       )}
     >
@@ -75,7 +75,7 @@ export const Cover = ({
                 maxSize={1}
                 particleDensity={500}
                 className="w-full h-full"
-                particleColor="#c86142"
+                particleColor="var(--color-primary)"
               />
               <SparklesCore
                 background="transparent"
@@ -83,7 +83,7 @@ export const Cover = ({
                 maxSize={1}
                 particleDensity={500}
                 className="w-full h-full"
-                particleColor="#f4f1eb"
+                particleColor="var(--text-primary)"
               />
             </motion.div>
           </motion.div>
@@ -119,7 +119,7 @@ export const Cover = ({
           ease: "easeOut",
         }}
         className={cn(
-          "text-[#f4f1eb] inline-block relative z-20 group-hover/cover:text-white transition duration-200 drop-shadow-[0_0_12px_rgba(200,97,66,0.35)]",
+          "text-ink-primary inline-block relative z-20 group-hover/cover:text-white transition duration-200 drop-shadow-[0_0_12px_rgb(var(--rgb-color-primary)/0.35)]",
           className
         )}
       >
@@ -189,9 +189,9 @@ export const Beam = ({
             repeatDelay: hovered ? Math.random() * (2 - 1) + 1 : delay ?? 1,
           }}
         >
-          <stop stopColor="#c86142" stopOpacity="0" />
-          <stop stopColor="#e27d5d" />
-          <stop offset="1" stopColor="#c86142" stopOpacity="0" />
+          <stop stopColor="var(--color-primary)" stopOpacity="0" />
+          <stop stopColor="var(--color-sage)" />
+          <stop offset="1" stopColor="var(--color-primary)" stopOpacity="0" />
         </motion.linearGradient>
       </defs>
     </motion.svg>
@@ -208,7 +208,7 @@ export const CircleIcon = ({
   return (
     <div
       className={cn(
-        `pointer-events-none animate-pulse group-hover/cover:hidden group-hover/cover:opacity-100 group h-2 w-2 rounded-full bg-[#c86142] opacity-40 group-hover/cover:bg-[#f4f1eb]`,
+        `pointer-events-none animate-pulse group-hover/cover:hidden group-hover/cover:opacity-100 group h-2 w-2 rounded-full bg-brand opacity-40 group-hover/cover:bg-ink-primary`,
         className
       )}
     ></div>

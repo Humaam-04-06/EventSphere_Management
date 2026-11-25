@@ -34,7 +34,7 @@ export const LayoutTextFlip = ({
       {text && (
         <motion.span
           layoutId="subtext"
-          className={cn("text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#f4f1eb]", textClassName)}
+          className={cn("text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-primary", textClassName)}
         >
           {text}
         </motion.span>
@@ -43,7 +43,7 @@ export const LayoutTextFlip = ({
       <motion.span
         layout
         className={cn(
-          "relative inline-flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl border border-[#30343a] bg-[#1a1c1e]/90 px-3 py-1 xs:px-4 xs:py-1.5 sm:px-6 sm:py-2.5 font-display text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f4f1eb] shadow-2xl shadow-black/60 ring-1 ring-[#c86142]/30 backdrop-blur-md max-w-full",
+          "relative inline-flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl border border-subtle bg-sidebar/90 px-3 py-1 xs:px-4 xs:py-1.5 sm:px-6 sm:py-2.5 font-display text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink-primary shadow-2xl shadow-black/60 ring-1 ring-brand/30 backdrop-blur-md max-w-full",
           pillClassName,
         )}
       >
@@ -61,7 +61,7 @@ export const LayoutTextFlip = ({
               duration: 0.45,
               ease: "easeInOut",
             }}
-            className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#f4f1eb]"
+            className="inline-block whitespace-nowrap text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary"
           >
             {words[currentIndex]}
           </motion.span>

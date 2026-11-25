@@ -4,6 +4,7 @@
 
 import * as React from "react"
 import { useEffect, useRef } from "react"
+import { resolveCssColor } from "@/lib/theme"
 
 const MAX_DPR = 2
 const FACE = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif'
@@ -80,7 +81,7 @@ function rng(seed: number): () => number {
 
 function parseRGB(input: string | undefined, fb: [number, number, number]): [number, number, number] {
     if (!input) return fb
-    const str = String(input).trim()
+    const str = resolveCssColor(String(input).trim(), String(input).trim())
     if (str.charAt(0) === "#") {
         let hex = str.slice(1)
         if (hex.length === 3 || hex.length === 4) {
@@ -284,8 +285,8 @@ interface Props {
 function __OriginkitBase_MorphingGlyphCloud(props: Props) {
     const {
         style,
-        background = "#0B0C0E",
-        baseColor = "#00FFFA",
+        background = "var(--bg-app)",
+        baseColor = "var(--color-primary)",
         mark,
         glyphSize = 77,
         speed = 50,

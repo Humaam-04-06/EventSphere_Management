@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export const CardSpotlight = ({
   children,
   radius = 350,
-  color = "#c86142",
+  color = "var(--color-primary)",
   className,
   ...props
 }: {
@@ -31,7 +31,7 @@ export const CardSpotlight = ({
   return (
     <div
       className={cn(
-        "group/spotlight relative p-6 sm:p-8 rounded-2xl border border-white/[0.08] hover:border-white/[0.18] bg-[#16181b]/70 backdrop-blur-2xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300",
+        "group/spotlight relative p-6 sm:p-8 rounded-2xl border border-white/[0.08] hover:border-white/[0.18] bg-sidebar/70 backdrop-blur-2xl overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all duration-300",
         className
       )}
       onMouseMove={handleMouseMove}
@@ -41,7 +41,7 @@ export const CardSpotlight = ({
       <div
         className="absolute inset-0 pointer-events-none opacity-20"
         style={{
-          backgroundImage: `radial-gradient(rgba(244, 241, 235, 0.15) 1px, transparent 1px)`,
+          backgroundImage: `radial-gradient(rgb(var(--rgb-text-primary) / 0.15) 1px, transparent 1px)`,
           backgroundSize: "20px 20px",
         }}
       />
@@ -53,7 +53,7 @@ export const CardSpotlight = ({
           background: useMotionTemplate`
             radial-gradient(
               ${radius}px circle at ${mouseX}px ${mouseY}px,
-              ${color}30,
+              color-mix(in srgb, ${color} 19%, transparent),
               transparent 75%
             )
           `,

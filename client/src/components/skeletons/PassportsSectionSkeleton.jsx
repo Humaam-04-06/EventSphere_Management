@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PassportsSectionSkeleton() {
   return (
-    <section className="relative w-full bg-[#121316] border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-24 sm:pb-32 overflow-hidden">
+    <section className="relative w-full bg-surface-deep border-t border-subtle/40 pt-16 sm:pt-24 pb-24 sm:pb-32 overflow-hidden">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
         {/* Header Skeleton */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
@@ -16,7 +16,7 @@ export default function PassportsSectionSkeleton() {
         {/* 3 Glare Cards Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-14">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="rounded-3xl border border-white/[0.08] bg-[#16181b]/60 p-6 h-[490px] flex flex-col justify-between">
+            <div key={i} className="rounded-3xl border border-white/[0.08] bg-sidebar/60 p-6 h-[490px] flex flex-col justify-between">
               <div>
                 <div className="flex justify-between pb-4 border-b border-white/[0.08]">
                   <Skeleton className="w-28 h-5 rounded" />
@@ -46,7 +46,7 @@ export default function PassportsSectionSkeleton() {
         {/* 3 Bento Cards Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="p-6 rounded-2xl bg-[#16181b]/55 border border-white/[0.08] h-48 flex flex-col justify-between">
+            <div key={i} className="p-6 rounded-2xl bg-sidebar/55 border border-white/[0.08] h-48 flex flex-col justify-between">
               <Skeleton className="w-10 h-10 rounded-xl mb-4" />
               <div className="space-y-2">
                 <Skeleton className="w-48 h-5 rounded" />

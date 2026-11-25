@@ -41,10 +41,10 @@ export const BentoGridItem = ({
     <div
       onClick={onClick}
       className={cn(
-        "row-span-1 rounded-xl group/bento hover:shadow-2xl transition-all duration-200 shadow-input dark:shadow-none p-3.5 sm:p-4 bg-[#16181b]/70 border border-white/[0.08] justify-between flex flex-col space-y-3 cursor-pointer select-none relative overflow-hidden backdrop-blur-xl",
+        "row-span-1 rounded-xl group/bento hover:shadow-2xl transition-all duration-200 shadow-input dark:shadow-none p-3.5 sm:p-4 bg-sidebar/70 border border-white/[0.08] justify-between flex flex-col space-y-3 cursor-pointer select-none relative overflow-hidden backdrop-blur-xl",
         isSelected
-          ? "ring-2 ring-[#c86142] shadow-xl shadow-[#c86142]/25 scale-[1.01] border-[#c86142]/60 bg-[#1c1d22]/90"
-          : "hover:border-white/[0.18] hover:bg-[#1a1c20]/80 hover:scale-[1.008]",
+          ? "ring-2 ring-brand shadow-xl shadow-brand/25 scale-[1.01] border-brand/60 bg-surface/90"
+          : "hover:border-white/[0.18] hover:bg-sidebar/80 hover:scale-[1.008]",
         className
       )}
     >
@@ -53,10 +53,10 @@ export const BentoGridItem = ({
         <div className="flex items-center justify-between mb-1.5">
           {icon}
         </div>
-        <div className="font-sans font-bold text-[#f4f1eb] tracking-tight text-xs sm:text-sm mb-1">
+        <div className="font-sans font-bold text-ink-primary tracking-tight text-xs sm:text-sm mb-1">
           {title}
         </div>
-        <div className="font-sans text-[11px] sm:text-xs font-normal text-[#a19d95] leading-relaxed">
+        <div className="font-sans text-[11px] sm:text-xs font-normal text-ink-secondary leading-relaxed">
           {description}
         </div>
       </div>

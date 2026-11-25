@@ -4,32 +4,61 @@
 
 @layer base {
   :root {
-    /* Palette 3: Charcoal + Smoked Terracotta (Warm Architectural) */
-    --bg-app: #141517;           /* Deep Charcoal Slate */
-    --bg-sidebar: #1a1c1e;       /* Smoked Charcoal Panel */
-    --bg-surface: #222428;       /* Warm Ash Charcoal Cards & Modals */
-    --bg-surface-hover: #2c2f35; /* Elevated Surface Hover */
-    --bg-input: #1a1c1e;         /* Form input wells */
+    /* Palette: Pitch Black (#131200) + Moss Green (#78BC61) + Dry Sage (#C0C781) + Camel (#C59B76) + Salmon (#E9806E) */
+    --bg-app: #131200;             /* Pitch Black (Primary Obsidian Canvas) */
+    --bg-sidebar: #191806;         /* Deep Olive-Obsidian Panel */
+    --bg-surface: #211f0a;         /* Elevated Surface Cards & Modals */
+    --bg-surface-hover: #2c2910;   /* Elevated Surface Hover */
+    --bg-surface-deep: #0b0a00;    /* Abyssal Footer & Nested Wells */
+    --bg-input: #0e0d00;           /* Form Input Wells */
 
     /* Hairline Borders */
-    --border-subtle: #30343a;    /* Earthen 1px hairline boundary */
-    --border-focus: #c86142;     /* Active focus border (Terracotta) */
+    --border-subtle: #333015;      /* Warm Moss-Charcoal 1px Boundary */
+    --border-focus: #78bc61;       /* Active Focus Border (Moss Green) */
 
     /* Typography / Ink */
-    --text-primary: #f4f1eb;     /* Linen White (Headings & High Emphasis) */
-    --text-secondary: #a19d95;   /* Sand Ash (Body text & labels) */
-    --text-muted: #716d66;       /* Muted Sand (Footnotes, metadata) */
+    --text-primary: #f3f4e8;       /* Crisp Sage-Tinted Bone Ivory */
+    --text-secondary: #c59b76;     /* Camel (Warm Muted Body Copy & Labels) */
+    --text-muted: #8b7358;         /* Warm Umber (Footnotes & Metadata) */
 
-    /* Brand Primary (Smoked Terracotta) */
-    --color-primary: #c86142;    /* Smoked Terracotta (Primary Action) */
-    --color-primary-hover: #b85437;
-    --color-accent: #d87253;     /* Warm Clay / Terracotta Highlight */
+    /* Brand & Accent Tokens */
+    --color-primary: #78bc61;      /* Moss Green (Primary Action & Highlights) */
+    --color-primary-hover: #64a64e;
+    --color-primary-deep: #3d6330; /* Subtle Forest-Moss Tint */
+    --color-accent: #e9806e;       /* Salmon (High-Contrast Warm Accent) */
+    --color-sage: #c0c781;         /* Dry Sage (Secondary Highlight & Telemetry) */
+    --color-camel: #c59b76;        /* Camel (Tertiary Accent & Warm Gold) */
+    --color-salmon: #e9806e;       /* Salmon (Alert / Hot CTA Accent) */
 
     /* Floor Plan & Operations Status */
-    --status-available: #16a34a; /* Available booth (Muted Forest Green) */
-    --status-pending: #c86142;   /* Reserved / Pending booth (Terracotta) */
-    --status-occupied: #474747;  /* Booked booth (Muted Charcoal Neutral) */
-    --status-danger: #dc2626;    /* Error / Cancelled */
+    --status-available: #78bc61;   /* Available booth (Moss Green) */
+    --status-pending: #c59b76;     /* Reserved / Pending booth (Camel) */
+    --status-occupied: #4a4626;    /* Booked booth (Muted Olive Neutral) */
+    --status-danger: #e9806e;      /* Error / Cancelled (Salmon) */
+
+    /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
+    --rgb-bg-app: 19 18 0;
+    --rgb-bg-sidebar: 25 24 6;
+    --rgb-bg-surface: 33 31 10;
+    --rgb-bg-surface-hover: 44 41 16;
+    --rgb-bg-surface-deep: 11 10 0;
+    --rgb-bg-input: 14 13 0;
+    --rgb-border-subtle: 51 48 21;
+    --rgb-border-focus: 120 188 97;
+    --rgb-text-primary: 243 244 232;
+    --rgb-text-secondary: 197 155 118;
+    --rgb-text-muted: 139 115 88;
+    --rgb-color-primary: 120 188 97;
+    --rgb-color-primary-hover: 100 166 78;
+    --rgb-color-primary-deep: 61 99 48;
+    --rgb-color-accent: 233 128 110;
+    --rgb-color-sage: 192 199 129;
+    --rgb-color-camel: 197 155 118;
+    --rgb-color-salmon: 233 128 110;
+    --rgb-status-available: 120 188 97;
+    --rgb-status-pending: 197 155 118;
+    --rgb-status-occupied: 74 70 38;
+    --rgb-status-danger: 233 128 110;
   }
 
   body {

@@ -29,7 +29,7 @@ export const HeroHighlight = ({
   return (
     <div
       className={cn(
-        "relative flex flex-col items-center justify-center w-full group overflow-hidden bg-[#121316]",
+        "relative flex flex-col items-center justify-center w-full group overflow-hidden bg-surface-deep",
         containerClassName
       )}
       onMouseMove={handleMouseMove}
@@ -38,7 +38,7 @@ export const HeroHighlight = ({
       <div
         className="absolute inset-0 pointer-events-none opacity-40"
         style={{
-          backgroundImage: `radial-gradient(rgba(244, 241, 235, 0.12) 1.2px, transparent 1.2px)`,
+          backgroundImage: `radial-gradient(rgb(var(--rgb-text-primary) / 0.12) 1.2px, transparent 1.2px)`,
           backgroundSize: "24px 24px",
         }}
       />
@@ -47,7 +47,7 @@ export const HeroHighlight = ({
       <motion.div
         className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
         style={{
-          backgroundImage: `radial-gradient(#c86142 1.8px, transparent 1.8px)`,
+          backgroundImage: `radial-gradient(var(--color-primary) 1.8px, transparent 1.8px)`,
           backgroundSize: "24px 24px",
           WebkitMaskImage: useMotionTemplate`
             radial-gradient(
@@ -97,7 +97,7 @@ export const Highlight = ({
         display: "inline",
       }}
       className={cn(
-        "relative inline-block text-[#f4f1eb] font-bold px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#c86142] shadow-lg shadow-[#c86142]/30",
+        "relative inline-block text-app font-bold px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-brand via-sage to-brand shadow-lg shadow-brand/30",
         className
       )}
     >

@@ -118,7 +118,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '11:15 AM Daily • Demo Cage Alpha',
     specSheetFile: 'Unitree-H1-Industrial-SpecSheet-v2.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#c86142',
+    accent: 'var(--color-primary)',
   },
   {
     id: 'ex-02',
@@ -138,7 +138,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '10:00 AM Daily • Demo Cage Alpha',
     specSheetFile: 'Figure-02-Commercial-Deployment-Guide.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#0ea5e9',
+    accent: 'var(--color-sage)',
   },
   {
     id: 'ex-03',
@@ -158,7 +158,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '01:00 PM Daily • Omniverse Stage',
     specSheetFile: 'NVIDIA-Jetson-Thor-Architecture-Brief.pdf',
     leadStatus: 'VIP Meeting Suite Active',
-    accent: '#16a34a',
+    accent: 'var(--status-available)',
   },
   {
     id: 'ex-04',
@@ -178,7 +178,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '11:30 AM Daily • Main Arena Ring',
     specSheetFile: 'Electric-Atlas-Field-Evaluation-Report.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#f59e0b',
+    accent: 'var(--color-camel)',
   },
   {
     id: 'ex-05',
@@ -198,7 +198,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '02:00 PM Daily • Concourse Logistics Deck',
     specSheetFile: 'Agility-Digit-v4-Logistics-TCO-Analysis.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#c86142',
+    accent: 'var(--color-primary)',
   },
   {
     id: 'ex-06',
@@ -218,7 +218,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '03:45 PM Daily • Sanctuary Tele-Booth',
     specSheetFile: 'Sanctuary-Phoenix-Dexterous-Hands-Spec.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#0ea5e9',
+    accent: 'var(--color-sage)',
   },
   {
     id: 'ex-07',
@@ -238,7 +238,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '03:15 PM Daily • Heavy Cage Beta',
     specSheetFile: 'KUKA-KR-QUANTEC-Heavy-Series-Technical.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#c86142',
+    accent: 'var(--color-primary)',
   },
   {
     id: 'ex-08',
@@ -258,7 +258,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '10:45 AM Daily • Fanuc Precision Arena',
     specSheetFile: 'Fanuc-CRX-25iA-Collaborative-Brochure.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#f59e0b',
+    accent: 'var(--color-camel)',
   },
   {
     id: 'ex-09',
@@ -278,7 +278,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '02:30 PM Daily • Nordic Tech Pavilion',
     specSheetFile: '1X-NEO-Bio-Inspired-Biped-Overview.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#0ea5e9',
+    accent: 'var(--color-sage)',
   },
   {
     id: 'ex-10',
@@ -298,7 +298,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '01:30 PM Daily • Siemens Automation Lab',
     specSheetFile: 'Siemens-Edge-AI-Controller-Datasheet.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#16a34a',
+    accent: 'var(--status-available)',
   },
   {
     id: 'ex-11',
@@ -318,7 +318,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '04:00 PM Daily • Demo Cage Alpha',
     specSheetFile: 'Apptronik-Apollo-Humanoid-Datasheet.pdf',
     leadStatus: 'Instant 1-Tap NFC Lead Retrieval Active',
-    accent: '#c86142',
+    accent: 'var(--color-primary)',
   },
   {
     id: 'ex-12',
@@ -338,7 +338,7 @@ const EXHIBITORS_DATA = [
     demoSlot: '12:00 PM Daily • DeepTech Arena',
     specSheetFile: 'OQC-Quantum-Robotics-Whitepaper-2026.pdf',
     leadStatus: 'VIP Meeting Suite Active',
-    accent: '#0ea5e9',
+    accent: 'var(--color-sage)',
   },
 ];
 
@@ -502,14 +502,14 @@ Accreditation and B2B Trade Agreement NDA.
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#141517] text-[#f4f1eb] pt-24 pb-28 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">
       {/* Background ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[360px] bg-[#c86142]/10 blur-[160px] pointer-events-none rounded-full" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[360px] bg-brand/10 blur-[160px] pointer-events-none rounded-full" />
 
       {/* Toast notification for downloads */}
       {downloadSuccessMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#1c1a18] border border-[#16a34a] text-white shadow-2xl backdrop-blur-md animate-fade-in">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-sidebar border border-status-available text-white shadow-2xl backdrop-blur-md animate-fade-in">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
           <span className="text-xs font-mono">{downloadSuccessMessage}</span>
         </div>
       )}
@@ -517,99 +517,99 @@ Accreditation and B2B Trade Agreement NDA.
       <div className="relative max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#222428] border border-[#30343a] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faStore} className="w-3.5 h-3.5 text-[#c86142]" />
-            <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md mb-4 shadow-lg shadow-black/40">
+            <FontAwesomeIcon icon={faStore} className="w-3.5 h-3.5 text-brand" />
+            <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary">
               Exhibitor Directory & Global Trade Pavilions
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-[#f4f1eb] tracking-tight">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
             Exhibitor Marketplace &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#f4f1eb]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
               Hardware Roster
             </span>
           </h1>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-3xl mx-auto font-normal leading-relaxed">
+          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-3xl mx-auto font-normal leading-relaxed">
             Directly connect with 340+ verified manufacturers, bipedal roboticists, and silicon foundry partners across 4 international pavilions. Download technical spec sheets, submit direct RFPs, and book private executive briefings.
           </p>
         </div>
 
         {/* Global Macro Telemetry Counters */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
-          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>Verified Exhibitors</span>
-              <FontAwesomeIcon icon={faBuilding} className="text-[#c86142]" />
+              <FontAwesomeIcon icon={faBuilding} className="text-brand" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-display text-white">340+ Rigs</div>
-            <div className="text-[11px] font-mono text-[#16a34a] mt-1 flex items-center gap-1">
+            <div className="text-[11px] font-mono text-status-available mt-1 flex items-center gap-1">
               <FontAwesomeIcon icon={faCircleCheck} className="text-[10px]" /> 100% Floor Space Sold Out
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>Trade Pavilions</span>
-              <FontAwesomeIcon icon={faGlobe} className="text-[#0ea5e9]" />
+              <FontAwesomeIcon icon={faGlobe} className="text-sage" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-display text-white">4 National</div>
-            <div className="text-[11px] font-mono text-[#a19d95] mt-1">
+            <div className="text-[11px] font-mono text-ink-secondary mt-1">
               USA, Japan, Germany & Nordics
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>B2B Pipeline</span>
-              <FontAwesomeIcon icon={faChartLine} className="text-[#16a34a]" />
+              <FontAwesomeIcon icon={faChartLine} className="text-status-available" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-display text-white">$1.42B Est.</div>
-            <div className="text-[11px] font-mono text-[#c86142] mt-1">
+            <div className="text-[11px] font-mono text-brand mt-1">
               Direct Bilateral Contracts
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#181a1e] border border-[#30343a]/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-1">
+          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-1">
               <span>NFC Lead Capture</span>
-              <FontAwesomeIcon icon={faBolt} className="text-[#f59e0b]" />
+              <FontAwesomeIcon icon={faBolt} className="text-camel" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold font-display text-white">&lt; 1.0s Tap</div>
-            <div className="text-[11px] font-mono text-[#0ea5e9] mt-1">
+            <div className="text-[11px] font-mono text-sage mt-1">
               1-Tap Encrypted Exchange
             </div>
           </div>
         </div>
 
         {/* Live Hardware Demo Schedule Ribbon */}
-        <div className="mb-8 p-4 rounded-2xl bg-[#1a1c20]/90 border border-[#30343a]/80 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between gap-3 mb-3 border-b border-[#30343a]/50 pb-2">
+        <div className="mb-8 p-4 rounded-2xl bg-sidebar/90 border border-subtle/80 shadow-xl backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3 mb-3 border-b border-subtle/50 pb-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#16a34a] animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-status-available animate-pulse" />
               <span className="text-xs font-mono uppercase tracking-wider text-white font-bold">
                 Concourse Live Demo Cages — Today's Schedule
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#c86142]">4 Live Demonstrations Scheduled</span>
+            <span className="text-[11px] font-mono text-brand">4 Live Demonstrations Scheduled</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {LIVE_DEMOS.map((demo, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-[#141517] border border-[#30343a]/60 hover:border-[#c86142]/50 transition-colors"
+                className="p-3 rounded-xl bg-app border border-subtle/60 hover:border-brand/50 transition-colors"
               >
-                <div className="flex items-center justify-between text-[11px] font-mono text-[#a19d95] mb-1">
-                  <span className="text-[#c86142] font-bold">{demo.time}</span>
-                  <span className="text-[10px] bg-[#222428] px-1.5 py-0.5 rounded text-[#0ea5e9]">
+                <div className="flex items-center justify-between text-[11px] font-mono text-ink-secondary mb-1">
+                  <span className="text-brand font-bold">{demo.time}</span>
+                  <span className="text-[10px] bg-surface px-1.5 py-0.5 rounded text-sage">
                     {demo.location}
                   </span>
                 </div>
                 <div className="text-xs font-bold text-white font-display">{demo.company}</div>
-                <div className="text-[11px] font-mono text-[#f4f1eb]">{demo.rig}</div>
-                <div className="text-[10px] text-[#a19d95] mt-1 line-clamp-1">{demo.topic}</div>
+                <div className="text-[11px] font-mono text-ink-primary">{demo.rig}</div>
+                <div className="text-[10px] text-ink-secondary mt-1 line-clamp-1">{demo.topic}</div>
               </div>
             ))}
           </div>
@@ -618,11 +618,11 @@ Accreditation and B2B Trade Agreement NDA.
         {/* International Pavilions Selector Tabs */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95] flex items-center gap-2">
-              <FontAwesomeIcon icon={faGlobe} className="text-[#c86142]" />
+            <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary flex items-center gap-2">
+              <FontAwesomeIcon icon={faGlobe} className="text-brand" />
               Filter by Pavilion Delegation:
             </span>
-            <span className="text-xs font-mono text-[#a19d95]">
+            <span className="text-xs font-mono text-ink-secondary">
               Showing {filteredExhibitors.length} Rigs
             </span>
           </div>
@@ -634,13 +634,13 @@ Accreditation and B2B Trade Agreement NDA.
                 onClick={() => setSelectedPavilion(pav.id)}
                 className={`p-3 rounded-xl text-left transition-all border cursor-pointer ${
                   selectedPavilion === pav.id
-                    ? 'bg-[#222428] border-[#c86142] text-white shadow-lg shadow-[#c86142]/10 ring-1 ring-[#c86142]'
-                    : 'bg-[#181a1e] border-[#30343a]/70 text-[#a19d95] hover:text-white hover:border-[#30343a]'
+                    ? 'bg-surface border-brand text-white shadow-lg shadow-brand/10 ring-1 ring-brand'
+                    : 'bg-sidebar border-subtle/70 text-ink-secondary hover:text-white hover:border-subtle'
                 }`}
               >
                 <div className="text-xs font-bold font-display text-white truncate">{pav.name}</div>
-                <div className="text-[10px] font-mono text-[#c86142] mt-0.5">{pav.region}</div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mt-1 pt-1 border-t border-white/[0.05]">
+                <div className="text-[10px] font-mono text-brand mt-0.5">{pav.region}</div>
+                <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mt-1 pt-1 border-t border-white/[0.05]">
                   <span>{pav.boothCount}</span>
                   <span className="truncate max-w-[80px]">{pav.hall.split('•')[0]}</span>
                 </div>
@@ -650,15 +650,15 @@ Accreditation and B2B Trade Agreement NDA.
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-[#1a1c20]/90 border border-[#30343a]/70 p-4 rounded-2xl mb-8 shadow-xl backdrop-blur-md">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-sidebar/90 border border-subtle/70 p-4 rounded-2xl mb-8 shadow-xl backdrop-blur-md">
           <div className="relative w-full md:w-96">
-            <FontAwesomeIcon icon={faSearch} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a19d95] w-3.5 h-3.5" />
+            <FontAwesomeIcon icon={faSearch} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5" />
             <input
               type="text"
               placeholder="Search by company, product, city, or booth..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#141517] border border-[#30343a] text-xs sm:text-sm text-white placeholder-[#a19d95]/70 focus:outline-none focus:border-[#c86142] font-mono"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-xs sm:text-sm text-white placeholder-ink-secondary/70 focus:outline-none focus:border-brand font-mono"
             />
           </div>
 
@@ -669,8 +669,8 @@ Accreditation and B2B Trade Agreement NDA.
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#c86142] text-white font-bold shadow-md shadow-[#c86142]/30'
-                    : 'bg-[#222428] text-[#a19d95] hover:text-white'
+                    ? 'bg-brand text-app font-bold shadow-md shadow-brand/30'
+                    : 'bg-surface text-ink-secondary hover:text-white'
                 }`}
               >
                 {cat}
@@ -684,29 +684,29 @@ Accreditation and B2B Trade Agreement NDA.
           {filteredExhibitors.map((ex) => (
             <div
               key={ex.id}
-              className="rounded-2xl bg-[#181a1e]/95 border border-[#30343a]/80 hover:border-[#c86142]/60 p-6 shadow-xl flex flex-col justify-between transition-all duration-200 group"
+              className="rounded-2xl bg-sidebar/95 border border-subtle/80 hover:border-brand/60 p-6 shadow-xl flex flex-col justify-between transition-all duration-200 group"
             >
               <div>
                 {/* Header & Badges */}
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-[#222428] border border-white/[0.08] flex items-center justify-center font-bold font-display text-lg text-white group-hover:border-[#c86142]/40 transition-colors">
+                    <div className="w-12 h-12 rounded-xl bg-surface border border-white/[0.08] flex items-center justify-center font-bold font-display text-lg text-white group-hover:border-brand/40 transition-colors">
                       {ex.name.charAt(0)}
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold font-display text-white group-hover:text-[#c86142] transition-colors">
+                      <h3 className="text-lg font-bold font-display text-white group-hover:text-brand transition-colors">
                         {ex.name}
                       </h3>
-                      <span className="text-[11px] font-mono text-[#a19d95] block">{ex.city}</span>
+                      <span className="text-[11px] font-mono text-ink-secondary block">{ex.city}</span>
                     </div>
                   </div>
 
                   <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
                     ex.tier === 'Platinum Anchor'
-                      ? 'bg-[#c86142]/15 border-[#c86142] text-[#c86142]'
+                      ? 'bg-brand/15 border-brand text-brand'
                       : ex.tier === 'Gold Pavilion'
-                      ? 'bg-[#f59e0b]/15 border-[#f59e0b] text-[#f59e0b]'
-                      : 'bg-[#0ea5e9]/15 border-[#0ea5e9] text-[#0ea5e9]'
+                      ? 'bg-camel/15 border-camel text-camel'
+                      : 'bg-sage/15 border-sage text-sage'
                   }`}>
                     {ex.tier}
                   </span>
@@ -716,32 +716,32 @@ Accreditation and B2B Trade Agreement NDA.
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <Link
                     to="/floor-plan"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#222428] hover:bg-[#2e3137] text-[10px] font-mono text-[#0ea5e9] border border-white/[0.08] transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface hover:bg-surface-hover text-[10px] font-mono text-sage border border-white/[0.08] transition-colors"
                   >
-                    <FontAwesomeIcon icon={faLayerGroup} className="text-[#0ea5e9]" />
+                    <FontAwesomeIcon icon={faLayerGroup} className="text-sage" />
                     <span>{ex.booth}</span>
                   </Link>
 
-                  <span className="inline-block px-2 py-1 rounded-md bg-[#141517] text-[10px] font-mono text-[#a19d95] border border-white/[0.05]">
+                  <span className="inline-block px-2 py-1 rounded-md bg-app text-[10px] font-mono text-ink-secondary border border-white/[0.05]">
                     {ex.pavilionName}
                   </span>
                 </div>
 
                 {/* Description */}
-                <p className="text-xs text-[#a19d95] leading-relaxed mb-4 font-normal line-clamp-3">
+                <p className="text-xs text-ink-secondary leading-relaxed mb-4 font-normal line-clamp-3">
                   {ex.description}
                 </p>
 
                 {/* Featured Rigs & Hardware */}
                 <div className="space-y-1.5 mb-4">
-                  <span className="text-[10px] font-mono text-[#a19d95] uppercase tracking-wider block">
+                  <span className="text-[10px] font-mono text-ink-secondary uppercase tracking-wider block">
                     Featured Hardware Rigs:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {ex.products.map((prod, idx) => (
                       <span
                         key={idx}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141517] text-[#f4f1eb] border border-white/[0.05]"
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-app text-ink-primary border border-white/[0.05]"
                       >
                         {prod}
                       </span>
@@ -751,14 +751,14 @@ Accreditation and B2B Trade Agreement NDA.
 
                 {/* Industrial Certifications */}
                 <div className="space-y-1 mb-5">
-                  <span className="text-[10px] font-mono text-[#a19d95] uppercase tracking-wider block">
+                  <span className="text-[10px] font-mono text-ink-secondary uppercase tracking-wider block">
                     Compliance & Certifications:
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {ex.certifications.map((cert, idx) => (
                       <span
                         key={idx}
-                        className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#222428] text-[#16a34a] border border-[#16a34a]/30 flex items-center gap-1"
+                        className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface text-status-available border border-status-available/30 flex items-center gap-1"
                       >
                         <FontAwesomeIcon icon={faCertificate} className="text-[8px]" />
                         {cert}
@@ -768,27 +768,27 @@ Accreditation and B2B Trade Agreement NDA.
                 </div>
 
                 {/* Live Demo Slot */}
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-[#141517] border border-white/[0.05] text-[10px] font-mono text-[#a19d95] mb-5">
-                  <FontAwesomeIcon icon={faVideo} className="text-[#c86142]" />
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-app border border-white/[0.05] text-[10px] font-mono text-ink-secondary mb-5">
+                  <FontAwesomeIcon icon={faVideo} className="text-brand" />
                   <span>Demo: <strong className="text-white">{ex.demoSlot}</strong></span>
                 </div>
               </div>
 
               {/* Action Buttons Row */}
-              <div className="pt-4 border-t border-[#30343a]/50 flex flex-col gap-2.5">
+              <div className="pt-4 border-t border-subtle/50 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleDownloadSpecSheet(ex)}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[#a19d95] hover:text-[#c86142] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-secondary hover:text-brand transition-colors cursor-pointer"
                     title="Download Technical Spec Sheet"
                   >
-                    <FontAwesomeIcon icon={faFilePdf} className="text-[#c86142]" />
+                    <FontAwesomeIcon icon={faFilePdf} className="text-brand" />
                     <span>Spec Sheet (.PDF)</span>
                   </button>
 
                   <button
                     onClick={() => setActiveRfpExhibitor(ex)}
-                    className="inline-flex items-center gap-1 text-xs font-mono text-[#0ea5e9] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-sage hover:underline cursor-pointer"
                   >
                     <FontAwesomeIcon icon={faDollarSign} />
                     <span>Direct RFP</span>
@@ -798,15 +798,15 @@ Accreditation and B2B Trade Agreement NDA.
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     to="/floor-plan"
-                    className="py-2 px-3 rounded-lg bg-[#222428] hover:bg-[#2e3137] text-[#f4f1eb] text-center font-mono text-xs transition-colors flex items-center justify-center gap-1.5"
+                    className="py-2 px-3 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary text-center font-mono text-xs transition-colors flex items-center justify-center gap-1.5"
                   >
-                    <FontAwesomeIcon icon={faLayerGroup} className="text-[#c86142]" />
+                    <FontAwesomeIcon icon={faLayerGroup} className="text-brand" />
                     <span>Floor Plan</span>
                   </Link>
 
                   <button
                     onClick={() => setActiveMeetingExhibitor(ex)}
-                    className="py-2 px-3 rounded-lg bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-[#c86142]/20"
+                    className="py-2 px-3 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-brand/20"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
                     <span>Book B2B</span>
@@ -819,10 +819,10 @@ Accreditation and B2B Trade Agreement NDA.
 
         {/* Empty Search Result */}
         {filteredExhibitors.length === 0 && (
-          <div className="p-12 text-center rounded-2xl bg-[#181a1e] border border-[#30343a] max-w-md mx-auto my-8">
-            <FontAwesomeIcon icon={faStore} className="text-3xl text-[#a19d95] mb-3" />
+          <div className="p-12 text-center rounded-2xl bg-sidebar border border-subtle max-w-md mx-auto my-8">
+            <FontAwesomeIcon icon={faStore} className="text-3xl text-ink-secondary mb-3" />
             <h3 className="text-lg font-bold font-display text-white">No Exhibitors Found</h3>
-            <p className="text-xs text-[#a19d95] mt-1 font-mono">
+            <p className="text-xs text-ink-secondary mt-1 font-mono">
               Try adjusting your pavilion filter or search keywords.
             </p>
             <button
@@ -831,7 +831,7 @@ Accreditation and B2B Trade Agreement NDA.
                 setSelectedCategory('All Categories');
                 setSearchQuery('');
               }}
-              className="mt-4 px-4 py-2 rounded-lg bg-[#c86142] text-white text-xs font-mono cursor-pointer"
+              className="mt-4 px-4 py-2 rounded-lg bg-brand text-app font-semibold text-xs font-mono cursor-pointer"
             >
               Reset Filters
             </button>
@@ -842,66 +842,66 @@ Accreditation and B2B Trade Agreement NDA.
       {/* B2B Executive Meeting Request Modal */}
       {activeMeetingExhibitor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#1c1e22] border border-[#30343a] p-6 sm:p-8 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveMeetingExhibitor(null)}
-              className="absolute top-5 right-5 text-[#a19d95] hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-ink-secondary hover:text-white cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
             </button>
 
             {meetingBooked ? (
               <div className="py-8 text-center flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-[#16a34a]/20 border border-[#16a34a] flex items-center justify-center text-[#16a34a] mb-4 text-2xl">
+                <div className="w-14 h-14 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-status-available mb-4 text-2xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
                 <h3 className="text-xl font-bold font-display text-white">Executive Briefing Confirmed!</h3>
-                <p className="text-xs text-[#a19d95] mt-2 font-mono max-w-sm">
+                <p className="text-xs text-ink-secondary mt-2 font-mono max-w-sm">
                   Your bilateral executive briefing with {activeMeetingExhibitor.name} at {activeMeetingExhibitor.booth} has been synchronized to your passport calendar.
                 </p>
-                <div className="mt-4 px-3 py-1.5 rounded bg-[#141517] text-[11px] font-mono text-[#0ea5e9] border border-white/[0.05]">
+                <div className="mt-4 px-3 py-1.5 rounded bg-app text-[11px] font-mono text-sage border border-white/[0.05]">
                   Protocol ID: B2B-2026-CONF-{Math.floor(1000 + Math.random() * 9000)}
                 </div>
               </div>
             ) : (
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#c86142] font-bold">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-brand font-bold">
                     B2B Bilateral Matchmaking
                   </span>
                 </div>
                 <h3 className="text-xl font-bold font-display text-white mb-1">
                   Book Executive Briefing with {activeMeetingExhibitor.name}
                 </h3>
-                <p className="text-xs text-[#a19d95] mb-6 font-mono">
+                <p className="text-xs text-ink-secondary mb-6 font-mono">
                   Location: {activeMeetingExhibitor.booth} ({activeMeetingExhibitor.pavilionName})
                 </p>
 
                 <div className="space-y-4 mb-6">
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Delegate Name & Title</label>
+                    <label className="block text-xs font-mono text-ink-secondary mb-1">Delegate Name & Title</label>
                     <input
                       type="text"
                       value={meetingForm.attendeeName}
                       onChange={(e) => setMeetingForm({ ...meetingForm, attendeeName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Corporate Organization / Fund</label>
+                    <label className="block text-xs font-mono text-ink-secondary mb-1">Corporate Organization / Fund</label>
                     <input
                       type="text"
                       value={meetingForm.company}
                       onChange={(e) => setMeetingForm({ ...meetingForm, company: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-brand"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Preferred Time Slot & Venue</label>
+                    <label className="block text-xs font-mono text-ink-secondary mb-1">Preferred Time Slot & Venue</label>
                     <select
                       value={meetingForm.time}
                       onChange={(e) => setMeetingForm({ ...meetingForm, time: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-brand"
                     >
                       <option>Day 1 (Oct 14): 02:00 PM - 02:30 PM (Private Hospitality Suite)</option>
                       <option>Day 1 (Oct 14): 04:30 PM - 05:00 PM (Booth Rig Area)</option>
@@ -911,26 +911,26 @@ Accreditation and B2B Trade Agreement NDA.
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Meeting Objective / Agenda Scope</label>
+                    <label className="block text-xs font-mono text-ink-secondary mb-1">Meeting Objective / Agenda Scope</label>
                     <textarea
                       rows="3"
                       value={meetingForm.topic}
                       onChange={(e) => setMeetingForm({ ...meetingForm, topic: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#c86142]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-brand"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/50">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
                   <button
                     onClick={() => setActiveMeetingExhibitor(null)}
-                    className="px-4 py-2 rounded-lg text-xs font-mono text-[#a19d95] hover:text-white cursor-pointer"
+                    className="px-4 py-2 rounded-lg text-xs font-mono text-ink-secondary hover:text-white cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleBookMeeting}
-                    className="px-5 py-2.5 rounded-lg bg-[#c86142] hover:bg-[#d97253] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
                     <span>Confirm B2B Invitation</span>
@@ -945,49 +945,49 @@ Accreditation and B2B Trade Agreement NDA.
       {/* Direct RFP (Request for Proposal) Modal */}
       {activeRfpExhibitor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#1c1e22] border border-[#30343a] p-6 sm:p-8 shadow-2xl">
+          <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveRfpExhibitor(null)}
-              className="absolute top-5 right-5 text-[#a19d95] hover:text-white cursor-pointer"
+              className="absolute top-5 right-5 text-ink-secondary hover:text-white cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
             </button>
 
             {rfpSubmitted ? (
               <div className="py-8 text-center flex flex-col items-center">
-                <div className="w-14 h-14 rounded-full bg-[#0ea5e9]/20 border border-[#0ea5e9] flex items-center justify-center text-[#0ea5e9] mb-4 text-2xl">
+                <div className="w-14 h-14 rounded-full bg-sage/20 border border-sage flex items-center justify-center text-sage mb-4 text-2xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
                 <h3 className="text-xl font-bold font-display text-white">RFP Tender Dispatched!</h3>
-                <p className="text-xs text-[#a19d95] mt-2 font-mono max-w-sm">
+                <p className="text-xs text-ink-secondary mt-2 font-mono max-w-sm">
                   Your formal Request for Proposal has been routed directly to the Vice President of Commercial Sales at {activeRfpExhibitor.name}.
                 </p>
-                <div className="mt-4 px-3 py-1.5 rounded bg-[#141517] text-[11px] font-mono text-[#16a34a] border border-white/[0.05]">
+                <div className="mt-4 px-3 py-1.5 rounded bg-app text-[11px] font-mono text-status-available border border-white/[0.05]">
                   Tender Reference: RFP-2026-EXP-{Math.floor(10000 + Math.random() * 90000)}
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmitRfp}>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#0ea5e9] font-bold">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-sage font-bold">
                     Official Procurement Tender
                   </span>
                 </div>
                 <h3 className="text-xl font-bold font-display text-white mb-1">
                   Submit RFP to {activeRfpExhibitor.name}
                 </h3>
-                <p className="text-xs text-[#a19d95] mb-5 font-mono">
+                <p className="text-xs text-ink-secondary mb-5 font-mono">
                   Target Systems: {activeRfpExhibitor.products.join(', ')}
                 </p>
 
                 <div className="space-y-4 mb-6">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-mono text-[#a19d95] mb-1">Procurement Budget</label>
+                      <label className="block text-xs font-mono text-ink-secondary mb-1">Procurement Budget</label>
                       <select
                         value={rfpBudget}
                         onChange={(e) => setRfpBudget(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                        className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-sage"
                       >
                         <option>$100,000 - $500,000</option>
                         <option>$500,000 - $2,000,000</option>
@@ -997,11 +997,11 @@ Accreditation and B2B Trade Agreement NDA.
                     </div>
 
                     <div>
-                      <label className="block text-xs font-mono text-[#a19d95] mb-1">Deployment Timeline</label>
+                      <label className="block text-xs font-mono text-ink-secondary mb-1">Deployment Timeline</label>
                       <select
                         value={rfpTimeline}
                         onChange={(e) => setRfpTimeline(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                        className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-sage"
                       >
                         <option>Immediate (Q4 2026)</option>
                         <option>Q1 2027 Commercial Pilot</option>
@@ -1012,44 +1012,44 @@ Accreditation and B2B Trade Agreement NDA.
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Procurement Officer / Contact</label>
+                    <label className="block text-xs font-mono text-ink-secondary mb-1">Procurement Officer / Contact</label>
                     <input
                       type="text"
                       value={rfpOfficer}
                       onChange={(e) => setRfpOfficer(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-sage"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-[#a19d95] mb-1">Technical Scope & SLA Requirements</label>
+                    <label className="block text-xs font-mono text-ink-secondary mb-1">Technical Scope & SLA Requirements</label>
                     <textarea
                       rows="3"
                       value={rfpScope}
                       onChange={(e) => setRfpScope(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#141517] border border-[#30343a] text-xs text-white focus:outline-none focus:border-[#0ea5e9]"
+                      className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-xs text-white focus:outline-none focus:border-sage"
                     />
                   </div>
 
-                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#141517] border border-white/[0.05]">
-                    <FontAwesomeIcon icon={faCertificate} className="text-[#16a34a] text-xs" />
-                    <span className="text-[10px] font-mono text-[#a19d95]">
+                  <div className="flex items-center gap-2 p-2.5 rounded-lg bg-app border border-white/[0.05]">
+                    <FontAwesomeIcon icon={faCertificate} className="text-status-available text-xs" />
+                    <span className="text-[10px] font-mono text-ink-secondary">
                       Direct NDA & mutual non-disclosure automatically bound via EventSphere Zero-Knowledge protocol.
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/50">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
                   <button
                     type="button"
                     onClick={() => setActiveRfpExhibitor(null)}
-                    className="px-4 py-2 rounded-lg text-xs font-mono text-[#a19d95] hover:text-white cursor-pointer"
+                    className="px-4 py-2 rounded-lg text-xs font-mono text-ink-secondary hover:text-white cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-lg bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-5 py-2.5 rounded-lg bg-sage hover:bg-brand-hover text-app font-semibold text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <FontAwesomeIcon icon={faDollarSign} />
                     <span>Submit Formal RFP</span>

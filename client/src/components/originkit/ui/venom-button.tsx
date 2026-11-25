@@ -39,6 +39,7 @@ const RenderTarget = {
  * @framerSupportedLayoutHeight any-prefer-fixed
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { resolveCssColor } from "@/lib/theme"
 
 /* A cartoon glove pointer, drawn in a 32 x 36 box. The fingertip (the hotspot) sits at (11.5, 1). */
 const GLOVE =
@@ -238,7 +239,7 @@ const ADVANCED_DEFAULTS = {
     vignette: 0,
     sense: 290,
     release: 215,
-    shine: "#EDF0F7",
+    shine: "#F3F4E8",
     rim: 100,
     glint: 100,
     shadow: 20,
@@ -300,7 +301,7 @@ function toRgb(input: unknown, fallback: RGB): RGB {
     return hit ?? fallback
 }
 function parseRgb(raw: string): RGB | null {
-    let s = raw.trim()
+    let s = resolveCssColor(raw.trim(), raw.trim())
     const v = /^var\(\s*--[^,]+,\s*(.+)\)$/.exec(s)
     if (v) s = v[1].trim()
     const hex = /^#([0-9a-f]{3,8})$/i.exec(s)
@@ -369,8 +370,8 @@ export default function VenomButton(props: Props) {
     props = withMovedControls(props)
     const {
         background = "transparent",
-        gooColor = "#020203",
-        textColor = "#FFFFFF",
+        gooColor = "var(--color-primary)",
+        textColor = "var(--text-primary)",
         font,
         label = "We are Venom",
         size = 100,

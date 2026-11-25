@@ -2,6 +2,7 @@
 "use client"
 
 import { useRef, useEffect, type CSSProperties } from "react"
+import { resolveCssColor } from "@/lib/theme"
 const useIsStaticRenderer = () => false
 
 interface KineticGridProps {
@@ -31,10 +32,10 @@ interface KineticGridProps {
 export default function KineticGrid(props: KineticGridProps) {
     props = { ...COMPONENT_DEFAULTS, ...props }
     const {
-        background = "#000000",
-        dotColor = "#FFFFFF",
-        lineColor = "#2563EB",
-        trailColor = "#2664EB",
+        background = "var(--bg-app)",
+        dotColor = "var(--text-primary)",
+        lineColor = "var(--color-primary)",
+        trailColor = "var(--color-salmon)",
         spacing = 50,
         radius = 200,
         strength = 4,
@@ -54,6 +55,10 @@ export default function KineticGrid(props: KineticGridProps) {
         if (!host || !canvas) return
         const ctx = canvas.getContext("2d")
         if (!ctx) return
+
+        const resolvedDot = resolveCssColor(dotColor, "#f3f4e8")
+        const resolvedLine = resolveCssColor(lineColor, "#78bc61")
+        const resolvedTrail = resolveCssColor(trailColor, "#e9806e")
 
         const GAP = Math.max(8, spacing)
         const R = Math.max(1, radius)
@@ -243,7 +248,7 @@ export default function KineticGrid(props: KineticGridProps) {
                         : 0
                     if (right) {
                         ctx.globalAlpha = 0.06 + prox * 0.7
-                        ctx.strokeStyle = lineColor
+                        ctx.strokeStyle = resolvedLine
                         ctx.lineWidth = 0.5 + prox * 1.5
                         ctx.beginPath()
                         ctx.moveTo(d.x, d.y)
@@ -252,7 +257,7 @@ export default function KineticGrid(props: KineticGridProps) {
                     }
                     if (down) {
                         ctx.globalAlpha = 0.06 + prox * 0.7
-                        ctx.strokeStyle = lineColor
+                        ctx.strokeStyle = resolvedLine
                         ctx.lineWidth = 0.5 + prox * 1.5
                         ctx.beginPath()
                         ctx.moveTo(d.x, d.y)
@@ -271,7 +276,7 @@ export default function KineticGrid(props: KineticGridProps) {
                       )
                     : 0
                 ctx.globalAlpha = 0.22 + prox * 0.78
-                ctx.fillStyle = dotColor
+                ctx.fillStyle = resolvedDot
                 ctx.beginPath()
                 ctx.arc(d.x, d.y, 0.8 + prox * 2.2, 0, 2 * Math.PI)
                 ctx.fill()
@@ -289,7 +294,7 @@ export default function KineticGrid(props: KineticGridProps) {
                     const age = now - b.t
                     if (age > 260) continue
                     ctx.globalAlpha = Math.max(0, 1 - age / 260) * 0.85
-                    ctx.strokeStyle = trailColor
+                    ctx.strokeStyle = resolvedTrail
                     ctx.lineWidth = 2
                     ctx.beginPath()
                     ctx.moveTo(a.x, a.y)
@@ -353,11 +358,11 @@ export default function KineticGrid(props: KineticGridProps) {
 }
 
 const COMPONENT_DEFAULTS = {
-    background: "#000000",
-    dotColor: "#FFFFFF",
-    lineColor: "#80ACFF",
+    background: "var(--bg-app)",
+    dotColor: "var(--text-primary)",
+    lineColor: "var(--color-primary)",
     trail: false,
-    trailColor: "#2664EB",
+    trailColor: "var(--color-salmon)",
     spacing: 30,
     radius: 400,
     strength: 4,

@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function TelemetrySectionSkeleton() {
   return (
-    <section className="relative w-full bg-[#141517] border-t border-[#30343a]/40 pt-16 sm:pt-20 pb-20 sm:pb-28 overflow-hidden">
+    <section className="relative w-full bg-app border-t border-subtle/40 pt-16 sm:pt-20 pb-20 sm:pb-28 overflow-hidden">
       {/* 1. Venues Marquee Skeleton Track */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 mb-12 sm:mb-16">
         <div className="flex justify-center mb-6">
@@ -41,7 +41,7 @@ export default function TelemetrySectionSkeleton() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 w-full max-w-6xl mx-auto px-3 sm:px-4">
         {/* Card 1 (Span 2) */}
         <div className="col-span-1 lg:col-span-2">
-          <div className="h-full bg-[#16181b]/55 backdrop-blur-2xl min-h-[340px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+          <div className="h-full bg-sidebar/55 backdrop-blur-2xl min-h-[340px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
             <div>
               <div className="flex justify-between items-center mb-6">
                 <Skeleton className="w-36 h-6 rounded-full" />
@@ -62,7 +62,7 @@ export default function TelemetrySectionSkeleton() {
 
         {/* Card 2 (Span 1) */}
         <div className="col-span-1">
-          <div className="h-full bg-[#16181b]/55 backdrop-blur-2xl min-h-[340px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+          <div className="h-full bg-sidebar/55 backdrop-blur-2xl min-h-[340px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
             <div>
               <div className="flex justify-between items-center mb-6">
                 <Skeleton className="w-10 h-10 rounded-xl" />
@@ -82,7 +82,7 @@ export default function TelemetrySectionSkeleton() {
 
         {/* Card 3 (Span 3) */}
         <div className="col-span-1 lg:col-span-3">
-          <div className="h-full bg-[#16181b]/55 backdrop-blur-2xl min-h-[300px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
+          <div className="h-full bg-sidebar/55 backdrop-blur-2xl min-h-[300px] rounded-2xl border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-7">
                 <Skeleton className="w-56 h-6 rounded-full mb-4" />

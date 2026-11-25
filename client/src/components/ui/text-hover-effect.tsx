@@ -48,11 +48,11 @@ export const TextHoverEffect = ({
         >
           {hovered && (
             <>
-              <stop offset="0%" stopColor={"#c86142"} />
-              <stop offset="25%" stopColor={"#e27d5d"} />
-              <stop offset="50%" stopColor={"#f59e0b"} />
-              <stop offset="75%" stopColor={"#0ea5e9"} />
-              <stop offset="100%" stopColor={"#16a34a"} />
+              <stop offset="0%" stopColor={"var(--color-primary)"} />
+              <stop offset="25%" stopColor={"var(--color-sage)"} />
+              <stop offset="50%" stopColor={"var(--color-camel)"} />
+              <stop offset="75%" stopColor={"var(--color-salmon)"} />
+              <stop offset="100%" stopColor={"var(--color-primary)"} />
             </>
           )}
         </linearGradient>
@@ -98,7 +98,7 @@ export const TextHoverEffect = ({
         textAnchor="middle"
         dominantBaseline="middle"
         strokeWidth="0.4"
-        className="font-display font-bold fill-transparent text-4xl sm:text-5xl stroke-[#c86142]"
+        className="font-display font-bold fill-transparent text-4xl sm:text-5xl stroke-brand"
         initial={{ strokeDashoffset: 1000, strokeDasharray: 1000 }}
         animate={{
           strokeDashoffset: 0,

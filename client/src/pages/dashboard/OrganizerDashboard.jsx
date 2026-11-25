@@ -180,10 +180,10 @@ const GATES_DATA = [
 ];
 
 const BOOTH_TRAFFIC_METRICS = [
-  { hall: 'Hall A • Humanoid Robotics', visitorsToday: 18420, avgDwell: '14m 20s', occupancyPct: 92, color: 'bg-[#c86142]' },
-  { hall: 'Hall B • Autonomous & Silicon', visitorsToday: 12850, avgDwell: '11m 05s', occupancyPct: 76, color: 'bg-[#0ea5e9]' },
-  { hall: 'Hall C • Industrial Automation', visitorsToday: 9640, avgDwell: '09m 45s', occupancyPct: 68, color: 'bg-[#16a34a]' },
-  { hall: 'Mezzanine • VIP & B2B Suites', visitorsToday: 2410, avgDwell: '28m 10s', occupancyPct: 84, color: 'bg-[#f59e0b]' },
+  { hall: 'Hall A • Humanoid Robotics', visitorsToday: 18420, avgDwell: '14m 20s', occupancyPct: 92, color: 'bg-brand' },
+  { hall: 'Hall B • Autonomous & Silicon', visitorsToday: 12850, avgDwell: '11m 05s', occupancyPct: 76, color: 'bg-sage' },
+  { hall: 'Hall C • Industrial Automation', visitorsToday: 9640, avgDwell: '09m 45s', occupancyPct: 68, color: 'bg-status-available' },
+  { hall: 'Mezzanine • VIP & B2B Suites', visitorsToday: 2410, avgDwell: '28m 10s', occupancyPct: 84, color: 'bg-camel' },
 ];
 
 const INITIAL_TICKETS = [
@@ -235,13 +235,13 @@ const AVAILABLE_BOOTH_SLOTS = [
 ];
 
 const STATUS_BADGE_STYLES = {
-  approved: 'bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30',
-  active: 'bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30',
-  pending: 'bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30',
-  upcoming: 'bg-[#0ea5e9]/15 text-[#0ea5e9] border border-[#0ea5e9]/30',
-  planning: 'bg-[#a19d95]/15 text-[#a19d95] border border-[#30343a]',
-  flagged: 'bg-[#dc2626]/15 text-[#dc2626] border border-[#dc2626]/30',
-  rejected: 'bg-[#dc2626]/15 text-[#dc2626] border border-[#dc2626]/30',
+  approved: 'bg-status-available/15 text-status-available border border-status-available/30',
+  active: 'bg-status-available/15 text-status-available border border-status-available/30',
+  pending: 'bg-camel/15 text-camel border border-camel/30',
+  upcoming: 'bg-sage/15 text-sage border border-sage/30',
+  planning: 'bg-ink-secondary/15 text-ink-secondary border border-subtle',
+  flagged: 'bg-status-danger/15 text-status-danger border border-status-danger/30',
+  rejected: 'bg-status-danger/15 text-status-danger border border-status-danger/30',
 };
 
 export default function OrganizerDashboard() {
@@ -652,8 +652,8 @@ export default function OrganizerDashboard() {
     <DashboardLayout activeRole="organizer">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#1c1a18] border border-[#16a34a] text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] w-4 h-4" />
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-white text-xs font-mono shadow-2xl backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-status-available w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -661,14 +661,14 @@ export default function OrganizerDashboard() {
       {/* Top Banner / Hero Title */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222428] border border-[#30343a] text-xs font-mono text-[#a19d95] mb-2">
-            <FontAwesomeIcon icon={faShieldHalved} className="text-[#c86142]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-mono text-ink-secondary mb-2">
+            <FontAwesomeIcon icon={faShieldHalved} className="text-brand" />
             <span>Master Organizer Command Center • Role: Root Executive</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold font-display text-white">
             World Robotics & Autonomous Systems 2026
           </h1>
-          <p className="text-xs sm:text-sm text-[#a19d95] font-mono mt-1">
+          <p className="text-xs sm:text-sm text-ink-secondary font-mono mt-1">
             Moscone Convention Center • Concourse Level 1 & 2 • {expos.length} Active Summits Tracked
           </p>
         </div>
@@ -678,25 +678,25 @@ export default function OrganizerDashboard() {
           <button
             type="button"
             onClick={handleExportAnalyticsReport}
-            className="px-3.5 py-2.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-[#f4f1eb] font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
           >
-            <FontAwesomeIcon icon={faFileCsv} className="w-3.5 h-3.5 text-[#16a34a]" />
+            <FontAwesomeIcon icon={faFileCsv} className="w-3.5 h-3.5 text-status-available" />
             <span>Export Report (.CSV)</span>
           </button>
 
           <button
             type="button"
             onClick={openCreateSessionModal}
-            className="px-3.5 py-2.5 rounded-xl bg-[#222428] hover:bg-[#2c2f35] border border-[#30343a] text-[#f4f1eb] font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-mono transition-all flex items-center gap-2 cursor-pointer"
           >
-            <FontAwesomeIcon icon={faCalendarDays} className="w-3.5 h-3.5 text-[#0ea5e9]" />
+            <FontAwesomeIcon icon={faCalendarDays} className="w-3.5 h-3.5 text-sage" />
             <span>Add Session</span>
           </button>
 
           <button
             type="button"
             onClick={openCreateExpoModal}
-            className="px-4 py-2.5 rounded-xl bg-[#c86142] hover:bg-[#b05337] text-white font-medium text-xs font-mono transition-all flex items-center gap-2 shadow-lg shadow-[#c86142]/30 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-medium text-xs font-mono transition-all flex items-center gap-2 shadow-lg shadow-brand/30 cursor-pointer"
           >
             <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
             <span>Create New Expo</span>
@@ -706,55 +706,55 @@ export default function OrganizerDashboard() {
 
       {/* 1. Executive Telemetry Overview Grid (Matches Aceternity 4-box KPI strip) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>Venue Occupancy</span>
-            <FontAwesomeIcon icon={faUsers} className="text-[#0ea5e9]" />
+            <FontAwesomeIcon icon={faUsers} className="text-sage" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-bold font-mono text-white">38,420</span>
-            <span className="text-xs font-mono text-[#a19d95]">/ 50,000</span>
+            <span className="text-xs font-mono text-ink-secondary">/ 50,000</span>
           </div>
-          <div className="w-full bg-[#222428] h-1.5 rounded-full mt-3 overflow-hidden">
-            <div className="bg-[#0ea5e9] h-full rounded-full" style={{ width: '76.8%' }} />
+          <div className="w-full bg-surface h-1.5 rounded-full mt-3 overflow-hidden">
+            <div className="bg-sage h-full rounded-full" style={{ width: '76.8%' }} />
           </div>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">
+          <span className="block text-[10px] font-mono text-status-available mt-2">
             76.8% Safe Concourse Density
           </span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>Gross Contract Value</span>
-            <FontAwesomeIcon icon={faCoins} className="text-[#16a34a]" />
+            <FontAwesomeIcon icon={faCoins} className="text-status-available" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">$4,820,500</span>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">
+          <span className="block text-[10px] font-mono text-status-available mt-2">
             +22.4% vs Projected Target
           </span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>Active Mutex Holds</span>
-            <FontAwesomeIcon icon={faLock} className="text-[#c86142]" />
+            <FontAwesomeIcon icon={faLock} className="text-brand" />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-bold font-mono text-white">4 In-Cart</span>
-            <span className="text-xs font-mono text-[#a19d95]">(10m expiry)</span>
+            <span className="text-xs font-mono text-ink-secondary">(10m expiry)</span>
           </div>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">
+          <span className="block text-[10px] font-mono text-status-available mt-2">
             0 Double-Booking Collisions
           </span>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#181a1e] border border-[#30343a] shadow-lg">
-          <div className="flex items-center justify-between text-[#a19d95] text-xs font-mono mb-2">
+        <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
+          <div className="flex items-center justify-between text-ink-secondary text-xs font-mono mb-2">
             <span>Turnstile Ingress Edge</span>
-            <FontAwesomeIcon icon={faServer} className="text-[#16a34a]" />
+            <FontAwesomeIcon icon={faServer} className="text-status-available" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-white">24 / 24 Online</span>
-          <span className="block text-[10px] font-mono text-[#16a34a] mt-2">
+          <span className="block text-[10px] font-mono text-status-available mt-2">
             Sub-180ms DESFire EV3 Verification
           </span>
         </div>
@@ -769,8 +769,8 @@ export default function OrganizerDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-[#c86142] border-[#c86142] text-white font-semibold shadow-md shadow-[#c86142]/25'
-                : 'bg-[#181a1e] border-[#30343a] text-[#a19d95] hover:text-white'
+                ? 'bg-brand border-brand text-app font-semibold shadow-md shadow-brand/25'
+                : 'bg-sidebar border-subtle text-ink-secondary hover:text-white'
             }`}
           >
             {tab.label}
@@ -780,20 +780,20 @@ export default function OrganizerDashboard() {
 
       {/* 2. Expo Events Directory (Full Create / Edit / Delete CRUD) */}
       {showSection('expos') && (
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="text-lg font-bold font-display text-white">
                 Expo Events Management (CRUD)
               </h2>
-              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+              <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Create, configure dates, manage themes, and govern total floor booth capacity
               </p>
             </div>
             <button
               type="button"
               onClick={openCreateExpoModal}
-              className="px-3 py-1.5 rounded-xl bg-[#222428] hover:bg-[#c86142] border border-[#30343a] hover:border-[#c86142] text-white text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3 py-1.5 rounded-xl bg-surface hover:bg-brand border border-subtle hover:border-brand text-ink-primary hover:text-app hover:text-app text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
             >
               <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
               <span>Provision Expo</span>
@@ -808,11 +808,11 @@ export default function OrganizerDashboard() {
               return (
                 <div
                   key={expo.id}
-                  className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] hover:border-[#c86142]/50 transition-all flex flex-col justify-between gap-4"
+                  className="p-4 rounded-2xl bg-app border border-subtle hover:border-brand/50 transition-all flex flex-col justify-between gap-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-mono text-[#c86142] uppercase tracking-wider">
+                      <span className="text-[10px] font-mono text-brand uppercase tracking-wider">
                         {expo.industry}
                       </span>
                       <span
@@ -828,18 +828,18 @@ export default function OrganizerDashboard() {
                       {expo.title}
                     </h3>
                     {expo.theme && (
-                      <p className="text-[11px] text-[#a19d95] mt-1 line-clamp-1">{expo.theme}</p>
+                      <p className="text-[11px] text-ink-secondary mt-1 line-clamp-1">{expo.theme}</p>
                     )}
 
-                    <div className="mt-3 space-y-1 text-[11px] font-mono text-[#a19d95]">
+                    <div className="mt-3 space-y-1 text-[11px] font-mono text-ink-secondary">
                       <div className="flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faLocationDot} className="text-[#c86142] w-3" />
+                        <FontAwesomeIcon icon={faLocationDot} className="text-brand w-3" />
                         <span className="truncate">
                           {expo.venue} • {expo.city}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faCalendarDays} className="text-[#0ea5e9] w-3" />
+                        <FontAwesomeIcon icon={faCalendarDays} className="text-sage w-3" />
                         <span>
                           {expo.startDate} → {expo.endDate}
                         </span>
@@ -848,32 +848,32 @@ export default function OrganizerDashboard() {
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mb-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mb-1">
                       <span>Floor Allocation</span>
                       <span className="text-white">
                         {expo.allocatedBooths} / {expo.totalBooths} Booths ({fillPct}%)
                       </span>
                     </div>
-                    <div className="w-full bg-[#222428] h-1.5 rounded-full overflow-hidden mb-3">
+                    <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden mb-3">
                       <div
-                        className="bg-[#c86142] h-full rounded-full"
+                        className="bg-brand h-full rounded-full"
                         style={{ width: `${fillPct}%` }}
                       />
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#30343a]/50">
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-subtle/50">
                       <button
                         type="button"
                         onClick={() => openEditExpoModal(expo)}
-                        className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#2c2f35] text-white border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-white border border-subtle text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
                       >
-                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-[#0ea5e9]" />
+                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-sage" />
                         <span>Edit</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteExpo(expo.id, expo.title)}
-                        className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-status-danger border border-subtle text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
                         title="Delete Expo"
                       >
                         <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
@@ -889,19 +889,19 @@ export default function OrganizerDashboard() {
 
       {/* 3. Exhibitor Contract Applications & Booth Assignment Table */}
       {showSection('contracts') && (
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold font-display text-white">
                 Exhibitor Booth Contracts & Space Allocation
               </h2>
-              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+              <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Review registrations, assign booth spaces on the floor plan, and approve deposits
               </p>
             </div>
 
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 bg-[#141517] p-1 rounded-xl border border-[#30343a] overflow-x-auto">
+            <div className="flex items-center gap-1.5 bg-app p-1 rounded-xl border border-subtle overflow-x-auto">
               {['all', 'pending', 'approved', 'flagged', 'rejected'].map((status) => (
                 <button
                   key={status}
@@ -909,8 +909,8 @@ export default function OrganizerDashboard() {
                   onClick={() => setFilterStatus(status)}
                   className={`px-3 py-1 rounded-lg text-xs font-mono capitalize transition-all cursor-pointer ${
                     filterStatus === status
-                      ? 'bg-[#222428] text-white border border-[#c86142] font-semibold'
-                      : 'text-[#a19d95] hover:text-white'
+                      ? 'bg-surface text-white border border-brand font-semibold'
+                      : 'text-ink-secondary hover:text-white'
                   }`}
                 >
                   {status}
@@ -922,7 +922,7 @@ export default function OrganizerDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono border-collapse">
               <thead>
-                <tr className="border-b border-[#30343a] text-[#a19d95] text-[11px] uppercase tracking-wider">
+                <tr className="border-b border-subtle text-ink-secondary text-[11px] uppercase tracking-wider">
                   <th className="py-3 px-4">Company & Representative</th>
                   <th className="py-3 px-4">Assigned Booth</th>
                   <th className="py-3 px-4">Power & Fiber</th>
@@ -931,20 +931,20 @@ export default function OrganizerDashboard() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#30343a]/50">
+              <tbody className="divide-y divide-subtle/50">
                 {filteredApps.map((app) => (
-                  <tr key={app.id} className="hover:bg-[#222428]/40 transition-colors">
+                  <tr key={app.id} className="hover:bg-surface/40 transition-colors">
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-white block">{app.company}</span>
-                      <span className="text-[10px] text-[#a19d95] block">{app.contact}</span>
+                      <span className="text-[10px] text-ink-secondary block">{app.contact}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-[#f4f1eb]">
+                    <td className="py-3.5 px-4 text-ink-primary">
                       <span className="font-semibold">
-                        {app.booth} <span className="font-normal text-[#a19d95]">({app.tier})</span>
+                        {app.booth} <span className="font-normal text-ink-secondary">({app.tier})</span>
                       </span>
-                      <span className="block text-[10px] text-[#c86142]">{app.hall}</span>
+                      <span className="block text-[10px] text-brand">{app.hall}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-[#a19d95]">{app.power}</td>
+                    <td className="py-3.5 px-4 text-ink-secondary">{app.power}</td>
                     <td className="py-3.5 px-4 text-white font-semibold">{app.amount}</td>
                     <td className="py-3.5 px-4">
                       <span
@@ -960,17 +960,17 @@ export default function OrganizerDashboard() {
                         <button
                           type="button"
                           onClick={() => openBoothAssignment(app)}
-                          className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#2c2f35] text-[#f4f1eb] border border-[#30343a] text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
                           title="Assign or Re-allocate Floor Booth"
                         >
-                          <FontAwesomeIcon icon={faLayerGroup} className="w-2.5 h-2.5 text-[#0ea5e9]" />
+                          <FontAwesomeIcon icon={faLayerGroup} className="w-2.5 h-2.5 text-sage" />
                           <span>Assign Booth</span>
                         </button>
                         {app.status !== 'approved' && (
                           <button
                             type="button"
                             onClick={() => handleApprove(app.id)}
-                            className="px-2.5 py-1 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-brand-hover text-app text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
                           >
                             <FontAwesomeIcon icon={faCheck} className="w-2.5 h-2.5" />
                             <span>Approve</span>
@@ -980,7 +980,7 @@ export default function OrganizerDashboard() {
                           <button
                             type="button"
                             onClick={() => handleReject(app.id)}
-                            className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-status-danger border border-subtle text-[11px] transition-colors cursor-pointer"
                             title="Reject Application"
                           >
                             <FontAwesomeIcon icon={faXmark} className="w-2.5 h-2.5" />
@@ -998,20 +998,20 @@ export default function OrganizerDashboard() {
 
       {/* 4. Multi-Track Schedule Builder (Create / Edit / Delete Sessions) */}
       {showSection('schedule') && (
-        <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 mb-8 shadow-xl">
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <h2 className="text-lg font-bold font-display text-white">
                 Summit Schedule Management
               </h2>
-              <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+              <p className="text-xs text-ink-secondary font-mono mt-0.5">
                 Assign speakers, topics, time slots, and arena locations in real time
               </p>
             </div>
             <button
               type="button"
               onClick={openCreateSessionModal}
-              className="px-3.5 py-1.5 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white text-xs font-mono font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+              className="px-3.5 py-1.5 rounded-xl bg-sage hover:bg-brand-hover text-app text-xs font-mono font-medium transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
             >
               <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
               <span>Add Keynote / Session</span>
@@ -1026,50 +1026,50 @@ export default function OrganizerDashboard() {
               return (
                 <div
                   key={session.id}
-                  className="p-4 rounded-2xl bg-[#141517] border border-[#30343a] hover:border-[#0ea5e9]/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl bg-app border border-subtle hover:border-sage/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
-                      <span className="px-2 py-0.5 rounded bg-[#c86142]/20 text-[#c86142] font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-brand/20 text-brand font-semibold">
                         {session.track}
                       </span>
-                      <span className="text-[#0ea5e9] font-semibold">{session.day}</span>
-                      <span className="text-[#a19d95] flex items-center gap-1">
+                      <span className="text-sage font-semibold">{session.day}</span>
+                      <span className="text-ink-secondary flex items-center gap-1">
                         <FontAwesomeIcon icon={faClock} className="w-2.5" />
                         {session.time}
                       </span>
                     </div>
                     <h3 className="text-sm font-bold font-display text-white">{session.title}</h3>
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#a19d95]">
-                      <span>Speaker: <strong className="text-[#f4f1eb]">{session.speaker}</strong></span>
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary">
+                      <span>Speaker: <strong className="text-ink-primary">{session.speaker}</strong></span>
                       <span className="flex items-center gap-1">
-                        <FontAwesomeIcon icon={faLocationDot} className="text-[#c86142] w-3" />
+                        <FontAwesomeIcon icon={faLocationDot} className="text-brand w-3" />
                         {session.location}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#30343a]/50">
+                  <div className="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-subtle/50">
                     <div className="text-right font-mono">
                       <div className="text-xs text-white font-semibold">
                         {session.registered} / {session.capacity}
                       </div>
-                      <div className="text-[10px] text-[#16a34a]">{fillPct}% Seat Demand</div>
+                      <div className="text-[10px] text-status-available">{fillPct}% Seat Demand</div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => openEditSessionModal(session)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#222428] hover:bg-[#2c2f35] text-white border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-white border border-subtle text-[11px] font-mono transition-colors cursor-pointer flex items-center gap-1"
                       >
-                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-[#0ea5e9]" />
+                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-sage" />
                         <span>Edit</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteSession(session.id, session.title)}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#222428] hover:bg-[#dc2626]/20 text-[#a19d95] hover:text-[#dc2626] border border-[#30343a] text-[11px] font-mono transition-colors cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-status-danger border border-subtle text-[11px] font-mono transition-colors cursor-pointer"
                         title="Delete Session"
                       >
                         <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
@@ -1088,21 +1088,21 @@ export default function OrganizerDashboard() {
         <div className="space-y-6">
           {/* Engagement & Traffic Analytics Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
               <div className="flex items-center justify-between mb-5">
                 <div>
                   <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
-                    <FontAwesomeIcon icon={faChartBar} className="text-[#c86142]" />
+                    <FontAwesomeIcon icon={faChartBar} className="text-brand" />
                     <span>Booth Traffic & Engagement Analytics</span>
                   </h3>
-                  <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                  <p className="text-xs text-ink-secondary font-mono mt-0.5">
                     Real-time concourse footfall and average dwell times by hall
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleExportAnalyticsReport}
-                  className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#c86142] border border-[#30343a] text-[11px] font-mono text-white transition-colors cursor-pointer flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-[11px] font-mono text-ink-primary hover:text-app hover:text-app transition-colors cursor-pointer flex items-center gap-1"
                 >
                   <FontAwesomeIcon icon={faDownload} className="w-2.5" />
                   <span>CSV</span>
@@ -1114,12 +1114,12 @@ export default function OrganizerDashboard() {
                   <div key={idx} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-white font-medium">{item.hall}</span>
-                      <span className="text-[#a19d95]">
+                      <span className="text-ink-secondary">
                         <strong className="text-white">{item.visitorsToday.toLocaleString()}</strong> visits •{' '}
-                        <span className="text-[#16a34a]">{item.avgDwell}</span>
+                        <span className="text-status-available">{item.avgDwell}</span>
                       </span>
                     </div>
-                    <div className="w-full bg-[#222428] h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-surface h-2 rounded-full overflow-hidden">
                       <div
                         className={`${item.color} h-full rounded-full transition-all duration-500`}
                         style={{ width: `${item.occupancyPct}%` }}
@@ -1131,18 +1131,18 @@ export default function OrganizerDashboard() {
             </div>
 
             {/* Support & Feedback Tickets Queue */}
-            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
               <div className="flex items-center justify-between mb-5">
                 <div>
                   <h3 className="text-base font-bold font-display text-white flex items-center gap-2">
-                    <FontAwesomeIcon icon={faComments} className="text-[#0ea5e9]" />
+                    <FontAwesomeIcon icon={faComments} className="text-sage" />
                     <span>Exhibitor & Desk Support Queue</span>
                   </h3>
-                  <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                  <p className="text-xs text-ink-secondary font-mono mt-0.5">
                     Live operational issues and drayage requests from booths
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#c86142]">
+                <span className="text-xs font-mono text-brand">
                   {tickets.filter((t) => t.status === 'open').length} Open
                 </span>
               </div>
@@ -1151,25 +1151,25 @@ export default function OrganizerDashboard() {
                 {tickets.map((tkt) => (
                   <div
                     key={tkt.id}
-                    className="p-3.5 rounded-2xl bg-[#141517] border border-[#30343a] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div>
                       <div className="flex items-center gap-2 text-[10px] font-mono mb-0.5">
-                        <span className="text-[#c86142] font-semibold">{tkt.sender}</span>
-                        <span className="text-[#716d66]">• {tkt.time}</span>
+                        <span className="text-brand font-semibold">{tkt.sender}</span>
+                        <span className="text-ink-muted">• {tkt.time}</span>
                       </div>
                       <p className="text-xs text-white font-medium">{tkt.subject}</p>
                     </div>
 
                     {tkt.status === 'resolved' ? (
-                      <span className="px-2.5 py-1 rounded-lg bg-[#16a34a]/15 text-[#16a34a] text-[10px] font-mono font-semibold self-start sm:self-center">
+                      <span className="px-2.5 py-1 rounded-lg bg-status-available/15 text-status-available text-[10px] font-mono font-semibold self-start sm:self-center">
                         RESOLVED
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleResolveTicket(tkt.id)}
-                        className="px-2.5 py-1 rounded-lg bg-[#222428] hover:bg-[#16a34a] text-white border border-[#30343a] text-[10px] font-mono transition-colors cursor-pointer self-start sm:self-center shrink-0"
+                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-available text-ink-primary hover:text-app hover:text-app border border-subtle text-[10px] font-mono transition-colors cursor-pointer self-start sm:self-center shrink-0"
                       >
                         Mark Resolved
                       </button>
@@ -1183,43 +1183,43 @@ export default function OrganizerDashboard() {
           {/* Live Turnstile Edge Gate Monitor & Emergency Broadcast Console */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Gate Throughput Monitor */}
-            <div className="lg:col-span-2 rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl">
+            <div className="lg:col-span-2 rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-base font-bold font-display text-white">
                     Live Turnstile Concourse Throughput
                   </h3>
-                  <p className="text-xs text-[#a19d95] font-mono">
+                  <p className="text-xs text-ink-secondary font-mono">
                     Real-time scans per gate node with anti-passback enforcement
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30 text-[10px] font-mono font-semibold">
+                <span className="px-2.5 py-1 rounded-full bg-status-available/15 text-status-available border border-status-available/30 text-[10px] font-mono font-semibold">
                   Live Edge Synced
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {GATES_DATA.map((gate, i) => (
-                  <div key={i} className="p-4 rounded-2xl bg-[#141517] border border-[#30343a]">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#a19d95] mb-1.5">
+                  <div key={i} className="p-4 rounded-2xl bg-app border border-subtle">
+                    <div className="flex items-center justify-between text-xs font-mono text-ink-secondary mb-1.5">
                       <span className="font-semibold text-white">{gate.name}</span>
-                      <span className="text-[10px] text-[#16a34a]">{gate.latencyMs}ms P99</span>
+                      <span className="text-[10px] text-status-available">{gate.latencyMs}ms P99</span>
                     </div>
                     <div className="flex items-baseline justify-between mb-2">
                       <span className="text-xl font-bold font-mono text-white">
                         {gate.scansPerHour}
                       </span>
-                      <span className="text-xs font-mono text-[#a19d95]">scans / hour</span>
+                      <span className="text-xs font-mono text-ink-secondary">scans / hour</span>
                     </div>
-                    <div className="w-full bg-[#222428] h-1.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-[#c86142] h-full rounded-full"
+                        className="bg-brand h-full rounded-full"
                         style={{ width: `${gate.capacityPct}%` }}
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#a19d95] mt-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-ink-secondary mt-2">
                       <span>Capacity: {gate.capacityPct}%</span>
-                      <span className="text-[#16a34a]">Anti-Passback OK</span>
+                      <span className="text-status-available">Anti-Passback OK</span>
                     </div>
                   </div>
                 ))}
@@ -1227,15 +1227,15 @@ export default function OrganizerDashboard() {
             </div>
 
             {/* Emergency Broadcast Console */}
-            <div className="rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 shadow-xl flex flex-col justify-between">
+            <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl flex flex-col justify-between">
               <div>
-                <div className="flex items-center gap-2 mb-2 text-[#c86142]">
+                <div className="flex items-center gap-2 mb-2 text-brand">
                   <FontAwesomeIcon icon={faBullhorn} className="w-4 h-4" />
                   <h3 className="text-base font-bold font-display text-white">
                     Emergency Alert Protocol
                   </h3>
                 </div>
-                <p className="text-xs text-[#a19d95] font-mono mb-4">
+                <p className="text-xs text-ink-secondary font-mono mb-4">
                   Push real-time critical notifications across all connected attendee digital passes and exhibitor booth tablets.
                 </p>
 
@@ -1245,7 +1245,7 @@ export default function OrganizerDashboard() {
                     onChange={(e) => setBroadcastMessage(e.target.value)}
                     placeholder="Type emergency alert message (e.g. Keynote Hall A doors opening in 10 minutes)..."
                     rows={4}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] p-3 text-xs font-mono text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none resize-none"
+                    className="w-full rounded-xl bg-app border border-subtle p-3 text-xs font-mono text-white placeholder-ink-muted focus:border-brand focus:outline-none resize-none"
                   />
 
                   <button
@@ -1253,8 +1253,8 @@ export default function OrganizerDashboard() {
                     disabled={broadcastSent}
                     className={`w-full py-2.5 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
                       broadcastSent
-                        ? 'bg-[#16a34a] text-white shadow-[#16a34a]/30'
-                        : 'bg-[#c86142] hover:bg-[#b05337] text-white shadow-[#c86142]/30'
+                        ? 'bg-status-available text-app font-semibold shadow-status-available/30'
+                        : 'bg-brand hover:bg-brand-hover text-app font-semibold shadow-brand/30'
                     }`}
                   >
                     <FontAwesomeIcon icon={broadcastSent ? faCheck : faBullhorn} className="w-3 h-3" />
@@ -1263,9 +1263,9 @@ export default function OrganizerDashboard() {
                 </form>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#30343a]/70 flex items-center justify-between text-[10px] font-mono text-[#a19d95]">
+              <div className="mt-4 pt-3 border-t border-subtle/70 flex items-center justify-between text-[10px] font-mono text-ink-secondary">
                 <span>Audit Protocol: SOC 2 Level 3</span>
-                <span className="text-[#16a34a]">Edge Encryption Active</span>
+                <span className="text-status-available">Edge Encryption Active</span>
               </div>
             </div>
           </div>
@@ -1275,17 +1275,17 @@ export default function OrganizerDashboard() {
       {/* Modal: Create or Edit Expo */}
       {showExpoModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+          <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#c86142]/20 border border-[#c86142]/40 flex items-center justify-center text-[#c86142]">
+                <div className="w-8 h-8 rounded-xl bg-brand/20 border border-brand/40 flex items-center justify-center text-brand">
                   <FontAwesomeIcon icon={editingExpoId ? faPenToSquare : faPlus} className="w-3.5 h-3.5" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold font-display text-white">
                     {editingExpoId ? 'Edit Trade Show Metadata' : 'Create New Trade Show'}
                   </h3>
-                  <span className="text-[10px] font-mono text-[#a19d95]">
+                  <span className="text-[10px] font-mono text-ink-secondary">
                     Configure expo details, theme, dates, and booth capacity
                   </span>
                 </div>
@@ -1293,7 +1293,7 @@ export default function OrganizerDashboard() {
               <button
                 type="button"
                 onClick={() => setShowExpoModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1301,35 +1301,35 @@ export default function OrganizerDashboard() {
 
             <form onSubmit={handleExpoFormSubmit} className="space-y-3.5 text-xs font-mono">
               <div>
-                <label className="block text-[#a19d95] mb-1">Expo Title</label>
+                <label className="block text-ink-secondary mb-1">Expo Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. World Quantum Computing Summit 2027"
                   value={expoForm.title}
                   onChange={(e) => setExpoForm({ ...expoForm, title: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-brand focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[#a19d95] mb-1">Theme / Subtitle</label>
+                <label className="block text-ink-secondary mb-1">Theme / Subtitle</label>
                 <input
                   type="text"
                   placeholder="e.g. Cryogenic Processors & Molecular Simulation"
                   value={expoForm.theme}
                   onChange={(e) => setExpoForm({ ...expoForm, theme: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-brand focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Industry Focus</label>
+                  <label className="block text-ink-secondary mb-1">Industry Focus</label>
                   <select
                     value={expoForm.industry}
                     onChange={(e) => setExpoForm({ ...expoForm, industry: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-white focus:border-brand focus:outline-none"
                   >
                     <option value="Robotics & AI">Robotics & AI</option>
                     <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
@@ -1339,74 +1339,74 @@ export default function OrganizerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Booth Capacity</label>
+                  <label className="block text-ink-secondary mb-1">Booth Capacity</label>
                   <input
                     type="number"
                     min={10}
                     value={expoForm.totalBooths}
                     onChange={(e) => setExpoForm({ ...expoForm, totalBooths: Number(e.target.value) })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-brand focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Start Date</label>
+                  <label className="block text-ink-secondary mb-1">Start Date</label>
                   <input
                     type="date"
                     value={expoForm.startDate}
                     onChange={(e) => setExpoForm({ ...expoForm, startDate: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-brand focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">End Date</label>
+                  <label className="block text-ink-secondary mb-1">End Date</label>
                   <input
                     type="date"
                     value={expoForm.endDate}
                     onChange={(e) => setExpoForm({ ...expoForm, endDate: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#c86142] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-brand focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Venue Center</label>
+                  <label className="block text-ink-secondary mb-1">Venue Center</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Moscone North"
                     value={expoForm.venue}
                     onChange={(e) => setExpoForm({ ...expoForm, venue: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-brand focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">City / Country</label>
+                  <label className="block text-ink-secondary mb-1">City / Country</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. San Francisco, CA"
                     value={expoForm.city}
                     onChange={(e) => setExpoForm({ ...expoForm, city: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#c86142] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-brand focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/70">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setShowExpoModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-white border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#c86142] hover:bg-[#b05337] text-white font-medium shadow-lg shadow-[#c86142]/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-app font-medium shadow-lg shadow-brand/30 transition-all cursor-pointer"
                 >
                   {editingExpoId ? 'Save Changes' : 'Publish Expo to Directory'}
                 </button>
@@ -1419,7 +1419,7 @@ export default function OrganizerDashboard() {
       {/* Modal: Create or Edit Schedule Session */}
       {showScheduleModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+          <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-white">
                 {editingSessionId ? 'Edit Schedule Session' : 'Publish New Summit Session'}
@@ -1427,7 +1427,7 @@ export default function OrganizerDashboard() {
               <button
                 type="button"
                 onClick={() => setShowScheduleModal(false)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
@@ -1435,35 +1435,35 @@ export default function OrganizerDashboard() {
 
             <form onSubmit={handleSessionFormSubmit} className="space-y-3.5 text-xs font-mono">
               <div>
-                <label className="block text-[#a19d95] mb-1">Session Topic / Title</label>
+                <label className="block text-ink-secondary mb-1">Session Topic / Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Zero-Shot Tactile Manipulation in Heavy Assembly"
                   value={sessionForm.title}
                   onChange={(e) => setSessionForm({ ...sessionForm, title: e.target.value })}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-sage focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Assigned Speaker</label>
+                  <label className="block text-ink-secondary mb-1">Assigned Speaker</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Dr. Aris Thorne"
                     value={sessionForm.speaker}
                     onChange={(e) => setSessionForm({ ...sessionForm, speaker: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white placeholder-[#706b63] focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white placeholder-ink-muted focus:border-sage focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Track</label>
+                  <label className="block text-ink-secondary mb-1">Track</label>
                   <select
                     value={sessionForm.track}
                     onChange={(e) => setSessionForm({ ...sessionForm, track: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-white focus:border-sage focus:outline-none"
                   >
                     <option value="Robotics & AI">Robotics & AI</option>
                     <option value="AI Infrastructure">AI Infrastructure</option>
@@ -1475,11 +1475,11 @@ export default function OrganizerDashboard() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Event Day</label>
+                  <label className="block text-ink-secondary mb-1">Event Day</label>
                   <select
                     value={sessionForm.day}
                     onChange={(e) => setSessionForm({ ...sessionForm, day: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-white focus:border-sage focus:outline-none"
                   >
                     <option value="Day 1 (Oct 14)">Day 1 (Oct 14)</option>
                     <option value="Day 2 (Oct 15)">Day 2 (Oct 15)</option>
@@ -1487,24 +1487,24 @@ export default function OrganizerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Time Slot</label>
+                  <label className="block text-ink-secondary mb-1">Time Slot</label>
                   <input
                     type="text"
                     required
                     value={sessionForm.time}
                     onChange={(e) => setSessionForm({ ...sessionForm, time: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-sage focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Stage / Hall Location</label>
+                  <label className="block text-ink-secondary mb-1">Stage / Hall Location</label>
                   <select
                     value={sessionForm.location}
                     onChange={(e) => setSessionForm({ ...sessionForm, location: e.target.value })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-white focus:border-sage focus:outline-none"
                   >
                     <option value="Grand Arena Stage (Hall A)">Grand Arena Stage (Hall A)</option>
                     <option value="Neural Compute Hub (Hall B)">Neural Compute Hub (Hall B)</option>
@@ -1513,28 +1513,28 @@ export default function OrganizerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#a19d95] mb-1">Seat Capacity</label>
+                  <label className="block text-ink-secondary mb-1">Seat Capacity</label>
                   <input
                     type="number"
                     min={20}
                     value={sessionForm.capacity}
                     onChange={(e) => setSessionForm({ ...sessionForm, capacity: Number(e.target.value) })}
-                    className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-sage focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/70">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setShowScheduleModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-white border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white font-medium shadow-lg shadow-[#0ea5e9]/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-sage hover:bg-brand-hover text-app font-medium shadow-lg shadow-sage/30 transition-all cursor-pointer"
                 >
                   {editingSessionId ? 'Update Session' : 'Publish Session'}
                 </button>
@@ -1547,7 +1547,7 @@ export default function OrganizerDashboard() {
       {/* Modal: Assign / Re-assign Floor Plan Booth */}
       {assignBoothApp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-[#181a1e] border border-[#30343a] p-6 sm:p-8 shadow-2xl relative">
+          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold font-display text-white">
                 Assign Floor Booth Space
@@ -1555,23 +1555,23 @@ export default function OrganizerDashboard() {
               <button
                 type="button"
                 onClick={() => setAssignBoothApp(null)}
-                className="p-2 rounded-xl text-[#a19d95] hover:text-white hover:bg-[#222428] transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-ink-secondary hover:text-white hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs font-mono text-[#a19d95] mb-5">
+            <p className="text-xs font-mono text-ink-secondary mb-5">
               Allocating verified floor coordinates for <strong className="text-white">{assignBoothApp.company}</strong>
             </p>
 
             <form onSubmit={handleConfirmBoothAssignment} className="space-y-4 text-xs font-mono">
               <div>
-                <label className="block text-[#a19d95] mb-1.5">Select Floor Plan Booth Coordinate</label>
+                <label className="block text-ink-secondary mb-1.5">Select Floor Plan Booth Coordinate</label>
                 <select
                   value={selectedNewBooth}
                   onChange={(e) => setSelectedNewBooth(e.target.value)}
-                  className="w-full rounded-xl bg-[#141517] border border-[#30343a] px-3.5 py-2.5 text-white focus:border-[#0ea5e9] focus:outline-none"
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-white focus:border-sage focus:outline-none"
                 >
                   {AVAILABLE_BOOTH_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -1581,17 +1581,17 @@ export default function OrganizerDashboard() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#30343a]/70">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
                 <button
                   type="button"
                   onClick={() => setAssignBoothApp(null)}
-                  className="px-4 py-2.5 rounded-xl bg-[#222428] text-[#a19d95] hover:text-white border border-[#30343a] transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-white border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-medium shadow-lg shadow-[#16a34a]/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-brand-hover text-app font-medium shadow-lg shadow-status-available/30 transition-all cursor-pointer"
                 >
                   Confirm & Broadcast Lock
                 </button>

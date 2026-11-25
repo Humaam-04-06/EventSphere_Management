@@ -9,6 +9,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { useAnimationFrame, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { resolveCssColor } from "@/lib/theme";
 
 /* -------------------------------------------------------------------------- */
 /* Isometric variant: a flat field of cubes that ripples under the pointer.   */
@@ -120,6 +121,11 @@ function createIsometricScene(
     glow,
   } = options;
 
+  const resolvedTop = resolveCssColor(topColor, "#211f0a");
+  const resolvedLeft = resolveCssColor(leftColor, "#191806");
+  const resolvedRight = resolveCssColor(rightColor, "#131200");
+  const resolvedGlow = resolveCssColor(glowColor, "#78bc61");
+
   const c2 = Math.min((speed / SIM_HZ) ** 2, 0.5);
   // Per-second rates. While the pointer moves (or auto mode runs), waves travel freely and a
   // slow pull toward zero removes leftover offset. Once the pointer stops, both rates ramp up
@@ -133,7 +139,7 @@ function createIsometricScene(
   const FLAT = 0.004;
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setClearColor(topColor);
+  renderer.setClearColor(resolvedTop);
   const scene = new THREE.Scene();
 
   // True isometric view: camera on the (1, 1, 1) diagonal.
@@ -146,10 +152,10 @@ function createIsometricScene(
     fragmentShader: isoFragmentShader,
     uniforms: {
       uAmplitude: { value: amplitude },
-      uTop: { value: new THREE.Color(topColor) },
-      uLeft: { value: new THREE.Color(leftColor) },
-      uRight: { value: new THREE.Color(rightColor) },
-      uGlowColor: { value: new THREE.Color(glowColor) },
+      uTop: { value: new THREE.Color(resolvedTop) },
+      uLeft: { value: new THREE.Color(resolvedLeft) },
+      uRight: { value: new THREE.Color(resolvedRight) },
+      uGlowColor: { value: new THREE.Color(resolvedGlow) },
       uGlow: { value: glow },
     },
   });
@@ -399,15 +405,15 @@ function IsometricCubes({
   className,
   cellSize = 150,
   gap = 0.025,
-  topColor = "#fafaf9",
-  leftColor = "#e7e5e4",
-  rightColor = "#d6d3d1",
+  topColor = "var(--bg-surface)",
+  leftColor = "var(--bg-sidebar)",
+  rightColor = "var(--bg-app)",
   amplitude = 0.7,
   speed = 7,
   damping = 0.08,
   idleRipples = true,
   idleDelay = 1.5,
-  glowColor = "#a8a29e",
+  glowColor = "var(--color-primary)",
   glow = 0.5,
 }: IsometricCubesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -605,6 +611,9 @@ function createPerspectiveScene(
 ) {
   const { gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idleRipples } =
     options;
+  const resolvedBase = resolveCssColor(baseColor, "#191806");
+  const resolvedWave = resolveCssColor(waveColor, "#78bc61");
+  const resolvedBg = resolveCssColor(backgroundColor, "#131200");
   const cubeWidth = cubeSize || DEFAULT_CUBE_WIDTH;
   const cubeHeight = cubeWidth * 4.4;
   let width = container.clientWidth;
@@ -612,8 +621,8 @@ function createPerspectiveScene(
   let pixelRatio = Math.min(window.devicePixelRatio, 2);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(backgroundColor);
-  scene.fog = new THREE.Fog(backgroundColor, 9, 26);
+  scene.background = new THREE.Color(resolvedBg);
+  scene.fog = new THREE.Fog(resolvedBg, 9, 26);
 
   const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 200);
   const mouse = new THREE.Vector2();
@@ -661,8 +670,8 @@ function createPerspectiveScene(
   keyLight.shadow.camera.bottom = -22;
   keyLight.shadow.bias = 0.0001;
   scene.add(keyLight);
-  // Gentle rim light tuned to the smoked terracotta palette
-  const rimLight = new THREE.DirectionalLight(waveColor, 0.45);
+  // Gentle rim light tuned to the active theme wave color
+  const rimLight = new THREE.DirectionalLight(resolvedWave, 0.45);
   rimLight.position.set(12, 4, 10);
   scene.add(rimLight);
 
@@ -725,8 +734,8 @@ function createPerspectiveScene(
   const material = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 45 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, waveUniforms(), {
-      uColorBase: { value: new THREE.Color(baseColor) },
-      uColorHigh: { value: new THREE.Color(waveColor) },
+      uColorBase: { value: new THREE.Color(resolvedBase) },
+      uColorHigh: { value: new THREE.Color(resolvedWave) },
       uGlow: { value: glow },
     });
     shader.vertexShader = overrideVertexShader(shader.vertexShader);
@@ -888,9 +897,9 @@ function PerspectiveCubes({
   gridSize = 72,
   cubeSize = DEFAULT_CUBE_WIDTH,
   gap = 0.04,
-  baseColor = "#1a1c1e",
-  waveColor = "#8c3b24",
-  backgroundColor = "#141517",
+  baseColor = "var(--bg-sidebar)",
+  waveColor = "var(--color-primary)",
+  backgroundColor = "var(--bg-app)",
   glow = 0.25,
   amplitude = 0.4,
   tilt = 0.65,

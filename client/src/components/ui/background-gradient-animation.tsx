@@ -1,16 +1,17 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { resolveCssColor, resolveCssRgbTriplet } from "@/lib/theme";
 import { useEffect, useRef, useState } from "react";
 
 export const BackgroundGradientAnimation = ({
-  gradientBackgroundStart = "rgb(108, 0, 162)",
-  gradientBackgroundEnd = "rgb(0, 17, 82)",
-  firstColor = "18, 113, 255",
-  secondColor = "221, 74, 255",
-  thirdColor = "100, 220, 255",
-  fourthColor = "200, 50, 50",
-  fifthColor = "180, 180, 50",
-  pointerColor = "140, 100, 255",
+  gradientBackgroundStart = "var(--bg-app)",
+  gradientBackgroundEnd = "var(--bg-sidebar)",
+  firstColor = "var(--rgb-color-primary)",
+  secondColor = "var(--rgb-color-sage)",
+  thirdColor = "var(--rgb-color-primary-deep)",
+  fourthColor = "var(--rgb-color-camel)",
+  fifthColor = "var(--rgb-bg-surface-hover)",
+  pointerColor = "var(--rgb-color-salmon)",
   size = "80%",
   blendingValue = "hard-light",
   children,
@@ -42,21 +43,32 @@ export const BackgroundGradientAnimation = ({
   useEffect(() => {
     document.body.style.setProperty(
       "--gradient-background-start",
-      gradientBackgroundStart
+      resolveCssColor(gradientBackgroundStart, "#131200")
     );
     document.body.style.setProperty(
       "--gradient-background-end",
-      gradientBackgroundEnd
+      resolveCssColor(gradientBackgroundEnd, "#191806")
     );
-    document.body.style.setProperty("--first-color", firstColor);
-    document.body.style.setProperty("--second-color", secondColor);
-    document.body.style.setProperty("--third-color", thirdColor);
-    document.body.style.setProperty("--fourth-color", fourthColor);
-    document.body.style.setProperty("--fifth-color", fifthColor);
-    document.body.style.setProperty("--pointer-color", pointerColor);
+    document.body.style.setProperty("--first-color", resolveCssRgbTriplet(firstColor, "120, 188, 97"));
+    document.body.style.setProperty("--second-color", resolveCssRgbTriplet(secondColor, "192, 199, 129"));
+    document.body.style.setProperty("--third-color", resolveCssRgbTriplet(thirdColor, "61, 99, 48"));
+    document.body.style.setProperty("--fourth-color", resolveCssRgbTriplet(fourthColor, "197, 155, 118"));
+    document.body.style.setProperty("--fifth-color", resolveCssRgbTriplet(fifthColor, "44, 41, 16"));
+    document.body.style.setProperty("--pointer-color", resolveCssRgbTriplet(pointerColor, "233, 128, 110"));
     document.body.style.setProperty("--size", size);
     document.body.style.setProperty("--blending-value", blendingValue);
-  }, []);
+  }, [
+    gradientBackgroundStart,
+    gradientBackgroundEnd,
+    firstColor,
+    secondColor,
+    thirdColor,
+    fourthColor,
+    fifthColor,
+    pointerColor,
+    size,
+    blendingValue,
+  ]);
 
   useEffect(() => {
     function move() {
@@ -120,7 +132,7 @@ export const BackgroundGradientAnimation = ({
       >
         <div
           className={cn(
-            `absolute [background:radial-gradient(circle_at_center,_var(--first-color)_0,_var(--first-color)_50%)_no-repeat]`,
+            `absolute [background:radial-gradient(circle_at_center,_rgba(var(--first-color),_0.85)_0,_rgba(var(--first-color),_0)_50%)_no-repeat]`,
             `[mix-blend-mode:var(--blending-value)] w-[var(--size)] h-[var(--size)] top-[calc(50%-var(--size)/2)] left-[calc(50%-var(--size)/2)]`,
             `[transform-origin:center_center]`,
             `animate-first`,

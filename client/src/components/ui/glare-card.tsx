@@ -73,7 +73,7 @@ export const GlareCard = ({
       )}
     >
       <div
-        className="h-full w-full grid [transform:rotateY(var(--r-x))_rotateX(var(--r-y))] overflow-hidden rounded-[24px] border border-white/[0.1] bg-[#16181b]/90 backdrop-blur-2xl [transform-style:preserve-3d] shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
+        className="h-full w-full grid [transform:rotateY(var(--r-x))_rotateX(var(--r-y))] overflow-hidden rounded-[24px] border border-white/[0.1] bg-sidebar/90 backdrop-blur-2xl [transform-style:preserve-3d] shadow-[0_20px_50px_rgba(0,0,0,0.7)]"
         style={{ "--radius": "24px" } as React.CSSProperties}
       >
         <div className="h-full w-full [transform:translateZ(0)] grid [grid-template-areas:'center'] [&>*]:col-start-1 [&>*]:row-start-1">
@@ -84,7 +84,7 @@ export const GlareCard = ({
 
           {/* Glare Effect Layer */}
           <div
-            className="h-full w-full [transform:translateZ(1.2rem)] [background:radial-gradient(farthest-corner_circle_at_var(--m-x)_var(--m-y),rgba(255,255,255,0.35)_10%,rgba(200,97,66,0.25)_25%,rgba(255,255,255,0)_85%)] opacity-[var(--opacity,0)] transition-opacity duration-300 pointer-events-none"
+            className="h-full w-full [transform:translateZ(1.2rem)] [background:radial-gradient(farthest-corner_circle_at_var(--m-x)_var(--m-y),rgba(255,255,255,0.35)_10%,rgb(var(--rgb-color-primary)/0.25)_25%,rgba(255,255,255,0)_85%)] opacity-[var(--opacity,0)] transition-opacity duration-300 pointer-events-none"
           />
         </div>
       </div>

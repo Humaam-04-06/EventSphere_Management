@@ -71,13 +71,13 @@ export const AnimatedTooltip = ({
                   rotate: rotate,
                   whiteSpace: "nowrap",
                 }}
-                className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs flex-col items-center justify-center rounded-xl bg-[#16181b]/95 backdrop-blur-2xl border border-white/[0.14] z-50 shadow-2xl px-3.5 py-1.5 pointer-events-none"
+                className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs flex-col items-center justify-center rounded-xl bg-sidebar/95 backdrop-blur-2xl border border-white/[0.14] z-50 shadow-2xl px-3.5 py-1.5 pointer-events-none"
               >
-                <div className="absolute inset-x-6 -bottom-px bg-gradient-to-r from-transparent via-[#c86142] to-transparent h-px" />
-                <div className="font-bold text-[#f4f1eb] relative z-30 text-xs font-display">
+                <div className="absolute inset-x-6 -bottom-px bg-gradient-to-r from-transparent via-brand to-transparent h-px" />
+                <div className="font-bold text-ink-primary relative z-30 text-xs font-display">
                   {item.name}
                 </div>
-                <div className="text-[#a19d95] text-[10px] font-mono">
+                <div className="text-ink-secondary text-[10px] font-mono">
                   {item.designation} {item.company ? `• ${item.company}` : ""}
                 </div>
               </motion.div>
@@ -87,7 +87,7 @@ export const AnimatedTooltip = ({
             onMouseMove={handleMouseMove}
             src={item.image}
             alt={item.name}
-            className="object-cover !m-0 !p-0 rounded-full h-9 w-9 sm:h-10 sm:w-10 border-2 border-[#16181b] group-hover:scale-110 group-hover:z-30 relative transition-transform duration-200 shadow-md cursor-pointer"
+            className="object-cover !m-0 !p-0 rounded-full h-9 w-9 sm:h-10 sm:w-10 border-2 border-sidebar group-hover:scale-110 group-hover:z-30 relative transition-transform duration-200 shadow-md cursor-pointer"
           />
         </div>
       ))}

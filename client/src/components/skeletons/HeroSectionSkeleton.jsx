@@ -3,10 +3,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function HeroSectionSkeleton() {
   return (
-    <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6 bg-[#141517]">
+    <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6 bg-app">
       {/* Background Grid Placeholder */}
       <div className="absolute inset-0 opacity-20 pointer-events-none">
-        <div className="w-full h-full bg-[radial-gradient(#30343a_1px,transparent_1px)] [background-size:24px_24px]" />
+        <div className="w-full h-full bg-[radial-gradient(var(--border-subtle)_1px,transparent_1px)] [background-size:24px_24px]" />
       </div>
 
       <div className="relative z-10 max-w-5xl mx-auto text-center flex flex-col items-center w-full px-2 sm:px-4">

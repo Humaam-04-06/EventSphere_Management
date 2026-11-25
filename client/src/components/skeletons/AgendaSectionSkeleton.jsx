@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AgendaSectionSkeleton() {
   return (
-    <section className="relative w-full bg-[#141517] border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-20 sm:pb-32 overflow-hidden">
+    <section className="relative w-full bg-app border-t border-subtle/40 pt-16 sm:pt-24 pb-20 sm:pb-32 overflow-hidden">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* Header Skeleton */}
@@ -32,7 +32,7 @@ export default function AgendaSectionSkeleton() {
                   <Skeleton className="w-20 h-4 rounded-full" />
                 </div>
               </div>
-              <div className="w-full p-6 sm:p-7 rounded-2xl bg-[#16181b]/60 border border-white/[0.08] space-y-4">
+              <div className="w-full p-6 sm:p-7 rounded-2xl bg-sidebar/60 border border-white/[0.08] space-y-4">
                 <div className="flex justify-between items-center">
                   <Skeleton className="w-32 h-5 rounded-full" />
                   <Skeleton className="w-24 h-6 rounded-full" />

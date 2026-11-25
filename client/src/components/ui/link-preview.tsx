@@ -79,11 +79,11 @@ export const LinkPreview = ({
               },
             }}
             exit={{ opacity: 0, y: 8, scale: 0.88 }}
-            className="absolute pointer-events-none z-[100] -top-44 left-1/2 -translate-x-1/2 rounded-2xl shadow-2xl shadow-black/90 bg-[#16181b]/95 backdrop-blur-2xl p-2 border border-white/[0.14] text-left"
+            className="absolute pointer-events-none z-[100] -top-44 left-1/2 -translate-x-1/2 rounded-2xl shadow-2xl shadow-black/90 bg-sidebar/95 backdrop-blur-2xl p-2 border border-white/[0.14] text-left"
             style={{ x: springX, width: width + 16 }}
           >
             {/* Thumbnail Image Container */}
-            <div className="relative rounded-xl overflow-hidden bg-[#101114] border border-white/[0.08]">
+            <div className="relative rounded-xl overflow-hidden bg-surface-deep border border-white/[0.08]">
               <img
                 src={imageSrc}
                 alt={title || "Link Preview"}
@@ -94,7 +94,7 @@ export const LinkPreview = ({
                 onLoad={() => setImageLoaded(true)}
               />
               {badge && (
-                <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/[0.1] text-[10px] font-mono font-bold text-[#c86142]">
+                <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/[0.1] text-[10px] font-mono font-bold text-brand">
                   {badge}
                 </div>
               )}
@@ -104,12 +104,12 @@ export const LinkPreview = ({
             {(title || description) && (
               <div className="pt-2 px-1 pb-0.5">
                 {title && (
-                  <div className="text-xs font-bold text-[#f4f1eb] font-display truncate">
+                  <div className="text-xs font-bold text-ink-primary font-display truncate">
                     {title}
                   </div>
                 )}
                 {description && (
-                  <div className="text-[10px] font-mono text-[#a19d95] truncate">
+                  <div className="text-[10px] font-mono text-ink-secondary truncate">
                     {description}
                   </div>
                 )}

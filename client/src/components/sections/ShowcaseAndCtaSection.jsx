@@ -20,10 +20,10 @@ export default function ShowcaseAndCtaSection() {
   const pathLengthFifth = useTransform(scrollYProgress, [0, 0.8], [0, 1.2]);
 
   return (
-    <div className="relative w-full bg-[#0B0B0F] overflow-hidden">
+    <div className="relative w-full bg-surface-deep overflow-hidden">
       
       {/* 1. Aceternity Macbook Scroll Section (Official Aceternity Implementation) */}
-      <section className="w-full overflow-hidden bg-white dark:bg-[#0B0B0F] border-t border-[#30343a]/40">
+      <section className="w-full overflow-hidden bg-white dark:bg-surface-deep border-t border-subtle/40">
         <MacbookScroll
           title={
             <span className="font-display">
@@ -39,11 +39,11 @@ export default function ShowcaseAndCtaSection() {
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <circle cx="28" cy="28" r="28" fill="#c86142" />
-                <circle cx="28" cy="28" r="26" stroke="#e27d5d" strokeWidth="2" />
+                <circle cx="28" cy="28" r="28" fill="var(--color-primary)" />
+                <circle cx="28" cy="28" r="26" stroke="var(--color-sage)" strokeWidth="2" />
                 <path
                   d="M18 20L38 28L18 36V20Z"
-                  fill="white"
+                  fill="var(--bg-app)"
                 />
               </svg>
             </div>
@@ -54,7 +54,7 @@ export default function ShowcaseAndCtaSection() {
       </section>
 
       {/* 2. Aceternity Google Gemini Effect Section */}
-      <section ref={geminiRef} className="relative w-full border-t border-[#30343a]/40 bg-[#0B0B0F]">
+      <section ref={geminiRef} className="relative w-full border-t border-subtle/40 bg-surface-deep">
         <GoogleGeminiEffect
           pathLengths={[
             pathLengthFirst,
@@ -66,7 +66,7 @@ export default function ShowcaseAndCtaSection() {
           title={
             <span>
               Synthesizing Every Event Signal <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#f4f1eb]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
                 At Warp Speed
               </span>
             </span>

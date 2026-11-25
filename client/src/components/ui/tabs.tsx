@@ -44,7 +44,7 @@ export const Tabs = ({
     <>
       <div
         className={cn(
-          "flex flex-wrap sm:flex-nowrap items-center justify-center [perspective:1000px] relative max-w-full gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-[#181a1e]/85 backdrop-blur-2xl border border-white/[0.1] shadow-2xl shadow-black/60 overflow-x-auto sm:overflow-visible no-scrollbar",
+          "flex flex-wrap sm:flex-nowrap items-center justify-center [perspective:1000px] relative max-w-full gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-2xl sm:rounded-full bg-sidebar/85 backdrop-blur-2xl border border-white/[0.1] shadow-2xl shadow-black/60 overflow-x-auto sm:overflow-visible no-scrollbar",
           containerClassName
         )}
       >
@@ -59,8 +59,8 @@ export const Tabs = ({
               className={cn(
                 "relative px-5 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none whitespace-nowrap flex items-center justify-center gap-2",
                 isSelected
-                  ? "text-[#f4f1eb]"
-                  : "text-[#a19d95] hover:text-[#f4f1eb]",
+                  ? "text-app font-bold"
+                  : "text-ink-secondary hover:text-ink-primary",
                 tabClassName
               )}
               style={{
@@ -72,7 +72,7 @@ export const Tabs = ({
                   layoutId="clickedbutton"
                   transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
                   className={cn(
-                    "absolute inset-0 bg-[#c86142] rounded-full shadow-lg shadow-[#c86142]/40",
+                    "absolute inset-0 bg-brand rounded-full shadow-lg shadow-brand/40",
                     activeTabClassName
                   )}
                 />
@@ -86,7 +86,7 @@ export const Tabs = ({
                       "text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold transition-colors ml-1",
                       isSelected
                         ? "bg-black/35 text-white shadow-sm"
-                        : "bg-white/[0.08] text-[#a19d95]"
+                        : "bg-white/[0.08] text-ink-secondary"
                     )}
                   >
                     {tab.badge}

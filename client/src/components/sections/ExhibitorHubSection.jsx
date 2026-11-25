@@ -46,39 +46,39 @@ const BOOTH_PACKAGES = [
       freight: 'Loading Dock 01 Access',
     },
     content: (
-      <div className="space-y-6 text-[#d1cec7] font-sans">
+      <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           Designed specifically for seed-stage startups and emerging deep-tech teams. Includes pre-assembled modular furniture, high-resolution graphic banner print, and enterprise-grade Wi-Fi 6E connectivity.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Utility Allocation</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">1Gbps Dedicated Fiber</div>
-            <div className="text-xs text-[#16a34a] font-mono mt-0.5">Isolated VLAN • Zero throttling</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Utility Allocation</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">1Gbps Dedicated Fiber</div>
+            <div className="text-xs text-status-available font-mono mt-0.5">Isolated VLAN • Zero throttling</div>
           </div>
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Power Drop</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">120V / 20A Circuit</div>
-            <div className="text-xs text-[#c86142] font-mono mt-0.5">Continuous load protected</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Power Drop</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">120V / 20A Circuit</div>
+            <div className="text-xs text-brand font-mono mt-0.5">Continuous load protected</div>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0e0f12] border border-white/[0.08]">
-          <h4 className="text-sm font-bold font-mono text-[#f4f1eb] mb-2 uppercase tracking-wider">
+        <div className="p-5 rounded-2xl bg-surface-deep border border-white/[0.08]">
+          <h4 className="text-sm font-bold font-mono text-ink-primary mb-2 uppercase tracking-wider">
             Included Turnkey Inclusions:
           </h4>
-          <ul className="space-y-2 text-xs font-mono text-[#a19d95]">
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+          <ul className="space-y-2 text-xs font-mono text-ink-secondary">
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Full-Color 10ft Fabric Tension Graphic Banner</span>
             </li>
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>1 Executive Counter with lockable storage drawer</span>
             </li>
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>2 High-Stool Conference Chairs & Wastebasket</span>
             </li>
           </ul>
@@ -86,12 +86,12 @@ const BOOTH_PACKAGES = [
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.08]">
           <div>
-            <div className="text-xs font-mono text-[#a19d95]">Floor Plan Location:</div>
-            <div className="text-sm font-bold font-display text-[#f4f1eb]">Hall C • Startup Launchpad Row 01</div>
+            <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
+            <div className="text-sm font-bold font-display text-ink-primary">Hall C • Startup Launchpad Row 01</div>
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#c86142] hover:bg-[#d87253] text-white text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#c86142]/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -121,39 +121,39 @@ const BOOTH_PACKAGES = [
       freight: 'Loading Dock 02 Priority',
     },
     content: (
-      <div className="space-y-6 text-[#d1cec7] font-sans">
+      <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           The benchmark footprint for high-throughput product demos, enterprise software kiosks, and media interview lounges. Features 16ft overhead hanging sign rigging allowance and 3-phase high amperage wiring.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Network Console</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">10Gbps Symmetric Fiber</div>
-            <div className="text-xs text-[#16a34a] font-mono mt-0.5">Dual-redundant gateway drops</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Network Console</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">10Gbps Symmetric Fiber</div>
+            <div className="text-xs text-status-available font-mono mt-0.5">Dual-redundant gateway drops</div>
           </div>
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Power Infrastructure</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">208V / 30A 3-Phase</div>
-            <div className="text-xs text-[#0ea5e9] font-mono mt-0.5">High-amperage server rack ready</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Power Infrastructure</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">208V / 30A 3-Phase</div>
+            <div className="text-xs text-sage font-mono mt-0.5">High-amperage server rack ready</div>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0e0f12] border border-white/[0.08]">
-          <h4 className="text-sm font-bold font-mono text-[#f4f1eb] mb-2 uppercase tracking-wider">
+        <div className="p-5 rounded-2xl bg-surface-deep border border-white/[0.08]">
+          <h4 className="text-sm font-bold font-mono text-ink-primary mb-2 uppercase tracking-wider">
             Premium Infrastructure Inclusions:
           </h4>
-          <ul className="space-y-2 text-xs font-mono text-[#a19d95]">
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+          <ul className="space-y-2 text-xs font-mono text-ink-secondary">
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Overhead Truss Rigging Anchor Points (up to 2,000 lbs)</span>
             </li>
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Freight Dock 02 Direct Roll-in Clearance & Forklift Operator</span>
             </li>
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Daily Overnight Booth Cleaning & Waste Disposal</span>
             </li>
           </ul>
@@ -161,12 +161,12 @@ const BOOTH_PACKAGES = [
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.08]">
           <div>
-            <div className="text-xs font-mono text-[#a19d95]">Floor Plan Location:</div>
-            <div className="text-sm font-bold font-display text-[#f4f1eb]">Hall B • Cloud & FinTech Corner B-04</div>
+            <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
+            <div className="text-sm font-bold font-display text-ink-primary">Hall B • Cloud & FinTech Corner B-04</div>
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#c86142] hover:bg-[#d87253] text-white text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#c86142]/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -196,39 +196,39 @@ const BOOTH_PACKAGES = [
       freight: 'Dedicated Bay 02 Freight',
     },
     content: (
-      <div className="space-y-6 text-[#d1cec7] font-sans">
+      <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           The crown jewel of Hall A. Designed for global technology leaders requiring high-clearance physical robotics demonstrations, live media broadcasts, and second-story executive meeting suites.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Dual Fiber Trunk</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">20Gbps Aggregate Uplink</div>
-            <div className="text-xs text-[#16a34a] font-mono mt-0.5">Dual-homed BGP routing • 0 packet drop</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Dual Fiber Trunk</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">20Gbps Aggregate Uplink</div>
+            <div className="text-xs text-status-available font-mono mt-0.5">Dual-homed BGP routing • 0 packet drop</div>
           </div>
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Heavy Power</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">480V Industrial 3-Phase</div>
-            <div className="text-xs text-[#c86142] font-mono mt-0.5">Robotic manipulator rated</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Heavy Power</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">480V Industrial 3-Phase</div>
+            <div className="text-xs text-brand font-mono mt-0.5">Robotic manipulator rated</div>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#0e0f12] border border-white/[0.08]">
-          <h4 className="text-sm font-bold font-mono text-[#f4f1eb] mb-2 uppercase tracking-wider">
+        <div className="p-5 rounded-2xl bg-surface-deep border border-white/[0.08]">
+          <h4 className="text-sm font-bold font-mono text-ink-primary mb-2 uppercase tracking-wider">
             Flagship Island Privileges:
           </h4>
-          <ul className="space-y-2 text-xs font-mono text-[#a19d95]">
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+          <ul className="space-y-2 text-xs font-mono text-ink-secondary">
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Full Double-Deck Structural Engineering Stamp & Approval</span>
             </li>
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Direct Priority Feed to Live Broadcast & Streaming Hub</span>
             </li>
-            <li className="flex items-center gap-2 text-[#f4f1eb]">
-              <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+            <li className="flex items-center gap-2 text-ink-primary">
+              <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
               <span>Private Turnstile Lane with direct access for VIP Guests</span>
             </li>
           </ul>
@@ -236,12 +236,12 @@ const BOOTH_PACKAGES = [
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.08]">
           <div>
-            <div className="text-xs font-mono text-[#a19d95]">Floor Plan Location:</div>
-            <div className="text-sm font-bold font-display text-[#f4f1eb]">Hall A • Centerpiece Rig A-02</div>
+            <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
+            <div className="text-sm font-bold font-display text-ink-primary">Hall A • Centerpiece Rig A-02</div>
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#c86142] hover:bg-[#d87253] text-white text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#c86142]/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -271,32 +271,32 @@ const BOOTH_PACKAGES = [
       freight: 'Dedicated Loading Bay 01',
     },
     content: (
-      <div className="space-y-6 text-[#d1cec7] font-sans">
+      <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           The primary landmark pavilion located immediately past the North Atrium turnstiles. Every one of the 50,000+ registered expo attendees walks directly through this pavilion upon venue entry.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Backbone Pipe</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">40Gbps Direct Pipe</div>
-            <div className="text-xs text-[#16a34a] font-mono mt-0.5">Direct dark fiber connection</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Backbone Pipe</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">40Gbps Direct Pipe</div>
+            <div className="text-xs text-status-available font-mono mt-0.5">Direct dark fiber connection</div>
           </div>
           <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
-            <div className="text-xs font-mono text-[#a19d95] uppercase">Concourse Footprint</div>
-            <div className="text-base font-bold font-display text-[#f4f1eb] mt-1">1,600 sq ft Open Arena</div>
-            <div className="text-xs text-[#c86142] font-mono mt-0.5">360-degree attendee visibility</div>
+            <div className="text-xs font-mono text-ink-secondary uppercase">Concourse Footprint</div>
+            <div className="text-base font-bold font-display text-ink-primary mt-1">1,600 sq ft Open Arena</div>
+            <div className="text-xs text-brand font-mono mt-0.5">360-degree attendee visibility</div>
           </div>
         </div>
 
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.08]">
           <div>
-            <div className="text-xs font-mono text-[#a19d95]">Floor Plan Location:</div>
-            <div className="text-sm font-bold font-display text-[#f4f1eb]">North Atrium Concourse Main Centerpiece</div>
+            <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
+            <div className="text-sm font-bold font-display text-ink-primary">North Atrium Concourse Main Centerpiece</div>
           </div>
           <a
             href="#floorplan"
-            className="w-full sm:w-auto px-6 py-3 rounded-full bg-[#c86142] hover:bg-[#d87253] text-white text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#c86142]/30 active:scale-95"
+            className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
@@ -364,32 +364,32 @@ export default function ExhibitorHubSection() {
     <section
       id="exhibitors"
       ref={sectionRef}
-      className="relative w-full bg-[#121316] text-[#f4f1eb] overflow-hidden border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-20 sm:pb-32"
+      className="relative w-full bg-surface-deep text-ink-primary overflow-hidden border-t border-subtle/40 pt-16 sm:pt-24 pb-20 sm:pb-32"
     >
       {/* Background Architectural Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
-      <div className="absolute top-1/4 right-1/4 w-[40rem] h-[22rem] bg-[#c86142]/08 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/4 right-1/4 w-[40rem] h-[22rem] bg-brand/08 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* 1. Header Area: Eyebrow + Title + Paragraph */}
         <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-10 sm:mb-14">
           
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e2025]/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faStore} className="w-3.5 h-3.5 text-[#c86142]" />
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
+            <FontAwesomeIcon icon={faStore} className="w-3.5 h-3.5 text-brand" />
+            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
               Exhibitor Enterprise OS • Turnkey Booth Infrastructure
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.16] text-[#f4f1eb]">
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.16] text-ink-primary">
             Exhibitor Portal &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c86142] via-[#e27d5d] to-[#f4f1eb]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
               B2B Matchmaking Hub
             </span>
           </h2>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl leading-relaxed text-center font-normal">
+          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl leading-relaxed text-center font-normal">
             Turnkey booth spaces, dedicated 10Gbps fiber drops, scheduled freight dock logistics, and instant 1-tap CRM lead capture for 800+ exhibiting trade show brands.
           </p>
 
@@ -404,26 +404,26 @@ export default function ExhibitorHubSection() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16 sm:mb-24">
           
           {/* Wobble Card 1: 1-Tap CRM Retrieval (Spans 2 cols on lg) */}
-          <WobbleCard containerClassName="lg:col-span-2 bg-[#16181b]/70 min-h-[340px]">
+          <WobbleCard containerClassName="lg:col-span-2 bg-sidebar/70 min-h-[340px]">
             <div className="max-w-md">
-              <div className="w-10 h-10 rounded-xl bg-[#c86142]/15 border border-[#c86142]/30 flex items-center justify-center text-[#c86142] mb-4">
+              <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand mb-4">
                 <FontAwesomeIcon icon={faQrcode} className="text-lg" />
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold font-display text-[#f4f1eb] mb-2">
+              <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-2">
                 1-Tap Instant CRM Lead Capture Engine
               </h3>
-              <p className="text-xs sm:text-sm text-[#a19d95] font-mono leading-relaxed mb-6">
+              <p className="text-xs sm:text-sm text-ink-secondary font-mono leading-relaxed mb-6">
                 Tap attendee NFC badges to capture verified business credentials, record voice-to-text qualification notes, and trigger instant webhooks directly to Salesforce, HubSpot, and Marketo.
               </p>
               
               <div className="flex flex-wrap gap-2 text-[11px] font-mono">
-                <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/[0.08] text-[#16a34a] font-semibold">
+                <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/[0.08] text-status-available font-semibold">
                   Sub-180ms Verification
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/[0.08] text-[#c86142] font-semibold">
+                <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/[0.08] text-brand font-semibold">
                   Offline SQLite Cache
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/[0.08] text-[#f4f1eb] font-semibold">
+                <span className="px-2.5 py-1 rounded-lg bg-black/40 border border-white/[0.08] text-ink-primary font-semibold">
                   Zero Paper Cards
                 </span>
               </div>
@@ -431,25 +431,25 @@ export default function ExhibitorHubSection() {
           </WobbleCard>
 
           {/* Wobble Card 2: Freight Loading Dock Logistics (Spans 1 col) */}
-          <WobbleCard containerClassName="bg-[#16181b]/70 min-h-[340px]">
+          <WobbleCard containerClassName="bg-sidebar/70 min-h-[340px]">
             <div>
-              <div className="w-10 h-10 rounded-xl bg-[#16a34a]/15 border border-[#16a34a]/30 flex items-center justify-center text-[#16a34a] mb-4">
+              <div className="w-10 h-10 rounded-xl bg-status-available/15 border border-status-available/30 flex items-center justify-center text-status-available mb-4">
                 <FontAwesomeIcon icon={faTruckRampBox} className="text-lg" />
               </div>
-              <h3 className="text-xl font-bold font-display text-[#f4f1eb] mb-2">
+              <h3 className="text-xl font-bold font-display text-ink-primary mb-2">
                 Loading Dock Logistics
               </h3>
-              <p className="text-xs text-[#a19d95] font-mono leading-relaxed mb-6">
+              <p className="text-xs text-ink-secondary font-mono leading-relaxed mb-6">
                 Scheduled freight dock passes with automated bay assignment and 18-minute robotic truss assembly assistance.
               </p>
 
-              <div className="space-y-2 text-xs font-mono text-[#d1cec7]">
+              <div className="space-y-2 text-xs font-mono text-ink-primary">
                 <div className="flex items-center gap-2">
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
                   <span>Loading Bay 01 & 02 Priority</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a]" />
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-status-available" />
                   <span>Direct Roll-in Freight Ramp</span>
                 </div>
               </div>
@@ -457,33 +457,33 @@ export default function ExhibitorHubSection() {
           </WobbleCard>
 
           {/* Wobble Card 3: Dual-Redundant Fiber & Power (Spans 3 cols) */}
-          <WobbleCard containerClassName="lg:col-span-3 bg-[#16181b]/70 min-h-[220px]">
+          <WobbleCard containerClassName="lg:col-span-3 bg-sidebar/70 min-h-[220px]">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-[#0ea5e9] mb-2">
+                <div className="inline-flex items-center gap-2 text-xs font-mono text-sage mb-2">
                   <FontAwesomeIcon icon={faBolt} />
                   <span>99.999% SLA UPTIME GUARANTEE</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold font-display text-[#f4f1eb] mb-2">
+                <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-2">
                   Dual-Redundant 10Gbps Fiber & 3-Phase Industrial Power
                 </h3>
-                <p className="text-xs sm:text-sm text-[#a19d95] font-mono leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-secondary font-mono leading-relaxed">
                   Every inline and island booth receives dedicated multi-gigabit drops, isolated VLAN security, and continuous battery-backed UPS circuits to prevent demonstration outages.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
                 <div className="p-3 rounded-xl bg-black/40 border border-white/[0.08] text-center">
-                  <div className="text-base font-bold font-mono text-[#16a34a]">10Gbps</div>
-                  <div className="text-[10px] font-mono text-[#a19d95]">Symmetric Fiber</div>
+                  <div className="text-base font-bold font-mono text-status-available">10Gbps</div>
+                  <div className="text-[10px] font-mono text-ink-secondary">Symmetric Fiber</div>
                 </div>
                 <div className="p-3 rounded-xl bg-black/40 border border-white/[0.08] text-center">
-                  <div className="text-base font-bold font-mono text-[#c86142]">480V / 3Φ</div>
-                  <div className="text-[10px] font-mono text-[#a19d95]">Industrial Feed</div>
+                  <div className="text-base font-bold font-mono text-brand">480V / 3Φ</div>
+                  <div className="text-[10px] font-mono text-ink-secondary">Industrial Feed</div>
                 </div>
                 <div className="p-3 rounded-xl bg-black/40 border border-white/[0.08] text-center col-span-2 sm:col-span-1">
-                  <div className="text-base font-bold font-mono text-[#f4f1eb]">0ms</div>
-                  <div className="text-[10px] font-mono text-[#a19d95]">Failover Latency</div>
+                  <div className="text-base font-bold font-mono text-ink-primary">0ms</div>
+                  <div className="text-[10px] font-mono text-ink-secondary">Failover Latency</div>
                 </div>
               </div>
             </div>
@@ -492,18 +492,18 @@ export default function ExhibitorHubSection() {
         </div>
 
         {/* 4. Interactive Lead ROI & Revenue Pipeline Calculator */}
-        <div className="p-6 sm:p-10 rounded-3xl bg-[#16181b]/80 border border-white/[0.08] shadow-2xl backdrop-blur-2xl">
+        <div className="p-6 sm:p-10 rounded-3xl bg-sidebar/80 border border-white/[0.08] shadow-2xl backdrop-blur-2xl">
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#c86142]/15 border border-[#c86142]/30 flex items-center justify-center text-[#c86142] text-xl">
+              <div className="w-12 h-12 rounded-2xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand text-xl">
                 <FontAwesomeIcon icon={faCalculator} />
               </div>
               <div>
-                <h3 className="text-lg sm:text-xl font-bold font-display text-[#f4f1eb]">
+                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
                   Exhibitor Lead Pipeline & ROI Calculator
                 </h3>
-                <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                <p className="text-xs text-ink-secondary font-mono mt-0.5">
                   Calculate expected pipeline generation and hours saved with 1-tap badge retrieval.
                 </p>
               </div>
@@ -511,7 +511,7 @@ export default function ExhibitorHubSection() {
 
             <a
               href="#floorplan"
-              className="px-5 py-2.5 rounded-full bg-[#c86142] hover:bg-[#d87253] text-white text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#c86142]/30 shrink-0 w-full md:w-auto"
+              className="px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-app text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/30 shrink-0 w-full md:w-auto"
             >
               <span>Book Your Booth Now</span>
               <FontAwesomeIcon icon={faArrowRight} />
@@ -526,8 +526,8 @@ export default function ExhibitorHubSection() {
               {/* Slider 1: Attendees Scanned Per Day */}
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-[#a19d95]">Attendees Scanned Per Day:</span>
-                  <span className="text-[#f4f1eb] font-bold">{attendeesPerDay} Attendees / day</span>
+                  <span className="text-ink-secondary">Attendees Scanned Per Day:</span>
+                  <span className="text-ink-primary font-bold">{attendeesPerDay} Attendees / day</span>
                 </div>
                 <input
                   type="range"
@@ -536,15 +536,15 @@ export default function ExhibitorHubSection() {
                   step="25"
                   value={attendeesPerDay}
                   onChange={(e) => setAttendeesPerDay(Number(e.target.value))}
-                  className="w-full accent-[#c86142] bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
+                  className="w-full accent-brand bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
                 />
               </div>
 
               {/* Slider 2: Lead Qualification Rate */}
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-[#a19d95]">Lead Qualification Rate (%):</span>
-                  <span className="text-[#16a34a] font-bold">{conversionRate}% Qualified</span>
+                  <span className="text-ink-secondary">Lead Qualification Rate (%):</span>
+                  <span className="text-status-available font-bold">{conversionRate}% Qualified</span>
                 </div>
                 <input
                   type="range"
@@ -553,15 +553,15 @@ export default function ExhibitorHubSection() {
                   step="5"
                   value={conversionRate}
                   onChange={(e) => setConversionRate(Number(e.target.value))}
-                  className="w-full accent-[#16a34a] bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
+                  className="w-full accent-status-available bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
                 />
               </div>
 
               {/* Slider 3: Average ACV / Deal Size */}
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-[#a19d95]">Average Deal Size (ACV):</span>
-                  <span className="text-[#c86142] font-bold">${avgDealValue.toLocaleString()}</span>
+                  <span className="text-ink-secondary">Average Deal Size (ACV):</span>
+                  <span className="text-brand font-bold">${avgDealValue.toLocaleString()}</span>
                 </div>
                 <input
                   type="range"
@@ -570,30 +570,30 @@ export default function ExhibitorHubSection() {
                   step="1000"
                   value={avgDealValue}
                   onChange={(e) => setAvgDealValue(Number(e.target.value))}
-                  className="w-full accent-[#c86142] bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
+                  className="w-full accent-brand bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
                 />
               </div>
 
             </div>
 
             {/* Right Results Dashboard */}
-            <div className="p-6 rounded-2xl bg-[#0e0f12] border border-white/[0.08] flex flex-col justify-between">
+            <div className="p-6 rounded-2xl bg-surface-deep border border-white/[0.08] flex flex-col justify-between">
               <div>
-                <div className="text-xs font-mono uppercase text-[#a19d95] mb-1">
+                <div className="text-xs font-mono uppercase text-ink-secondary mb-1">
                   Projected 3-Day Expo Pipeline
                 </div>
-                <div className="text-3xl sm:text-4xl font-bold font-mono text-[#f4f1eb] tracking-tight">
+                <div className="text-3xl sm:text-4xl font-bold font-mono text-ink-primary tracking-tight">
                   ${pipelineGenerated.toLocaleString()}
                 </div>
-                <div className="text-xs text-[#16a34a] font-mono mt-1 font-semibold flex items-center gap-1.5">
+                <div className="text-xs text-status-available font-mono mt-1 font-semibold flex items-center gap-1.5">
                   <FontAwesomeIcon icon={faChartLine} />
                   <span>{totalLeads} Qualified Enterprise Leads</span>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.08] mt-6 text-xs font-mono text-[#a19d95]">
+              <div className="pt-4 border-t border-white/[0.08] mt-6 text-xs font-mono text-ink-secondary">
                 <div>Time saved over paper business cards:</div>
-                <div className="text-base font-bold text-[#c86142] mt-0.5">
+                <div className="text-base font-bold text-brand mt-0.5">
                   ~{hoursSaved.toFixed(1)} Hours
                 </div>
               </div>

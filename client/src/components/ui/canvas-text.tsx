@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { resolveCssColor } from "@/lib/theme";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 
 interface CanvasTextProps {
@@ -15,21 +16,20 @@ interface CanvasTextProps {
 }
 
 function resolveColor(color: string): string {
-  if (color.startsWith("var(")) {
-    const varName = color.slice(4, -1).trim();
-    const resolved = getComputedStyle(document.documentElement)
-      .getPropertyValue(varName)
-      .trim();
-    return resolved || color;
-  }
-  return color;
+  return resolveCssColor(color, "#78bc61");
 }
 
 export function CanvasText({
   text,
   className = "",
-  backgroundClassName = "bg-white dark:bg-neutral-950",
-  colors = ["#ff6b6b", "#4ecdc4", "#45b7d1", "#96ceb4", "#ffeaa7", "#dfe6e9"],
+  backgroundClassName = "bg-app",
+  colors = [
+    "var(--color-primary)",
+    "var(--color-sage)",
+    "var(--color-camel)",
+    "var(--color-salmon)",
+    "var(--text-primary)",
+  ],
   animationDuration = 5,
   lineWidth = 1.5,
   lineGap = 10,
@@ -41,7 +41,7 @@ export function CanvasText({
   const bgRef = useRef<HTMLSpanElement>(null);
   const animationRef = useRef<number>(0);
   const startTimeRef = useRef<number>(0);
-  const [bgColor, setBgColor] = useState("#0a0a0a");
+  const [bgColor, setBgColor] = useState("#131200");
   const [resolvedColors, setResolvedColors] = useState<string[]>([]);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [font, setFont] = useState("");
@@ -200,7 +200,7 @@ export function CanvasText({
       <span
         ref={textRef}
         className={cn(
-          "inline-block text-[#f4f1eb]",
+          "inline-block text-ink-primary",
           className
         )}
       >

@@ -20,20 +20,20 @@ const ROLE_META = {
   organizer: {
     label: 'Organizer Command',
     shortLabel: 'Organizer / Admin',
-    accentText: 'text-[#c86142]',
-    badgeClass: 'bg-[#c86142]/15 text-[#c86142] border-[#c86142]/30',
+    accentText: 'text-brand',
+    badgeClass: 'bg-brand/15 text-brand border-brand/30',
   },
   exhibitor: {
     label: 'Exhibitor Portal',
     shortLabel: 'Exhibitor Partner',
-    accentText: 'text-[#16a34a]',
-    badgeClass: 'bg-[#16a34a]/15 text-[#16a34a] border-[#16a34a]/30',
+    accentText: 'text-status-available',
+    badgeClass: 'bg-status-available/15 text-status-available border-status-available/30',
   },
   attendee: {
     label: 'Attendee Passport',
     shortLabel: 'VIP Delegate',
-    accentText: 'text-[#0ea5e9]',
-    badgeClass: 'bg-[#0ea5e9]/15 text-[#0ea5e9] border-[#0ea5e9]/30',
+    accentText: 'text-sage',
+    badgeClass: 'bg-sage/15 text-sage border-sage/30',
   },
 };
 
@@ -165,8 +165,8 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
           className={cn(
             'h-5 w-5 shrink-0 transition-colors',
             activeRole === 'organizer'
-              ? 'text-[#c86142]'
-              : 'text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#c86142]'
+              ? 'text-brand'
+              : 'text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-brand'
           )}
         />
       ),
@@ -185,8 +185,8 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
           className={cn(
             'h-5 w-5 shrink-0 transition-colors',
             activeRole === 'exhibitor'
-              ? 'text-[#16a34a]'
-              : 'text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#16a34a]'
+              ? 'text-status-available'
+              : 'text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-status-available'
           )}
         />
       ),
@@ -205,8 +205,8 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
           className={cn(
             'h-5 w-5 shrink-0 transition-colors',
             activeRole === 'attendee'
-              ? 'text-[#0ea5e9]'
-              : 'text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#0ea5e9]'
+              ? 'text-sage'
+              : 'text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-sage'
           )}
         />
       ),
@@ -222,7 +222,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: '2D Floor Plan',
       href: '/floor-plan',
       icon: (
-        <IconMap2 className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#c86142] transition-colors" />
+        <IconMap2 className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-brand transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -233,7 +233,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Expos & Summits',
       href: '/expos',
       icon: (
-        <IconCompass className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#c86142] transition-colors" />
+        <IconCompass className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-brand transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -244,7 +244,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Track Schedule',
       href: '/schedule',
       icon: (
-        <IconCalendarEvent className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#c86142] transition-colors" />
+        <IconCalendarEvent className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-brand transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -255,7 +255,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       label: 'Security Telemetry',
       href: '/security',
       icon: (
-        <IconActivityHeartbeat className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-[#16a34a] transition-colors" />
+        <IconActivityHeartbeat className="h-5 w-5 shrink-0 text-neutral-700 dark:text-neutral-300 group-hover/sidebar:text-status-available transition-colors" />
       ),
       onClick: (e) => {
         e.preventDefault();
@@ -296,7 +296,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       <div
         className={cn(
           'mx-auto flex w-full flex-1 flex-col overflow-hidden bg-neutral-100 md:flex-row dark:bg-neutral-800',
-          'h-screen font-sans selection:bg-[#c86142] selection:text-white'
+          'h-screen font-sans selection:bg-brand selection:text-white'
         )}
       >
         <Sidebar open={open} setOpen={setOpen}>
@@ -362,12 +362,12 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   <span className="flex items-center gap-1.5 whitespace-nowrap">
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        serverOnline ? 'bg-[#16a34a] animate-pulse' : 'bg-[#eab308]'
+                        serverOnline ? 'bg-status-available animate-pulse' : 'bg-camel'
                       }`}
                     />
                     {serverOnline ? 'Node API Online' : 'Edge Fallback'}
                   </span>
-                  <span className="text-[#c86142]">OS v4.8</span>
+                  <span className="text-brand">OS v4.8</span>
                 </motion.div>
               )}
 
@@ -376,7 +376,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   label: user?.name || 'EventSphere Executive',
                   href: '#profile',
                   icon: (
-                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-[#c86142] to-[#8c3b24] flex items-center justify-center text-white font-mono text-xs font-bold shadow-md border border-white/15">
+                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-deep flex items-center justify-center text-app font-mono text-xs font-bold shadow-md border border-white/15">
                       {user?.name ? user.name[0].toUpperCase() : 'E'}
                     </div>
                   ),
@@ -393,18 +393,18 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
         <div className="flex flex-1 overflow-hidden">
           <div
             ref={workspaceRef}
-            className="relative flex h-full w-full flex-1 flex-col overflow-y-auto overflow-x-hidden no-scrollbar rounded-tl-2xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-[#141517]"
+            className="relative flex h-full w-full flex-1 flex-col overflow-y-auto overflow-x-hidden no-scrollbar rounded-tl-2xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-app"
           >
             {/* Ambient background glow */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden">
-              <div className="mx-auto w-[900px] h-[320px] bg-[#c86142]/10 blur-[180px] rounded-full" />
+              <div className="mx-auto w-[900px] h-[320px] bg-brand/10 blur-[180px] rounded-full" />
             </div>
 
             {/* Compact Workspace Status Bar */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 pb-3 border-b border-neutral-200/70 dark:border-[#30343a]/70">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 pb-3 border-b border-neutral-200/70 dark:border-subtle/70">
               <div className="flex items-center gap-2.5 text-xs font-mono">
-                <span className="text-[#a19d95]">Mission Control</span>
-                <span className="text-[#716d66]">/</span>
+                <span className="text-ink-secondary">Mission Control</span>
+                <span className="text-ink-muted">/</span>
                 <span
                   className={cn(
                     'px-2 py-0.5 rounded-full border text-[11px] font-semibold',
@@ -416,22 +416,22 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
               </div>
 
               <div className="flex items-center gap-2 sm:gap-3">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[#1a1c1e] border border-neutral-200 dark:border-[#30343a] text-[11px] font-mono text-neutral-600 dark:text-[#a19d95]">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-sidebar border border-neutral-200 dark:border-subtle text-[11px] font-mono text-neutral-600 dark:text-ink-secondary">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      serverOnline ? 'bg-[#16a34a] animate-pulse' : 'bg-[#eab308]'
+                      serverOnline ? 'bg-status-available animate-pulse' : 'bg-camel'
                     }`}
                   />
                   <span>{serverOnline ? 'Node API' : 'Offline'}</span>
-                  <span className="text-[#716d66]">•</span>
-                  <span className={dbConnected ? 'text-[#16a34a]' : 'text-[#f59e0b]'}>
+                  <span className="text-ink-muted">•</span>
+                  <span className={dbConnected ? 'text-status-available' : 'text-camel'}>
                     {dbConnected ? 'MongoDB Live' : 'Hybrid Store'}
                   </span>
                 </div>
 
                 <Link
                   to="/"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[#1a1c1e] hover:border-[#c86142] border border-neutral-200 dark:border-[#30343a] text-[11px] font-mono text-neutral-700 dark:text-[#a19d95] hover:text-[#c86142] transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-sidebar hover:border-brand border border-neutral-200 dark:border-subtle text-[11px] font-mono text-neutral-700 dark:text-ink-secondary hover:text-brand transition-colors"
                 >
                   <IconCompass className="w-3.5 h-3.5" />
                   <span>Public View</span>
@@ -460,7 +460,7 @@ const DashboardLogo = ({ onClick }) => {
       }}
       className="relative z-20 flex items-center space-x-2.5 py-1 text-sm font-normal text-black dark:text-white cursor-pointer"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-[#c86142] flex items-center justify-center text-white font-mono text-xs font-bold shadow-md shadow-[#c86142]/30">
+      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-app font-mono text-xs font-bold shadow-md shadow-brand/30">
         E
       </div>
       <motion.span
@@ -469,7 +469,7 @@ const DashboardLogo = ({ onClick }) => {
         className="font-bold font-display whitespace-pre text-black dark:text-white flex items-center gap-1.5"
       >
         EventSphere
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#c86142]/20 text-[#c86142] border border-[#c86142]/30">
+        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand/20 text-brand border border-brand/30">
           OS
         </span>
       </motion.span>
@@ -487,7 +487,7 @@ const DashboardLogoIcon = ({ onClick }) => {
       }}
       className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-black dark:text-white cursor-pointer"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-[#c86142] flex items-center justify-center text-white font-mono text-xs font-bold shadow-md shadow-[#c86142]/30">
+      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-app font-mono text-xs font-bold shadow-md shadow-brand/30">
         E
       </div>
     </a>

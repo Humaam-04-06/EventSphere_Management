@@ -20,7 +20,7 @@ const TIMELINE_DATA = [
     id: 'entry-1',
     title: '09:00 AM',
     trackName: 'Frontier AI & Robotics',
-    trackColor: '#c86142',
+    trackColor: 'var(--color-primary)',
     leadText:
       'Opening Keynote & Foundational World Models: Deploying physical multi-articulated robotics rigs across international trade show floors with sub-5ms low latency telemetry.',
     images: [
@@ -73,7 +73,7 @@ const TIMELINE_DATA = [
     id: 'entry-2',
     title: '11:30 AM',
     trackName: 'Cloud & FinTech',
-    trackColor: '#16a34a',
+    trackColor: 'var(--status-available)',
     leadText:
       'Distributed Systems & Mutex Consensus: Eradicating booth double-booking and achieving sub-180ms turnstile clearance across 50,000+ simultaneous attendees.',
     images: [
@@ -126,7 +126,7 @@ const TIMELINE_DATA = [
     id: 'entry-3',
     title: '02:00 PM',
     trackName: 'Frontier AI & Robotics',
-    trackColor: '#c86142',
+    trackColor: 'var(--color-primary)',
     leadText:
       'Live Hardware Showcase: Multi-arm autonomous robotic manipulators assembling double-deck exhibition trusses in under 18 minutes with millimeter spatial precision.',
     images: [
@@ -179,7 +179,7 @@ const TIMELINE_DATA = [
     id: 'entry-4',
     title: '04:30 PM',
     trackName: 'Global Startups & Venture',
-    trackColor: '#0ea5e9',
+    trackColor: 'var(--color-sage)',
     leadText:
       'The Next 100 DeepTech Giants: 12 curated frontier seed startups present 3-minute lightning demos with live on-stage term sheet allocations and real-time audience voting.',
     images: [
@@ -264,7 +264,7 @@ export default function ConferenceAgendaSection() {
         content: (
           <div className="w-full">
             {/* 1. Lead text description matching Aceternity Timeline Demo */}
-            <p className="text-[#d1cec7] text-xs sm:text-sm font-normal mb-6 font-mono leading-relaxed">
+            <p className="text-ink-primary text-xs sm:text-sm font-normal mb-6 font-mono leading-relaxed">
               {item.leadText}
             </p>
 
@@ -287,7 +287,7 @@ export default function ConferenceAgendaSection() {
             </div>
 
             {/* 3. Session Detail Card */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#16181b]/85 backdrop-blur-2xl border border-white/[0.08] hover:border-white/[0.18] transition-all duration-300 shadow-xl mb-8 group/card">
+            <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/85 backdrop-blur-2xl border border-white/[0.08] hover:border-white/[0.18] transition-all duration-300 shadow-xl mb-8 group/card">
               
               {/* Card Top: Type pill + Live status + Bookmark */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/[0.08]">
@@ -295,21 +295,21 @@ export default function ConferenceAgendaSection() {
                   <span
                     className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold"
                     style={{
-                      backgroundColor: `${item.trackColor}18`,
+                      backgroundColor: `color-mix(in srgb, ${item.trackColor} 10%, transparent)`,
                       color: item.trackColor,
-                      border: `1px solid ${item.trackColor}35`,
+                      border: `1px solid color-mix(in srgb, ${item.trackColor} 22%, transparent)`,
                     }}
                   >
                     {item.session.type}
                   </span>
 
                   {item.session.status.includes('LIVE') ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#16a34a]/15 text-[#16a34a] border border-[#16a34a]/30 text-[10px] font-mono font-bold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] animate-ping shrink-0" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-available/15 text-status-available border border-status-available/30 text-[10px] font-mono font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-ping shrink-0" />
                       {item.session.status}
                     </span>
                   ) : (
-                    <span className="text-[10px] font-mono text-[#a19d95] px-2 py-0.5 rounded-full bg-white/[0.04]">
+                    <span className="text-[10px] font-mono text-ink-secondary px-2 py-0.5 rounded-full bg-white/[0.04]">
                       {item.session.status}
                     </span>
                   )}
@@ -320,32 +320,32 @@ export default function ConferenceAgendaSection() {
                   className={cn(
                     "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-colors cursor-pointer select-none border",
                     isBookmarked
-                      ? "bg-[#c86142]/20 border-[#c86142] text-[#c86142]"
-                      : "bg-white/[0.04] border-white/[0.08] text-[#a19d95] hover:text-[#f4f1eb] hover:bg-white/[0.08]"
+                      ? "bg-brand/20 border-brand text-brand"
+                      : "bg-white/[0.04] border-white/[0.08] text-ink-secondary hover:text-ink-primary hover:bg-white/[0.08]"
                   )}
                   title={isBookmarked ? "Remove from my schedule" : "Bookmark this session"}
                 >
-                  <FontAwesomeIcon icon={faBookmark} className={isBookmarked ? "text-[#c86142]" : "opacity-40"} />
+                  <FontAwesomeIcon icon={faBookmark} className={isBookmarked ? "text-brand" : "opacity-40"} />
                   <span className="hidden xs:inline">{isBookmarked ? "Saved" : "Save"}</span>
                 </button>
               </div>
 
               {/* Title & Abstract */}
-              <h4 className="text-base sm:text-lg md:text-xl font-bold font-display text-[#f4f1eb] mt-3.5 mb-1.5 group-hover/card:text-[#c86142] transition-colors">
+              <h4 className="text-base sm:text-lg md:text-xl font-bold font-display text-ink-primary mt-3.5 mb-1.5 group-hover/card:text-brand transition-colors">
                 {item.session.title}
               </h4>
-              <p className="text-xs sm:text-sm text-[#a19d95] leading-relaxed mb-4">
+              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed mb-4">
                 {item.session.abstract}
               </p>
 
               {/* Venue & Capacity */}
-              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#a19d95] mb-4">
-                <div className="flex items-center gap-1.5 text-[#f4f1eb]">
-                  <FontAwesomeIcon icon={faLocationDot} className="text-[#c86142]" />
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary mb-4">
+                <div className="flex items-center gap-1.5 text-ink-primary">
+                  <FontAwesomeIcon icon={faLocationDot} className="text-brand" />
                   <span>{item.session.location}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <FontAwesomeIcon icon={faUsers} className="text-[#a19d95]" />
+                  <FontAwesomeIcon icon={faUsers} className="text-ink-secondary" />
                   <span>{item.session.capacity}</span>
                 </div>
               </div>
@@ -355,10 +355,10 @@ export default function ConferenceAgendaSection() {
                 <div className="flex items-center gap-3">
                   <AnimatedTooltip items={item.session.speakers} />
                   <div className="text-xs font-mono">
-                    <div className="text-[#f4f1eb] font-semibold">
+                    <div className="text-ink-primary font-semibold">
                       {item.session.speakers.map((s) => s.name).join(', ')}
                     </div>
-                    <div className="text-[#a19d95] text-[11px]">
+                    <div className="text-ink-secondary text-[11px]">
                       {item.session.speakers[0].company}
                     </div>
                   </div>
@@ -366,10 +366,10 @@ export default function ConferenceAgendaSection() {
 
                 <button
                   onClick={() => setSelectedSessionModal(item.session)}
-                  className="px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[#f4f1eb] font-mono text-xs font-semibold transition-all border border-white/[0.1] flex items-center gap-1.5 cursor-pointer active:scale-95 w-fit"
+                  className="px-3.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-ink-primary font-mono text-xs font-semibold transition-all border border-white/[0.1] flex items-center gap-1.5 cursor-pointer active:scale-95 w-fit"
                 >
                   <span>Abstract & Slides</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] text-[#c86142]" />
+                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] text-brand" />
                 </button>
               </div>
 
@@ -378,7 +378,7 @@ export default function ConferenceAgendaSection() {
                 {item.session.tags.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-2 py-0.5 rounded-md bg-[#121316] text-[10px] font-mono text-[#a19d95] border border-white/[0.05]"
+                    className="px-2 py-0.5 rounded-md bg-surface-deep text-[10px] font-mono text-ink-secondary border border-white/[0.05]"
                   >
                     #{tag}
                   </span>
@@ -393,7 +393,7 @@ export default function ConferenceAgendaSection() {
   }, [searchQuery, bookmarkedSessionIds]);
 
   return (
-    <section id="schedule" className="relative w-full bg-[#141517] text-[#f4f1eb] overflow-hidden border-t border-[#30343a]/40">
+    <section id="schedule" className="relative w-full bg-app text-ink-primary overflow-hidden border-t border-subtle/40">
       
       {/* Search Bar & Bookmarks Utility Header */}
       <div className="max-w-7xl mx-auto pt-10 px-4 md:px-8 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -402,25 +402,25 @@ export default function ConferenceAgendaSection() {
         <div className="relative w-full sm:w-80">
           <FontAwesomeIcon
             icon={faSearch}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#a19d95]"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-ink-secondary"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search timeline sessions or speakers..."
-            className="w-full bg-[#181a1e]/90 border border-white/[0.08] focus:border-[#c86142]/60 rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-[#f4f1eb] placeholder:text-[#a19d95]/70 focus:outline-none transition-colors"
+            className="w-full bg-sidebar/90 border border-white/[0.08] focus:border-brand/60 rounded-xl pl-9 pr-3.5 py-2 text-xs font-mono text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none transition-colors"
           />
         </div>
 
         {/* Live Stage Stream pill & Saved Bookmarks */}
         <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#16a34a]/10 border border-[#16a34a]/30 text-xs font-mono text-[#16a34a]">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-status-available/10 border border-status-available/30 text-xs font-mono text-status-available">
             <FontAwesomeIcon icon={faTowerBroadcast} className="animate-pulse text-[11px]" />
             <span>Hall A Stream Live</span>
           </div>
 
-          <div className="px-3 py-1.5 rounded-xl bg-[#1e2025] border border-white/[0.08] text-xs font-mono text-[#c86142] flex items-center gap-1.5">
+          <div className="px-3 py-1.5 rounded-xl bg-surface border border-white/[0.08] text-xs font-mono text-brand flex items-center gap-1.5">
             <FontAwesomeIcon icon={faBookmark} />
             <span>{bookmarkedSessionIds.length} Bookmarked</span>
           </div>
@@ -438,34 +438,34 @@ export default function ConferenceAgendaSection() {
       {/* Abstract Modal */}
       {selectedSessionModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl bg-[#16181b] border border-white/[0.12] rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-sidebar border border-white/[0.12] rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             
             <button
               onClick={() => setSelectedSessionModal(null)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-[#a19d95] hover:text-[#f4f1eb] flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} />
             </button>
 
             <div className="flex items-center gap-2 mb-3">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-[#c86142]/20 text-[#c86142]">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-brand/20 text-brand">
                 {selectedSessionModal.type}
               </span>
-              <span className="text-xs font-mono text-[#a19d95]">
+              <span className="text-xs font-mono text-ink-secondary">
                 {selectedSessionModal.location}
               </span>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-[#f4f1eb] mb-3">
+            <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-3">
               {selectedSessionModal.title}
             </h3>
 
-            <p className="text-sm text-[#d1cec7] leading-relaxed mb-6 font-normal">
+            <p className="text-sm text-ink-primary leading-relaxed mb-6 font-normal">
               {selectedSessionModal.abstract}
             </p>
 
             <div className="mb-6">
-              <h4 className="text-xs font-mono uppercase text-[#a19d95] mb-3 font-semibold">
+              <h4 className="text-xs font-mono uppercase text-ink-secondary mb-3 font-semibold">
                 Keynote Speakers:
               </h4>
               <div className="space-y-3">
@@ -480,10 +480,10 @@ export default function ConferenceAgendaSection() {
                       className="w-11 h-11 rounded-full object-cover border border-white/[0.14]"
                     />
                     <div>
-                      <h5 className="text-sm font-bold font-display text-[#f4f1eb]">
+                      <h5 className="text-sm font-bold font-display text-ink-primary">
                         {speaker.name}
                       </h5>
-                      <span className="text-xs font-mono text-[#c86142]">
+                      <span className="text-xs font-mono text-brand">
                         {speaker.designation} • {speaker.company}
                       </span>
                     </div>
@@ -495,7 +495,7 @@ export default function ConferenceAgendaSection() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/[0.08]">
               <button
                 onClick={() => setSelectedSessionModal(null)}
-                className="px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] text-[#f4f1eb] text-xs font-mono font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] text-ink-primary text-xs font-mono font-medium transition-colors cursor-pointer"
               >
                 Close Window
               </button>

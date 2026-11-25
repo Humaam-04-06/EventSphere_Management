@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PricingSectionSkeleton() {
   return (
-    <section className="relative w-full bg-[#121316] border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-20 sm:pb-32 overflow-hidden">
+    <section className="relative w-full bg-surface-deep border-t border-subtle/40 pt-16 sm:pt-24 pb-20 sm:pb-32 overflow-hidden">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* Header Skeleton */}
@@ -17,7 +17,7 @@ export default function PricingSectionSkeleton() {
         {/* 3 Pricing Cards Skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 mb-16">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="p-7 sm:p-8 rounded-3xl bg-[#16181b]/60 border border-white/[0.08] h-[520px] flex flex-col justify-between">
+            <div key={i} className="p-7 sm:p-8 rounded-3xl bg-sidebar/60 border border-white/[0.08] h-[520px] flex flex-col justify-between">
               <div>
                 <Skeleton className="w-36 h-5 rounded mb-4" />
                 <Skeleton className="w-48 h-12 rounded mb-2" />
@@ -35,7 +35,7 @@ export default function PricingSectionSkeleton() {
         </div>
 
         {/* Calculator Skeleton */}
-        <div className="p-8 rounded-3xl bg-[#16181b]/60 border border-white/[0.08] h-64 mb-16">
+        <div className="p-8 rounded-3xl bg-sidebar/60 border border-white/[0.08] h-64 mb-16">
           <Skeleton className="w-72 h-8 rounded mb-6" />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">

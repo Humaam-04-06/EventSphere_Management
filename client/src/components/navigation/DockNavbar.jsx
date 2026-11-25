@@ -42,7 +42,7 @@ export default function DockNavbar() {
     <div className="fixed bottom-2.5 sm:bottom-6 left-0 right-0 z-50 flex items-center justify-center pointer-events-none px-2 sm:px-4">
       <div className="pointer-events-auto max-w-[98vw] overflow-x-auto no-scrollbar">
         <Dock
-          className="bg-[#141517]/45 backdrop-blur-2xl border border-white/[0.12] hover:border-white/[0.2] p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.18)] flex items-center gap-1 sm:gap-1.5 transition-all duration-300"
+          className="bg-app/55 backdrop-blur-2xl border border-white/[0.12] hover:border-white/[0.2] p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.18)] flex items-center gap-1 sm:gap-1.5 transition-all duration-300"
           panelHeight={48}
           magnification={60}
           distance={100}
@@ -58,15 +58,15 @@ export default function DockNavbar() {
                 key={page.id}
                 onClick={() => handlePageClick(page.path)}
                 className={`group cursor-pointer rounded-lg sm:rounded-xl hover:bg-white/[0.08] active:bg-white/[0.14] transition-colors p-1 sm:p-2 ${
-                  isActive ? 'bg-white/[0.12] border border-[#c86142]/40' : ''
+                  isActive ? 'bg-white/[0.12] border border-brand/40' : ''
                 }`}
               >
-                <DockLabel className="hidden sm:block bg-[#16181b]/90 backdrop-blur-2xl text-[#f4f1eb] border border-white/[0.12] text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-mono whitespace-nowrap">
+                <DockLabel className="hidden sm:block bg-sidebar/90 backdrop-blur-2xl text-ink-primary border border-white/[0.12] text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-mono whitespace-nowrap">
                   {page.label}
                 </DockLabel>
                 <DockIcon
                   className={`flex items-center justify-center transition-colors ${
-                    isActive ? 'text-[#c86142]' : 'text-[#a19d95] group-hover:text-[#c86142]'
+                    isActive ? 'text-brand' : 'text-ink-secondary group-hover:text-brand'
                   }`}
                 >
                   <FontAwesomeIcon icon={page.icon} className="w-4 h-4 sm:w-5 sm:h-5" />

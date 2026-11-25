@@ -179,44 +179,44 @@ export default function PricingAndFaqSection() {
     <section
       id="pricing"
       ref={sectionRef}
-      className="relative w-full bg-[#121316] text-[#f4f1eb] overflow-hidden border-t border-[#30343a]/40 pt-16 sm:pt-24 pb-20 sm:pb-32"
+      className="relative w-full bg-surface-deep text-ink-primary overflow-hidden border-t border-subtle/40 pt-16 sm:pt-24 pb-20 sm:pb-32"
     >
       {/* Background Architectural Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[46rem] h-[22rem] bg-[#c86142]/08 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[46rem] h-[22rem] bg-brand/08 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* 1. Header Area: Eyebrow + Title + Paragraph + Billing Cycle Switcher */}
         <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-12 sm:mb-16">
           
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1e2025]/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
-            <FontAwesomeIcon icon={faTags} className="w-3.5 h-3.5 text-[#c86142]" />
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-white/[0.08] backdrop-blur-md mb-4 shadow-lg shadow-black/40">
+            <FontAwesomeIcon icon={faTags} className="w-3.5 h-3.5 text-brand" />
+            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
               Transparent Enterprise Licensing • Guaranteed 99.99% SLA
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.16] text-[#f4f1eb]">
+          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.16] text-ink-primary">
             Predictable Pricing for{' '}
-            <Highlight className="text-[#f4f1eb]">
+            <Highlight className="text-ink-primary">
               Global Conventions
             </Highlight>
           </h2>
 
-          <p className="mt-4 text-xs sm:text-sm md:text-base text-[#a19d95] max-w-2xl leading-relaxed text-center font-normal">
+          <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl leading-relaxed text-center font-normal">
             No surprise per-ticket percentage cuts. Transparent licensing built for high-throughput trade shows, multi-hall expos, and convention bureaus.
           </p>
 
           {/* Billing Cycle Toggle */}
-          <div className="mt-8 flex items-center justify-center p-1.5 rounded-full bg-[#181a1e]/85 backdrop-blur-xl border border-white/[0.08] shadow-2xl">
+          <div className="mt-8 flex items-center justify-center p-1.5 rounded-full bg-sidebar/85 backdrop-blur-xl border border-white/[0.08] shadow-2xl">
             <button
               onClick={() => setBillingCycle('per-expo')}
               className={cn(
                 "px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none",
                 billingCycle === 'per-expo'
-                  ? "bg-[#c86142] text-white shadow-lg shadow-[#c86142]/30"
-                  : "text-[#a19d95] hover:text-[#f4f1eb]"
+                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  : "text-ink-secondary hover:text-ink-primary"
               )}
             >
               Single Expo License
@@ -226,12 +226,12 @@ export default function PricingAndFaqSection() {
               className={cn(
                 "px-5 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer select-none flex items-center gap-2",
                 billingCycle === 'annual'
-                  ? "bg-[#c86142] text-white shadow-lg shadow-[#c86142]/30"
-                  : "text-[#a19d95] hover:text-[#f4f1eb]"
+                  ? "bg-brand text-app font-semibold shadow-lg shadow-brand/30"
+                  : "text-ink-secondary hover:text-ink-primary"
               )}
             >
               <span>Annual Multi-Summit</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#16a34a] text-white text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-status-available text-app text-[10px] font-bold">
                 Save 20%
               </span>
             </button>
@@ -250,13 +250,13 @@ export default function PricingAndFaqSection() {
                 className={cn(
                   "relative rounded-3xl p-7 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-2xl",
                   tier.highlighted
-                    ? "bg-[#181a1e] border-2 border-[#c86142] shadow-[0_20px_50px_rgba(200,97,66,0.18)] lg:-translate-y-2"
-                    : "bg-[#16181b]/70 border border-white/[0.08] hover:border-white/[0.18]"
+                    ? "bg-sidebar border-2 border-brand shadow-[0_20px_50px_rgb(var(--rgb-color-primary)/0.18)] lg:-translate-y-2"
+                    : "bg-sidebar/70 border border-white/[0.08] hover:border-white/[0.18]"
                 )}
               >
                 {/* Highlighted Banner */}
                 {tier.highlighted && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#c86142] text-white text-[11px] font-mono font-bold uppercase tracking-wider shadow-lg flex items-center gap-1.5">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-brand text-app text-[11px] font-mono font-bold uppercase tracking-wider shadow-lg flex items-center gap-1.5">
                     <FontAwesomeIcon icon={faStar} className="text-[10px]" />
                     <span>{tier.badge}</span>
                   </div>
@@ -264,37 +264,37 @@ export default function PricingAndFaqSection() {
 
                 <div>
                   <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
-                    <span className="text-xs font-mono uppercase tracking-wider text-[#a19d95]">
+                    <span className="text-xs font-mono uppercase tracking-wider text-ink-secondary">
                       {tier.name}
                     </span>
                     {!tier.highlighted && (
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-[#a19d95]">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-ink-secondary">
                         {tier.badge}
                       </span>
                     )}
                   </div>
 
                   <div className="mt-6 mb-2 flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-5xl font-bold font-mono text-[#f4f1eb] tracking-tight">
+                    <span className="text-3xl sm:text-5xl font-bold font-mono text-ink-primary tracking-tight">
                       {displayPrice}
                     </span>
-                    <span className="text-xs font-mono text-[#a19d95]">
+                    <span className="text-xs font-mono text-ink-secondary">
                       {billingCycle === 'annual' ? '/ expo (billed annually)' : '/ expo event'}
                     </span>
                   </div>
 
-                  <div className="text-xs font-mono text-[#c86142] font-semibold mb-3">
+                  <div className="text-xs font-mono text-brand font-semibold mb-3">
                     {tier.capacity}
                   </div>
 
-                  <p className="text-xs text-[#a19d95] font-mono leading-relaxed mb-6">
+                  <p className="text-xs text-ink-secondary font-mono leading-relaxed mb-6">
                     {tier.description}
                   </p>
 
-                  <div className="space-y-3 pt-4 border-t border-white/[0.08] text-xs font-mono text-[#d1cec7]">
+                  <div className="space-y-3 pt-4 border-t border-white/[0.08] text-xs font-mono text-ink-primary">
                     {tier.features.map((feature, idx) => (
                       <div key={idx} className="flex items-start gap-2.5">
-                        <FontAwesomeIcon icon={faCircleCheck} className="text-[#16a34a] text-xs mt-0.5 shrink-0" />
+                        <FontAwesomeIcon icon={faCircleCheck} className="text-status-available text-xs mt-0.5 shrink-0" />
                         <span className="leading-snug">{feature}</span>
                       </div>
                     ))}
@@ -307,8 +307,8 @@ export default function PricingAndFaqSection() {
                     className={cn(
                       "w-full py-3.5 rounded-xl font-mono text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-lg",
                       tier.highlighted
-                        ? "bg-[#c86142] hover:bg-[#d87253] text-white shadow-[#c86142]/30"
-                        : "bg-white/[0.08] hover:bg-white/[0.14] text-[#f4f1eb] border border-white/[0.1]"
+                        ? "bg-brand hover:bg-brand-hover text-app font-semibold shadow-brand/30"
+                        : "bg-white/[0.08] hover:bg-white/[0.14] text-ink-primary border border-white/[0.1]"
                     )}
                   >
                     <span>{tier.ctaText}</span>
@@ -321,23 +321,23 @@ export default function PricingAndFaqSection() {
         </div>
 
         {/* 3. Interactive Attendee Fee & Cost Calculator */}
-        <div className="p-6 sm:p-10 rounded-3xl bg-[#16181b]/80 border border-white/[0.08] shadow-2xl backdrop-blur-2xl mb-16 sm:mb-24">
+        <div className="p-6 sm:p-10 rounded-3xl bg-sidebar/80 border border-white/[0.08] shadow-2xl backdrop-blur-2xl mb-16 sm:mb-24">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#c86142]/15 border border-[#c86142]/30 flex items-center justify-center text-[#c86142] text-xl">
+              <div className="w-12 h-12 rounded-2xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand text-xl">
                 <FontAwesomeIcon icon={faCalculator} />
               </div>
               <div>
-                <h3 className="text-lg sm:text-xl font-bold font-display text-[#f4f1eb]">
+                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary">
                   Interactive Per-Attendee Cost Calculator
                 </h3>
-                <p className="text-xs text-[#a19d95] font-mono mt-0.5">
+                <p className="text-xs text-ink-secondary font-mono mt-0.5">
                   See how predictable flat licensing saves tens of thousands over legacy ticketing fees.
                 </p>
               </div>
             </div>
 
-            <div className="px-3.5 py-1.5 rounded-full bg-[#16a34a]/15 text-[#16a34a] text-xs font-mono font-semibold border border-[#16a34a]/30">
+            <div className="px-3.5 py-1.5 rounded-full bg-status-available/15 text-status-available text-xs font-mono font-semibold border border-status-available/30">
               0% Ticket Commission
             </div>
           </div>
@@ -346,8 +346,8 @@ export default function PricingAndFaqSection() {
             <div className="lg:col-span-2 space-y-6">
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-[#a19d95]">Estimated Convention Attendees:</span>
-                  <span className="text-[#f4f1eb] font-bold">{attendeeCount.toLocaleString()} Attendees</span>
+                  <span className="text-ink-secondary">Estimated Convention Attendees:</span>
+                  <span className="text-ink-primary font-bold">{attendeeCount.toLocaleString()} Attendees</span>
                 </div>
                 <input
                   type="range"
@@ -356,14 +356,14 @@ export default function PricingAndFaqSection() {
                   step="1000"
                   value={attendeeCount}
                   onChange={(e) => setAttendeeCount(Number(e.target.value))}
-                  className="w-full accent-[#c86142] bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
+                  className="w-full accent-brand bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between text-xs font-mono mb-2">
-                  <span className="text-[#a19d95]">Participating Exhibitors:</span>
-                  <span className="text-[#16a34a] font-bold">{exhibitorCount} Exhibiting Brands</span>
+                  <span className="text-ink-secondary">Participating Exhibitors:</span>
+                  <span className="text-status-available font-bold">{exhibitorCount} Exhibiting Brands</span>
                 </div>
                 <input
                   type="range"
@@ -372,27 +372,27 @@ export default function PricingAndFaqSection() {
                   step="10"
                   value={exhibitorCount}
                   onChange={(e) => setExhibitorCount(Number(e.target.value))}
-                  className="w-full accent-[#16a34a] bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
+                  className="w-full accent-status-available bg-white/[0.1] h-1.5 rounded-lg cursor-pointer"
                 />
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0e0f12] border border-white/[0.08] flex flex-col justify-between">
+            <div className="p-6 rounded-2xl bg-surface-deep border border-white/[0.08] flex flex-col justify-between">
               <div>
-                <div className="text-xs font-mono uppercase text-[#a19d95] mb-1">
+                <div className="text-xs font-mono uppercase text-ink-secondary mb-1">
                   Effective Software Cost Per Attendee
                 </div>
-                <div className="text-3xl sm:text-4xl font-bold font-mono text-[#16a34a] tracking-tight">
-                  ${calculatedCost.perAttendeeRate} <span className="text-xs text-[#a19d95] font-normal">/ attendee</span>
+                <div className="text-3xl sm:text-4xl font-bold font-mono text-status-available tracking-tight">
+                  ${calculatedCost.perAttendeeRate} <span className="text-xs text-ink-secondary font-normal">/ attendee</span>
                 </div>
-                <div className="text-xs font-mono text-[#a19d95] mt-1">
-                  Flat Event Fee: <strong className="text-[#f4f1eb]">${calculatedCost.effectivePrice.toLocaleString()}</strong>
+                <div className="text-xs font-mono text-ink-secondary mt-1">
+                  Flat Event Fee: <strong className="text-ink-primary">${calculatedCost.effectivePrice.toLocaleString()}</strong>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.08] mt-6 text-xs font-mono text-[#a19d95]">
+              <div className="pt-4 border-t border-white/[0.08] mt-6 text-xs font-mono text-ink-secondary">
                 <div>Estimated savings vs legacy vendors ($3.50/tkt):</div>
-                <div className="text-base font-bold text-[#c86142] mt-0.5">
+                <div className="text-base font-bold text-brand mt-0.5">
                   Save ~${Math.max(0, calculatedCost.savings).toLocaleString()}
                 </div>
               </div>
@@ -403,11 +403,11 @@ export default function PricingAndFaqSection() {
         {/* 4. Enterprise Frequently Asked Questions (Accordion) */}
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#c86142] uppercase tracking-wider mb-2 font-semibold">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-brand uppercase tracking-wider mb-2 font-semibold">
               <FontAwesomeIcon icon={faCircleQuestion} />
               <span>FREQUENTLY ASKED QUESTIONS</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-[#f4f1eb]">
+            <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-ink-primary">
               Technical & Architecture Inquiries
             </h3>
           </div>
@@ -419,20 +419,20 @@ export default function PricingAndFaqSection() {
               return (
                 <div
                   key={index}
-                  className="rounded-2xl border border-white/[0.08] bg-[#16181b]/70 overflow-hidden transition-colors"
+                  className="rounded-2xl border border-white/[0.08] bg-sidebar/70 overflow-hidden transition-colors"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                     className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer select-none"
                   >
-                    <span className="text-sm sm:text-base font-bold font-display text-[#f4f1eb] hover:text-[#c86142] transition-colors">
+                    <span className="text-sm sm:text-base font-bold font-display text-ink-primary hover:text-brand transition-colors">
                       {item.question}
                     </span>
                     <FontAwesomeIcon
                       icon={faChevronDown}
                       className={cn(
-                        "text-xs text-[#a19d95] transition-transform duration-300 shrink-0",
-                        isOpen && "rotate-180 text-[#c86142]"
+                        "text-xs text-ink-secondary transition-transform duration-300 shrink-0",
+                        isOpen && "rotate-180 text-brand"
                       )}
                     />
                   </button>
@@ -446,7 +446,7 @@ export default function PricingAndFaqSection() {
                         transition={{ duration: 0.25, ease: "easeInOut" }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm font-mono text-[#a19d95] leading-relaxed border-t border-white/[0.06]">
+                        <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm font-mono text-ink-secondary leading-relaxed border-t border-white/[0.06]">
                           {item.answer}
                         </div>
                       </motion.div>
