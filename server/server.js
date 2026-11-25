@@ -22,8 +22,30 @@ import ticketRoutes from './routes/ticketRoutes.js';
 // Load environment variables
 dotenv.config();
 
-// Connect to MongoDB (auto-seeds empty collections on initial connection)
-connectDB();
+// Connect eagerly in persistent local/VM runtime; serverless awaits per-request in middleware below
+if (!process.env.VERCEL) {
+  connectDB();
+}
+
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean);
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+  if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) return true;
+  if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) return true;
+  if (/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.vercel\.app$/i.test(origin)) return true;
+  return false;
+};
+
+const corsOriginHandler = (origin, callback) => {
+  if (isOriginAllowed(origin)) {
+    return callback(null, true);
+  }
+  return callback(new Error(`CORS policy blocked origin: ${origin}`));
+};
 
 const app = express();
 const server = http.createServer(app);
@@ -31,7 +53,7 @@ const server = http.createServer(app);
 // Initialize Socket.io
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: corsOriginHandler,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,
   },
@@ -44,12 +66,18 @@ initSocket(io);
 // Core Middleware
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: corsOriginHandler,
     credentials: true,
   })
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Ensure MongoDB settles before /api route handlers run on serverless cold starts
+app.use('/api', async (req, res, next) => {
+  await connectDB();
+  next();
+});
 
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
@@ -91,10 +119,12 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, () => {
-  console.log(`[EventSphere Backend] Server running on http://localhost:${PORT}`);
-  console.log(`[EventSphere Backend] Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`[EventSphere Backend] Client CORS Origin: ${process.env.CLIENT_URL || 'http://localhost:5173'}`);
-});
+if (!process.env.VERCEL) {
+  server.listen(PORT, () => {
+    console.log(`[EventSphere Backend] Server running on http://localhost:${PORT}`);
+    console.log(`[EventSphere Backend] Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`[EventSphere Backend] Client CORS Origin: ${process.env.CLIENT_URL || 'http://localhost:5173'}`);
+  });
+}
 
 export default app;

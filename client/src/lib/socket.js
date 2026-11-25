@@ -1,10 +1,35 @@
 import { io } from 'socket.io-client';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+
+const noopSocket = {
+  connected: false,
+  id: null,
+  on() {
+    return this;
+  },
+  off() {
+    return this;
+  },
+  emit() {
+    return this;
+  },
+  connect() {
+    return this;
+  },
+  disconnect() {
+    return this;
+  },
+};
 
 let socket = null;
 
 export const getSocket = () => {
+  if (!SOCKET_URL) {
+    return noopSocket;
+  }
+
   if (!socket) {
     socket = io(SOCKET_URL, {
       autoConnect: true,
