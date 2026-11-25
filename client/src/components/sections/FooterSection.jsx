@@ -169,8 +169,8 @@ export default function FooterSection() {
                 <span>AES-256 Badging Enclave</span>
               </li>
               <li>
-                <a href="#pricing" className="text-brand-deep hover:underline flex items-center gap-1 mt-1">
-                  <span>View Pricing & SLAs</span>
+                <a href="#faq" className="text-brand-deep hover:underline flex items-center gap-1 mt-1">
+                  <span>View FAQ & SLAs</span>
                   <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
                 </a>
               </li>

@@ -6,8 +6,8 @@ import PassportsAndBadgesSection from '../components/sections/PassportsAndBadges
 import ConferenceAgendaSection from '../components/sections/ConferenceAgendaSection';
 import ExhibitorHubSection from '../components/sections/ExhibitorHubSection';
 import OrganizerCommandCenterSection from '../components/sections/OrganizerCommandCenterSection';
-import PricingAndFaqSection from '../components/sections/PricingAndFaqSection';
 import ShowcaseAndCtaSection from '../components/sections/ShowcaseAndCtaSection';
+import FaqSection from '../components/sections/FaqSection';
 import HeroSectionSkeleton from '../components/skeletons/HeroSectionSkeleton';
 import TelemetrySectionSkeleton from '../components/skeletons/TelemetrySectionSkeleton';
 import FloorPlanSectionSkeleton from '../components/skeletons/FloorPlanSectionSkeleton';
@@ -15,7 +15,6 @@ import PassportsSectionSkeleton from '../components/skeletons/PassportsSectionSk
 import AgendaSectionSkeleton from '../components/skeletons/AgendaSectionSkeleton';
 import ExhibitorHubSectionSkeleton from '../components/skeletons/ExhibitorHubSectionSkeleton';
 import OrganizerCommandSectionSkeleton from '../components/skeletons/OrganizerCommandSectionSkeleton';
-import PricingSectionSkeleton from '../components/skeletons/PricingSectionSkeleton';
 import { BackgroundCubesGrid } from '../components/ui/background-cubes-grid';
 import { LayoutTextFlip } from '../components/ui/layout-text-flip';
 import { PointerHighlight } from '../components/ui/pointer-highlight';
@@ -124,7 +123,6 @@ export default function HomePage() {
           <AgendaSectionSkeleton />
           <ExhibitorHubSectionSkeleton />
           <OrganizerCommandSectionSkeleton />
-          <PricingSectionSkeleton />
         </div>
       ) : (
         /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
@@ -265,11 +263,11 @@ export default function HomePage() {
           {/* 7. Organizer Command Center & Real-Time Analytics */}
           <OrganizerCommandCenterSection />
 
-          {/* 8. Enterprise Pricing & Expo Tier Calculator / FAQ */}
-          <PricingAndFaqSection />
-
-          {/* 9. Showcase & Hardware Architecture: Aceternity Macbook Scroll & Google Gemini Effect */}
+          {/* 8. Showcase & Hardware Architecture: Aceternity Macbook Scroll & Google Gemini Effect */}
           <ShowcaseAndCtaSection />
+
+          {/* 9. Frequently Asked Questions */}
+          <FaqSection />
         </>
       )}
     </div>
