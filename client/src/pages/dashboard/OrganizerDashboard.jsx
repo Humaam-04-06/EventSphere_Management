@@ -1341,7 +1341,7 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Create or Edit Expo */}
       {showExpoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090d16]/70 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
@@ -1485,7 +1485,7 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Create or Edit Schedule Session */}
       {showScheduleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090d16]/70 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">
@@ -1613,7 +1613,7 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Assign / Re-assign Floor Plan Booth */}
       {assignBoothApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090d16]/70 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold font-display text-ink-primary">

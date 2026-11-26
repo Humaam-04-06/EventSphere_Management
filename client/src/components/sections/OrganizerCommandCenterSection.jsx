@@ -201,7 +201,7 @@ export default function OrganizerCommandCenterSection() {
 
       {/* Emergency Broadcast Modal */}
       {isEmergencyBroadcastOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090d16]/70 backdrop-blur-md animate-in fade-in duration-200">
           <div className="relative w-full max-w-lg bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl">
             <h3 className="text-xl font-bold font-display text-ink-primary mb-2 flex items-center gap-2.5">
               <FontAwesomeIcon icon={faBell} className="text-brand-deep" />

@@ -44,18 +44,18 @@ export const BackgroundGradientAnimation = ({
   useEffect(() => {
     document.body.style.setProperty(
       "--gradient-background-start",
-      resolveCssColor(gradientBackgroundStart, "#f6f2ef")
+      resolveCssColor(gradientBackgroundStart, "#f4f7fb")
     );
     document.body.style.setProperty(
       "--gradient-background-end",
-      resolveCssColor(gradientBackgroundEnd, "#ebe3dd")
+      resolveCssColor(gradientBackgroundEnd, "#e9eff7")
     );
-    document.body.style.setProperty("--first-color", resolveCssRgbTriplet(firstColor, "255, 74, 28"));
-    document.body.style.setProperty("--second-color", resolveCssRgbTriplet(secondColor, "129, 82, 63"));
-    document.body.style.setProperty("--third-color", resolveCssRgbTriplet(thirdColor, "30, 107, 37"));
-    document.body.style.setProperty("--fourth-color", resolveCssRgbTriplet(fourthColor, "86, 86, 86"));
-    document.body.style.setProperty("--fifth-color", resolveCssRgbTriplet(fifthColor, "242, 234, 228"));
-    document.body.style.setProperty("--pointer-color", resolveCssRgbTriplet(pointerColor, "255, 74, 28"));
+    document.body.style.setProperty("--first-color", resolveCssRgbTriplet(firstColor, "77, 157, 224"));
+    document.body.style.setProperty("--second-color", resolveCssRgbTriplet(secondColor, "119, 104, 174"));
+    document.body.style.setProperty("--third-color", resolveCssRgbTriplet(thirdColor, "59, 178, 115"));
+    document.body.style.setProperty("--fourth-color", resolveCssRgbTriplet(fourthColor, "225, 188, 41"));
+    document.body.style.setProperty("--fifth-color", resolveCssRgbTriplet(fifthColor, "225, 85, 84"));
+    document.body.style.setProperty("--pointer-color", resolveCssRgbTriplet(pointerColor, "77, 157, 224"));
     document.body.style.setProperty("--size", size);
     document.body.style.setProperty("--blending-value", blendingValue);
   }, [
