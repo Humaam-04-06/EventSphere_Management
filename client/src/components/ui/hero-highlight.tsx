@@ -81,23 +81,24 @@ export const Highlight = ({
   return (
     <motion.span
       initial={{
-        backgroundSize: "0% 100%",
+        backgroundSize: "0% 2px",
       }}
       whileInView={{
-        backgroundSize: "100% 100%",
+        backgroundSize: "100% 2px",
       }}
       transition={{
-        duration: 1.2,
+        duration: 1.0,
         ease: "easeInOut",
-        delay: 0.25,
+        delay: 0.2,
       }}
       style={{
+        backgroundImage: "linear-gradient(to right, var(--color-primary), var(--color-sage))",
         backgroundRepeat: "no-repeat",
-        backgroundPosition: "left center",
+        backgroundPosition: "left bottom",
         display: "inline",
       }}
       className={cn(
-        "relative inline-block text-on-camel font-bold px-2.5 py-0.5 rounded-lg bg-camel shadow-sm",
+        "relative inline-block pb-1 text-brand-deep dark:text-camel font-bold bg-transparent border-0 shadow-none",
         className
       )}
     >

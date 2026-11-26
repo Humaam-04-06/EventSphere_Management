@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from '@/components/ui/tabs';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { BackgroundGradientAnimation } from '@/components/ui/background-gradient-animation';
-import { CanvasText } from '@/components/ui/canvas-text';
 import { LampContainer } from '@/components/ui/lamp';
 import { useTheme } from '@/lib/theme';
 import { BentoGrid, BentoGridItem } from '@/components/ui/bento-grid';
@@ -540,19 +539,11 @@ export default function FloorPlanSection() {
               </span>
             </div>
 
-            {/* Aceternity Canvas Text Heading (Flowing Gradient Curves inside Letters) */}
-            <div className="my-2 max-w-4xl flex justify-center w-full overflow-hidden">
-              <CanvasText
-                text="Interactive 2D Visual Floor Plan"
-                className="text-2xl xs:text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.15]"
-                backgroundClassName="bg-app"
-                colors={["var(--color-primary-deep)", "var(--color-bronze-ink)", "var(--color-coral-ink)", "var(--color-primary)", "var(--text-primary)"]}
-                animationDuration={6}
-                curveIntensity={45}
-                lineWidth={2}
-                lineGap={8}
-              />
-            </div>
+            {/* Clean Display Heading */}
+            <h2 className="my-2 max-w-4xl text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.15] text-ink-primary">
+              Interactive 2D Visual{' '}
+              <span className="text-brand-deep">Floor Plan</span>
+            </h2>
 
             {/* Descriptive Paragraph below Heading under the Lamp Beam */}
             <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl leading-relaxed font-sans">

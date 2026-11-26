@@ -102,7 +102,7 @@ export default function OrganizerCommandCenterSection() {
 
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.16] text-ink-primary">
             Enterprise Command Center &{' '}
-            <Highlight className="text-on-camel">
+            <Highlight>
               Real-Time Telemetry
             </Highlight>
           </h2>

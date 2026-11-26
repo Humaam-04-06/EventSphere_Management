@@ -39,7 +39,7 @@ export const Cover = ({
       onMouseLeave={() => setHovered(false)}
       ref={ref}
       className={cn(
-        "relative group/cover inline-block bg-sidebar/70 hover:bg-surface/90 border border-subtle hover:border-brand px-3.5 py-1 sm:px-4 sm:py-1.5 transition-all duration-300 rounded-lg shadow-lg shadow-ink-primary/10 backdrop-blur-md overflow-hidden",
+        "relative group/cover inline-block px-1 transition-all duration-300 overflow-hidden bg-transparent border-0 shadow-none",
         className
       )}
     >
@@ -125,10 +125,6 @@ export const Cover = ({
       >
         {children}
       </motion.span>
-      <CircleIcon className="absolute -right-[2px] -top-[2px]" />
-      <CircleIcon className="absolute -bottom-[2px] -right-[2px]" delay={0.4} />
-      <CircleIcon className="absolute -left-[2px] -top-[2px]" delay={0.8} />
-      <CircleIcon className="absolute -bottom-[2px] -left-[2px]" delay={1.6} />
     </div>
   );
 };

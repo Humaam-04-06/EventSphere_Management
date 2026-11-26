@@ -43,7 +43,7 @@ export const LayoutTextFlip = ({
       <motion.span
         layout
         className={cn(
-          "relative inline-flex items-center justify-center overflow-hidden rounded-lg sm:rounded-xl border border-subtle bg-surface/95 px-3 py-1 xs:px-4 xs:py-1.5 sm:px-6 sm:py-2.5 font-display text-xl xs:text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink-primary shadow-sm backdrop-blur-md max-w-full",
+          "relative inline-flex items-center justify-center overflow-hidden bg-transparent border-0 px-1 py-0 font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-brand-deep max-w-full",
           pillClassName,
         )}
       >
@@ -61,7 +61,7 @@ export const LayoutTextFlip = ({
               duration: 0.45,
               ease: "easeInOut",
             }}
-            className="inline-block whitespace-nowrap text-ink-primary"
+            className="inline-block whitespace-nowrap text-brand-deep"
           >
             {words[currentIndex]}
           </motion.span>

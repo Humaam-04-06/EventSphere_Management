@@ -152,7 +152,7 @@ export default function PassportsAndBadgesSection() {
             {/* Section Main Heading with Aceternity Highlight */}
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.18] sm:leading-[1.15] text-ink-primary">
               Multi-Tier Smart Passports &{' '}
-              <Highlight className="text-on-camel">
+              <Highlight>
                 Instant Gate Entry
               </Highlight>
             </h2>

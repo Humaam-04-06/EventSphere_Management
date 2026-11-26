@@ -18,27 +18,33 @@ export default function FooterSection() {
       
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* 1. Originkit Morphing Glyph Cloud Component with Website Name "EventSpahre" */}
-        <div className="mb-12 w-full flex flex-col items-center justify-center border-b border-subtle/40 pb-10 overflow-hidden">
-          <div className="w-full flex items-center justify-center overflow-hidden rounded-2xl bg-surface-deep/95 border border-subtle/75 relative shadow-2xl">
+        {/* 1. Originkit Morphing Glyph Cloud Component with Website Name "EventSphere" */}
+        <div className="mb-10 w-full flex flex-col items-center justify-center border-b border-subtle/40 pb-8 overflow-hidden">
+          <div className="w-full h-56 sm:h-64 flex items-center justify-center overflow-hidden relative">
             <MorphingGlyphCloud
-              background="var(--bg-surface-deep)"
+              background="transparent"
               baseColor="var(--color-primary-deep)"
+              glyphSize={92}
+              cloud={{
+                breath: 35,
+                spacing: 88,
+                markSize: 100,
+              }}
               style={{
                 minWidth: 0,
-                minHeight: 280,
-                height: 340,
+                minHeight: 380,
+                height: 420,
                 width: '100%',
                 background: 'transparent',
               }}
               mark={{
                 source: 'text',
-                textA: 'EventSpahre',
+                textA: 'EventSphere',
                 textB: 'EventSphere OS',
               }}
             />
           </div>
-          <div className="mt-3 text-xs font-sans tracking-wide text-ink-secondary/80 flex items-center gap-2 pointer-events-none">
+          <div className="mt-2 text-xs font-sans tracking-wide text-ink-secondary/80 flex items-center gap-2 pointer-events-none">
             <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
             <span>Interactive Glyph Cloud — click to morph</span>
           </div>
