@@ -1,20 +1,10 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-
-export const SkeletonContext = createContext({
-  forceSkeleton: false,
-  toggleForceSkeleton: () => {},
-});
-
-export function useSkeletonMode() {
-  return useContext(SkeletonContext);
-}
+import { useEffect, useState } from 'react';
 
 /**
- * Coordinates skeleton visibility across initial route mount, async API
- * completion (`isReady`), and the global slow-network preview toggle.
+ * Shows the page skeleton until both the minimum settle duration and
+ * async data readiness (`isReady`) resolve.
  */
 export function usePageSkeleton(isReady = true, minDurationMs = 420) {
-  const { forceSkeleton } = useSkeletonMode();
   const [minDelayDone, setMinDelayDone] = useState(false);
 
   useEffect(() => {
@@ -24,5 +14,5 @@ export function usePageSkeleton(isReady = true, minDurationMs = 420) {
     return () => clearTimeout(timer);
   }, [minDurationMs]);
 
-  return forceSkeleton || !minDelayDone || !isReady;
+  return !minDelayDone || !isReady;
 }

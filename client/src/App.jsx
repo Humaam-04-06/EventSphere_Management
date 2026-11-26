@@ -4,7 +4,6 @@ import { MotionConfig } from 'motion/react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import ScrollToTop from './components/common/ScrollToTop';
-import { SkeletonProvider, NetworkSkeletonToggle } from './components/common/NetworkSkeletonToggle';
 
 // Dedicated MERN Multi-Page Architecture
 import HomePage from './pages/HomePage';
@@ -31,47 +30,42 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SkeletonProvider>
-        <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-hidden selection:bg-brand selection:text-on-brand">
-          {/* Scroll to Top on Route Navigation */}
-          <ScrollToTop />
+      <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-hidden selection:bg-brand selection:text-on-brand">
+        {/* Scroll to Top on Route Navigation */}
+        <ScrollToTop />
 
-          {/* 1. Fixed Top Header (Visible on public pages, hidden inside dedicated dashboard layout) */}
-          {!isDashboard && <TopHeader />}
+        {/* 1. Fixed Top Header (Visible on public pages, hidden inside dedicated dashboard layout) */}
+        {!isDashboard && <TopHeader />}
 
-          {/* 2. Multi-Page Client Routing */}
-          <main className="w-full">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/expos" element={<ExposPage />} />
-              <Route path="/floor-plan" element={<FloorPlanPage />} />
-              <Route path="/passports" element={<PassportsPage />} />
-              <Route path="/schedule" element={<SchedulePage />} />
-              <Route path="/exhibitors" element={<ExhibitorsPage />} />
-              <Route path="/security" element={<SecurityPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+        {/* 2. Multi-Page Client Routing */}
+        <main className="w-full">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/expos" element={<ExposPage />} />
+            <Route path="/floor-plan" element={<FloorPlanPage />} />
+            <Route path="/passports" element={<PassportsPage />} />
+            <Route path="/schedule" element={<SchedulePage />} />
+            <Route path="/exhibitors" element={<ExhibitorsPage />} />
+            <Route path="/security" element={<SecurityPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
-              {/* Phase 3 Role-Based Portals */}
-              <Route path="/dashboard" element={<Navigate to="/dashboard/organizer" replace />} />
-              <Route path="/dashboard/organizer" element={<OrganizerDashboard />} />
-              <Route path="/dashboard/exhibitor" element={<ExhibitorDashboard />} />
-              <Route path="/dashboard/attendee" element={<AttendeeDashboard />} />
+            {/* Phase 3 Role-Based Portals */}
+            <Route path="/dashboard" element={<Navigate to="/dashboard/organizer" replace />} />
+            <Route path="/dashboard/organizer" element={<OrganizerDashboard />} />
+            <Route path="/dashboard/exhibitor" element={<ExhibitorDashboard />} />
+            <Route path="/dashboard/attendee" element={<AttendeeDashboard />} />
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
 
-          {/* Global Footer (Rendered across all public pages, omitted on dedicated dashboard layout) */}
-          {!isDashboard && <FooterSection />}
+        {/* Global Footer (Rendered across all public pages, omitted on dedicated dashboard layout) */}
+        {!isDashboard && <FooterSection />}
 
-          {/* Global Network Skeleton Simulator Toggle */}
-          <NetworkSkeletonToggle />
-
-          {/* 3. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
-          <DockNavbar />
-        </div>
-      </SkeletonProvider>
+        {/* 3. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
+        <DockNavbar />
+      </div>
     </MotionConfig>
   );
 }
