@@ -263,11 +263,11 @@ export function SecurityPageSkeleton() {
 
 export function AuthPageSkeleton({ isRegister = false }) {
   return (
-    <div className="min-h-screen w-full bg-app flex flex-col items-center justify-center pt-24 sm:pt-28 pb-28 px-4 sm:px-6 gap-6 sm:gap-8">
-      <div className="w-full max-w-2xl rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 space-y-4">
-        <Skeleton className="w-48 h-5 rounded" />
+    <div className="min-h-screen w-full bg-app flex flex-col items-center justify-center pt-24 sm:pt-28 pb-28 px-4 sm:px-6 gap-4 sm:gap-6">
+      <div className="w-full max-w-2xl flex flex-col items-center text-center p-2 sm:p-4 space-y-3">
+        <Skeleton className="w-48 h-4 rounded" />
         <Skeleton className="w-72 h-3.5 rounded" />
-        <Skeleton className="w-full h-32 rounded-xl mt-2" />
+        <Skeleton className="w-80 sm:w-[28rem] h-12 sm:h-14 rounded-xl mt-2" />
       </div>
 
       <div className="w-full max-w-md rounded-2xl bg-sidebar border border-subtle p-6 md:p-8 shadow-lg space-y-5">

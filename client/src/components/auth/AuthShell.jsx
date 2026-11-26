@@ -137,20 +137,30 @@ export default function AuthShell({
 
       {/* Subtle readability scrim preserving fixed TopHeader contrast while letting stained glass lead light shine */}
       <div
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-app/80 via-app/15 to-app/55 dark:from-[#11140f]/80 dark:via-[#11140f]/15 dark:to-[#11140f]/60"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-app/80 via-app/30 to-app/60 dark:from-[#11140f]/80 dark:via-[#11140f]/25 dark:to-[#11140f]/60"
         aria-hidden="true"
       />
 
-      {/* Foreground Vertical Stack: Top TextRevealCard Heading + Centered Form Card */}
-      <div className="pointer-events-none relative z-20 w-full max-w-2xl mx-auto flex flex-col items-center gap-6 sm:gap-8">
+      {/* Foreground Vertical Stack: Borderless Top TextRevealCard Heading + Centered Form Card */}
+      <div className="pointer-events-none relative z-20 w-full max-w-2xl mx-auto flex flex-col items-center gap-4 sm:gap-6">
         <div className="pointer-events-auto w-full flex justify-center">
           <TextRevealCard
+            variant="transparent"
             text={revealBase}
             revealText={revealHidden}
-            className="w-full max-w-2xl p-5 sm:p-8 rounded-2xl shadow-2xl border-white/15"
+            starColor={isDark ? '#e1f4cb' : '#3f4739'}
+            className="w-full max-w-2xl text-center"
+            trackClassName="h-24 sm:h-28 justify-center"
+            textClassName="w-full text-center text-2xl sm:text-4xl md:text-[3rem] py-4 font-display font-bold text-ink-primary/80 dark:text-[#e1f4cb]/75 drop-shadow-[0_2px_10px_rgba(249,250,247,0.75)] dark:drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] whitespace-nowrap"
+            revealTextClassName="w-full text-center text-2xl sm:text-4xl md:text-[3rem] py-4 font-display font-bold text-[#22271e] dark:text-[#e1f4cb] drop-shadow-[0_2px_12px_rgba(249,250,247,0.95)] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] whitespace-nowrap"
+            dividerClassName="h-24 sm:h-28 w-[6px] via-[#3f4739]/80 dark:via-[#f1bf98]/90"
           >
-            <TextRevealCardTitle>{revealTitle}</TextRevealCardTitle>
-            <TextRevealCardDescription>{revealDescription}</TextRevealCardDescription>
+            <TextRevealCardTitle className="text-sm sm:text-base font-semibold uppercase tracking-widest text-ink-primary dark:text-[#e1f4cb] mb-1 drop-shadow-[0_1px_6px_rgba(249,250,247,0.8)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+              {revealTitle}
+            </TextRevealCardTitle>
+            <TextRevealCardDescription className="text-xs sm:text-sm text-ink-secondary dark:text-[#bacba9] drop-shadow-[0_1px_6px_rgba(249,250,247,0.8)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+              {revealDescription}
+            </TextRevealCardDescription>
           </TextRevealCard>
         </div>
 
