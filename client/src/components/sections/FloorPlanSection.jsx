@@ -868,7 +868,7 @@ export default function FloorPlanSection() {
                 {selectedBooth.status === 'available' && !isHolding && (
                   <button
                     onClick={handleHoldBooth}
-                    className="w-full py-3.5 px-5 rounded-full bg-brand hover:bg-brand-hover active:scale-95 text-on-brand font-sans font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/30 flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-5 rounded-full bg-brand hover:bg-brand-hover active:scale-95 text-on-brand font-sans font-semibold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <FontAwesomeIcon icon={faBolt} />
                     <span>Hold Booth (120s)</span>
@@ -880,7 +880,7 @@ export default function FloorPlanSection() {
                   <div className="flex flex-col gap-2">
                     <button
                       onClick={() => alert(`Proceeding to exhibitor contract for ${selectedBooth.id}...`)}
-                      className="w-full py-3 px-5 rounded-full bg-status-available hover:bg-status-available-hover active:scale-95 text-on-status font-sans font-semibold text-xs sm:text-sm transition-all shadow-lg shadow-status-available/30 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 px-5 rounded-full bg-status-available hover:bg-status-available-hover active:scale-95 text-on-status font-sans font-semibold text-xs sm:text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <FontAwesomeIcon icon={faBuildingCircleCheck} />
                       <span>Proceed to Checkout</span>

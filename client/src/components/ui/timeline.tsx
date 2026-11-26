@@ -103,7 +103,7 @@ export const Timeline = ({
               height: heightTransform,
               opacity: opacityTransform,
             }}
-            className="absolute inset-x-0 top-0 w-[2px] bg-gradient-to-t from-brand via-sage to-transparent from-[0%] via-[10%] rounded-full shadow-[0_0_12px_var(--color-primary)]"
+            className="absolute inset-x-0 top-0 w-[2px] bg-brand rounded-full"
           />
         </div>
       </div>

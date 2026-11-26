@@ -16,9 +16,6 @@ export default function FooterSection() {
   return (
     <footer className="relative w-full bg-surface-deep border-t border-subtle/60 text-ink-primary overflow-hidden pt-14 pb-32 sm:pb-40 z-20">
       
-      {/* Background ambient gradient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-brand/10 blur-[140px] pointer-events-none rounded-full" />
-
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* 1. Originkit Morphing Glyph Cloud Component with Website Name "EventSpahre" */}
@@ -53,7 +50,7 @@ export default function FooterSection() {
           {/* Column 1: Brand & Enterprise Mission */}
           <div className="col-span-2 lg:col-span-2 pr-0 lg:pr-8">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-sage flex items-center justify-center shadow-lg shadow-brand/20 border border-subtle">
+              <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm border border-subtle">
                 <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-on-brand" />
               </div>
               <span className="text-lg font-bold font-display tracking-tight text-ink-primary">

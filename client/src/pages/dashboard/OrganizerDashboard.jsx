@@ -697,7 +697,7 @@ export default function OrganizerDashboard() {
           <button
             type="button"
             onClick={openCreateExpoModal}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium text-xs font-sans transition-all flex items-center gap-2 shadow-lg shadow-brand/30 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium text-xs font-sans transition-all flex items-center gap-2 shadow-sm cursor-pointer"
           >
             <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
             <span>New Expo</span>
@@ -770,7 +770,7 @@ export default function OrganizerDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-sans whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-brand border-brand text-on-brand font-semibold shadow-md shadow-brand/25'
+                ? 'bg-brand border-brand text-on-brand font-semibold shadow-sm'
                 : 'bg-sidebar border-subtle text-ink-secondary hover:text-ink-primary font-medium'
             }`}
           >
@@ -1320,8 +1320,8 @@ export default function OrganizerDashboard() {
                     disabled={broadcastSent}
                     className={`w-full py-2.5 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
                       broadcastSent
-                        ? 'bg-status-available text-on-status font-semibold shadow-status-available/30'
-                        : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-brand/30'
+                        ? 'bg-status-available text-on-status font-semibold shadow-sm'
+                        : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm'
                     }`}
                   >
                     <FontAwesomeIcon icon={broadcastSent ? faCheck : faBullhorn} className="w-3 h-3" />
@@ -1341,7 +1341,7 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Create or Edit Expo */}
       {showExpoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
@@ -1473,7 +1473,7 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   {editingExpoId ? 'Save Changes' : 'Publish Expo'}
                 </button>
@@ -1485,7 +1485,7 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Create or Edit Schedule Session */}
       {showScheduleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">
@@ -1613,7 +1613,7 @@ export default function OrganizerDashboard() {
 
       {/* Modal: Assign / Re-assign Floor Plan Booth */}
       {assignBoothApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold font-display text-ink-primary">
@@ -1658,7 +1658,7 @@ export default function OrganizerDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-lg shadow-status-available/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   Confirm & Lock Booth
                 </button>

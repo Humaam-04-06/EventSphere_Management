@@ -181,7 +181,7 @@ export default function OrganizerCommandCenterSection() {
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <button
               onClick={() => setIsEmergencyBroadcastOpen(true)}
-              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-brand/20 active:scale-95 w-full sm:w-auto"
+              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95 w-full sm:w-auto"
             >
               <FontAwesomeIcon icon={faBell} />
               <span>Broadcast Alert</span>
@@ -201,7 +201,7 @@ export default function OrganizerCommandCenterSection() {
 
       {/* Emergency Broadcast Modal */}
       {isEmergencyBroadcastOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md animate-in fade-in duration-200">
           <div className="relative w-full max-w-lg bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl">
             <h3 className="text-xl font-bold font-display text-ink-primary mb-2 flex items-center gap-2.5">
               <FontAwesomeIcon icon={faBell} className="text-brand-deep" />
@@ -227,7 +227,7 @@ export default function OrganizerCommandCenterSection() {
               </button>
               <button
                 onClick={handleSendBroadcast}
-                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all cursor-pointer shadow-lg shadow-brand/30 active:scale-95"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
               >
                 {broadcastSent ? "Sent to 14,820 Badges!" : "Send Broadcast"}
               </button>

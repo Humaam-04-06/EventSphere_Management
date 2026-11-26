@@ -206,7 +206,7 @@ export default function HomePage() {
                 {/* Explore Active Expos Button */}
                 <Link
                   to="/expos"
-                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-gradient-to-r from-brand to-brand-hover hover:from-brand-hover hover:to-brand text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto border border-subtle"
+                  className="relative z-30 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs sm:text-sm transition-all shadow-sm active:scale-95 h-[52px] sm:h-[54px] w-[260px] sm:w-auto border border-subtle"
                 >
                   <FontAwesomeIcon icon={faCompass} className="w-4 h-4 text-on-brand" />
                   <span>Explore Active Expos</span>

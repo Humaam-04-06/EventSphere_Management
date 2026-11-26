@@ -530,8 +530,7 @@ GENERATED: ${new Date().toISOString()}
       {showSection('passport') && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Pass Card with 30s Revolving TOTP QR */}
-          <div className="lg:col-span-1 rounded-3xl bg-gradient-to-b from-surface via-sidebar to-app border border-subtle p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-brand/15 blur-3xl pointer-events-none" />
+          <div className="lg:col-span-1 rounded-3xl bg-sidebar border border-subtle p-6 shadow-md relative overflow-hidden flex flex-col justify-between">
 
             <div>
               <div className="flex items-center justify-between mb-4">
@@ -551,7 +550,7 @@ GENERATED: ${new Date().toISOString()}
             <div className="my-6 flex flex-col items-center">
               <div className="relative p-4 rounded-2xl bg-white border-2 border-brand shadow-xl">
                 <div className="w-36 h-36 flex flex-col items-center justify-center bg-white text-black font-mono select-none">
-                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-[#22243a]" />
+                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-[#3f4739]" />
                 </div>
                 <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-status-available border-2 border-app animate-ping" />
               </div>
@@ -1095,7 +1094,7 @@ GENERATED: ${new Date().toISOString()}
 
       {/* Modal: Exhibitor Appointment & Inquiry */}
       {inquiryExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <div>

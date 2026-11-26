@@ -43,8 +43,8 @@ export const BentoGridItem = ({
       className={cn(
         "row-span-1 rounded-xl group/bento hover:shadow-2xl transition-all duration-200 shadow-input dark:shadow-none p-3.5 sm:p-4 bg-sidebar/70 border border-subtle/75 justify-between flex flex-col space-y-3 cursor-pointer select-none relative overflow-hidden backdrop-blur-xl",
         isSelected
-          ? "ring-2 ring-brand shadow-xl shadow-brand/25 scale-[1.01] border-brand/60 bg-surface/90"
-          : "hover:border-subtle hover:bg-sidebar/80 hover:scale-[1.008]",
+          ? "ring-2 ring-brand shadow-md border-brand/60 bg-surface/95"
+          : "hover:border-subtle hover:bg-sidebar/80",
         className
       )}
     >

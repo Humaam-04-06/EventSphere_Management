@@ -197,13 +197,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary flex items-center justify-center pt-24 pb-32 px-4 sm:px-6">
-      {/* Background ambient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-brand/15 blur-[150px] pointer-events-none rounded-full" />
-
       <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
         {/* Logo & Headline */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-sage flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand/25 border border-subtle">
+          <div className="w-12 h-12 rounded-2xl bg-brand flex items-center justify-center mx-auto mb-3 shadow-sm border border-subtle">
             <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-on-brand" />
           </div>
           <h1 className="text-2xl font-bold font-display text-ink-primary">Sign In to EventSphere</h1>
@@ -331,7 +328,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading || loginSuccess}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-sm transition-all shadow-xl shadow-brand/25 active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-sm transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <span>Signing In...</span>
@@ -355,7 +352,7 @@ export default function LoginPage() {
 
       {/* Password Recovery Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
             <button
               type="button"

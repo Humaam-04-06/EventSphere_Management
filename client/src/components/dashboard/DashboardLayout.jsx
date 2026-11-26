@@ -377,7 +377,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   label: user?.name || 'EventSphere Executive',
                   href: '#profile',
                   icon: (
-                    <div className="h-7 w-7 shrink-0 rounded-full bg-gradient-to-br from-brand to-sage flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md border border-subtle">
+                    <div className="h-7 w-7 shrink-0 rounded-full bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-sm border border-subtle">
                       {user?.name ? user.name[0].toUpperCase() : 'E'}
                     </div>
                   ),
@@ -396,12 +396,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
             ref={workspaceRef}
             className="relative flex h-full w-full flex-1 flex-col overflow-y-auto overflow-x-hidden no-scrollbar rounded-tl-2xl border border-subtle bg-app"
           >
-            {/* Ambient background glow */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[320px] overflow-hidden">
-              <div className="mx-auto w-[900px] h-[320px] bg-brand/10 blur-[180px] rounded-full" />
-            </div>
-
-            {/* Compact Workspace Status Bar */}
+            {/* Workspace Status Bar */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 pb-3 border-b border-subtle/70">
               <div className="flex items-center gap-2.5 text-xs font-sans">
                 <span className="text-ink-secondary font-medium">Dashboard</span>
@@ -463,7 +458,7 @@ const DashboardLogo = ({ onClick }) => {
       }}
       className="relative z-20 flex items-center space-x-2.5 py-1 text-sm font-normal text-ink-primary cursor-pointer"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md shadow-brand/30">
+      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-sm">
         E
       </div>
       <motion.span
@@ -490,7 +485,7 @@ const DashboardLogoIcon = ({ onClick }) => {
       }}
       className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-ink-primary cursor-pointer"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-md shadow-brand/30">
+      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-sm">
         E
       </div>
     </a>

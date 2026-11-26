@@ -4,167 +4,185 @@
 
 @layer base {
   :root {
-    /* Palette: Pale Slate (#B8B8D1) + Dusty Grape (#5B5F97) + Sunflower Gold (#FFC145) + Porcelain (#FFFFFB) + Grapefruit Pink (#FF6B6C) */
-    --bg-app: #fffffb;             /* Porcelain (#FFFFFB) Breathable Warm Canvas */
-    --bg-sidebar: #f1f1f7;         /* Soft Pale Slate Rail & Section Panels */
-    --bg-surface: #ffffff;         /* Crisp Porcelain-White Cards & Modals */
-    --bg-surface-hover: #e8e8f3;   /* Soft Pale Slate Hover */
-    --bg-surface-deep: #e2e2ef;    /* Deeper Pale Slate Footer & Concourse Bands */
-    --bg-input: #fafafc;           /* Clean Porcelain Input Wells */
+    color-scheme: light;
+    /* Palette: Peach Glow (#F1BF98) + Frosted Mint (#E1F4CB) + Dry Sage (#BACBA9) + Dim Grey (#717568) + Charcoal Brown (#3F4739) */
+    --bg-app: #f9faf7;             /* Whisper Botanical Mineral Canvas */
+    --bg-sidebar: #f1f4ec;         /* Quiet Dry-Sage Stone Panel */
+    --bg-surface: #ffffff;         /* Crisp White Elevated Cards & Modals */
+    --bg-surface-hover: #eef3e8;   /* Soft Sage Hover */
+    --bg-surface-deep: #e6ece0;    /* Grounded Botanical Stone Footer & Bands */
+    --bg-input: #fcfdfb;           /* Clean Light Input Wells */
 
-    /* Hairline Borders & Glass Highlights */
-    --border-subtle: #b8b8d1;      /* Pale Slate (#B8B8D1) 1px Boundary */
-    --border-focus: #5b5f97;       /* Dusty Grape (#5B5F97) Active Focus */
-    --glass-specular: rgba(255, 255, 251, 0.85);
+    /* Hairline Borders & Focus */
+    --border-subtle: #d3dbcd;      /* Quiet Sage Hairline Boundary */
+    --border-focus: #3f4739;       /* Charcoal Brown (#3F4739) Focus Ring */
+    --glass-specular: rgba(255, 255, 255, 0.72);
 
-    /* Typography / Ink */
-    --text-primary: #22243a;       /* Deep Grape Ink (15.2:1 on Porcelain) */
-    --text-secondary: #4a4e73;     /* Slate Grape (8.0:1 on Porcelain) */
-    --text-muted: #63678d;         /* Muted Lavender Slate (4.8:1 on Panels) */
+    /* Typography / Ink (3 Disciplined Roles) */
+    --text-primary: #3f4739;       /* Charcoal Brown (#3F4739, 9.3:1 on Canvas) */
+    --text-secondary: #555c4e;     /* Olive Charcoal (6.7:1 on Canvas) */
+    --text-muted: #717568;         /* Dim Grey (#717568, 4.6:1 on Canvas) */
 
     /* Adaptive Foreground Ink on Solid Colored Surfaces */
-    --text-on-brand: #fffffb;      /* Porcelain (#FFFFFB) on Dusty Grape (#5B5F97, 5.9:1) */
-    --text-on-status: #22243a;     /* Deep Grape Ink on Sunflower Gold (#FFC145, 9.4:1) */
-    --text-on-sage: #fffffb;       /* Porcelain (#FFFFFB) on Deep Grape (#45497B, 8.4:1) */
-    --text-on-camel: #22243a;      /* Deep Grape Ink on Sunflower Gold (#FFC145, 9.4:1) */
+    --text-on-brand: #e1f4cb;      /* Frosted Mint (#E1F4CB) on Charcoal Brown (#3F4739, 8.3:1) */
+    --text-on-status: #252b20;     /* Deep Charcoal on Dry Sage / Frosted Mint (8.2:1+) */
+    --text-on-sage: #252b20;       /* Deep Charcoal on Dry Sage (#BACBA9, 8.2:1) */
+    --text-on-camel: #272d23;      /* Deep Charcoal on Peach Glow (#F1BF98, 8.5:1) */
 
     /* Brand & Accent Tokens */
-    --color-primary: #5b5f97;      /* Dusty Grape (#5B5F97) Primary CTA & Focus */
-    --color-primary-hover: #494d82;/* Richer Dusty Grape on Hover */
-    --color-primary-deep: #5b5f97; /* Accessible Dusty Grape Ink on Light Surfaces */
-    --color-accent: #ffc145;       /* Sunflower Gold (#FFC145) */
-    --color-sage: #45497b;         /* Deep Dusty Grape Secondary Controls & Tracks */
-    --color-sage-hover: #363963;   /* Deeper Grape on Hover */
-    --color-camel: #ffc145;        /* Sunflower Gold (#FFC145) Highlight & Sun */
-    --color-salmon: #ff6b6c;       /* Grapefruit Pink (#FF6B6C) 3D Wave & Locks */
+    --color-primary: #3f4739;      /* Charcoal Brown (#3F4739) Primary Action */
+    --color-primary-hover: #2e342a;/* Deepened Charcoal Brown on Hover */
+    --color-primary-deep: #3f4739; /* Charcoal Brown Links & Figures */
+    --color-accent: #e1f4cb;       /* Frosted Mint (#E1F4CB) */
+    --color-sage: #bacba9;         /* Dry Sage (#BACBA9) Secondary Control */
+    --color-sage-hover: #a7bb94;   /* Deepened Dry Sage on Hover */
+    --color-camel: #f1bf98;        /* Peach Glow (#F1BF98) Warm Highlight & Sun */
+    --color-salmon: #f1bf98;       /* Peach Glow (#F1BF98) Wave & Accent */
 
-    /* High-Contrast Ink Versions on Light Porcelain */
-    --color-bronze-ink: #8c5e00;   /* Accessible Deep Sunflower Ink (5.6:1) */
-    --color-coral-ink: #b93536;    /* Accessible Grapefruit Ink (5.8:1) */
+    /* High-Contrast Warm & Error Inks */
+    --color-bronze-ink: #8a5125;   /* Accessible Warm Peach-Amber Ink (5.5:1) */
+    --color-coral-ink: #9e3d2e;    /* Toned Botanical Terracotta Error Ink (5.8:1) */
 
     /* Floor Plan & Operations Status */
-    --status-available: #ffc145;   /* Available / Live (Sunflower Gold #FFC145) */
-    --status-available-hover: #f0b132;
-    --status-pending: #ff6b6c;     /* Reserved / Held Booth (Grapefruit Pink #FF6B6C) */
-    --status-occupied: #b8b8d1;    /* Booked Booth (Pale Slate #B8B8D1) */
-    --status-danger: #ff6b6c;      /* Error / Mutex Alert (Grapefruit Pink #FF6B6C) */
+    --status-available: #bacba9;   /* Available / Live (Dry Sage #BACBA9) */
+    --status-available-hover: #a7bb94;
+    --status-pending: #f1bf98;     /* Reserved / Held Booth (Peach Glow #F1BF98) */
+    --status-occupied: #d6dcd0;    /* Booked Booth (Muted Sage Stone) */
+    --status-danger: #b84a39;      /* Semantic Error / Anti-Passback Brick */
 
     /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
-    --rgb-bg-app: 255 255 251;
-    --rgb-bg-sidebar: 241 241 247;
+    --rgb-bg-app: 249 250 247;
+    --rgb-bg-sidebar: 241 244 236;
     --rgb-bg-surface: 255 255 255;
-    --rgb-bg-surface-hover: 232 232 243;
-    --rgb-bg-surface-deep: 226 226 239;
-    --rgb-bg-input: 250 250 252;
-    --rgb-border-subtle: 184 184 209;
-    --rgb-border-focus: 91 95 151;
-    --rgb-text-primary: 34 36 58;
-    --rgb-text-secondary: 74 78 115;
-    --rgb-text-muted: 99 103 141;
-    --rgb-text-on-brand: 255 255 251;
-    --rgb-text-on-status: 34 36 58;
-    --rgb-text-on-sage: 255 255 251;
-    --rgb-text-on-camel: 34 36 58;
-    --rgb-color-primary: 91 95 151;
-    --rgb-color-primary-hover: 73 77 130;
-    --rgb-color-primary-deep: 91 95 151;
-    --rgb-color-accent: 255 193 69;
-    --rgb-color-sage: 69 73 123;
-    --rgb-color-sage-hover: 54 57 99;
-    --rgb-color-camel: 255 193 69;
-    --rgb-color-salmon: 255 107 108;
-    --rgb-color-bronze-ink: 140 94 0;
-    --rgb-color-coral-ink: 185 53 54;
-    --rgb-status-available: 255 193 69;
-    --rgb-status-available-hover: 240 177 50;
-    --rgb-status-pending: 255 107 108;
-    --rgb-status-occupied: 184 184 209;
-    --rgb-status-danger: 255 107 108;
+    --rgb-bg-surface-hover: 238 243 232;
+    --rgb-bg-surface-deep: 230 236 224;
+    --rgb-bg-input: 252 253 251;
+    --rgb-border-subtle: 211 219 205;
+    --rgb-border-focus: 63 71 57;
+    --rgb-text-primary: 63 71 57;
+    --rgb-text-secondary: 85 92 78;
+    --rgb-text-muted: 113 117 104;
+    --rgb-text-on-brand: 225 244 203;
+    --rgb-text-on-status: 37 43 32;
+    --rgb-text-on-sage: 37 43 32;
+    --rgb-text-on-camel: 39 45 35;
+    --rgb-color-primary: 63 71 57;
+    --rgb-color-primary-hover: 46 52 42;
+    --rgb-color-primary-deep: 63 71 57;
+    --rgb-color-accent: 225 244 203;
+    --rgb-color-sage: 186 203 169;
+    --rgb-color-sage-hover: 167 187 148;
+    --rgb-color-camel: 241 191 152;
+    --rgb-color-salmon: 241 191 152;
+    --rgb-color-bronze-ink: 138 81 37;
+    --rgb-color-coral-ink: 158 61 46;
+    --rgb-status-available: 186 203 169;
+    --rgb-status-available-hover: 167 187 148;
+    --rgb-status-pending: 241 191 152;
+    --rgb-status-occupied: 214 220 208;
+    --rgb-status-danger: 184 74 57;
   }
 
   html.dark {
-    /* Dark Variant: Deep Grape Night + Pale Slate (#B8B8D1) + Dusty Grape (#5B5F97) + Sunflower Gold (#FFC145) + Porcelain (#FFFFFB) + Grapefruit Pink (#FF6B6C) */
-    --bg-app: #151624;             /* Deep Grape Night Canvas */
-    --bg-sidebar: #1d1f33;         /* Deep Dusty Grape Panel */
-    --bg-surface: #262942;         /* Elevated Grape-Slate Cards & Modals */
-    --bg-surface-hover: #303454;   /* Elevated Grape Hover */
-    --bg-surface-deep: #0f101b;    /* Abyssal Grape Footer & Contrast Bands */
-    --bg-input: #191b2d;           /* Recessed Grape Input Wells */
+    color-scheme: dark;
+    /* Dark Variant: Olive-Charcoal Elevation (#171A15 -> #1F241D -> #2A3026 -> #3F4739) + Frosted Mint (#E1F4CB) + Dry Sage (#BACBA9) + Peach Glow (#F1BF98) */
+    --bg-app: #171a15;             /* Deep Charcoal-Moss Canvas */
+    --bg-sidebar: #1f241d;         /* Dark Olive Sidebar Rail */
+    --bg-surface: #2a3026;         /* Stepped Elevated Card Surface */
+    --bg-surface-hover: #363d31;   /* Charcoal Brown Tint Hover */
+    --bg-surface-deep: #11140f;    /* Abyssal Night Footer & Concourse Bands */
+    --bg-input: #1d211a;           /* Recessed Dark Input Wells */
 
-    /* Hairline Borders & Glass Highlights */
-    --border-subtle: #3d4166;      /* Muted Grape-Slate Hairline */
-    --border-focus: #b8b8d1;       /* Pale Slate (#B8B8D1) Focus Border */
-    --glass-specular: rgba(255, 255, 251, 0.08);
+    /* Hairline Borders & Focus */
+    --border-subtle: #3f4739;      /* Charcoal Brown (#3F4739) Hairline */
+    --border-focus: #f1bf98;       /* Peach Glow (#F1BF98) Focus Ring */
+    --glass-specular: rgba(225, 244, 203, 0.08);
 
-    /* Typography / Ink */
-    --text-primary: #fffffb;       /* Porcelain (#FFFFFB, 14.2:1 on Card Surface) */
-    --text-secondary: #d4d4e6;     /* Soft Pale Slate (9.6:1 on Card Surface) */
-    --text-muted: #b8b8d1;         /* Pale Slate (#B8B8D1, 7.3:1 on Card Surface) */
+    /* Typography / Ink (3 Disciplined Roles) */
+    --text-primary: #e1f4cb;       /* Frosted Mint (#E1F4CB, 10.6:1 on Surface) */
+    --text-secondary: #bacba9;     /* Dry Sage (#BACBA9, 7.2:1 on Surface) */
+    --text-muted: #989e8f;         /* Lifted Dim Grey (4.8:1 on Canvas) */
 
     /* Adaptive Foreground Ink on Solid Colored Surfaces */
-    --text-on-brand: #fffffb;      /* Porcelain (#FFFFFB) on Dusty Grape (#5B5F97) */
-    --text-on-status: #22243a;     /* Deep Grape Ink on Sunflower Gold (#FFC145) */
-    --text-on-sage: #fffffb;       /* Porcelain (#FFFFFB) on Deep Grape */
-    --text-on-camel: #22243a;      /* Deep Grape Ink on Sunflower Gold (#FFC145) */
+    --text-on-brand: #22271e;      /* Deep Charcoal on Peach Glow (#F1BF98, 9.2:1) */
+    --text-on-status: #22271e;     /* Deep Charcoal on Frosted Mint (#E1F4CB, 13.1:1) */
+    --text-on-sage: #22271e;       /* Deep Charcoal on Dry Sage (#BACBA9, 8.9:1) */
+    --text-on-camel: #22271e;      /* Deep Charcoal on Peach Glow (#F1BF98, 9.2:1) */
 
     /* Brand & Accent Tokens */
-    --color-primary: #5b5f97;      /* Dusty Grape (#5B5F97) */
-    --color-primary-hover: #6e72ae;
-    --color-primary-deep: #b8b8d1; /* Pale Slate (#B8B8D1) Luminous Accent Ink (7.3:1) */
-    --color-accent: #ffc145;       /* Sunflower Gold (#FFC145) */
-    --color-sage: #676ba8;         /* Luminous Dusty Grape Secondary (4.9:1 white text) */
-    --color-sage-hover: #7a7eb9;
-    --color-camel: #ffc145;        /* Sunflower Gold (#FFC145) */
-    --color-salmon: #ff6b6c;       /* Grapefruit Pink (#FF6B6C) */
+    --color-primary: #f1bf98;      /* Peach Glow (#F1BF98) Primary CTA */
+    --color-primary-hover: #f5cca9;
+    --color-primary-deep: #e1f4cb; /* Frosted Mint (#E1F4CB) Luminous Figures & Links */
+    --color-accent: #e1f4cb;       /* Frosted Mint (#E1F4CB) */
+    --color-sage: #bacba9;         /* Dry Sage (#BACBA9) Secondary Controls */
+    --color-sage-hover: #cbe0b7;
+    --color-camel: #f1bf98;        /* Peach Glow (#F1BF98) */
+    --color-salmon: #f1bf98;       /* Peach Glow (#F1BF98) 3D Wave */
 
-    /* Luminous Ink Versions on Dark Grape Slate */
-    --color-bronze-ink: #ffc145;   /* Sunflower Gold (#FFC145, 8.8:1) */
-    --color-coral-ink: #ff8586;    /* Luminous Grapefruit Pink (#FF8586, 6.1:1) */
+    /* Luminous Warm & Error Inks */
+    --color-bronze-ink: #f1bf98;   /* Peach Glow (#F1BF98) Warm Label Ink (7.5:1) */
+    --color-coral-ink: #ea8c7b;    /* Toned Botanical Error Ink on Dark (5.9:1) */
 
     /* Floor Plan & Operations Status */
-    --status-available: #ffc145;   /* Sunflower Gold (#FFC145) */
-    --status-available-hover: #ffd06b;
-    --status-pending: #ff6b6c;     /* Grapefruit Pink (#FF6B6C) */
-    --status-occupied: #333654;    /* Dark Muted Grape Booked Cell */
-    --status-danger: #ff6b6c;      /* Grapefruit Pink (#FF6B6C) */
+    --status-available: #e1f4cb;   /* Frosted Mint (#E1F4CB) */
+    --status-available-hover: #d1ecb2;
+    --status-pending: #f1bf98;     /* Peach Glow (#F1BF98) */
+    --status-occupied: #363d31;    /* Muted Olive Booked Cell */
+    --status-danger: #df7866;      /* Botanical Brick Error Accent */
 
     /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
-    --rgb-bg-app: 21 22 36;
-    --rgb-bg-sidebar: 29 31 51;
-    --rgb-bg-surface: 38 41 66;
-    --rgb-bg-surface-hover: 48 52 84;
-    --rgb-bg-surface-deep: 15 16 27;
-    --rgb-bg-input: 25 27 45;
-    --rgb-border-subtle: 61 65 102;
-    --rgb-border-focus: 184 184 209;
-    --rgb-text-primary: 255 255 251;
-    --rgb-text-secondary: 212 212 230;
-    --rgb-text-muted: 184 184 209;
-    --rgb-text-on-brand: 255 255 251;
-    --rgb-text-on-status: 34 36 58;
-    --rgb-text-on-sage: 255 255 251;
-    --rgb-text-on-camel: 34 36 58;
-    --rgb-color-primary: 91 95 151;
-    --rgb-color-primary-hover: 110 114 174;
-    --rgb-color-primary-deep: 184 184 209;
-    --rgb-color-accent: 255 193 69;
-    --rgb-color-sage: 103 107 168;
-    --rgb-color-sage-hover: 122 126 185;
-    --rgb-color-camel: 255 193 69;
-    --rgb-color-salmon: 255 107 108;
-    --rgb-color-bronze-ink: 255 193 69;
-    --rgb-color-coral-ink: 255 133 134;
-    --rgb-status-available: 255 193 69;
-    --rgb-status-available-hover: 255 208 107;
-    --rgb-status-pending: 255 107 108;
-    --rgb-status-occupied: 51 54 84;
-    --rgb-status-danger: 255 107 108;
+    --rgb-bg-app: 23 26 21;
+    --rgb-bg-sidebar: 31 36 29;
+    --rgb-bg-surface: 42 48 38;
+    --rgb-bg-surface-hover: 54 61 49;
+    --rgb-bg-surface-deep: 17 20 15;
+    --rgb-bg-input: 29 33 26;
+    --rgb-border-subtle: 63 71 57;
+    --rgb-border-focus: 241 191 152;
+    --rgb-text-primary: 225 244 203;
+    --rgb-text-secondary: 186 203 169;
+    --rgb-text-muted: 152 158 143;
+    --rgb-text-on-brand: 34 39 30;
+    --rgb-text-on-status: 34 39 30;
+    --rgb-text-on-sage: 34 39 30;
+    --rgb-text-on-camel: 34 39 30;
+    --rgb-color-primary: 241 191 152;
+    --rgb-color-primary-hover: 245 204 169;
+    --rgb-color-primary-deep: 225 244 203;
+    --rgb-color-accent: 225 244 203;
+    --rgb-color-sage: 186 203 169;
+    --rgb-color-sage-hover: 203 224 183;
+    --rgb-color-camel: 241 191 152;
+    --rgb-color-salmon: 241 191 152;
+    --rgb-color-bronze-ink: 241 191 152;
+    --rgb-color-coral-ink: 234 140 123;
+    --rgb-status-available: 225 244 203;
+    --rgb-status-available-hover: 209 236 178;
+    --rgb-status-pending: 241 191 152;
+    --rgb-status-occupied: 54 61 49;
+    --rgb-status-danger: 223 120 102;
+  }
+
+  html {
+    accent-color: var(--color-primary);
+    caret-color: var(--border-focus);
   }
 
   body {
     @apply bg-app text-ink-primary font-sans antialiased selection:bg-brand selection:text-on-brand;
     margin: 0;
     min-height: 100vh;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+      outline: 2px solid Highlight;
+    }
   }
 }
 

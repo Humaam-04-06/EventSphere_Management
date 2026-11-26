@@ -66,7 +66,7 @@ export default function ShowcaseAndCtaSection() {
           title={
             <span>
               Synthesizing Every Event Signal <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
+              <span className="text-brand-deep">
                 At Warp Speed
               </span>
             </span>

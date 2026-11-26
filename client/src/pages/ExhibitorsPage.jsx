@@ -515,7 +515,7 @@ Accreditation and B2B Trade Agreement NDA.
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
             Exhibitor Marketplace &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
+            <span className="text-brand-deep">
               Hardware Roster
             </span>
           </h1>
@@ -604,7 +604,7 @@ Accreditation and B2B Trade Agreement NDA.
                 onClick={() => setSelectedPavilion(pav.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-medium transition-all border cursor-pointer flex items-center gap-2 ${
                   selectedPavilion === pav.id
-                    ? 'bg-brand text-on-brand border-brand font-semibold shadow-md shadow-brand/20'
+                    ? 'bg-brand text-on-brand border-brand font-semibold shadow-sm'
                     : 'bg-sidebar border-subtle/70 text-ink-secondary hover:text-ink-primary hover:border-brand/40'
                 }`}
               >
@@ -638,7 +638,7 @@ Accreditation and B2B Trade Agreement NDA.
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all whitespace-nowrap cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-brand text-on-brand font-semibold shadow-md shadow-brand/30'
+                    ? 'bg-brand text-on-brand font-semibold shadow-sm'
                     : 'bg-surface text-ink-secondary hover:text-ink-primary'
                 }`}
               >
@@ -801,7 +801,7 @@ Accreditation and B2B Trade Agreement NDA.
 
       {/* B2B Executive Meeting Request Modal */}
       {activeMeetingExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveMeetingExhibitor(null)}
@@ -904,7 +904,7 @@ Accreditation and B2B Trade Agreement NDA.
 
       {/* Direct RFP (Request for Proposal) Modal */}
       {activeRfpExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setActiveRfpExhibitor(null)}

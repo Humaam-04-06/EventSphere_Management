@@ -300,7 +300,7 @@ export default function ExposPage() {
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
             Explore Upcoming{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
+            <span className="text-brand-deep">
               Global Expos
             </span>
           </h1>
@@ -374,7 +374,7 @@ export default function ExposPage() {
                 onClick={() => setSelectedIndustry(ind)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium whitespace-nowrap transition-all cursor-pointer ${
                   selectedIndustry === ind
-                    ? 'bg-brand text-on-brand font-semibold shadow-md shadow-brand/30'
+                    ? 'bg-brand text-on-brand font-semibold shadow-sm'
                     : 'bg-surface text-ink-secondary hover:text-ink-primary hover:bg-surface-hover'
                 }`}
               >
@@ -465,8 +465,7 @@ export default function ExposPage() {
         )}
 
         {/* 4. Flagship Summit Deep-Dive Showcase (World Robotics 2026) */}
-        <div className="rounded-3xl bg-gradient-to-br from-sidebar via-sidebar to-app border border-subtle p-6 sm:p-10 mb-16 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-brand/10 blur-3xl pointer-events-none" />
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-10 mb-16 shadow-sm relative overflow-hidden">
 
           <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
@@ -498,7 +497,7 @@ export default function ExposPage() {
               <div className="flex flex-wrap items-center gap-4">
                 <Link
                   to="/floor-plan"
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-lg shadow-brand/30 flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center gap-2"
                 >
                   <FontAwesomeIcon icon={faLayerGroup} />
                   <span>Reserve Booth</span>
@@ -655,7 +654,7 @@ export default function ExposPage() {
 
       {/* Registration Modal */}
       {selectedExpo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setSelectedExpo(null)}

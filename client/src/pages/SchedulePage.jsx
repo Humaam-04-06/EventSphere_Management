@@ -394,7 +394,7 @@ export default function SchedulePage() {
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
             Schedule &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
+            <span className="text-brand-deep">
               Keynotes
             </span>
           </h1>
@@ -433,7 +433,7 @@ export default function SchedulePage() {
                   onClick={() => setSelectedDay(d)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-sans font-medium transition-all cursor-pointer whitespace-nowrap ${
                     selectedDay === d
-                      ? 'bg-brand text-on-brand shadow-md shadow-brand/30 font-semibold'
+                      ? 'bg-brand text-on-brand shadow-sm font-semibold'
                       : 'bg-surface text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -447,7 +447,7 @@ export default function SchedulePage() {
                 onClick={() => setOnlyMyAgenda(!onlyMyAgenda)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-sans font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                   onlyMyAgenda
-                    ? 'bg-status-available text-on-status shadow-lg shadow-status-available/30'
+                    ? 'bg-status-available text-on-status shadow-sm'
                     : 'bg-surface text-ink-secondary hover:text-ink-primary border border-subtle'
                 }`}
               >

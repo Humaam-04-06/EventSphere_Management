@@ -81,7 +81,7 @@ export const LampContainer = ({
             duration: 0.8,
             ease: "easeInOut",
           }}
-          className="absolute inset-auto z-50 h-0.5 w-[30rem] -translate-y-[5rem] bg-gradient-to-r from-transparent via-sage to-transparent shadow-[0_0_20px_var(--color-primary)]"
+          className="absolute inset-auto z-50 h-0.5 w-[30rem] -translate-y-[5rem] bg-brand/60"
         ></motion.div>
 
         <div className="absolute inset-auto z-40 h-44 w-full -translate-y-[10rem] bg-app"></div>

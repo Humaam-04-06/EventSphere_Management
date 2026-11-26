@@ -568,10 +568,10 @@ export default function ExhibitorDashboard() {
       )}
 
       {/* Hero Header & Booth Rig Specs Capsule */}
-      <div className="rounded-3xl bg-gradient-to-br from-sidebar via-sidebar to-app border border-subtle p-6 sm:p-8 mb-6 shadow-2xl">
+      <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 mb-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-sage flex items-center justify-center font-display font-bold text-xl text-on-brand shadow-lg shrink-0 border border-subtle">
+            <div className="w-14 h-14 rounded-2xl bg-brand flex items-center justify-center font-display font-bold text-xl text-on-brand shadow-sm shrink-0 border border-subtle">
               {profile.logoText}
             </div>
             <div>
@@ -666,7 +666,7 @@ export default function ExhibitorDashboard() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-sans font-medium whitespace-nowrap transition-all cursor-pointer border ${
               activeTab === tab.id
-                ? 'bg-status-available border-status-available text-on-status font-semibold shadow-md shadow-status-available/25'
+                ? 'bg-status-available border-status-available text-on-status font-semibold shadow-sm'
                 : 'bg-sidebar border-subtle text-ink-secondary hover:text-ink-primary'
             }`}
           >
@@ -709,7 +709,7 @@ export default function ExhibitorDashboard() {
               <button
                 type="button"
                 onClick={() => setShowAddLeadModal(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-md shadow-status-available/20"
+                className="px-3.5 py-1.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
                 <span>Add Lead</span>
@@ -892,7 +892,7 @@ export default function ExhibitorDashboard() {
                     <button
                       type="button"
                       onClick={() => handleRemoveProduct(idx)}
-                      className="text-ink-secondary hover:text-red-400 cursor-pointer"
+                      className="text-ink-secondary hover:text-coral-ink cursor-pointer"
                       title="Remove item"
                     >
                       <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
@@ -1238,7 +1238,7 @@ export default function ExhibitorDashboard() {
 
       {/* Modal: Edit Company Profile */}
       {showProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">Edit Company Profile</h3>
@@ -1318,7 +1318,7 @@ export default function ExhibitorDashboard() {
 
       {/* Modal: Issue New Staff Badge */}
       {showAddStaffModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-sm rounded-3xl bg-sidebar border border-subtle p-6 shadow-2xl relative">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold font-display text-ink-primary">Issue Staff Badge</h3>
@@ -1377,7 +1377,7 @@ export default function ExhibitorDashboard() {
 
       {/* Modal: Add Walkup Lead */}
       {showAddLeadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">Capture Lead</h3>
@@ -1474,7 +1474,7 @@ export default function ExhibitorDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-lg shadow-status-available/30 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   Save Lead
                 </button>

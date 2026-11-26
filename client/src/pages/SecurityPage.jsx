@@ -392,7 +392,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
             Security &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
+            <span className="text-brand-deep">
               Edge Telemetry
             </span>
           </h1>
@@ -462,7 +462,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               className={`px-4 py-2 rounded-xl font-sans text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
                 isSimulatingPipeline
                   ? 'bg-surface text-ink-secondary border border-subtle/75'
-                  : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-lg shadow-brand/20'
+                  : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm'
               }`}
             >
               <FontAwesomeIcon icon={isSimulatingPipeline ? faRotate : faBolt} className={isSimulatingPipeline ? 'animate-spin' : ''} />
@@ -591,13 +591,13 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={attackActive !== null}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 attackActive === 'REPLAY'
-                  ? 'bg-red-500/20 border-red-500 text-ink-primary ring-2 ring-red-500/40'
+                  ? 'bg-status-danger/15 border-status-danger text-ink-primary ring-1 ring-status-danger/40'
                   : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
               }`}
             >
               <div className="flex items-center justify-between text-sm font-bold font-display text-ink-primary mb-1">
                 <span>Test Replay Attack</span>
-                <FontAwesomeIcon icon={faBan} className="text-red-400 text-xs" />
+                <FontAwesomeIcon icon={faBan} className="text-coral-ink text-xs" />
               </div>
               <div className="text-xs font-sans text-ink-secondary">
                 Submit expired 30s QR code.
@@ -609,7 +609,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={attackActive !== null}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 attackActive === 'ANTI_PASSBACK'
-                  ? 'bg-red-500/20 border-red-500 text-ink-primary ring-2 ring-red-500/40'
+                  ? 'bg-status-danger/15 border-status-danger text-ink-primary ring-1 ring-status-danger/40'
                   : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -627,7 +627,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               disabled={attackActive !== null}
               className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                 attackActive === 'MUTEX_RACE'
-                  ? 'bg-red-500/20 border-red-500 text-ink-primary ring-2 ring-red-500/40'
+                  ? 'bg-status-danger/15 border-status-danger text-ink-primary ring-1 ring-status-danger/40'
                   : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -741,7 +741,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                 key={idx}
                 className={`flex items-center justify-between py-2 px-3 rounded-lg border transition-colors text-[11px] sm:text-xs ${
                   log.status === 'SECURITY_ALERT'
-                    ? 'bg-red-500/15 border-red-500/50'
+                    ? 'bg-status-danger/15 border-status-danger/45'
                     : 'bg-app border-subtle/75'
                 }`}
               >
@@ -752,7 +752,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
                       log.status === 'AUTHORIZED'
                         ? 'bg-status-available/20 text-brand-deep'
                         : log.status === 'DENIED' || log.status === 'SECURITY_ALERT'
-                        ? 'bg-red-500/25 text-red-400'
+                        ? 'bg-status-danger/20 text-coral-ink'
                         : 'bg-brand/20 text-brand-deep'
                     }`}
                   >

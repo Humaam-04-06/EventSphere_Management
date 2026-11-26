@@ -180,7 +180,7 @@ export default function PassportsAndBadgesSection() {
             >
               <div>
                 <div className="flex items-center justify-between mb-5">
-                  <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-deep shadow-md shadow-brand/20">
+                  <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/25 flex items-center justify-center text-brand-deep">
                     <FontAwesomeIcon icon={faBolt} className="text-base" />
                   </div>
                   <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-brand/15 text-brand-deep font-semibold border border-brand/25">
@@ -217,7 +217,7 @@ export default function PassportsAndBadgesSection() {
             >
               <div>
                 <div className="flex items-center justify-between mb-5">
-                  <div className="w-10 h-10 rounded-xl bg-status-available/15 border border-status-available/30 flex items-center justify-center text-brand-deep shadow-md shadow-status-available/20">
+                  <div className="w-10 h-10 rounded-xl bg-status-available/20 border border-status-available/40 flex items-center justify-center text-brand-deep">
                     <FontAwesomeIcon icon={faShieldHalved} className="text-base" />
                   </div>
                   <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep font-semibold border border-status-available/25">

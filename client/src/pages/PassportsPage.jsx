@@ -195,7 +195,7 @@ export default function PassportsPage() {
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
             Smart Passports &{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand via-sage to-ink-primary">
+            <span className="text-brand-deep">
               Edge Entry
             </span>
           </h1>
@@ -212,7 +212,7 @@ export default function PassportsPage() {
                 onClick={() => setSelectedTier(tier)}
                 className={`px-4 py-2 rounded-full text-xs font-sans font-medium transition-all cursor-pointer ${
                   selectedTier.id === tier.id
-                    ? 'bg-brand text-on-brand font-semibold shadow-md shadow-brand/30'
+                    ? 'bg-brand text-on-brand font-semibold shadow-sm'
                     : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
@@ -246,7 +246,7 @@ export default function PassportsPage() {
 
               {/* Attendee Details */}
               <div className="my-6 text-center relative z-10">
-                <div className="w-16 h-16 rounded-full mx-auto bg-gradient-to-tr from-brand to-camel p-0.5 mb-3 shadow-xl shadow-brand/20">
+                <div className="w-16 h-16 rounded-full mx-auto bg-brand p-0.5 mb-3 shadow-sm">
                   <div className="w-full h-full rounded-full bg-sidebar flex items-center justify-center text-xl font-bold font-display text-ink-primary">
                     {selectedTier.attendee.charAt(0)}
                   </div>
@@ -437,7 +437,7 @@ export default function PassportsPage() {
                 }}
                 className={`px-4 py-2 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer shrink-0 ${
                   biometricsOptIn
-                    ? 'bg-status-available text-on-status shadow-md shadow-status-available/30'
+                    ? 'bg-status-available text-on-status shadow-sm'
                     : 'bg-surface text-ink-secondary border border-subtle'
                 }`}
               >
