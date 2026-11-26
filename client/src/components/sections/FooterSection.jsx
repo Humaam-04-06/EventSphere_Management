@@ -25,11 +25,11 @@ export default function FooterSection() {
                 <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-on-brand" />
               </div>
               <span className="text-lg font-bold font-display tracking-tight text-ink-primary">
-                EventSphere<span className="text-brand-deep">OS</span>
+                EventSphere<span className="text-brand-deep"></span>
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface border border-subtle/75 text-brand-deep">
+              {/* <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface border border-subtle/75 text-brand-deep">
                 v4.8.2
-              </span>
+              </span> */}
             </div>
 
             <p className="text-sm text-ink-secondary leading-relaxed mb-6 font-sans max-w-md">
@@ -187,10 +187,6 @@ export default function FooterSection() {
                 textB: 'EventSphere OS',
               }}
             />
-          </div>
-          <div className="mt-1 text-xs font-sans tracking-wide text-ink-secondary/80 flex items-center gap-2 pointer-events-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-            <span>Interactive Glyph Cloud — click to morph</span>
           </div>
         </div>
       </div>
