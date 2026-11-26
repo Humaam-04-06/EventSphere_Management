@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import TelemetryAndPartnersSection from '../components/sections/TelemetryAndPartnersSection';
+import HorizontalShowcaseSection from '../components/sections/HorizontalShowcaseSection';
 import FloorPlanSection from '../components/sections/FloorPlanSection';
 import PassportsAndBadgesSection from '../components/sections/PassportsAndBadgesSection';
 import ConferenceAgendaSection from '../components/sections/ConferenceAgendaSection';
@@ -218,7 +219,10 @@ export default function HomePage() {
           {/* 2. Live Platform Telemetry & Partner Marquee */}
           <TelemetryAndPartnersSection />
 
-          {/* 3. Interactive 2D Visual Floor Plan Simulator */}
+          {/* 3. Pinned Horizontal Scroll Gallery & Scroll Color Inversion */}
+          <HorizontalShowcaseSection />
+
+          {/* 4. Interactive 2D Visual Floor Plan Simulator */}
           <FloorPlanSection />
 
           {/* 4. Multi-Tier Smart Passports & Turnstiles */}

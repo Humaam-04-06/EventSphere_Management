@@ -612,9 +612,9 @@ function createPerspectiveScene(
 ) {
   const { gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idleRipples } =
     options;
-  const resolvedBase = resolveCssColor(baseColor, "#f1f4ec");
-  const resolvedWave = resolveCssColor(waveColor, "#f1bf98");
-  const resolvedBg = resolveCssColor(backgroundColor, "#f9faf7");
+  const resolvedBase = resolveCssColor(baseColor, "#1f2319");
+  const resolvedWave = resolveCssColor(waveColor, "#d2ff00");
+  const resolvedBg = resolveCssColor(backgroundColor, "#282c20");
   const cubeWidth = cubeSize || DEFAULT_CUBE_WIDTH;
   const cubeHeight = cubeWidth * 4.4;
   let width = container.clientWidth;

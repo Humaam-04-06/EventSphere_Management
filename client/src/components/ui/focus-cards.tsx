@@ -129,7 +129,7 @@ export const FocusCard = React.memo(
         {/* Center: Dynamic QR Cryptography Badge */}
         <div className="relative z-10 my-4 p-3.5 rounded-2xl bg-surface-deep/85 backdrop-blur-md border border-subtle/75 flex items-center justify-between gap-3">
           <div className="shrink-0 p-1.5 rounded-xl bg-white flex items-center justify-center shadow-lg">
-            <FontAwesomeIcon icon={faQrcode} className="w-12 h-12 text-[#3f4739]" />
+            <FontAwesomeIcon icon={faQrcode} className="w-12 h-12 text-[#282c20]" />
           </div>
 
           <div className="flex flex-col justify-between text-left text-xs font-mono">

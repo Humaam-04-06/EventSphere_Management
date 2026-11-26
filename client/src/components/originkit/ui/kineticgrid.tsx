@@ -57,9 +57,9 @@ export default function KineticGrid(props: KineticGridProps) {
         const ctx = canvas.getContext("2d")
         if (!ctx) return
 
-        const resolvedDot = resolveCssColor(dotColor, "#3f4739")
-        const resolvedLine = resolveCssColor(lineColor, "#717568")
-        const resolvedTrail = resolveCssColor(trailColor, "#bacba9")
+        const resolvedDot = resolveCssColor(dotColor, "#282c20")
+        const resolvedLine = resolveCssColor(lineColor, "#d2ff00")
+        const resolvedTrail = resolveCssColor(trailColor, "#b2c73a")
 
         const GAP = Math.max(8, spacing)
         const R = Math.max(1, radius)

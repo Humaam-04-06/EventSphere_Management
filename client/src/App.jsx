@@ -30,7 +30,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-hidden selection:bg-brand selection:text-on-brand">
+      <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-clip selection:bg-brand selection:text-on-brand">
         {/* Scroll to Top on Route Navigation */}
         <ScrollToTop />
 

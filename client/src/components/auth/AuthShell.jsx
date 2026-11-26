@@ -84,15 +84,15 @@ export default function AuthShell({
     if (isDark) {
       return {
         palette: [
-          resolveCssColor('--color-camel', '#f1bf98'),
-          resolveCssColor('--color-accent', '#e1f4cb'),
-          resolveCssColor('--color-sage', '#bacba9'),
-          resolveCssColor('--border-subtle', '#3f4739'),
-          '#8a5125',
-          resolveCssColor('--status-danger', '#df7866'),
+          resolveCssColor('--color-primary', '#d2ff00'),
+          resolveCssColor('--color-sage', '#b2c73a'),
+          resolveCssColor('--color-camel', '#ff6b00'),
+          resolveCssColor('--bg-surface', '#343a26'),
+          resolveCssColor('--border-subtle', '#3b3c38'),
+          resolveCssColor('--text-secondary', '#dde1d2'),
         ],
-        lead: resolveCssColor('--bg-surface-deep', '#11140f'),
-        lightColor: resolveCssColor('--color-accent', '#e1f4cb'),
+        lead: resolveCssColor('--bg-surface-deep', '#111112'),
+        lightColor: resolveCssColor('--color-primary', '#d2ff00'),
         backlight: 7,
         lightRadius: 6,
         contrast: 15,
@@ -101,15 +101,15 @@ export default function AuthShell({
 
     return {
       palette: [
-        resolveCssColor('--color-camel', '#f1bf98'),
-        resolveCssColor('--color-accent', '#e1f4cb'),
-        resolveCssColor('--color-sage', '#bacba9'),
-        resolveCssColor('--bg-surface-deep', '#e6ece0'),
-        resolveCssColor('--color-sage-hover', '#a7bb94'),
-        '#f5cca9',
+        resolveCssColor('--color-primary', '#d2ff00'),
+        resolveCssColor('--color-sage', '#b2c73a'),
+        resolveCssColor('--color-camel', '#ff6b00'),
+        resolveCssColor('--bg-surface-deep', '#dde1d2'),
+        resolveCssColor('--bg-sidebar', '#ebeee0'),
+        resolveCssColor('--text-primary', '#282c20'),
       ],
-      lead: resolveCssColor('--text-secondary', '#555c4e'),
-      lightColor: resolveCssColor('--bg-app', '#f9faf7'),
+      lead: resolveCssColor('--text-secondary', '#3b3c38'),
+      lightColor: resolveCssColor('--bg-app', '#f4f4ed'),
       backlight: 11,
       lightRadius: 9,
       contrast: 8,
@@ -118,7 +118,7 @@ export default function AuthShell({
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-app text-ink-primary flex flex-col items-center justify-center pt-24 sm:pt-28 pb-28 px-4 sm:px-6">
-      {/* Originkit WebGL Stained Glass Background styled with EventSphere palette */}
+      {/* Originkit WebGL Stained Glass Background styled with EventSphere Lando palette */}
       <div className="absolute inset-0 z-0" aria-hidden="true">
         <StainedGlass
           palette={glassConfig.palette}
@@ -137,7 +137,7 @@ export default function AuthShell({
 
       {/* Subtle readability scrim preserving fixed TopHeader contrast while letting stained glass lead light shine */}
       <div
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-app/80 via-app/30 to-app/60 dark:from-[#11140f]/80 dark:via-[#11140f]/25 dark:to-[#11140f]/60"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-app/80 via-app/30 to-app/60 dark:from-[#111112]/80 dark:via-[#282c20]/25 dark:to-[#111112]/65"
         aria-hidden="true"
       />
 
@@ -148,17 +148,17 @@ export default function AuthShell({
             variant="transparent"
             text={revealBase}
             revealText={revealHidden}
-            starColor={isDark ? '#e1f4cb' : '#3f4739'}
+            starColor={isDark ? '#d2ff00' : '#282c20'}
             className="w-full max-w-2xl text-center"
             trackClassName="h-24 sm:h-28 justify-center"
-            textClassName="w-full text-center text-2xl sm:text-4xl md:text-[3rem] py-4 font-display font-bold text-ink-primary/80 dark:text-[#e1f4cb]/75 drop-shadow-[0_2px_10px_rgba(249,250,247,0.75)] dark:drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] whitespace-nowrap"
-            revealTextClassName="w-full text-center text-2xl sm:text-4xl md:text-[3rem] py-4 font-display font-bold text-[#22271e] dark:text-[#e1f4cb] drop-shadow-[0_2px_12px_rgba(249,250,247,0.95)] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] whitespace-nowrap"
-            dividerClassName="h-24 sm:h-28 w-[6px] via-[#3f4739]/80 dark:via-[#f1bf98]/90"
+            textClassName="w-full text-center text-2xl sm:text-4xl md:text-[3rem] py-4 font-display font-bold text-ink-primary/80 dark:text-[#dde1d2]/80 drop-shadow-[0_2px_10px_rgba(244,244,237,0.75)] dark:drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] whitespace-nowrap"
+            revealTextClassName="w-full text-center text-2xl sm:text-4xl md:text-[3rem] py-4 font-brier font-bold text-[#282c20] dark:text-[#d2ff00] drop-shadow-[0_2px_12px_rgba(244,244,237,0.95)] dark:drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] whitespace-nowrap"
+            dividerClassName="h-24 sm:h-28 w-[6px] via-[#282c20]/80 dark:via-[#d2ff00]/90"
           >
-            <TextRevealCardTitle className="text-sm sm:text-base font-semibold uppercase tracking-widest text-ink-primary dark:text-[#e1f4cb] mb-1 drop-shadow-[0_1px_6px_rgba(249,250,247,0.8)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+            <TextRevealCardTitle className="text-sm sm:text-base font-semibold uppercase tracking-widest text-ink-primary dark:text-[#f4f4ed] mb-1 drop-shadow-[0_1px_6px_rgba(244,244,237,0.8)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
               {revealTitle}
             </TextRevealCardTitle>
-            <TextRevealCardDescription className="text-xs sm:text-sm text-ink-secondary dark:text-[#bacba9] drop-shadow-[0_1px_6px_rgba(249,250,247,0.8)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+            <TextRevealCardDescription className="text-xs sm:text-sm text-ink-secondary dark:text-[#dde1d2] drop-shadow-[0_1px_6px_rgba(244,244,237,0.8)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
               {revealDescription}
             </TextRevealCardDescription>
           </TextRevealCard>

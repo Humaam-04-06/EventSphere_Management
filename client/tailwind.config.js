@@ -54,9 +54,11 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Plus Jakarta Sans", "Inter", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["'Mona Sans Variable'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ["'Mona Sans Variable'", "'Brier'", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
+        mona: ["'Mona Sans Variable'", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        brier: ["'Brier'", "sans-serif"],
       },
       boxShadow: {
         input:

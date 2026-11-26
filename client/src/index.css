@@ -1,3 +1,20 @@
+@font-face {
+  font-family: 'Brier';
+  src: url('/assets/fonts/Brier-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mona Sans Variable';
+  src: url('/assets/fonts/MonaSans-VariableFont_wdth,wght.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,162 +22,162 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Palette: Peach Glow (#F1BF98) + Frosted Mint (#E1F4CB) + Dry Sage (#BACBA9) + Dim Grey (#717568) + Charcoal Brown (#3F4739) */
-    --bg-app: #f9faf7;             /* Whisper Botanical Mineral Canvas */
-    --bg-sidebar: #f1f4ec;         /* Quiet Dry-Sage Stone Panel */
-    --bg-surface: #ffffff;         /* Crisp White Elevated Cards & Modals */
-    --bg-surface-hover: #eef3e8;   /* Soft Sage Hover */
-    --bg-surface-deep: #e6ece0;    /* Grounded Botanical Stone Footer & Bands */
-    --bg-input: #fcfdfb;           /* Clean Light Input Wells */
+    /* Lando Norris Light Theme: Off-White (#F4F4ED) + Grey-1 (#EBEEE0) + Dark Olive Ink (#282C20) + Acid Lime (#D2FF00) + Lime-Off (#B2C73A) + Papaya (#FF6B00) */
+    --bg-app: #f4f4ed;             /* Off-White Race Paper Canvas */
+    --bg-sidebar: #ebeee0;         /* Stone Olive Sidebar & Panels */
+    --bg-surface: #fafaf6;         /* Clean Warm Elevated Cards & Modals */
+    --bg-surface-hover: #e2e6d5;   /* Tactile Olive Tint Hover */
+    --bg-surface-deep: #dde1d2;    /* Green Off-White-1 Grounded Footer & Bands */
+    --bg-input: #f8f8f2;           /* Clean Light Input Wells */
 
     /* Hairline Borders & Focus */
-    --border-subtle: #d3dbcd;      /* Quiet Sage Hairline Boundary */
-    --border-focus: #3f4739;       /* Charcoal Brown (#3F4739) Focus Ring */
-    --glass-specular: rgba(255, 255, 255, 0.72);
+    --border-subtle: #c8cbbd;      /* Grey-2 Hairline Boundary */
+    --border-focus: #282c20;       /* Dark Green (#282C20) Focus Ring */
+    --glass-specular: rgba(255, 255, 255, 0.78);
 
-    /* Typography / Ink (3 Disciplined Roles) */
-    --text-primary: #3f4739;       /* Charcoal Brown (#3F4739, 9.3:1 on Canvas) */
-    --text-secondary: #555c4e;     /* Olive Charcoal (6.7:1 on Canvas) */
-    --text-muted: #717568;         /* Dim Grey (#717568, 4.6:1 on Canvas) */
+    /* Typography / Ink */
+    --text-primary: #282c20;       /* Dark Green (#282C20, 13.5:1 on Canvas) */
+    --text-secondary: #3b3c38;     /* Dark Green Tint-1 (9.9:1 on Canvas) */
+    --text-muted: #535450;         /* Dark Green Tint-2 (7.2:1 on Canvas) */
 
     /* Adaptive Foreground Ink on Solid Colored Surfaces */
-    --text-on-brand: #e1f4cb;      /* Frosted Mint (#E1F4CB) on Charcoal Brown (#3F4739, 8.3:1) */
-    --text-on-status: #252b20;     /* Deep Charcoal on Dry Sage / Frosted Mint (8.2:1+) */
-    --text-on-sage: #252b20;       /* Deep Charcoal on Dry Sage (#BACBA9, 8.2:1) */
-    --text-on-camel: #272d23;      /* Deep Charcoal on Peach Glow (#F1BF98, 8.5:1) */
+    --text-on-brand: #282c20;      /* Dark Green (#282C20) on Acid Lime (#D2FF00, 13.2:1) */
+    --text-on-status: #282c20;     /* Dark Green on Lime-Off (#B2C73A, 8.9:1) */
+    --text-on-sage: #282c20;       /* Dark Green on Lime-Off (#B2C73A, 8.9:1) */
+    --text-on-camel: #111112;      /* Off-Black on Papaya Orange (#FF6B00) */
 
     /* Brand & Accent Tokens */
-    --color-primary: #3f4739;      /* Charcoal Brown (#3F4739) Primary Action */
-    --color-primary-hover: #2e342a;/* Deepened Charcoal Brown on Hover */
-    --color-primary-deep: #3f4739; /* Charcoal Brown Links & Figures */
-    --color-accent: #e1f4cb;       /* Frosted Mint (#E1F4CB) */
-    --color-sage: #bacba9;         /* Dry Sage (#BACBA9) Secondary Control */
-    --color-sage-hover: #a7bb94;   /* Deepened Dry Sage on Hover */
-    --color-camel: #f1bf98;        /* Peach Glow (#F1BF98) Warm Highlight & Sun */
-    --color-salmon: #f1bf98;       /* Peach Glow (#F1BF98) Wave & Accent */
+    --color-primary: #d2ff00;      /* Acid Lime (#D2FF00) Signature CTA */
+    --color-primary-hover: #c4ed00;/* Tuned Acid Lime on Hover */
+    --color-primary-deep: #536600; /* High-Contrast Track Olive-Lime for Light Links & Icons (6.4:1) */
+    --color-accent: #d2ff00;       /* Acid Lime (#D2FF00) */
+    --color-sage: #b2c73a;         /* Lime-Off (#B2C73A) Secondary Highlight */
+    --color-sage-hover: #9db229;   /* Deepened Lime-Off on Hover */
+    --color-camel: #ff6b00;        /* McLaren Papaya Orange (#FF6B00) */
+    --color-salmon: #d2ff00;       /* Acid Lime Wave & Grid Accent */
 
-    /* High-Contrast Warm & Error Inks */
-    --color-bronze-ink: #8a5125;   /* Accessible Warm Peach-Amber Ink (5.5:1) */
-    --color-coral-ink: #9e3d2e;    /* Toned Botanical Terracotta Error Ink (5.8:1) */
+    /* Accessible Warm & Error Inks */
+    --color-bronze-ink: #b84a00;   /* Deep Papaya Ink (5.2:1 on Light) */
+    --color-coral-ink: #b83227;    /* Track Crimson Error Ink */
 
     /* Floor Plan & Operations Status */
-    --status-available: #bacba9;   /* Available / Live (Dry Sage #BACBA9) */
-    --status-available-hover: #a7bb94;
-    --status-pending: #f1bf98;     /* Reserved / Held Booth (Peach Glow #F1BF98) */
-    --status-occupied: #d6dcd0;    /* Booked Booth (Muted Sage Stone) */
-    --status-danger: #b84a39;      /* Semantic Error / Anti-Passback Brick */
+    --status-available: #b2c73a;   /* Available / Live (Lime-Off #B2C73A) */
+    --status-available-hover: #9db229;
+    --status-pending: #ff6b00;     /* Reserved / Held Booth (Papaya #FF6B00) */
+    --status-occupied: #c8cbbd;    /* Booked Booth (Muted Grey-2) */
+    --status-danger: #c93b2b;      /* Semantic Error / Anti-Passback */
 
     /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
-    --rgb-bg-app: 249 250 247;
-    --rgb-bg-sidebar: 241 244 236;
-    --rgb-bg-surface: 255 255 255;
-    --rgb-bg-surface-hover: 238 243 232;
-    --rgb-bg-surface-deep: 230 236 224;
-    --rgb-bg-input: 252 253 251;
-    --rgb-border-subtle: 211 219 205;
-    --rgb-border-focus: 63 71 57;
-    --rgb-text-primary: 63 71 57;
-    --rgb-text-secondary: 85 92 78;
-    --rgb-text-muted: 113 117 104;
-    --rgb-text-on-brand: 225 244 203;
-    --rgb-text-on-status: 37 43 32;
-    --rgb-text-on-sage: 37 43 32;
-    --rgb-text-on-camel: 39 45 35;
-    --rgb-color-primary: 63 71 57;
-    --rgb-color-primary-hover: 46 52 42;
-    --rgb-color-primary-deep: 63 71 57;
-    --rgb-color-accent: 225 244 203;
-    --rgb-color-sage: 186 203 169;
-    --rgb-color-sage-hover: 167 187 148;
-    --rgb-color-camel: 241 191 152;
-    --rgb-color-salmon: 241 191 152;
-    --rgb-color-bronze-ink: 138 81 37;
-    --rgb-color-coral-ink: 158 61 46;
-    --rgb-status-available: 186 203 169;
-    --rgb-status-available-hover: 167 187 148;
-    --rgb-status-pending: 241 191 152;
-    --rgb-status-occupied: 214 220 208;
-    --rgb-status-danger: 184 74 57;
+    --rgb-bg-app: 244 244 237;
+    --rgb-bg-sidebar: 235 238 224;
+    --rgb-bg-surface: 250 250 246;
+    --rgb-bg-surface-hover: 226 230 213;
+    --rgb-bg-surface-deep: 221 225 210;
+    --rgb-bg-input: 248 248 242;
+    --rgb-border-subtle: 200 203 189;
+    --rgb-border-focus: 40 44 32;
+    --rgb-text-primary: 40 44 32;
+    --rgb-text-secondary: 59 60 56;
+    --rgb-text-muted: 83 84 80;
+    --rgb-text-on-brand: 40 44 32;
+    --rgb-text-on-status: 40 44 32;
+    --rgb-text-on-sage: 40 44 32;
+    --rgb-text-on-camel: 17 17 18;
+    --rgb-color-primary: 210 255 0;
+    --rgb-color-primary-hover: 196 237 0;
+    --rgb-color-primary-deep: 83 102 0;
+    --rgb-color-accent: 210 255 0;
+    --rgb-color-sage: 178 199 58;
+    --rgb-color-sage-hover: 157 178 41;
+    --rgb-color-camel: 255 107 0;
+    --rgb-color-salmon: 210 255 0;
+    --rgb-color-bronze-ink: 184 74 0;
+    --rgb-color-coral-ink: 184 50 39;
+    --rgb-status-available: 178 199 58;
+    --rgb-status-available-hover: 157 178 41;
+    --rgb-status-pending: 255 107 0;
+    --rgb-status-occupied: 200 203 189;
+    --rgb-status-danger: 201 59 43;
   }
 
   html.dark {
     color-scheme: dark;
-    /* Dark Variant: Olive-Charcoal Elevation (#171A15 -> #1F241D -> #2A3026 -> #3F4739) + Frosted Mint (#E1F4CB) + Dry Sage (#BACBA9) + Peach Glow (#F1BF98) */
-    --bg-app: #171a15;             /* Deep Charcoal-Moss Canvas */
-    --bg-sidebar: #1f241d;         /* Dark Olive Sidebar Rail */
-    --bg-surface: #2a3026;         /* Stepped Elevated Card Surface */
-    --bg-surface-hover: #363d31;   /* Charcoal Brown Tint Hover */
-    --bg-surface-deep: #11140f;    /* Abyssal Night Footer & Concourse Bands */
-    --bg-input: #1d211a;           /* Recessed Dark Input Wells */
+    /* Lando Norris Dark Theme: Racing Dark Green (#282C20) + Deep Olive (#343A26) + Off-Black (#111112) + Off-White (#F4F4ED) + Acid Lime (#D2FF00) + Lime-Off (#B2C73A) + Papaya (#FF6B00) */
+    --bg-app: #282c20;             /* Official Lando Dark Green Canvas */
+    --bg-sidebar: #1f2319;         /* Deep Track Olive Panel */
+    --bg-surface: #343a26;         /* Elevated Olive Card Surface */
+    --bg-surface-hover: #3b3c38;   /* Dark Green Tint-1 Hover */
+    --bg-surface-deep: #111112;    /* Official Lando Off-Black Footer & Showcase */
+    --bg-input: #1b1e15;           /* Recessed Dark Well */
 
     /* Hairline Borders & Focus */
-    --border-subtle: #3f4739;      /* Charcoal Brown (#3F4739) Hairline */
-    --border-focus: #f1bf98;       /* Peach Glow (#F1BF98) Focus Ring */
-    --glass-specular: rgba(225, 244, 203, 0.08);
+    --border-subtle: #3b3c38;      /* Dark Green Tint-1 Hairline */
+    --border-focus: #d2ff00;       /* Acid Lime (#D2FF00) Focus Ring */
+    --glass-specular: rgba(244, 244, 237, 0.08);
 
-    /* Typography / Ink (3 Disciplined Roles) */
-    --text-primary: #e1f4cb;       /* Frosted Mint (#E1F4CB, 10.6:1 on Surface) */
-    --text-secondary: #bacba9;     /* Dry Sage (#BACBA9, 7.2:1 on Surface) */
-    --text-muted: #989e8f;         /* Lifted Dim Grey (4.8:1 on Canvas) */
+    /* Typography / Ink */
+    --text-primary: #f4f4ed;       /* Off-White (#F4F4ED, 13.5:1 on #282C20) */
+    --text-secondary: #dde1d2;     /* Green Off-White-1 (#DDE1D2, 11.1:1 on Canvas) */
+    --text-muted: #b9bbad;         /* Grey On-Track (#B9BBAD, 7.8:1 on Canvas) */
 
     /* Adaptive Foreground Ink on Solid Colored Surfaces */
-    --text-on-brand: #22271e;      /* Deep Charcoal on Peach Glow (#F1BF98, 9.2:1) */
-    --text-on-status: #22271e;     /* Deep Charcoal on Frosted Mint (#E1F4CB, 13.1:1) */
-    --text-on-sage: #22271e;       /* Deep Charcoal on Dry Sage (#BACBA9, 8.9:1) */
-    --text-on-camel: #22271e;      /* Deep Charcoal on Peach Glow (#F1BF98, 9.2:1) */
+    --text-on-brand: #282c20;      /* Dark Green on Acid Lime (#D2FF00, 13.2:1) */
+    --text-on-status: #282c20;     /* Dark Green on Acid Lime (#D2FF00) */
+    --text-on-sage: #282c20;       /* Dark Green on Lime-Off (#B2C73A) */
+    --text-on-camel: #111112;      /* Off-Black on Papaya Orange (#FF6B00) */
 
     /* Brand & Accent Tokens */
-    --color-primary: #f1bf98;      /* Peach Glow (#F1BF98) Primary CTA */
-    --color-primary-hover: #f5cca9;
-    --color-primary-deep: #e1f4cb; /* Frosted Mint (#E1F4CB) Luminous Figures & Links */
-    --color-accent: #e1f4cb;       /* Frosted Mint (#E1F4CB) */
-    --color-sage: #bacba9;         /* Dry Sage (#BACBA9) Secondary Controls */
-    --color-sage-hover: #cbe0b7;
-    --color-camel: #f1bf98;        /* Peach Glow (#F1BF98) */
-    --color-salmon: #f1bf98;       /* Peach Glow (#F1BF98) 3D Wave */
+    --color-primary: #d2ff00;      /* Acid Lime (#D2FF00) Signature CTA */
+    --color-primary-hover: #e0ff4d;
+    --color-primary-deep: #d2ff00; /* Acid Lime Figures & Links on Dark */
+    --color-accent: #d2ff00;       /* Acid Lime (#D2FF00) */
+    --color-sage: #b2c73a;         /* Lime-Off (#B2C73A) Secondary Accent */
+    --color-sage-hover: #c3da44;
+    --color-camel: #ff6b00;        /* Papaya Orange (#FF6B00) */
+    --color-salmon: #d2ff00;       /* Acid Lime 3D Wave & Grid */
 
     /* Luminous Warm & Error Inks */
-    --color-bronze-ink: #f1bf98;   /* Peach Glow (#F1BF98) Warm Label Ink (7.5:1) */
-    --color-coral-ink: #ea8c7b;    /* Toned Botanical Error Ink on Dark (5.9:1) */
+    --color-bronze-ink: #ff8a33;   /* Luminous Papaya Accent Ink (6.4:1 on #282C20) */
+    --color-coral-ink: #ff7a66;    /* High-Contrast Brick Error Ink */
 
     /* Floor Plan & Operations Status */
-    --status-available: #e1f4cb;   /* Frosted Mint (#E1F4CB) */
-    --status-available-hover: #d1ecb2;
-    --status-pending: #f1bf98;     /* Peach Glow (#F1BF98) */
-    --status-occupied: #363d31;    /* Muted Olive Booked Cell */
-    --status-danger: #df7866;      /* Botanical Brick Error Accent */
+    --status-available: #d2ff00;   /* Acid Lime (#D2FF00) */
+    --status-available-hover: #b2c73a;
+    --status-pending: #ff6b00;     /* Papaya Orange (#FF6B00) */
+    --status-occupied: #3b3c38;    /* Muted Olive Booked Cell */
+    --status-danger: #ff6b4a;      /* Alert Red */
 
     /* Space-separated RGB channels for Tailwind /<alpha-value> opacity modifiers */
-    --rgb-bg-app: 23 26 21;
-    --rgb-bg-sidebar: 31 36 29;
-    --rgb-bg-surface: 42 48 38;
-    --rgb-bg-surface-hover: 54 61 49;
-    --rgb-bg-surface-deep: 17 20 15;
-    --rgb-bg-input: 29 33 26;
-    --rgb-border-subtle: 63 71 57;
-    --rgb-border-focus: 241 191 152;
-    --rgb-text-primary: 225 244 203;
-    --rgb-text-secondary: 186 203 169;
-    --rgb-text-muted: 152 158 143;
-    --rgb-text-on-brand: 34 39 30;
-    --rgb-text-on-status: 34 39 30;
-    --rgb-text-on-sage: 34 39 30;
-    --rgb-text-on-camel: 34 39 30;
-    --rgb-color-primary: 241 191 152;
-    --rgb-color-primary-hover: 245 204 169;
-    --rgb-color-primary-deep: 225 244 203;
-    --rgb-color-accent: 225 244 203;
-    --rgb-color-sage: 186 203 169;
-    --rgb-color-sage-hover: 203 224 183;
-    --rgb-color-camel: 241 191 152;
-    --rgb-color-salmon: 241 191 152;
-    --rgb-color-bronze-ink: 241 191 152;
-    --rgb-color-coral-ink: 234 140 123;
-    --rgb-status-available: 225 244 203;
-    --rgb-status-available-hover: 209 236 178;
-    --rgb-status-pending: 241 191 152;
-    --rgb-status-occupied: 54 61 49;
-    --rgb-status-danger: 223 120 102;
+    --rgb-bg-app: 40 44 32;
+    --rgb-bg-sidebar: 31 35 25;
+    --rgb-bg-surface: 52 58 38;
+    --rgb-bg-surface-hover: 59 60 56;
+    --rgb-bg-surface-deep: 17 17 18;
+    --rgb-bg-input: 27 30 21;
+    --rgb-border-subtle: 59 60 56;
+    --rgb-border-focus: 210 255 0;
+    --rgb-text-primary: 244 244 237;
+    --rgb-text-secondary: 221 225 210;
+    --rgb-text-muted: 185 187 173;
+    --rgb-text-on-brand: 40 44 32;
+    --rgb-text-on-status: 40 44 32;
+    --rgb-text-on-sage: 40 44 32;
+    --rgb-text-on-camel: 17 17 18;
+    --rgb-color-primary: 210 255 0;
+    --rgb-color-primary-hover: 224 255 77;
+    --rgb-color-primary-deep: 210 255 0;
+    --rgb-color-accent: 210 255 0;
+    --rgb-color-sage: 178 199 58;
+    --rgb-color-sage-hover: 195 218 68;
+    --rgb-color-camel: 255 107 0;
+    --rgb-color-salmon: 210 255 0;
+    --rgb-color-bronze-ink: 255 138 51;
+    --rgb-color-coral-ink: 255 122 102;
+    --rgb-status-available: 210 255 0;
+    --rgb-status-available-hover: 178 199 58;
+    --rgb-status-pending: 255 107 0;
+    --rgb-status-occupied: 59 60 56;
+    --rgb-status-danger: 255 107 74;
   }
 
   html {

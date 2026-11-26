@@ -43,7 +43,7 @@ export const LayoutTextFlip = ({
       <motion.span
         layout
         className={cn(
-          "relative inline-flex items-center justify-center overflow-hidden bg-transparent border-0 px-1 py-0 font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-brand-deep max-w-full",
+          "relative inline-flex items-center justify-center overflow-hidden bg-transparent border-0 px-1.5 py-0 font-brier text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-brand-deep max-w-full",
           pillClassName,
         )}
       >
