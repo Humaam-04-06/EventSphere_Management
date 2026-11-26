@@ -1,44 +1,42 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faLayerGroup,
-  faLock,
-  faEnvelope,
-  faUser,
-  faBuilding,
-  faPhone,
-  faCircleCheck,
-  faArrowRight,
-  faIdBadge,
-  faStore,
-  faShieldHalved,
-  faEye,
-  faEyeSlash,
-  faTriangleExclamation,
-} from '@fortawesome/free-solid-svg-icons';
+  IconAlertTriangle,
+  IconCheck,
+  IconEye,
+  IconEyeOff,
+  IconLogin,
+} from '@tabler/icons-react';
 import api from '../lib/api';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import AuthShell, {
+  BottomGradient,
+  LabelInputContainer,
+  RoleSelectorTabs,
+} from '@/components/auth/AuthShell';
 
 const evaluatePasswordStrength = (pw) => {
-  if (!pw) return { score: 0, label: 'Enter password', color: 'bg-subtle' };
+  if (!pw) return { score: 0, label: 'Min 8 characters', color: 'bg-neutral-300 dark:bg-zinc-700' };
   let score = 0;
   if (pw.length >= 8) score += 1;
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
   if (/[0-9]/.test(pw)) score += 1;
   if (/[^A-Za-z0-9]/.test(pw)) score += 1;
 
-  if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-status-danger' };
-  if (score === 2) return { score: 50, label: 'Fair', color: 'bg-camel' };
-  if (score === 3) return { score: 75, label: 'Strong', color: 'bg-sage' };
-  return { score: 100, label: 'Enterprise Enclave Safe', color: 'bg-status-available' };
+  if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-red-500' };
+  if (score === 2) return { score: 50, label: 'Fair', color: 'bg-amber-500' };
+  if (score === 3) return { score: 75, label: 'Strong', color: 'bg-emerald-500' };
+  return { score: 100, label: 'Enterprise Safe', color: 'bg-cyan-500' };
 };
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [role, setRole] = useState('attendee');
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
@@ -57,6 +55,11 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMessage('');
 
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+    if (!fullName) {
+      setErrorMessage('Please enter your first and last name.');
+      return;
+    }
     if (password.length < 8) {
       setErrorMessage('Security password must be at least 8 characters.');
       return;
@@ -66,7 +69,7 @@ export default function RegisterPage() {
       return;
     }
     if (!gdprConsent) {
-      setErrorMessage('Please accept GDPR & Zero-Knowledge badge consent to continue.');
+      setErrorMessage('Please accept encrypted credential & digital badge consent to continue.');
       return;
     }
 
@@ -99,7 +102,6 @@ export default function RegisterPage() {
         );
       }
     } catch {
-      // offline simulation
       localStorage.setItem('eventsphere_token', 'mock_token_registered');
       localStorage.setItem(
         'eventsphere_user',
@@ -119,207 +121,148 @@ export default function RegisterPage() {
     return <AuthPageSkeleton isRegister />;
   }
 
+  const roleLabel = role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1);
+
   return (
-    <div className="min-h-screen w-full bg-app text-ink-primary flex items-center justify-center pt-24 pb-32 px-4 sm:px-6">
-      <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-        {/* Logo & Headline */}
-        <div className="text-center mb-7">
-          <div className="w-12 h-12 rounded-2xl bg-brand flex items-center justify-center mx-auto mb-3 shadow-sm border border-subtle">
-            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-on-brand" />
-          </div>
-          <h1 className="text-2xl font-bold font-display text-ink-primary">Create an Account</h1>
-          <p className="text-xs text-ink-secondary mt-1 font-sans">
-            Join 50,000+ trade show professionals on EventSphere OS
-          </p>
-        </div>
+    <AuthShell
+      revealTitle="Join EventSphere Network"
+      revealDescription="Hover across the card to preview instant expo onboarding."
+      revealBase="Join EventSphere"
+      revealHidden="Launch Live Expos"
+    >
+      <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white/95 p-6 md:p-8 dark:bg-black/95 border border-neutral-200/80 dark:border-zinc-800 backdrop-blur-xl">
+        <h1 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+          Create your EventSphere Account
+        </h1>
+        <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+          Join attendees, exhibitors, and event directors across global conventions.
+        </p>
 
-        {/* Role Selector Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-app border border-subtle mb-6 select-none">
-          <button
-            type="button"
-            onClick={() => setRole('attendee')}
-            className={`py-2 rounded-xl text-xs font-sans font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              role === 'attendee'
-                ? 'bg-surface text-ink-primary border border-brand font-semibold'
-                : 'text-ink-secondary hover:text-ink-primary'
-            }`}
-          >
-            <FontAwesomeIcon icon={faIdBadge} className="w-3 h-3 text-brand-deep" />
-            <span>Attendee</span>
-          </button>
+        <form className="my-6" onSubmit={handleRegister}>
+          <RoleSelectorTabs role={role} onSelect={setRole} />
 
-          <button
-            type="button"
-            onClick={() => setRole('exhibitor')}
-            className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              role === 'exhibitor'
-                ? 'bg-surface text-ink-primary border border-status-available font-semibold'
-                : 'text-ink-secondary hover:text-ink-primary'
-            }`}
-          >
-            <FontAwesomeIcon icon={faStore} className="w-3 h-3 text-brand-deep" />
-            <span>Exhibitor</span>
-          </button>
+          {errorMessage && (
+            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+              <IconAlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setRole('admin')}
-            className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              role === 'admin'
-                ? 'bg-surface text-ink-primary border border-sage font-semibold'
-                : 'text-ink-secondary hover:text-ink-primary'
-            }`}
-          >
-            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-bronze-ink" />
-            <span>Organizer</span>
-          </button>
-        </div>
-
-        {/* Validation Error Alert */}
-        {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-mono flex items-center gap-2">
-            <FontAwesomeIcon icon={faTriangleExclamation} className="shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {/* Register Form */}
-        <form onSubmit={handleRegister} className="space-y-3.5 font-sans">
-          <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Full Name</label>
-            <div className="relative">
-              <FontAwesomeIcon
-                icon={faUser}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-              />
-              <input
+          <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2">
+            <LabelInputContainer>
+              <Label htmlFor="firstname">First name</Label>
+              <Input
+                id="firstname"
+                placeholder="Elena"
                 type="text"
                 required
-                placeholder="Dr. Elena Vance"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
               />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Company</label>
-              <div className="relative">
-                <FontAwesomeIcon
-                  icon={faBuilding}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="DeepTech Labs"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-ink-secondary mb-1">Phone (Optional)</label>
-              <div className="relative">
-                <FontAwesomeIcon
-                  icon={faPhone}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-                />
-                <input
-                  type="tel"
-                  placeholder="+1 (415) 555-0192"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Email Address</label>
-            <div className="relative">
-              <FontAwesomeIcon
-                icon={faEnvelope}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-              />
-              <input
-                type="email"
+            </LabelInputContainer>
+            <LabelInputContainer>
+              <Label htmlFor="lastname">Last name</Label>
+              <Input
+                id="lastname"
+                placeholder="Vance"
+                type="text"
                 required
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
               />
-            </div>
+            </LabelInputContainer>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between text-xs mb-1">
-              <label className="font-medium text-ink-secondary">Password</label>
-              <span className="text-[11px] font-medium text-ink-secondary">{strength.label}</span>
+          <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2">
+            <LabelInputContainer>
+              <Label htmlFor="company">Company</Label>
+              <Input
+                id="company"
+                placeholder="DeepTech Labs"
+                type="text"
+                required
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+            </LabelInputContainer>
+            <LabelInputContainer>
+              <Label htmlFor="phone">Phone (Optional)</Label>
+              <Input
+                id="phone"
+                placeholder="+1 (415) 555-0192"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </LabelInputContainer>
+          </div>
+
+          <LabelInputContainer className="mb-4">
+            <Label htmlFor="email">Email Address</Label>
+            <Input
+              id="email"
+              placeholder="name@company.com"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </LabelInputContainer>
+
+          <LabelInputContainer className="mb-4">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">Password</Label>
+              <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                {strength.label}
+              </span>
             </div>
             <div className="relative">
-              <FontAwesomeIcon
-                icon={faLock}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-              />
-              <input
+              <Input
+                id="password"
+                placeholder="••••••••"
                 type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
-                placeholder="Min 8 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink-primary cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer z-10"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="w-3.5 h-3.5" />
+                {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
               </button>
             </div>
-            <div className="w-full h-1 bg-app rounded-full mt-1.5 overflow-hidden">
+            <div className="w-full h-1 bg-neutral-200 dark:bg-zinc-800 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-300 rounded-full ${strength.color}`}
                 style={{ width: `${strength.score}%` }}
               />
             </div>
-          </div>
+          </LabelInputContainer>
 
-          <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1">Confirm Password</label>
-            <div className="relative">
-              <FontAwesomeIcon
-                icon={faLock}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-              />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={8}
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
-              />
-            </div>
-          </div>
+          <LabelInputContainer className="mb-4">
+            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <Input
+              id="confirmPassword"
+              placeholder="••••••••"
+              type={showPassword ? 'text' : 'password'}
+              required
+              minLength={8}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </LabelInputContainer>
 
-          {/* Informed GDPR Data Privacy Consent */}
-          <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-app border border-subtle/70 text-xs font-sans text-ink-secondary cursor-pointer">
+          <label className="mb-6 flex items-start gap-2.5 p-2.5 rounded-lg bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 text-xs text-neutral-600 dark:text-neutral-300 cursor-pointer">
             <input
               type="checkbox"
               checked={gdprConsent}
               onChange={(e) => setGdprConsent(e.target.checked)}
-              className="mt-0.5 accent-brand"
+              className="mt-0.5 accent-neutral-900 dark:accent-white"
             />
             <span>
               I agree to encrypted credential storage and digital badge creation.
@@ -327,38 +270,35 @@ export default function RegisterPage() {
           </label>
 
           {registered && (
-            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-sans flex items-center gap-2">
-              <FontAwesomeIcon icon={faCircleCheck} />
-              <span>Account created! Opening portal...</span>
+            <div className="mb-4 p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+              <IconCheck className="w-4 h-4 shrink-0" />
+              <span>Account created! Opening {roleLabel} portal...</span>
             </div>
           )}
 
           <button
+            className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
             type="submit"
             disabled={isLoading || registered}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-sm transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
-            {isLoading ? (
-              <span>Creating Account...</span>
-            ) : (
-              <>
-                <span>
-                  Register as {role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1)}
-                </span>
-                <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
-              </>
-            )}
+            {isLoading ? 'Creating account...' : `Sign up as ${roleLabel} →`}
+            <BottomGradient />
           </button>
-        </form>
 
-        {/* Footer Link */}
-        <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-sans text-ink-secondary">
-          <span>Already have an account? </span>
-          <Link to="/login" className="text-brand-deep font-semibold hover:underline">
-            Sign In
+          <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+
+          <Link
+            to="/login"
+            className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+          >
+            <IconLogin className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+            <span className="text-sm text-neutral-700 dark:text-neutral-300">
+              Already have an account? Sign in
+            </span>
+            <BottomGradient />
           </Link>
-        </div>
+        </form>
       </div>
-    </div>
+    </AuthShell>
   );
 }

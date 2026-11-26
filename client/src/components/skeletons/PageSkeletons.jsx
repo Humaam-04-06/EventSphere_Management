@@ -263,41 +263,47 @@ export function SecurityPageSkeleton() {
 
 export function AuthPageSkeleton({ isRegister = false }) {
   return (
-    <div className="min-h-screen w-full bg-app flex items-center justify-center pt-24 pb-32 px-4 sm:px-6">
-      <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-lg space-y-5">
-        <div className="flex flex-col items-center space-y-3">
-          <Skeleton className="w-12 h-12 rounded-2xl" />
-          <Skeleton className="w-48 h-7 rounded-lg" />
-          <Skeleton className="w-60 h-3.5 rounded" />
+    <div className="min-h-screen w-full bg-app flex flex-col items-center justify-center pt-24 sm:pt-28 pb-28 px-4 sm:px-6 gap-6 sm:gap-8">
+      <div className="w-full max-w-2xl rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 space-y-4">
+        <Skeleton className="w-48 h-5 rounded" />
+        <Skeleton className="w-72 h-3.5 rounded" />
+        <Skeleton className="w-full h-32 rounded-xl mt-2" />
+      </div>
+
+      <div className="w-full max-w-md rounded-2xl bg-sidebar border border-subtle p-6 md:p-8 shadow-lg space-y-5">
+        <div className="space-y-2">
+          <Skeleton className="w-48 h-6 rounded-lg" />
+          <Skeleton className="w-72 h-3.5 rounded" />
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-app border border-subtle">
-          <Skeleton className="h-9 rounded-xl" />
-          <Skeleton className="h-9 rounded-xl" />
-          <Skeleton className="h-9 rounded-xl" />
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-app border border-subtle">
+          <Skeleton className="h-8 rounded-lg" />
+          <Skeleton className="h-8 rounded-lg" />
+          <Skeleton className="h-8 rounded-lg" />
         </div>
 
         <div className="space-y-3.5">
           {isRegister ? (
             <>
-              <Skeleton className="w-full h-10 rounded-xl" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Skeleton className="h-10 rounded-xl" />
-                <Skeleton className="h-10 rounded-xl" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Skeleton className="h-10 rounded-md" />
+                <Skeleton className="h-10 rounded-md" />
               </div>
-              <Skeleton className="w-full h-10 rounded-xl" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Skeleton className="h-10 rounded-xl" />
-                <Skeleton className="h-10 rounded-xl" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Skeleton className="h-10 rounded-md" />
+                <Skeleton className="h-10 rounded-md" />
               </div>
+              <Skeleton className="w-full h-10 rounded-md" />
+              <Skeleton className="w-full h-10 rounded-md" />
+              <Skeleton className="w-full h-10 rounded-md" />
             </>
           ) : (
             <>
-              <Skeleton className="w-full h-10 rounded-xl" />
-              <Skeleton className="w-full h-10 rounded-xl" />
+              <Skeleton className="w-full h-10 rounded-md" />
+              <Skeleton className="w-full h-10 rounded-md" />
             </>
           )}
-          <Skeleton className="w-full h-11 rounded-xl mt-2" />
+          <Skeleton className="w-full h-10 rounded-md mt-2" />
         </div>
       </div>
     </div>

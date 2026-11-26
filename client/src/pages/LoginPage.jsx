@@ -1,24 +1,25 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faLayerGroup,
-  faLock,
-  faEnvelope,
-  faCircleCheck,
-  faArrowRight,
-  faShieldHalved,
-  faStore,
-  faIdBadge,
-  faEye,
-  faEyeSlash,
-  faKey,
-  faTriangleExclamation,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
+  IconAlertTriangle,
+  IconCheck,
+  IconEye,
+  IconEyeOff,
+  IconKey,
+  IconSparkles,
+  IconUserPlus,
+  IconX,
+} from '@tabler/icons-react';
 import api from '../lib/api';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import AuthShell, {
+  BottomGradient,
+  LabelInputContainer,
+  RoleSelectorTabs,
+} from '@/components/auth/AuthShell';
 
 const DEMO_ACCOUNTS = {
   attendee: {
@@ -40,7 +41,7 @@ const DEMO_ACCOUNTS = {
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [role, setRole] = useState('attendee'); // 'attendee' | 'exhibitor' | 'admin'
+  const [role, setRole] = useState('attendee');
   const [email, setEmail] = useState(DEMO_ACCOUNTS.attendee.email);
   const [password, setPassword] = useState(DEMO_ACCOUNTS.attendee.password);
   const [showPassword, setShowPassword] = useState(false);
@@ -50,7 +51,7 @@ export default function LoginPage() {
 
   // Forgot Password / Recovery Modal state
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [resetStep, setResetStep] = useState(1); // 1: email, 2: code + new password, 3: done
+  const [resetStep, setResetStep] = useState(1);
   const [resetEmail, setResetEmail] = useState('');
   const [issuedCodePreview, setIssuedCodePreview] = useState('');
   const [resetCode, setResetCode] = useState('');
@@ -70,15 +71,13 @@ export default function LoginPage() {
     }
   };
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const performLogin = async ({ targetRole = role, loginEmail = email, loginPassword = password }) => {
     setIsLoading(true);
     setErrorMessage('');
-
-    const targetRole = role === 'admin' ? 'organizer' : role;
+    const routeRole = targetRole === 'admin' ? 'organizer' : targetRole;
 
     try {
-      const response = await api.auth.login({ email, password });
+      const response = await api.auth.login({ email: loginEmail, password: loginPassword });
 
       if (response && response.success === false) {
         setIsLoading(false);
@@ -88,34 +87,48 @@ export default function LoginPage() {
 
       if (response && response.token) {
         localStorage.setItem('eventsphere_token', response.token);
-        localStorage.setItem('eventsphere_user', JSON.stringify(response.user || { email, role }));
+        localStorage.setItem(
+          'eventsphere_user',
+          JSON.stringify(response.user || { email: loginEmail, role: targetRole })
+        );
       } else {
-        // Fallback simulation when backend is offline or response lacks token
         localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
         localStorage.setItem(
           'eventsphere_user',
-          JSON.stringify({ email, role, name: email.split('@')[0] })
+          JSON.stringify({ email: loginEmail, role: targetRole, name: loginEmail.split('@')[0] })
         );
       }
 
       setIsLoading(false);
       setLoginSuccess(true);
       setTimeout(() => {
-        navigate(`/dashboard/${targetRole}`);
+        navigate(`/dashboard/${routeRole}`);
       }, 950);
     } catch {
-      // Offline network fallback for seamless preview
       localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
       localStorage.setItem(
         'eventsphere_user',
-        JSON.stringify({ email, role, name: email.split('@')[0] })
+        JSON.stringify({ email: loginEmail, role: targetRole, name: loginEmail.split('@')[0] })
       );
       setIsLoading(false);
       setLoginSuccess(true);
       setTimeout(() => {
-        navigate(`/dashboard/${targetRole}`);
+        navigate(`/dashboard/${routeRole}`);
       }, 950);
     }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    await performLogin({ targetRole: role, loginEmail: email, loginPassword: password });
+  };
+
+  const handleQuickDemoSignIn = async () => {
+    const demo = DEMO_ACCOUNTS[role];
+    if (!demo) return;
+    setEmail(demo.email);
+    setPassword(demo.password);
+    await performLogin({ targetRole: role, loginEmail: demo.email, loginPassword: demo.password });
   };
 
   const openForgotModal = (e) => {
@@ -147,7 +160,6 @@ export default function LoginPage() {
         setResetError(res?.message || 'Unable to generate reset code.');
       }
     } catch {
-      // Offline simulated OTP preview
       const mockCode = String(Math.floor(100000 + Math.random() * 900000));
       setIssuedCodePreview(mockCode);
       setResetCode(mockCode);
@@ -184,7 +196,6 @@ export default function LoginPage() {
         return;
       }
     } catch {
-      // Offline fallback validation against generated preview code
       if (resetCode.trim() !== issuedCodePreview) {
         setResetError('Verification code does not match.');
         setResetLoading(false);
@@ -202,287 +213,259 @@ export default function LoginPage() {
     return <AuthPageSkeleton />;
   }
 
-  return (
-    <div className="min-h-screen w-full bg-app text-ink-primary flex items-center justify-center pt-24 pb-32 px-4 sm:px-6">
-      <div className="relative w-full max-w-md rounded-3xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-        {/* Logo & Headline */}
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-brand flex items-center justify-center mx-auto mb-3 shadow-sm border border-subtle">
-            <FontAwesomeIcon icon={faLayerGroup} className="w-5 h-5 text-on-brand" />
+  const roleLabel = role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1);
+
+  const forgotPasswordModal = showForgotModal ? (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+      <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-black border border-neutral-200 dark:border-zinc-800 p-6 sm:p-8 shadow-2xl font-sans">
+        <button
+          type="button"
+          onClick={() => setShowForgotModal(false)}
+          className="absolute top-5 right-5 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
+          aria-label="Close password recovery"
+        >
+          <IconX className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5 mb-5">
+          <div className="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 flex items-center justify-center text-neutral-800 dark:text-neutral-200">
+            <IconKey className="w-4 h-4" />
           </div>
-          <h1 className="text-2xl font-bold font-display text-ink-primary">Sign In to EventSphere</h1>
-          <p className="text-xs text-ink-secondary mt-1 font-sans">
-            Unified access for attendees, exhibitors & organizers
-          </p>
+          <div>
+            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Reset Password</h3>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+              15-minute verification code
+            </p>
+          </div>
         </div>
 
-        {/* Role Selector Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-app border border-subtle mb-6 select-none">
-          <button
-            type="button"
-            onClick={() => fillDemoAccount('attendee')}
-            className={`py-2 rounded-xl text-xs font-sans font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              role === 'attendee'
-                ? 'bg-surface text-ink-primary border border-brand font-semibold'
-                : 'text-ink-secondary hover:text-ink-primary'
-            }`}
-          >
-            <FontAwesomeIcon icon={faIdBadge} className="w-3 h-3 text-brand-deep" />
-            <span>Attendee</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fillDemoAccount('exhibitor')}
-            className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              role === 'exhibitor'
-                ? 'bg-surface text-ink-primary border border-status-available font-semibold'
-                : 'text-ink-secondary hover:text-ink-primary'
-            }`}
-          >
-            <FontAwesomeIcon icon={faStore} className="w-3 h-3 text-brand-deep" />
-            <span>Exhibitor</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fillDemoAccount('admin')}
-            className={`py-2 rounded-xl text-xs font-mono font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              role === 'admin'
-                ? 'bg-surface text-ink-primary border border-sage font-semibold'
-                : 'text-ink-secondary hover:text-ink-primary'
-            }`}
-          >
-            <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-bronze-ink" />
-            <span>Organizer</span>
-          </button>
-        </div>
-
-        {/* Error Message */}
-        {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-sans flex items-center gap-2">
-            <FontAwesomeIcon icon={faTriangleExclamation} className="shrink-0" />
-            <span>{errorMessage}</span>
+        {resetError && (
+          <div className="mb-4 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs">
+            {resetError}
           </div>
         )}
 
-        {/* Login Form */}
-        <form onSubmit={handleLogin} className="space-y-4 font-sans">
-          <div>
-            <label className="block text-xs font-medium text-ink-secondary mb-1.5">Email Address</label>
-            <div className="relative">
-              <FontAwesomeIcon
-                icon={faEnvelope}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-              />
-              <input
+        {resetStep === 1 && (
+          <form onSubmit={handleRequestResetCode} className="space-y-4">
+            <LabelInputContainer>
+              <Label htmlFor="reset-email">Email Address</Label>
+              <Input
+                id="reset-email"
                 type="email"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
+                placeholder="name@company.com"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
               />
-            </div>
-          </div>
+            </LabelInputContainer>
+            <button
+              type="submit"
+              disabled={resetLoading}
+              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-sm cursor-pointer"
+            >
+              {resetLoading ? 'Sending...' : 'Send Reset Code →'}
+              <BottomGradient />
+            </button>
+          </form>
+        )}
 
-          <div>
-            <div className="flex items-center justify-between mb-1.5 text-xs">
-              <label className="font-medium text-ink-secondary">Password</label>
+        {resetStep === 2 && (
+          <form onSubmit={handleConfirmResetPassword} className="space-y-4">
+            <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 text-neutral-700 dark:text-neutral-300 text-xs">
+              Code sent to {resetEmail}:{' '}
+              <strong className="font-mono text-neutral-900 dark:text-white select-all">
+                {issuedCodePreview}
+              </strong>
+            </div>
+
+            <LabelInputContainer>
+              <Label htmlFor="reset-code">6-Digit Code</Label>
+              <Input
+                id="reset-code"
+                type="text"
+                required
+                value={resetCode}
+                onChange={(e) => setResetCode(e.target.value)}
+              />
+            </LabelInputContainer>
+
+            <LabelInputContainer>
+              <Label htmlFor="reset-new-password">New Password</Label>
+              <Input
+                id="reset-new-password"
+                type="password"
+                required
+                minLength={8}
+                placeholder="••••••••"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </LabelInputContainer>
+
+            <LabelInputContainer>
+              <Label htmlFor="reset-confirm-password">Confirm Password</Label>
+              <Input
+                id="reset-confirm-password"
+                type="password"
+                required
+                minLength={8}
+                placeholder="••••••••"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+              />
+            </LabelInputContainer>
+
+            <button
+              type="submit"
+              disabled={resetLoading}
+              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-sm cursor-pointer"
+            >
+              {resetLoading ? 'Updating...' : 'Update Password →'}
+              <BottomGradient />
+            </button>
+          </form>
+        )}
+
+        {resetStep === 3 && (
+          <div className="py-4 text-center space-y-3">
+            <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto">
+              <IconCheck className="w-5 h-5" />
+            </div>
+            <h4 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+              Password Updated!
+            </h4>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+              Your new credentials are filled in on the sign-in form.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowForgotModal(false)}
+              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-xs cursor-pointer"
+            >
+              Back to Sign In
+              <BottomGradient />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  ) : null;
+
+  return (
+    <AuthShell
+      revealTitle="EventSphere Access Portal"
+      revealDescription="Hover across the card to unlock live command gateway."
+      revealBase="Enter EventSphere"
+      revealHidden="Unlock Expo Floor"
+      modal={forgotPasswordModal}
+    >
+      <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white/95 p-6 md:p-8 dark:bg-black/95 border border-neutral-200/80 dark:border-zinc-800 backdrop-blur-xl">
+        <h1 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+          Welcome to EventSphere
+        </h1>
+        <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+          Sign in to manage digital badges, exhibitor booths, and live schedules.
+        </p>
+
+        <form className="my-6" onSubmit={handleLogin}>
+          <RoleSelectorTabs role={role} onSelect={fillDemoAccount} />
+
+          {errorMessage && (
+            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+              <IconAlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          <LabelInputContainer className="mb-4">
+            <Label htmlFor="login-email">Email Address</Label>
+            <Input
+              id="login-email"
+              type="email"
+              required
+              placeholder="elena.vance@deeptech.io"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </LabelInputContainer>
+
+          <LabelInputContainer className="mb-6">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="login-password">Password</Label>
               <button
                 type="button"
                 onClick={openForgotModal}
-                className="text-brand-deep hover:underline cursor-pointer"
+                className="text-xs font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200 hover:underline cursor-pointer"
               >
-                Forgot Password?
+                Forgot password?
               </button>
             </div>
             <div className="relative">
-              <FontAwesomeIcon
-                icon={faLock}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-secondary w-3.5 h-3.5"
-              />
-              <input
+              <Input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
                 required
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand font-sans"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink-primary cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer z-10"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} className="w-3.5 h-3.5" />
+                {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
               </button>
             </div>
-          </div>
-
-          {/* Quick Demo Credentials Pill */}
-          <div className="p-2.5 rounded-xl bg-app border border-subtle/75 text-xs font-sans text-ink-secondary flex items-center justify-between">
-            <span>Demo credentials ready</span>
-            <span className="text-brand-deep font-medium">Auto-fill enabled</span>
-          </div>
+          </LabelInputContainer>
 
           {loginSuccess && (
-            <div className="p-3 rounded-xl bg-status-available/20 border border-status-available text-brand-deep text-xs font-sans flex items-center gap-2">
-              <FontAwesomeIcon icon={faCircleCheck} />
-              <span>Signed in! Redirecting...</span>
+            <div className="mb-4 p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+              <IconCheck className="w-4 h-4 shrink-0" />
+              <span>Signed in! Redirecting to {roleLabel} dashboard...</span>
             </div>
           )}
 
           <button
+            className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
             type="submit"
             disabled={isLoading || loginSuccess}
-            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-sm transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
-            {isLoading ? (
-              <span>Signing In...</span>
-            ) : (
-              <>
-                <span>Sign In as {role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1)}</span>
-                <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
-              </>
-            )}
+            {isLoading ? 'Signing in...' : `Sign in as ${roleLabel} →`}
+            <BottomGradient />
           </button>
-        </form>
 
-        {/* Footer Link */}
-        <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-xs font-sans text-ink-secondary">
-          <span>New to EventSphere? </span>
-          <Link to="/register" className="text-brand-deep font-semibold hover:underline">
-            Create Account
-          </Link>
-        </div>
-      </div>
+          <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
-      {/* Password Recovery Modal */}
-      {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
+          <div className="flex flex-col space-y-3">
             <button
+              className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626] cursor-pointer disabled:opacity-60"
               type="button"
-              onClick={() => setShowForgotModal(false)}
-              className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
+              disabled={isLoading || loginSuccess}
+              onClick={handleQuickDemoSignIn}
             >
-              <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              <IconSparkles className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+              <span className="text-sm text-neutral-700 dark:text-neutral-300">
+                1-Tap {roleLabel} Demo Access
+              </span>
+              <BottomGradient />
             </button>
 
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-brand/20 border border-brand/40 flex items-center justify-center text-brand-deep">
-                <FontAwesomeIcon icon={faKey} className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold font-display text-ink-primary">Reset Password</h3>
-                <p className="text-xs text-ink-secondary">
-                  15-minute verification code
-                </p>
-              </div>
-            </div>
-
-            {resetError && (
-              <div className="mb-4 p-2.5 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs">
-                {resetError}
-              </div>
-            )}
-
-            {resetStep === 1 && (
-              <form onSubmit={handleRequestResetCode} className="space-y-4 text-xs">
-                <div>
-                  <label className="block text-ink-secondary mb-1.5">Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="name@company.com"
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-sm text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={resetLoading}
-                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer"
-                >
-                  {resetLoading ? 'Sending...' : 'Send Reset Code'}
-                </button>
-              </form>
-            )}
-
-            {resetStep === 2 && (
-              <form onSubmit={handleConfirmResetPassword} className="space-y-3.5 text-xs">
-                <div className="p-2.5 rounded-xl bg-sage/15 border border-sage/30 text-bronze-ink text-xs">
-                  Code sent to {resetEmail}:{' '}
-                  <strong className="font-mono text-ink-primary select-all">{issuedCodePreview}</strong>
-                </div>
-
-                <div>
-                  <label className="block text-ink-secondary mb-1">6-Digit Code</label>
-                  <input
-                    type="text"
-                    required
-                    value={resetCode}
-                    onChange={(e) => setResetCode(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 font-mono text-sm text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-ink-secondary mb-1">New Password</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-ink-secondary mb-1">Confirm Password</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    value={confirmNewPassword}
-                    onChange={(e) => setConfirmNewPassword(e.target.value)}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-sm text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={resetLoading}
-                  className="w-full py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold cursor-pointer"
-                >
-                  {resetLoading ? 'Updating...' : 'Update Password'}
-                </button>
-              </form>
-            )}
-
-            {resetStep === 3 && (
-              <div className="py-4 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-brand-deep mx-auto text-xl">
-                  <FontAwesomeIcon icon={faCircleCheck} />
-                </div>
-                <h4 className="text-base font-bold font-display text-ink-primary">Password Updated!</h4>
-                <p className="text-xs text-ink-secondary">
-                  Your new credentials are filled in on the sign-in form.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowForgotModal(false)}
-                  className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-semibold cursor-pointer"
-                >
-                  Back to Sign In
-                </button>
-              </div>
-            )}
+            <Link
+              to="/register"
+              className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+            >
+              <IconUserPlus className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+              <span className="text-sm text-neutral-700 dark:text-neutral-300">
+                Create New Account
+              </span>
+              <BottomGradient />
+            </Link>
           </div>
-        </div>
-      )}
-    </div>
+        </form>
+      </div>
+    </AuthShell>
   );
 }
