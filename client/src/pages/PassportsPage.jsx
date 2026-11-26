@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../lib/api';
+import { usePageSkeleton } from '../lib/skeleton';
+import { PassportsPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faIdBadge,
@@ -118,6 +120,8 @@ export default function PassportsPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const showSkeleton = usePageSkeleton(true, 360);
+
   // 30-Second Revolving Cryptographic Token simulation
   useEffect(() => {
     const timer = setInterval(() => {
@@ -170,11 +174,12 @@ export default function PassportsPage() {
     showToast(`Generated & downloaded ${walletType} Pass (.pkpass) for ${selectedTier.attendee}!`);
   };
 
+  if (showSkeleton) {
+    return <PassportsPageSkeleton />;
+  }
+
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">
-      {/* Background ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-brand/10 blur-[160px] pointer-events-none rounded-full" />
-
       {/* Floating Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">

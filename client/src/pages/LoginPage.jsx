@@ -17,6 +17,8 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
+import { usePageSkeleton } from '../lib/skeleton';
+import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 
 const DEMO_ACCOUNTS = {
   attendee: {
@@ -56,6 +58,7 @@ export default function LoginPage() {
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [resetError, setResetError] = useState('');
   const [resetLoading, setResetLoading] = useState(false);
+  const showSkeleton = usePageSkeleton(true, 320);
 
   const fillDemoAccount = (selectedRole) => {
     setRole(selectedRole);
@@ -194,6 +197,10 @@ export default function LoginPage() {
     setEmail(resetEmail.trim());
     setPassword(newPassword);
   };
+
+  if (showSkeleton) {
+    return <AuthPageSkeleton />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary flex items-center justify-center pt-24 pb-32 px-4 sm:px-6">

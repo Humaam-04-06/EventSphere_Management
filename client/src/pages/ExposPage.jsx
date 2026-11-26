@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
 import EntityModalCard from '../components/common/EntityModalCard';
+import { usePageSkeleton } from '../lib/skeleton';
+import { DirectoryPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCompass,
@@ -210,6 +212,9 @@ export default function ExposPage() {
     passType: 'vip',
   });
 
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
   useEffect(() => {
     let mounted = true;
     api.expos
@@ -232,7 +237,10 @@ export default function ExposPage() {
           setExposList(normalized);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setDataLoaded(true);
+      });
     return () => {
       mounted = false;
     };
@@ -275,11 +283,12 @@ export default function ExposPage() {
     }, 1800);
   };
 
+  if (showSkeleton) {
+    return <DirectoryPageSkeleton statCount={4} cardCount={6} hasBottomBanner />;
+  }
+
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">
-      {/* Background radial gradient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-brand/10 blur-[160px] pointer-events-none rounded-full" />
-
       {/* Floating Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">

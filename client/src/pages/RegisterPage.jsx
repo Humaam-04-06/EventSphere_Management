@@ -18,6 +18,8 @@ import {
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
+import { usePageSkeleton } from '../lib/skeleton';
+import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 
 const evaluatePasswordStrength = (pw) => {
   if (!pw) return { score: 0, label: 'Enter password', color: 'bg-subtle' };
@@ -47,6 +49,7 @@ export default function RegisterPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [registered, setRegistered] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const showSkeleton = usePageSkeleton(true, 320);
 
   const strength = evaluatePasswordStrength(password);
 
@@ -111,6 +114,10 @@ export default function RegisterPage() {
       navigate(`/dashboard/${targetRole}`);
     }, 1200);
   };
+
+  if (showSkeleton) {
+    return <AuthPageSkeleton isRegister />;
+  }
 
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary flex items-center justify-center pt-24 pb-32 px-4 sm:px-6">

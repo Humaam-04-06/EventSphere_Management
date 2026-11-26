@@ -26,6 +26,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
 import socketHelper, { getSocket, joinExpoFloor, onBoothLocked, onBoothReleased, onBoothBooked } from '../lib/socket';
+import { usePageSkeleton } from '../lib/skeleton';
+import { FloorPlanPageSkeleton } from '../components/skeletons/PageSkeletons';
 
 // 48 Booth Grid per Hall with realistic dimensions, pricing, and live status
 const INITIAL_BOOTHS = Array.from({ length: 48 }, (_, i) => {
@@ -106,6 +108,9 @@ export default function FloorPlanPage() {
       return acc + (item ? item.price : 0);
     }, 0);
 
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
   // Initial load from backend API (MongoDB / Shared Runtime Store)
   useEffect(() => {
     let isMounted = true;
@@ -141,6 +146,8 @@ export default function FloorPlanPage() {
         }
       } catch {
         // Keeps initial fallback booths if backend unreachable
+      } finally {
+        if (isMounted) setDataLoaded(true);
       }
     };
     fetchBooths();
@@ -292,11 +299,12 @@ export default function FloorPlanPage() {
     return true;
   });
 
+  if (showSkeleton) {
+    return <FloorPlanPageSkeleton />;
+  }
+
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">
-      {/* Background ambient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-brand/10 blur-[160px] pointer-events-none rounded-full" />
-
       {/* Floating Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl animate-fade-in backdrop-blur-xl">

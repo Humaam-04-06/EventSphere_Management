@@ -24,6 +24,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import { usePageSkeleton } from '../../lib/skeleton';
+import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
 import { getSocket } from '../../lib/socket';
 
@@ -289,6 +291,9 @@ export default function OrganizerDashboard() {
   const [assignBoothApp, setAssignBoothApp] = useState(null);
   const [selectedNewBooth, setSelectedNewBooth] = useState(AVAILABLE_BOOTH_SLOTS[0]);
 
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
   useEffect(() => {
     let mounted = true;
     const loadAllDashboardData = async () => {
@@ -349,7 +354,10 @@ export default function OrganizerDashboard() {
             }))
           );
         }
-      } catch {}
+      } catch {
+      } finally {
+        if (mounted) setDataLoaded(true);
+      }
     };
 
     loadAllDashboardData();
@@ -648,6 +656,10 @@ export default function OrganizerDashboard() {
       : applications.filter((a) => a.status === filterStatus);
 
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
+
+  if (showSkeleton) {
+    return <DashboardPageSkeleton activeRole="organizer" cardRows={6} />;
+  }
 
   return (
     <DashboardLayout activeRole="organizer">

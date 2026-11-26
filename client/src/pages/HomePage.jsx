@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import TelemetryAndPartnersSection from '../components/sections/TelemetryAndPartnersSection';
 import FloorPlanSection from '../components/sections/FloorPlanSection';
@@ -26,15 +26,13 @@ import {
   faCircleCheck,
   faShieldHalved,
   faArrowRight,
-  faWifi,
   faCompass,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
-import { cn } from '../lib/utils';
+import { usePageSkeleton } from '../lib/skeleton';
 
 export default function HomePage() {
-  // Skeleton Loading State: Initial simulated loading so skeleton appears on reload/slow speed
-  const [isLoading, setIsLoading] = useState(true);
+  const isLoading = usePageSkeleton(true, 700);
 
   const heroRef = useRef(null);
   const heroEyebrowRef = useRef(null);
@@ -42,14 +40,6 @@ export default function HomePage() {
   const heroSubtitleRef = useRef(null);
   const heroCtaRef = useRef(null);
   const heroBadgesRef = useRef(null);
-
-  // Realistic initial load delay so skeleton screen displays when network is slow
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 700);
-    return () => clearTimeout(timer);
-  }, []);
 
   // GSAP Entrance Timeline for the Hero Section when loaded
   useEffect(() => {
@@ -93,26 +83,6 @@ export default function HomePage() {
 
   return (
     <div className="relative w-full">
-      {/* Network Simulator Toggle (Allows toggling skeleton screen anytime to verify slow net) */}
-      <div className="fixed bottom-20 sm:bottom-6 right-3 sm:right-6 z-50">
-        <button
-          onClick={() => setIsLoading((prev) => !prev)}
-          className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-sidebar/95 hover:bg-surface border border-subtle hover:border-brand text-[11px] font-sans text-ink-secondary hover:text-ink-primary shadow-xl shadow-ink-primary/10 transition-all cursor-pointer backdrop-blur-md"
-          title="Toggle slow network skeleton screen simulation"
-        >
-          <FontAwesomeIcon
-            icon={faWifi}
-            className={cn("w-3 h-3", isLoading ? "text-brand-deep animate-pulse" : "text-brand-deep")}
-          />
-          <span className="hidden xs:inline font-medium">
-            {isLoading ? "Slow 3G Mode" : "Live Sync"}
-          </span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-hover text-brand-deep font-semibold">
-            {isLoading ? "Skeleton ON" : "Preview"}
-          </span>
-        </button>
-      </div>
-
       {isLoading ? (
         /* SKELETON SCREENS WHEN LOADING / SLOW NETWORK */
         <div className="w-full">

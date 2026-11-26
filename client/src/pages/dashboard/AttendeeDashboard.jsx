@@ -23,6 +23,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import { usePageSkeleton } from '../../lib/skeleton';
+import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
 import { getSocket, onTurnstileIngress } from '../../lib/socket';
 
@@ -214,6 +216,9 @@ export default function AttendeeDashboard() {
     },
   ]);
 
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
   // Fetch real Schedules, Exhibitors, Meetings & Feedback Tickets on mount
   useEffect(() => {
     let mounted = true;
@@ -283,7 +288,10 @@ export default function AttendeeDashboard() {
             }));
           if (feedbackRows.length > 0) setSubmittedTickets(feedbackRows);
         }
-      } catch {}
+      } catch {
+      } finally {
+        if (mounted) setDataLoaded(true);
+      }
     };
 
     loadAttendeePortalData();
@@ -479,6 +487,10 @@ GENERATED: ${new Date().toISOString()}
       ex.products.some((p) => p.toLowerCase().includes(q));
     return matchesCat && matchesSearch;
   });
+
+  if (showSkeleton) {
+    return <DashboardPageSkeleton activeRole="attendee" cardRows={3} />;
+  }
 
   return (
     <DashboardLayout activeRole="attendee">

@@ -23,6 +23,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import { usePageSkeleton } from '../../lib/skeleton';
+import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import { getSocket } from '../../lib/socket';
 
 const INITIAL_LEADS = [
@@ -190,6 +192,9 @@ export default function ExhibitorDashboard() {
     products: ['Jetson Thor Edge Rig', 'Isaac Lab RL Pipeline', 'Project GR00T Weights'],
   });
 
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
   useEffect(() => {
     let mounted = true;
     const loadExhibitorPortalData = async () => {
@@ -283,7 +288,10 @@ export default function ExhibitorDashboard() {
             }))
           );
         }
-      } catch {}
+      } catch {
+      } finally {
+        if (mounted) setDataLoaded(true);
+      }
     };
 
     loadExhibitorPortalData();
@@ -556,6 +564,10 @@ export default function ExhibitorDashboard() {
     filterScore === 'all'
       ? leads
       : leads.filter((l) => l.score.toLowerCase() === filterScore.toLowerCase());
+
+  if (showSkeleton) {
+    return <DashboardPageSkeleton activeRole="exhibitor" cardRows={6} />;
+  }
 
   return (
     <DashboardLayout activeRole="exhibitor">

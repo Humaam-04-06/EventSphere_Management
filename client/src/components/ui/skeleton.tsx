@@ -17,7 +17,7 @@ export function Skeleton({ className, shimmer = true, ...props }: SkeletonProps)
     >
       {shimmer && (
         <div
-          className="absolute inset-0 -translate-x-full animate-shimmer pointer-events-none"
+          className="absolute inset-0 -translate-x-full animate-shimmer motion-reduce:animate-none pointer-events-none"
           style={{
             backgroundImage:
               'linear-gradient(90deg, transparent 0%, rgb(var(--rgb-color-primary) / 0.08) 50%, transparent 100%)',
