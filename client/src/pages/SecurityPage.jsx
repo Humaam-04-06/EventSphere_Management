@@ -7,24 +7,19 @@ import {
   faLock,
   faCircleCheck,
   faTerminal,
-  faNetworkWired,
-  faGlobe,
   faTriangleExclamation,
   faFingerprint,
   faKey,
-  faFilePdf,
   faDownload,
   faRotate,
   faBan,
   faBug,
-  faEye,
   faFileContract,
-  faCircleXmark,
-  faMicrochip,
   faSignal,
   faCertificate,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
+import EntityModalCard from '../components/common/EntityModalCard';
 import { onTurnstileIngress, onBoothLocked } from '../lib/socket';
 
 const INITIAL_LOG_ENTRIES = [
@@ -662,33 +657,37 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {EDGE_NODES.map((node) => (
-              <div
+              <EntityModalCard
                 key={node.id}
-                className="p-4 rounded-xl bg-sidebar border border-subtle/80 hover:border-brand/50 transition-colors"
-              >
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm font-bold font-display text-ink-primary">{node.name}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-status-available/15 text-brand-deep border border-status-available/30">
-                    {node.status}
-                  </span>
-                </div>
-                <div className="text-xs font-sans text-brand-deep mb-3">{node.location}</div>
-
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-subtle/75 text-xs font-mono text-ink-secondary">
+                title={node.name}
+                indicatorClassName="bg-status-available animate-pulse"
+                cardClassName="bg-sidebar border-subtle/80 hover:border-brand/50"
+                renderContent={() => (
                   <div>
-                    <span className="block text-[10px] font-sans text-ink-secondary/75">Gates</span>
-                    <strong className="text-ink-primary">{node.turnstiles}</strong>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-lg font-bold font-display text-ink-primary">{node.name}</h3>
+                      <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
+                        {node.status}
+                      </span>
+                    </div>
+                    <p className="text-xs font-sans text-brand-deep mb-4">{node.location}</p>
+                    <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-app border border-subtle text-xs font-mono text-ink-secondary">
+                      <div>
+                        <span className="block text-[11px] font-sans text-ink-secondary/75 mb-1">Gates</span>
+                        <strong className="text-ink-primary text-sm">{node.turnstiles}</strong>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] font-sans text-ink-secondary/75 mb-1">Ping</span>
+                        <strong className="text-brand-deep text-sm">{node.ping}</strong>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] font-sans text-ink-secondary/75 mb-1">Load</span>
+                        <strong className="text-ink-primary text-sm">{node.load}</strong>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <span className="block text-[10px] font-sans text-ink-secondary/75">Ping</span>
-                    <strong className="text-brand-deep">{node.ping}</strong>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-sans text-ink-secondary/75">Load</span>
-                    <strong className="text-ink-primary">{node.load}</strong>
-                  </div>
-                </div>
-              </div>
+                )}
+              />
             ))}
           </div>
         </div>
@@ -789,32 +788,49 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {COMPLIANCE_DOCS.map((doc, idx) => (
-              <div
+              <EntityModalCard
                 key={idx}
-                className="p-4 rounded-xl bg-app border border-subtle/70 hover:border-brand/60 transition-colors flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <h4 className="text-sm font-bold font-display text-ink-primary">{doc.title}</h4>
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface text-bronze-ink border border-subtle/75 shrink-0">
-                      {doc.pages}
-                    </span>
+                title={doc.title}
+                indicatorClassName="bg-status-available"
+                renderContent={() => (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-lg font-bold font-display text-ink-primary">{doc.title}</h4>
+                      <span className="text-[11px] font-mono px-2.5 py-0.5 rounded bg-app text-bronze-ink border border-subtle/75 shrink-0">
+                        {doc.pages}
+                      </span>
+                    </div>
+                    <div className="text-xs font-sans text-brand-deep font-medium">{doc.auditor}</div>
+                    <p className="text-xs font-sans text-ink-secondary leading-relaxed">{doc.scope}</p>
+                    <div className="pt-2 border-t border-subtle/75 flex items-center justify-between text-[11px] font-mono text-ink-secondary">
+                      <span>Document ID</span>
+                      <span>{doc.code}</span>
+                    </div>
                   </div>
-                  <div className="text-xs font-sans text-brand-deep font-medium mb-2">{doc.auditor}</div>
-                  <p className="text-xs font-sans text-ink-secondary leading-relaxed mb-4 line-clamp-2">{doc.scope}</p>
-                </div>
-
-                <div className="pt-3 border-t border-subtle/75 flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-ink-secondary">{doc.code}</span>
-                  <button
-                    onClick={() => handleDownloadComplianceDoc(doc)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-brand text-ink-primary hover:text-on-brand text-xs font-sans font-medium transition-colors cursor-pointer"
-                  >
-                    <FontAwesomeIcon icon={faDownload} className="text-[10px]" />
-                    <span>Download PDF</span>
-                  </button>
-                </div>
-              </div>
+                )}
+                renderFooter={(close) => (
+                  <>
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="px-4 py-2 rounded-lg bg-surface border border-subtle text-ink-secondary hover:text-ink-primary text-xs font-sans font-medium transition-colors cursor-pointer"
+                    >
+                      Close
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleDownloadComplianceDoc(doc);
+                        close();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand text-on-brand hover:opacity-90 text-xs font-sans font-semibold transition-opacity cursor-pointer"
+                    >
+                      <FontAwesomeIcon icon={faDownload} className="text-[10px]" />
+                      <span>Download PDF</span>
+                    </button>
+                  </>
+                )}
+              />
             ))}
           </div>
         </div>

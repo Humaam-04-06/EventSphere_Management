@@ -1,31 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
+import EntityModalCard from '../components/common/EntityModalCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faStore,
   faLayerGroup,
   faSearch,
-  faFilter,
-  faCalendarCheck,
-  faArrowRight,
   faCircleCheck,
   faBolt,
   faXmark,
   faHandshake,
   faGlobe,
-  faMicrochip,
-  faRobot,
-  faIndustry,
   faFilePdf,
-  faFileArrowDown,
   faVideo,
-  faClock,
   faDollarSign,
   faBuilding,
-  faCheck,
-  faEnvelope,
-  faPhone,
   faCertificate,
   faChartLine,
 } from '@fortawesome/free-solid-svg-icons';
@@ -373,8 +363,7 @@ export default function ExhibitorsPage() {
   const [rfpOfficer, setRfpOfficer] = useState('Dr. Elena Vance (elena.vance@deeptechventures.org)');
   const [rfpScope, setRfpScope] = useState('Looking for 50-node fleet with 99.98% uptime SLA.');
 
-  // Details & Spec Sheet state
-  const [activeSpecModal, setActiveSpecModal] = useState(null);
+  // Details & Spec Sheet download status
   const [downloadSuccessMessage, setDownloadSuccessMessage] = useState('');
 
   useEffect(() => {
@@ -659,92 +648,132 @@ Accreditation and B2B Trade Agreement NDA.
           </div>
         </div>
 
-        {/* Exhibitors Grid (Clean Card -> Click "Specs & RFP" for Full Details) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        {/* Exhibitors Grid (Minimal Name Card -> Click Opens Animated Modal) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
           {filteredExhibitors.map((ex) => (
-            <div
+            <EntityModalCard
               key={ex.id}
-              className="rounded-2xl bg-sidebar/95 border border-subtle/80 hover:border-brand/60 p-6 shadow-xl flex flex-col justify-between transition-all duration-200 group"
-            >
-              <div>
-                {/* Header & Tier Badge */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-surface border border-subtle/75 flex items-center justify-center font-bold font-display text-lg text-ink-primary group-hover:border-brand/40 transition-colors shrink-0">
-                      {ex.name.charAt(0)}
+              title={ex.name}
+              leading={
+                <div className="w-9 h-9 rounded-xl bg-surface border border-subtle/75 flex items-center justify-center font-bold font-display text-sm text-ink-primary shrink-0">
+                  {ex.name.charAt(0)}
+                </div>
+              }
+              cardClassName="bg-sidebar/95 hover:border-brand/60 p-4 shadow-lg"
+              modalClassName="md:max-w-xl"
+              renderContent={() => (
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-xl bg-app border border-subtle flex items-center justify-center font-bold font-display text-xl text-ink-primary shrink-0">
+                        {ex.name.charAt(0)}
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold font-display text-ink-primary">{ex.name}</h3>
+                        <p className="text-xs font-sans text-ink-secondary">
+                          {ex.booth} • {ex.city}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold font-display text-ink-primary group-hover:text-brand-deep transition-colors leading-tight">
-                        {ex.name}
-                      </h3>
-                      <span className="text-xs font-sans text-ink-secondary block mt-0.5">{ex.city}</span>
-                    </div>
+
+                    <span
+                      className={`text-[10px] font-sans font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${
+                        ex.tier === 'Platinum Anchor'
+                          ? 'bg-brand/15 border-brand text-brand-deep'
+                          : ex.tier === 'Gold Pavilion'
+                          ? 'bg-camel/15 border-camel text-coral-ink'
+                          : 'bg-sage/15 border-sage text-bronze-ink'
+                      }`}
+                    >
+                      {ex.tier.split(' ')[0]}
+                    </span>
                   </div>
 
-                  <span className={`text-[10px] font-sans font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${
-                    ex.tier === 'Platinum Anchor'
-                      ? 'bg-brand/15 border-brand text-brand-deep'
-                      : ex.tier === 'Gold Pavilion'
-                      ? 'bg-camel/15 border-camel text-coral-ink'
-                      : 'bg-sage/15 border-sage text-bronze-ink'
-                  }`}>
-                    {ex.tier.split(' ')[0]}
-                  </span>
-                </div>
+                  <p className="text-sm font-sans text-ink-secondary leading-relaxed mb-5">
+                    {ex.description}
+                  </p>
 
-                {/* Compact Booth & Category Row */}
-                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="text-xs font-sans font-semibold uppercase tracking-wider text-ink-secondary mb-2">
+                        Hardware & Systems
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {ex.products.map((prod, idx) => (
+                          <span key={idx} className="text-xs font-sans px-2.5 py-1 rounded-lg bg-app text-ink-primary border border-subtle/75">
+                            {prod}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs font-sans font-semibold uppercase tracking-wider text-ink-secondary mb-2">
+                        Certifications
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {ex.certifications.map((cert, idx) => (
+                          <span key={idx} className="text-xs font-sans px-2.5 py-1 rounded-lg bg-app text-brand-deep border border-status-available/30 flex items-center gap-1.5">
+                            <FontAwesomeIcon icon={faCertificate} className="text-[10px]" />
+                            {cert}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 p-3 rounded-xl bg-app border border-subtle/75 text-xs font-sans text-ink-secondary">
+                      <FontAwesomeIcon icon={faVideo} className="text-brand-deep" />
+                      <span>Live Demo: <strong className="text-ink-primary">{ex.demoSlot}</strong></span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              renderFooter={(close) => (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSpecSheet(ex)}
+                    className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep" />
+                    <span>Specs PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      setActiveRfpExhibitor(ex);
+                    }}
+                    className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-bronze-ink flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faDollarSign} />
+                    <span>RFP</span>
+                  </button>
+
                   <Link
                     to="/floor-plan"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface hover:bg-surface-hover text-xs font-mono text-bronze-ink border border-subtle/75 transition-colors"
+                    onClick={close}
+                    className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary text-xs font-sans font-medium flex items-center gap-1.5"
                   >
-                    <FontAwesomeIcon icon={faLayerGroup} className="text-bronze-ink w-3 h-3" />
-                    <span>{ex.floorPlanId || ex.booth}</span>
+                    <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
+                    <span>Floor Plan</span>
                   </Link>
 
-                  <span className="inline-block px-2.5 py-1 rounded-md bg-app text-xs font-sans text-ink-secondary border border-subtle/75 truncate max-w-[180px]">
-                    {ex.category}
-                  </span>
-                </div>
-
-                {/* Concise 2-Line Description */}
-                <p className="text-sm text-ink-secondary leading-relaxed mb-4 font-sans line-clamp-2">
-                  {ex.description}
-                </p>
-
-                {/* Primary Hardware Highlight */}
-                {ex.products?.[0] && (
-                  <div className="flex items-center gap-2 text-xs font-sans text-ink-primary mb-5">
-                    <FontAwesomeIcon icon={faRobot} className="text-brand-deep w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate font-medium">{ex.products[0]}</span>
-                    {ex.products.length > 1 && (
-                      <span className="text-[11px] font-mono text-ink-secondary shrink-0">
-                        +{ex.products.length - 1} more
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Clean Two-Button Footer */}
-              <div className="pt-4 border-t border-subtle/50 grid grid-cols-2 gap-2.5">
-                <button
-                  onClick={() => setActiveSpecModal(ex)}
-                  className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle/75 text-ink-primary text-center font-sans font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep" />
-                  <span>Details & Specs</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveMeetingExhibitor(ex)}
-                  className="py-2 px-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-sans transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-brand/20"
-                >
-                  <FontAwesomeIcon icon={faHandshake} />
-                  <span>Book B2B</span>
-                </button>
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      setActiveMeetingExhibitor(ex);
+                    }}
+                    className="py-2 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <FontAwesomeIcon icon={faHandshake} />
+                    <span>Book B2B</span>
+                  </button>
+                </>
+              )}
+            />
           ))}
         </div>
 
@@ -769,100 +798,6 @@ Accreditation and B2B Trade Agreement NDA.
           </div>
         )}
       </div>
-
-      {/* Exhibitor Details, Specs & RFP Modal (Progressive Disclosure) */}
-      {activeSpecModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
-          <div className="relative w-full max-w-xl rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <button
-              onClick={() => setActiveSpecModal(null)}
-              className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-surface border border-subtle flex items-center justify-center font-bold font-display text-xl text-ink-primary shrink-0">
-                {activeSpecModal.name.charAt(0)}
-              </div>
-              <div>
-                <h3 className="text-xl font-bold font-display text-ink-primary">{activeSpecModal.name}</h3>
-                <p className="text-xs font-sans text-ink-secondary">
-                  {activeSpecModal.booth} • {activeSpecModal.city}
-                </p>
-              </div>
-            </div>
-
-            <p className="text-sm font-sans text-ink-secondary leading-relaxed mb-5">
-              {activeSpecModal.description}
-            </p>
-
-            <div className="space-y-4 mb-6">
-              <div>
-                <h4 className="text-xs font-sans font-semibold uppercase tracking-wider text-ink-secondary mb-2">
-                  Hardware & Systems
-                </h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeSpecModal.products.map((prod, idx) => (
-                    <span key={idx} className="text-xs font-sans px-2.5 py-1 rounded-lg bg-app text-ink-primary border border-subtle/75">
-                      {prod}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-sans font-semibold uppercase tracking-wider text-ink-secondary mb-2">
-                  Certifications
-                </h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeSpecModal.certifications.map((cert, idx) => (
-                    <span key={idx} className="text-xs font-sans px-2.5 py-1 rounded-lg bg-surface text-brand-deep border border-status-available/30 flex items-center gap-1.5">
-                      <FontAwesomeIcon icon={faCertificate} className="text-[10px]" />
-                      {cert}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-app border border-subtle/75 text-xs font-sans text-ink-secondary">
-                <FontAwesomeIcon icon={faVideo} className="text-brand-deep" />
-                <span>Live Demo: <strong className="text-ink-primary">{activeSpecModal.demoSlot}</strong></span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-subtle/50">
-              <button
-                onClick={() => handleDownloadSpecSheet(activeSpecModal)}
-                className="py-2.5 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep" />
-                <span>Spec Sheet</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  const target = activeSpecModal;
-                  setActiveSpecModal(null);
-                  setActiveRfpExhibitor(target);
-                }}
-                className="py-2.5 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-bronze-ink flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faDollarSign} />
-                <span>Submit RFP</span>
-              </button>
-
-              <Link
-                to="/floor-plan"
-                className="py-2.5 px-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold flex items-center justify-center gap-1.5"
-              >
-                <FontAwesomeIcon icon={faLayerGroup} />
-                <span>Floor Plan</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* B2B Executive Meeting Request Modal */}
       {activeMeetingExhibitor && (

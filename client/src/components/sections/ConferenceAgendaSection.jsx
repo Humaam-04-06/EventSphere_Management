@@ -1,15 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { Timeline } from '@/components/ui/timeline';
-import { AnimatedTooltip } from '@/components/ui/animated-tooltip';
+import EntityModalCard from '@/components/common/EntityModalCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faLocationDot,
   faBookmark,
-  faCircleCheck,
-  faArrowRight,
   faTowerBroadcast,
   faUsers,
-  faXmark,
   faSearch,
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/lib/utils';
@@ -232,7 +229,6 @@ const TIMELINE_DATA = [
 
 export default function ConferenceAgendaSection() {
   const [bookmarkedSessionIds, setBookmarkedSessionIds] = useState(['entry-1', 'entry-3']);
-  const [selectedSessionModal, setSelectedSessionModal] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Toggle Bookmark
@@ -290,94 +286,127 @@ export default function ConferenceAgendaSection() {
               ))}
             </div>
 
-            {/* 3. Session Detail Card */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-sidebar/85 backdrop-blur-2xl border border-subtle/75 hover:border-subtle transition-all duration-300 shadow-xl mb-8 group/card">
-              
-              {/* Card Top: Type pill + Live status + Bookmark */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-subtle/75">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold"
-                    style={{
-                      backgroundColor: `color-mix(in srgb, ${item.trackColor} 10%, transparent)`,
-                      color: item.trackColor,
-                      border: `1px solid color-mix(in srgb, ${item.trackColor} 22%, transparent)`,
-                    }}
-                  >
-                    {item.session.type}
-                  </span>
-
-                  {item.session.status.includes('LIVE') ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30 text-[10px] font-mono font-bold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-ping shrink-0" />
-                      {item.session.status}
+            {/* 3. Minimal Session Trigger Card -> Opens Animated Modal */}
+            <EntityModalCard
+              title={item.session.title}
+              indicatorClassName={
+                item.session.status.includes('LIVE')
+                  ? 'bg-status-available animate-ping'
+                  : isBookmarked
+                  ? 'bg-brand'
+                  : 'bg-bronze-ink'
+              }
+              cardClassName="mb-8 bg-sidebar/85 hover:border-brand/60 p-5 shadow-xl"
+              modalClassName="md:max-w-2xl"
+              renderContent={() => (
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span
+                      className="px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold"
+                      style={{
+                        backgroundColor: `color-mix(in srgb, ${item.trackColor} 10%, transparent)`,
+                        color: item.trackColor,
+                        border: `1px solid color-mix(in srgb, ${item.trackColor} 22%, transparent)`,
+                      }}
+                    >
+                      {item.session.type}
                     </span>
-                  ) : (
-                    <span className="text-[10px] font-mono text-ink-secondary px-2 py-0.5 rounded-full bg-ink-primary/[0.05]">
-                      {item.session.status}
-                    </span>
-                  )}
-                </div>
 
-                <button
-                  onClick={() => toggleBookmark(item.id)}
-                  className={cn(
-                    "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-medium transition-colors cursor-pointer select-none border",
-                    isBookmarked
-                      ? "bg-brand/20 border-brand text-brand-deep"
-                      : "bg-ink-primary/[0.05] border-subtle/75 text-ink-secondary hover:text-ink-primary hover:bg-ink-primary/[0.09]"
-                  )}
-                  title={isBookmarked ? "Remove from my schedule" : "Bookmark this session"}
-                >
-                  <FontAwesomeIcon icon={faBookmark} className={isBookmarked ? "text-brand-deep" : "opacity-40"} />
-                  <span className="hidden xs:inline">{isBookmarked ? "Saved" : "Save"}</span>
-                </button>
-              </div>
+                    {item.session.status.includes('LIVE') ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30 text-[10px] font-mono font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-ping shrink-0" />
+                        {item.session.status}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-mono text-ink-secondary px-2 py-0.5 rounded-full bg-app border border-subtle">
+                        {item.session.status}
+                      </span>
+                    )}
+                  </div>
 
-              {/* Title & Short Abstract */}
-              <h4 className="text-base sm:text-lg md:text-xl font-bold font-display text-ink-primary mt-3.5 mb-1.5 group-hover/card:text-brand-deep transition-colors">
-                {item.session.title}
-              </h4>
-              <p className="text-sm text-ink-secondary font-sans leading-relaxed mb-4 line-clamp-2">
-                {item.session.abstract}
-              </p>
+                  <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-3">
+                    {item.session.title}
+                  </h3>
 
-              {/* Venue & Capacity */}
-              <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-ink-secondary mb-4">
-                <div className="flex items-center gap-1.5 text-ink-primary">
-                  <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep" />
-                  <span>{item.session.location}</span>
-                </div>
-                <div className="flex items-center gap-1.5 font-mono">
-                  <FontAwesomeIcon icon={faUsers} className="text-ink-secondary" />
-                  <span>{item.session.capacity}</span>
-                </div>
-              </div>
+                  <p className="text-sm text-ink-secondary leading-relaxed mb-5 font-sans">
+                    {item.session.abstract}
+                  </p>
 
-              {/* Speakers Stack & Action Button */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 border-t border-subtle/75">
-                <div className="flex items-center gap-3">
-                  <AnimatedTooltip items={item.session.speakers} />
-                  <div className="text-xs font-sans">
-                    <div className="text-ink-primary font-semibold">
-                      {item.session.speakers.map((s) => s.name).join(', ')}
+                  <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-ink-secondary mb-5 p-3.5 rounded-2xl bg-app border border-subtle">
+                    <div className="flex items-center gap-1.5 text-ink-primary">
+                      <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep" />
+                      <span>{item.session.location}</span>
                     </div>
-                    <div className="text-ink-secondary text-[11px]">
-                      {item.session.speakers[0].company}
+                    <div className="flex items-center gap-1.5 font-mono">
+                      <FontAwesomeIcon icon={faUsers} className="text-ink-secondary" />
+                      <span>{item.session.capacity}</span>
+                    </div>
+                  </div>
+
+                  {item.session.tags && (
+                    <div className="flex flex-wrap gap-1.5 mb-5">
+                      {item.session.tags.map((tag, idx) => (
+                        <span key={idx} className="px-2.5 py-1 rounded-md bg-app text-xs font-sans text-ink-secondary border border-subtle/75">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div>
+                    <h4 className="text-xs font-sans uppercase tracking-wider text-ink-secondary mb-3 font-semibold">
+                      Speakers
+                    </h4>
+                    <div className="space-y-2.5">
+                      {item.session.speakers.map((speaker) => (
+                        <div
+                          key={speaker.id}
+                          className="flex items-center gap-3.5 p-3 rounded-2xl bg-app border border-subtle/75"
+                        >
+                          <img
+                            src={speaker.image}
+                            alt={speaker.name}
+                            className="w-11 h-11 rounded-full object-cover border border-subtle"
+                          />
+                          <div>
+                            <h5 className="text-sm font-bold font-display text-ink-primary">
+                              {speaker.name}
+                            </h5>
+                            <span className="text-xs font-sans text-brand-deep">
+                              {speaker.designation} • {speaker.company}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-
-                <button
-                  onClick={() => setSelectedSessionModal(item.session)}
-                  className="px-3.5 py-1.5 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary font-sans text-xs font-semibold transition-all border border-subtle flex items-center gap-1.5 cursor-pointer active:scale-95 w-fit"
-                >
-                  <span>Details & Slides</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="text-[10px] text-brand-deep" />
-                </button>
-              </div>
-
-            </div>
+              )}
+              renderFooter={(close) => (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => toggleBookmark(item.id)}
+                    className={cn(
+                      'flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-sans font-semibold transition-colors cursor-pointer select-none border',
+                      isBookmarked
+                        ? 'bg-status-available text-on-status border-status-available'
+                        : 'bg-brand hover:bg-brand-hover text-on-brand border-brand'
+                    )}
+                  >
+                    <FontAwesomeIcon icon={faBookmark} />
+                    <span>{isBookmarked ? 'Saved' : 'Save Session'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={close}
+                    className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </>
+              )}
+            />
           </div>
         ),
       };
@@ -426,86 +455,6 @@ export default function ConferenceAgendaSection() {
         title="Keynotes & Technical Agendas"
         description="Synchronized multi-stage schedule with live availability."
       />
-
-      {/* Abstract Modal */}
-      {selectedSessionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-            
-            <button
-              onClick={() => setSelectedSessionModal(null)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-ink-primary/[0.09] hover:bg-ink-primary/[0.15] text-ink-secondary hover:text-ink-primary flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faXmark} />
-            </button>
-
-            <div className="flex items-center gap-2 mb-3">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold bg-brand/20 text-brand-deep">
-                {selectedSessionModal.type}
-              </span>
-              <span className="text-xs font-sans text-ink-secondary">
-                {selectedSessionModal.location}
-              </span>
-            </div>
-
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-3">
-              {selectedSessionModal.title}
-            </h3>
-
-            <p className="text-sm text-ink-primary leading-relaxed mb-6 font-sans">
-              {selectedSessionModal.abstract}
-            </p>
-
-            {selectedSessionModal.tags && (
-              <div className="flex flex-wrap gap-1.5 mb-6">
-                {selectedSessionModal.tags.map((tag, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-md bg-surface-deep text-xs font-sans text-ink-secondary border border-subtle/75">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="mb-6">
-              <h4 className="text-xs font-sans uppercase tracking-wider text-ink-secondary mb-3 font-semibold">
-                Speakers
-              </h4>
-              <div className="space-y-3">
-                {selectedSessionModal.speakers.map((speaker) => (
-                  <div
-                    key={speaker.id}
-                    className="flex items-center gap-3.5 p-3 rounded-2xl bg-ink-primary/[0.05] border border-subtle/75"
-                  >
-                    <img
-                      src={speaker.image}
-                      alt={speaker.name}
-                      className="w-11 h-11 rounded-full object-cover border border-subtle"
-                    />
-                    <div>
-                      <h5 className="text-sm font-bold font-display text-ink-primary">
-                        {speaker.name}
-                      </h5>
-                      <span className="text-xs font-sans text-brand-deep">
-                        {speaker.designation} • {speaker.company}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-subtle/75">
-              <button
-                onClick={() => setSelectedSessionModal(null)}
-                className="px-4 py-2 rounded-xl bg-ink-primary/[0.09] hover:bg-ink-primary/[0.14] text-ink-primary text-xs font-sans font-medium transition-colors cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
     </section>
   );
 }

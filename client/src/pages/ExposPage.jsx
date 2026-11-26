@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../lib/api';
+import EntityModalCard from '../components/common/EntityModalCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCompass,
@@ -8,7 +9,6 @@ import {
   faLocationDot,
   faUsers,
   faLayerGroup,
-  faArrowRight,
   faFilter,
   faSearch,
   faCircleCheck,
@@ -20,8 +20,6 @@ import {
   faBuilding,
   faChevronDown,
   faFilePdf,
-  faDownload,
-  faShieldHalved,
   faCar,
   faHotel,
 } from '@fortawesome/free-solid-svg-icons';
@@ -387,68 +385,73 @@ export default function ExposPage() {
         </div>
 
         {/* 3. Expos Directory Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5 mb-16">
           {filteredExpos.map((expo) => (
-            <div
+            <EntityModalCard
               key={expo.id}
-              className="group relative flex flex-col justify-between rounded-2xl bg-sidebar/90 border border-subtle/60 hover:border-brand/60 p-6 shadow-xl hover:shadow-2xl hover:shadow-ink-primary/10 transition-all duration-300"
-            >
-              {/* Card Header & Badge */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] font-sans font-medium px-2.5 py-1 rounded-full bg-surface border border-subtle/75 text-ink-primary">
-                    {expo.industry}
-                  </span>
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-brand-deep">
-                    <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-pulse" />
-                    <span>{expo.availableBooths} Left</span>
+              title={expo.title}
+              indicatorClassName="bg-status-available animate-pulse"
+              cardClassName="p-5 bg-sidebar/90 hover:border-brand/60 shadow-lg"
+              renderContent={() => (
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-sans font-medium px-2.5 py-1 rounded-full bg-app border border-subtle text-ink-primary">
+                      {expo.industry}
+                    </span>
+                    <div className="flex items-center gap-1.5 text-xs font-mono text-brand-deep">
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-available animate-pulse" />
+                      <span>{expo.availableBooths} Left</span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-xl font-bold font-display text-ink-primary leading-snug mb-3">
+                    {expo.title}
+                  </h3>
+
+                  <p className="text-sm text-ink-secondary leading-relaxed mb-5 font-sans">
+                    {expo.description}
+                  </p>
+
+                  <div className="space-y-2.5 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary">
+                    <div className="flex items-center gap-2 font-mono">
+                      <FontAwesomeIcon icon={faCalendarDays} className="text-brand-deep w-3.5 h-3.5" />
+                      <span className="text-ink-primary">{expo.date}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <FontAwesomeIcon icon={faLocationDot} className="text-bronze-ink w-3.5 h-3.5" />
+                      <span className="text-ink-primary">{expo.venue} • {expo.city}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <FontAwesomeIcon icon={faUsers} className="text-brand-deep w-3.5 h-3.5" />
+                      <span><span className="font-mono text-ink-primary font-semibold">{expo.attendees}</span> Attendees</span>
+                    </div>
                   </div>
                 </div>
+              )}
+              renderFooter={(close) => (
+                <>
+                  <Link
+                    to="/floor-plan"
+                    onClick={close}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary transition-colors"
+                  >
+                    <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-brand-deep" />
+                    <span>Floor Plan</span>
+                  </Link>
 
-                <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary group-hover:text-brand-deep transition-colors leading-snug mb-2.5">
-                  {expo.title}
-                </h3>
-
-                <p className="text-sm text-ink-secondary leading-relaxed mb-5 font-sans line-clamp-2">
-                  {expo.description}
-                </p>
-
-                {/* Key Metrics */}
-                <div className="space-y-2 pt-4 border-t border-subtle/40 text-xs font-sans text-ink-secondary">
-                  <div className="flex items-center gap-2 font-mono">
-                    <FontAwesomeIcon icon={faCalendarDays} className="text-brand-deep w-3.5 h-3.5" />
-                    <span>{expo.date}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <FontAwesomeIcon icon={faLocationDot} className="text-bronze-ink w-3.5 h-3.5" />
-                    <span>{expo.city}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <FontAwesomeIcon icon={faUsers} className="text-brand-deep w-3.5 h-3.5" />
-                    <span><span className="font-mono">{expo.attendees}</span> Attendees</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="mt-6 pt-4 border-t border-subtle/40 flex items-center justify-between gap-3">
-                <Link
-                  to="/floor-plan"
-                  className="inline-flex items-center gap-2 text-xs font-sans font-medium text-ink-secondary hover:text-brand-deep transition-colors"
-                >
-                  <FontAwesomeIcon icon={faLayerGroup} className="w-3.5 h-3.5 text-brand-deep" />
-                  <span>Floor Plan</span>
-                  <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
-                </Link>
-
-                <button
-                  onClick={() => handleRegister(expo)}
-                  className="px-4 py-2 rounded-xl bg-surface hover:bg-brand text-ink-primary hover:text-on-brand font-sans font-semibold text-xs transition-all shadow-md active:scale-95 cursor-pointer"
-                >
-                  Register Pass
-                </button>
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      handleRegister(expo);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-md cursor-pointer"
+                  >
+                    Register Pass
+                  </button>
+                </>
+              )}
+            />
           ))}
         </div>
 

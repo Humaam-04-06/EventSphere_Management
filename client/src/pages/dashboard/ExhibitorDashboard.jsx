@@ -15,7 +15,6 @@ import {
   faFileCsv,
   faPenToSquare,
   faLayerGroup,
-  faComments,
   faPaperPlane,
   faFileArrowUp,
   faTrashCan,
@@ -23,6 +22,7 @@ import {
   faHeadset,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import EntityModalCard from '../../components/common/EntityModalCard';
 import { getSocket } from '../../lib/socket';
 
 const INITIAL_LEADS = [
@@ -795,41 +795,79 @@ export default function ExhibitorDashboard() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {booths.map((b) => (
-                <button
+                <EntityModalCard
                   key={b.id}
-                  type="button"
-                  disabled={b.status === 'occupied'}
-                  onClick={() => handleSelectBooth(b)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                  title={`Booth ${b.id}`}
+                  indicatorClassName={
                     b.status === 'mine'
-                      ? 'bg-status-available/15 border-status-available cursor-default'
+                      ? 'bg-status-available'
                       : b.status === 'available'
-                      ? 'bg-app border-subtle hover:border-brand cursor-pointer'
-                      : 'bg-app/50 border-subtle/50 opacity-55 cursor-not-allowed'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-bold font-mono text-ink-primary">Booth {b.id}</span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-sans font-semibold capitalize ${
-                        b.status === 'mine'
-                          ? 'bg-status-available text-on-status font-semibold'
-                          : b.status === 'available'
-                          ? 'bg-brand/20 text-brand-deep'
-                          : 'bg-subtle text-ink-secondary'
-                      }`}
-                    >
-                      {b.status === 'mine' ? 'Assigned' : b.status}
-                    </span>
-                  </div>
-                  <div className="text-xs text-ink-primary font-sans">
-                    {b.hall} • <span className="font-mono">{b.size}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-sans text-ink-secondary mt-2 pt-2 border-t border-subtle/75">
-                    <span>{b.power}</span>
-                    <strong className="font-mono text-ink-primary">{b.price}</strong>
-                  </div>
-                </button>
+                      ? 'bg-brand'
+                      : 'bg-ink-muted'
+                  }
+                  renderContent={() => (
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-lg font-bold font-display text-ink-primary font-mono">
+                          Booth {b.id}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold capitalize ${
+                            b.status === 'mine'
+                              ? 'bg-status-available text-on-status'
+                              : b.status === 'available'
+                              ? 'bg-brand/20 text-brand-deep'
+                              : 'bg-subtle text-ink-secondary'
+                          }`}
+                        >
+                          {b.status === 'mine' ? 'Assigned to You' : b.status}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2.5 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary">
+                        <div className="flex justify-between">
+                          <span>Location</span>
+                          <span className="text-ink-primary font-medium">{b.hall}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Dimensions</span>
+                          <span className="text-ink-primary font-mono">{b.size}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Power Drop</span>
+                          <span className="text-ink-primary">{b.power}</span>
+                        </div>
+                        <div className="flex justify-between pt-2 border-t border-subtle/60">
+                          <span>Rate</span>
+                          <strong className="font-mono text-ink-primary">{b.price}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  renderFooter={(close) => (
+                    <>
+                      {b.status === 'available' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            close();
+                            handleSelectBooth(b);
+                          }}
+                          className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-colors cursor-pointer"
+                        >
+                          Reserve Booth {b.id}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={close}
+                        className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </>
+                  )}
+                />
               ))}
             </div>
           </div>
@@ -985,43 +1023,61 @@ export default function ExhibitorDashboard() {
               <span className="text-xs font-mono text-bronze-ink font-semibold">{meetings.length} Booked</span>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {meetings.map((m) => (
-                <div
+                <EntityModalCard
                   key={m.id}
-                  className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col gap-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-sans font-semibold text-ink-primary">
-                      {m.attendee} • <span className="text-ink-secondary font-normal">{m.company}</span>
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-sans font-semibold capitalize ${
-                        m.status === 'confirmed'
-                          ? 'bg-status-available/15 text-brand-deep'
-                          : 'bg-camel/15 text-coral-ink'
-                      }`}
-                    >
-                      {m.status}
-                    </span>
-                  </div>
-                  <p className="text-xs font-sans text-ink-primary">{m.topic}</p>
-                  <div className="flex items-center justify-between text-xs font-sans text-ink-secondary pt-1 border-t border-subtle/50">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] text-bronze-ink">
-                      <FontAwesomeIcon icon={faClock} />
-                      <span>{m.time}</span>
-                    </span>
-                    {m.status !== 'confirmed' && (
+                  title={m.attendee}
+                  indicatorClassName={m.status === 'confirmed' ? 'bg-status-available' : 'bg-brand'}
+                  cardClassName="p-3.5"
+                  renderContent={() => (
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-sans text-ink-secondary">{m.company}</span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-sans font-semibold capitalize ${
+                            m.status === 'confirmed'
+                              ? 'bg-status-available/15 text-brand-deep'
+                              : 'bg-camel/15 text-coral-ink'
+                          }`}
+                        >
+                          {m.status}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-bold font-display text-ink-primary mb-3">{m.attendee}</h3>
+                      <div className="space-y-2 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans">
+                        <div className="text-bronze-ink font-mono flex items-center gap-1.5">
+                          <FontAwesomeIcon icon={faClock} />
+                          <span>{m.time}</span>
+                        </div>
+                        <p className="text-ink-primary leading-relaxed">{m.topic}</p>
+                      </div>
+                    </div>
+                  )}
+                  renderFooter={(close) => (
+                    <>
+                      {m.status !== 'confirmed' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleConfirmMeeting(m.id);
+                            close();
+                          }}
+                          className="px-4 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-sans font-semibold transition-colors cursor-pointer"
+                        >
+                          Confirm Meeting
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => handleConfirmMeeting(m.id)}
-                        className="px-2.5 py-0.5 rounded bg-status-available hover:bg-status-available-hover text-on-status font-semibold transition-colors cursor-pointer"
+                        onClick={close}
+                        className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
                       >
-                        Confirm
+                        Close
                       </button>
-                    )}
-                  </div>
-                </div>
+                    </>
+                  )}
+                />
               ))}
             </div>
           </div>
@@ -1045,46 +1101,68 @@ export default function ExhibitorDashboard() {
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {neighbors.map((nb) => (
-                <div
+                <EntityModalCard
                   key={nb.id}
-                  className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="text-sm font-bold font-display text-ink-primary">{nb.company}</div>
-                    <div className="text-xs font-mono text-brand-deep">{nb.booth}</div>
-                    <div className="text-xs font-sans text-ink-secondary mt-0.5">
-                      {nb.rep} • <span className="text-bronze-ink">{nb.contact}</span>
+                  title={nb.company}
+                  indicatorClassName={nb.shared ? 'bg-status-available' : 'bg-bronze-ink'}
+                  cardClassName="p-3.5"
+                  renderContent={() => (
+                    <div>
+                      <div className="text-xs font-mono text-brand-deep font-semibold mb-1">{nb.booth}</div>
+                      <h3 className="text-lg font-bold font-display text-ink-primary mb-3">{nb.company}</h3>
+                      <div className="space-y-2 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans">
+                        <div className="flex justify-between">
+                          <span className="text-ink-secondary">Representative</span>
+                          <span className="text-ink-primary font-medium">{nb.rep}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-ink-secondary">Contact</span>
+                          <span className="text-bronze-ink">{nb.contact}</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 font-sans">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCommTarget(`Neighbor • ${nb.company}`);
-                        showToast(`Selected ${nb.company} in message box.`);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover border border-subtle text-xs text-ink-primary cursor-pointer"
-                    >
-                      Message
-                    </button>
-                    {nb.shared ? (
-                      <span className="px-2 py-1 rounded-lg bg-status-available/15 text-brand-deep text-xs font-semibold">
-                        Shared
-                      </span>
-                    ) : (
+                  )}
+                  renderFooter={(close) => (
+                    <>
                       <button
                         type="button"
-                        onClick={() => handleExchangeContact(nb.id, nb.company)}
-                        className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-status-available-hover text-on-status text-xs font-semibold cursor-pointer"
+                        onClick={() => {
+                          setCommTarget(`Neighbor • ${nb.company}`);
+                          showToast(`Selected ${nb.company} in message box.`);
+                          close();
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans text-ink-primary cursor-pointer"
                       >
-                        Share Contact
+                        Message
                       </button>
-                    )}
-                  </div>
-                </div>
+                      {nb.shared ? (
+                        <span className="px-3 py-2 rounded-xl bg-status-available/15 text-brand-deep text-xs font-sans font-semibold">
+                          Contact Shared
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleExchangeContact(nb.id, nb.company);
+                            close();
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-sans font-semibold cursor-pointer"
+                        >
+                          Share Contact
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={close}
+                        className="px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </>
+                  )}
+                />
               ))}
             </div>
           </div>

@@ -23,6 +23,7 @@ import {
   faComments,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import EntityModalCard from '../../components/common/EntityModalCard';
 import api from '../../lib/api';
 import { getSocket } from '../../lib/socket';
 
@@ -800,87 +801,106 @@ export default function OrganizerDashboard() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             {expos.map((expo) => {
               const fillPct = expo.totalBooths
                 ? Math.min(100, Math.round((expo.allocatedBooths / expo.totalBooths) * 100))
                 : 0;
               return (
-                <div
+                <EntityModalCard
                   key={expo.id}
-                  className="p-4 rounded-2xl bg-app border border-subtle hover:border-brand/50 transition-all flex flex-col justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[11px] font-sans font-semibold text-brand-deep uppercase tracking-wide">
-                        {expo.industry}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase ${
-                          STATUS_BADGE_STYLES[expo.status] || STATUS_BADGE_STYLES.planning
-                        }`}
-                      >
-                        {expo.status}
-                      </span>
-                    </div>
-
-                    <h3 className="text-sm font-bold font-display text-ink-primary leading-snug">
-                      {expo.title}
-                    </h3>
-                    {expo.theme && (
-                      <p className="text-xs font-sans text-ink-secondary mt-1 line-clamp-1">{expo.theme}</p>
-                    )}
-
-                    <div className="mt-3 space-y-1 text-xs font-sans text-ink-secondary">
-                      <div className="flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep w-3" />
-                        <span className="truncate">
-                          {expo.venue} • {expo.city}
+                  title={expo.title}
+                  indicatorClassName={
+                    expo.status === 'active'
+                      ? 'bg-status-available animate-pulse'
+                      : expo.status === 'upcoming'
+                      ? 'bg-brand'
+                      : 'bg-bronze-ink'
+                  }
+                  renderContent={() => (
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="text-xs font-sans font-semibold text-brand-deep uppercase tracking-wide">
+                          {expo.industry}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase ${
+                            STATUS_BADGE_STYLES[expo.status] || STATUS_BADGE_STYLES.planning
+                          }`}
+                        >
+                          {expo.status}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <FontAwesomeIcon icon={faCalendarDays} className="text-bronze-ink w-3" />
-                        <span className="font-mono text-[11px]">
-                          {expo.startDate} → {expo.endDate}
-                        </span>
+
+                      <h3 className="text-xl font-bold font-display text-ink-primary leading-snug mb-1.5">
+                        {expo.title}
+                      </h3>
+                      {expo.theme && (
+                        <p className="text-sm font-sans text-ink-secondary mb-5">{expo.theme}</p>
+                      )}
+
+                      <div className="space-y-2.5 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary mb-5">
+                        <div className="flex items-center gap-2">
+                          <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep w-3.5" />
+                          <span className="text-ink-primary font-medium">
+                            {expo.venue} • {expo.city}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <FontAwesomeIcon icon={faCalendarDays} className="text-bronze-ink w-3.5" />
+                          <span className="font-mono text-ink-primary">
+                            {expo.startDate} → {expo.endDate}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between text-xs font-sans text-ink-secondary mb-1.5">
+                          <span>Floor Allocation</span>
+                          <span className="text-ink-primary font-mono font-semibold">
+                            {expo.allocatedBooths} / {expo.totalBooths} ({fillPct}%)
+                          </span>
+                        </div>
+                        <div className="w-full bg-surface-deep h-2 rounded-full overflow-hidden">
+                          <div className="bg-brand h-full rounded-full" style={{ width: `${fillPct}%` }} />
+                        </div>
                       </div>
                     </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] font-sans text-ink-secondary mb-1">
-                      <span>Allocation</span>
-                      <span className="text-ink-primary font-mono text-[11px]">
-                        {expo.allocatedBooths}/{expo.totalBooths} ({fillPct}%)
-                      </span>
-                    </div>
-                    <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden mb-3">
-                      <div
-                        className="bg-brand h-full rounded-full"
-                        style={{ width: `${fillPct}%` }}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-subtle/50">
+                  )}
+                  renderFooter={(close) => (
+                    <>
                       <button
                         type="button"
-                        onClick={() => openEditExpoModal(expo)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1"
+                        onClick={() => {
+                          close();
+                          openEditExpoModal(expo);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5"
                       >
-                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-bronze-ink" />
-                        <span>Edit</span>
+                        <FontAwesomeIcon icon={faPenToSquare} className="w-3 h-3 text-bronze-ink" />
+                        <span>Edit Expo</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDeleteExpo(expo.id, expo.title)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs font-sans transition-colors cursor-pointer flex items-center gap-1"
-                        title="Delete Expo"
+                        onClick={() => {
+                          close();
+                          handleDeleteExpo(expo.id, expo.title);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5"
                       >
-                        <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
+                        <FontAwesomeIcon icon={faTrashCan} className="w-3 h-3" />
+                        <span>Delete</span>
                       </button>
-                    </div>
-                  </div>
-                </div>
+                      <button
+                        type="button"
+                        onClick={close}
+                        className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-colors cursor-pointer"
+                      >
+                        Done
+                      </button>
+                    </>
+                  )}
+                />
               );
             })}
           </div>
@@ -1018,65 +1038,89 @@ export default function OrganizerDashboard() {
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {sessions.map((session) => {
               const fillPct = session.capacity
                 ? Math.min(100, Math.round((session.registered / session.capacity) * 100))
                 : 0;
               return (
-                <div
+                <EntityModalCard
                   key={session.id}
-                  className="p-4 rounded-2xl bg-app border border-subtle hover:border-sage/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
-                      <span className="px-2 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold">
-                        {session.track}
-                      </span>
-                      <span className="text-bronze-ink font-semibold">{session.day}</span>
-                      <span className="text-ink-secondary font-mono flex items-center gap-1">
-                        <FontAwesomeIcon icon={faClock} className="w-2.5" />
-                        {session.time}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-bold font-display text-ink-primary">{session.title}</h3>
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-ink-secondary">
-                      <span>Speaker: <strong className="text-ink-primary">{session.speaker}</strong></span>
-                      <span className="flex items-center gap-1">
-                        <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep w-3" />
-                        {session.location}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-subtle/50">
-                    <div className="text-right">
-                      <div className="text-xs font-mono text-ink-primary font-semibold">
-                        {session.registered} / {session.capacity}
+                  title={session.title}
+                  indicatorClassName="bg-sage"
+                  cardClassName="hover:border-sage/50"
+                  renderContent={() => (
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-sans mb-3">
+                        <span className="px-2.5 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold">
+                          {session.track}
+                        </span>
+                        <span className="text-bronze-ink font-semibold">{session.day}</span>
+                        <span className="text-ink-secondary font-mono flex items-center gap-1 ml-auto">
+                          <FontAwesomeIcon icon={faClock} className="w-3" />
+                          {session.time}
+                        </span>
                       </div>
-                      <div className="text-[11px] font-sans text-brand-deep"><span className="font-mono">{fillPct}%</span> Full</div>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEditSessionModal(session)}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1"
-                      >
-                        <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-bronze-ink" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSession(session.id, session.title)}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs font-sans transition-colors cursor-pointer"
-                        title="Delete Session"
-                      >
-                        <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
-                      </button>
+                      <h3 className="text-lg sm:text-xl font-bold font-display text-ink-primary mb-4">
+                        {session.title}
+                      </h3>
+
+                      <div className="space-y-2.5 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary mb-4">
+                        <div className="flex justify-between">
+                          <span>Speaker</span>
+                          <strong className="text-ink-primary">{session.speaker}</strong>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Location</span>
+                          <span className="text-ink-primary flex items-center gap-1.5">
+                            <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep w-3" />
+                            {session.location}
+                          </span>
+                        </div>
+                        <div className="flex justify-between pt-2 border-t border-subtle/60">
+                          <span>Seat Demand</span>
+                          <span className="font-mono text-ink-primary font-semibold">
+                            {session.registered} / {session.capacity} ({fillPct}%)
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  )}
+                  renderFooter={(close) => (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          openEditSessionModal(session);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer flex items-center gap-1.5"
+                      >
+                        <FontAwesomeIcon icon={faPenToSquare} className="w-3 h-3 text-bronze-ink" />
+                        <span>Edit Session</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          handleDeleteSession(session.id, session.title);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5"
+                      >
+                        <FontAwesomeIcon icon={faTrashCan} className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={close}
+                        className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-sans font-semibold transition-colors cursor-pointer"
+                      >
+                        Done
+                      </button>
+                    </>
+                  )}
+                />
               );
             })}
           </div>
@@ -1147,34 +1191,57 @@ export default function OrganizerDashboard() {
                 </span>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {tickets.map((tkt) => (
-                  <div
+                  <EntityModalCard
                     key={tkt.id}
-                    className="p-3.5 rounded-2xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2 text-[11px] font-sans mb-0.5">
-                        <span className="text-brand-deep font-semibold">{tkt.sender}</span>
-                        <span className="text-ink-muted font-mono">• {tkt.time}</span>
+                    title={tkt.sender}
+                    indicatorClassName={tkt.status === 'resolved' ? 'bg-status-available' : 'bg-brand animate-pulse'}
+                    cardClassName="p-3.5"
+                    renderContent={() => (
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-xs font-mono text-ink-muted">{tkt.time}</span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase ${
+                              tkt.status === 'resolved'
+                                ? 'bg-status-available/15 text-brand-deep'
+                                : 'bg-brand/15 text-coral-ink'
+                            }`}
+                          >
+                            {tkt.status}
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-bold font-display text-ink-primary mb-3">{tkt.sender}</h3>
+                        <p className="p-4 rounded-2xl bg-app border border-subtle text-sm font-sans text-ink-primary leading-relaxed">
+                          {tkt.subject}
+                        </p>
                       </div>
-                      <p className="text-xs font-sans text-ink-primary font-medium">{tkt.subject}</p>
-                    </div>
-
-                    {tkt.status === 'resolved' ? (
-                      <span className="px-2.5 py-1 rounded-lg bg-status-available/15 text-brand-deep text-[10px] font-sans font-semibold self-start sm:self-center">
-                        RESOLVED
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleResolveTicket(tkt.id)}
-                        className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-available text-ink-primary hover:text-on-status border border-subtle text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center shrink-0"
-                      >
-                        Resolve
-                      </button>
                     )}
-                  </div>
+                    renderFooter={(close) => (
+                      <>
+                        {tkt.status !== 'resolved' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleResolveTicket(tkt.id);
+                              close();
+                            }}
+                            className="px-4 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-sans font-semibold transition-colors cursor-pointer"
+                          >
+                            Mark Resolved
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={close}
+                          className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
+                        >
+                          Close
+                        </button>
+                      </>
+                    )}
+                  />
                 ))}
               </div>
             </div>

@@ -1,23 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import api from '../lib/api';
+import EntityModalCard from '../components/common/EntityModalCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faClock,
-  faCalendarDays,
-  faLocationDot,
   faBookmark,
   faSearch,
   faFilter,
-  faUser,
-  faLayerGroup,
   faCircleCheck,
-  faXmark,
   faCalendarPlus,
-  faFileArrowDown,
-  faPlay,
-  faPaperPlane,
-  faBookOpen,
-  faCheck,
 } from '@fortawesome/free-solid-svg-icons';
 
 const SESSIONS_DATA = [
@@ -270,7 +261,6 @@ export default function SchedulePage() {
     }
   });
   const [onlyMyAgenda, setOnlyMyAgenda] = useState(false);
-  const [activeSpeaker, setActiveSpeaker] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
   const showToast = (msg) => {
@@ -530,82 +520,101 @@ export default function SchedulePage() {
           </div>
         </div>
 
-        {/* 3. Sessions List (12 Complete Sessions) */}
-        <div className="space-y-4 mb-16">
+        {/* 3. Sessions List (Minimal Title Card -> Click Opens Animated Modal) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-16">
           {filteredSessions.map((session) => {
             const isBookmarked = bookmarkedIds.includes(session.id);
 
             return (
-              <div
+              <EntityModalCard
                 key={session.id}
-                className="rounded-2xl bg-sidebar/90 border border-subtle/70 hover:border-brand/60 p-6 shadow-xl transition-all duration-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-              >
-                {/* Left: Time & Stage badge */}
-                <div className="w-full md:w-56 shrink-0">
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold text-brand-deep mb-1">
-                    <FontAwesomeIcon icon={faClock} />
-                    <span>{session.time}</span>
-                  </div>
-                  <span className="text-xs font-sans text-ink-secondary block mb-2">{session.day}</span>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface text-xs font-sans text-bronze-ink border border-subtle/75">
-                    <FontAwesomeIcon icon={faLocationDot} />
-                    <span>{session.stage.split('(')[0].trim()}</span>
-                  </div>
-                </div>
-
-                {/* Middle: Title, Description, Format & Speaker */}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[11px] font-sans px-2 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold border border-brand/30">
-                      {session.format}
-                    </span>
-                    <span className="text-[11px] font-sans px-2 py-0.5 rounded bg-surface-hover text-ink-secondary">
-                      {session.track}
-                    </span>
-                    <span className="text-[11px] font-mono text-brand-deep">{session.capacity.split('•')[0].trim()}</span>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-bold font-display text-ink-primary mb-1.5 leading-snug">
-                    {session.title}
-                  </h3>
-
-                  <p className="text-sm text-ink-secondary font-sans leading-relaxed mb-4 line-clamp-2">{session.description}</p>
-
-                  {/* Speaker pill */}
-                  <button
-                    type="button"
-                    onClick={() => setActiveSpeaker(session)}
-                    className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle/75 text-xs font-sans font-medium text-ink-primary transition-colors cursor-pointer"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-brand text-on-brand text-[10px] flex items-center justify-center font-bold">
-                      {session.speaker.charAt(0)}
+                title={session.title}
+                indicatorClassName={isBookmarked ? 'bg-status-available' : 'bg-brand'}
+                cardClassName="bg-sidebar/90 hover:border-brand/60 p-4 shadow-md"
+                modalClassName="md:max-w-xl"
+                renderContent={() => (
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      <span className="text-xs font-sans px-2.5 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold border border-brand/30">
+                        {session.format}
+                      </span>
+                      <span className="text-xs font-sans px-2.5 py-0.5 rounded bg-app text-ink-secondary border border-subtle">
+                        {session.track}
+                      </span>
+                      <span className="text-xs font-mono text-brand-deep ml-auto">
+                        {session.capacity.split('•')[0].trim()}
+                      </span>
                     </div>
-                    <span>{session.speaker}</span>
-                    <span className="text-ink-secondary text-[11px]">({session.company.split('(')[0].trim()})</span>
-                  </button>
-                </div>
 
-                {/* Right: Bookmark Action */}
-                <div className="w-full md:w-auto flex md:flex-col items-center justify-end gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => toggleBookmark(session.id, session.title)}
-                    className={`w-full md:w-auto px-4 py-2.5 rounded-xl font-sans text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                      isBookmarked
-                        ? 'bg-status-available text-on-status shadow-md shadow-status-available/25'
-                        : 'bg-surface hover:bg-surface-hover text-ink-secondary hover:text-ink-primary border border-subtle'
-                    }`}
-                  >
-                    <FontAwesomeIcon icon={faBookmark} />
-                    <span>{isBookmarked ? 'Saved' : 'Save'}</span>
-                  </button>
-                </div>
-              </div>
+                    <h3 className="text-xl font-bold font-display text-ink-primary mb-2 leading-snug">
+                      {session.title}
+                    </h3>
+                    <p className="text-sm text-ink-secondary font-sans leading-relaxed mb-5">
+                      {session.description}
+                    </p>
+
+                    <div className="space-y-2 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary mb-5">
+                      <div className="flex justify-between">
+                        <span>Schedule</span>
+                        <span className="font-mono text-brand-deep font-semibold">
+                          {session.day} • {session.time}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Stage</span>
+                        <span className="text-bronze-ink font-medium">{session.stage}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-app border border-subtle">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-xl bg-brand text-on-brand flex items-center justify-center text-sm font-bold font-display shrink-0">
+                          {session.speaker.charAt(0)}
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold font-display text-ink-primary">{session.speaker}</div>
+                          <div className="text-xs font-sans text-brand-deep">
+                            {session.role} • {session.company}
+                          </div>
+                        </div>
+                      </div>
+                      <p className="text-xs font-sans text-ink-secondary leading-relaxed">
+                        {session.bio || session.description}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                renderFooter={(close) => (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleBookmark(session.id, session.title);
+                      }}
+                      className={`px-4 py-2 rounded-xl font-sans text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+                        isBookmarked
+                          ? 'bg-status-available text-on-status'
+                          : 'bg-brand hover:bg-brand-hover text-on-brand'
+                      }`}
+                    >
+                      <FontAwesomeIcon icon={faBookmark} />
+                      <span>{isBookmarked ? 'Saved to Agenda' : 'Save Session'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </>
+                )}
+              />
             );
           })}
 
           {filteredSessions.length === 0 && (
-            <div className="py-20 text-center flex flex-col items-center rounded-2xl bg-sidebar border border-subtle/50">
+            <div className="col-span-full py-20 text-center flex flex-col items-center rounded-2xl bg-sidebar border border-subtle/50">
               <FontAwesomeIcon icon={faFilter} className="w-10 h-10 text-subtle mb-4" />
               <h3 className="text-lg font-bold text-ink-primary">No matching sessions</h3>
               <p className="text-sm text-ink-secondary mt-1 font-sans">
@@ -615,72 +624,6 @@ export default function SchedulePage() {
           )}
         </div>
       </div>
-
-      {/* Speaker Details Modal */}
-      {activeSpeaker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1c1213]/65 backdrop-blur-md">
-          <div className="relative w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl animate-fade-in">
-            <button
-              onClick={() => setActiveSpeaker(null)}
-              className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand to-camel p-0.5 shadow-xl shadow-brand/20 shrink-0">
-                <div className="w-full h-full rounded-2xl bg-sidebar flex items-center justify-center text-2xl font-bold font-display text-ink-primary">
-                  {activeSpeaker.speaker.charAt(0)}
-                </div>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold font-display text-ink-primary">{activeSpeaker.speaker}</h3>
-                <p className="text-xs text-brand-deep font-sans font-medium">{activeSpeaker.role}</p>
-                <p className="text-xs text-ink-secondary font-sans">{activeSpeaker.company}</p>
-              </div>
-            </div>
-
-            {/* Bio Box */}
-            <div className="p-4 rounded-xl bg-app border border-subtle mb-4 text-sm font-sans text-ink-secondary leading-relaxed">
-              <span className="text-xs uppercase tracking-wide text-ink-primary font-bold block mb-1">Bio</span>
-              <p>{activeSpeaker.bio || activeSpeaker.description}</p>
-            </div>
-
-            {/* Session Details */}
-            <div className="p-4 rounded-xl bg-sidebar border border-subtle text-xs font-sans text-ink-secondary space-y-2 mb-6">
-              <div>
-                <strong className="text-ink-primary">Session:</strong> {activeSpeaker.title}
-              </div>
-              <div className="flex justify-between">
-                <span><strong className="text-ink-primary">Stage:</strong> {activeSpeaker.stage}</span>
-                <span className="font-mono text-bronze-ink">{activeSpeaker.time}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  toggleBookmark(activeSpeaker.id, activeSpeaker.title);
-                  setActiveSpeaker(null);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-sans transition-all cursor-pointer flex items-center justify-center gap-2"
-              >
-                <FontAwesomeIcon icon={faBookmark} />
-                <span>Save Session</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveSpeaker(null)}
-                className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle text-xs font-sans transition-colors cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

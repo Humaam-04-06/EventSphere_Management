@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faIdBadge,
   faQrcode,
   faClock,
   faLocationDot,
@@ -10,7 +9,6 @@ import {
   faFilePdf,
   faStore,
   faCircleCheck,
-  faBookmark,
   faTrashCan,
   faBolt,
   faBell,
@@ -24,6 +22,7 @@ import {
   faPlus,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import EntityModalCard from '../../components/common/EntityModalCard';
 import api from '../../lib/api';
 import { getSocket, onTurnstileIngress } from '../../lib/socket';
 
@@ -680,32 +679,44 @@ GENERATED: ${new Date().toISOString()}
               <h3 className="text-sm font-bold font-display text-ink-primary mb-3">
                 Exhibitor Appointments
               </h3>
-              <div className="space-y-2.5 max-h-48 overflow-y-auto no-scrollbar font-sans">
+              <div className="space-y-2.5 max-h-56 overflow-y-auto no-scrollbar font-sans">
                 {meetings.map((m) => (
-                  <div
+                  <EntityModalCard
                     key={m.id}
-                    className="p-3 rounded-xl bg-app border border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-ink-primary">{m.company}</span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold capitalize ${
-                            m.status === 'requested'
-                              ? 'bg-camel/15 text-coral-ink'
-                              : 'bg-status-available/15 text-brand-deep'
-                          }`}
-                        >
-                          {m.status}
-                        </span>
+                    title={m.company}
+                    indicatorClassName={m.status === 'requested' ? 'bg-brand' : 'bg-status-available'}
+                    cardClassName="p-3"
+                    renderContent={() => (
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <h3 className="text-lg font-bold font-display text-ink-primary">{m.company}</h3>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-sans font-semibold capitalize ${
+                              m.status === 'requested'
+                                ? 'bg-camel/15 text-coral-ink'
+                                : 'bg-status-available/15 text-brand-deep'
+                            }`}
+                          >
+                            {m.status}
+                          </span>
+                        </div>
+                        <div className="space-y-2 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary">
+                          <div className="flex justify-between">
+                            <span>Booth</span>
+                            <span className="font-mono font-semibold text-brand-deep">{m.booth}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Slot</span>
+                            <span className="font-mono text-ink-primary">{m.time}</span>
+                          </div>
+                          <div className="pt-2 border-t border-subtle/60">
+                            <span className="block text-[11px] text-ink-muted mb-1">Topic</span>
+                            <p className="text-ink-primary">{m.topic}</p>
+                          </div>
+                        </div>
                       </div>
-                      <span className="text-xs text-ink-secondary block">{m.topic}</span>
-                    </div>
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between text-[11px] font-mono text-brand-deep">
-                      <span>{m.booth}</span>
-                      <span className="text-ink-secondary">{m.time}</span>
-                    </div>
-                  </div>
+                    )}
+                  />
                 ))}
               </div>
             </div>
@@ -724,7 +735,7 @@ GENERATED: ${new Date().toISOString()}
                   Saved Sessions
                 </h2>
                 <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                  Toggle reminders or edit your agenda
+                  Click any session for details and reminders
                 </p>
               </div>
               <span className="px-3 py-1 rounded-full bg-sage/15 border border-sage/30 text-xs font-mono text-bronze-ink">
@@ -737,45 +748,40 @@ GENERATED: ${new Date().toISOString()}
                 No saved sessions yet. Register from the list on the right!
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {sessions.map((sess) => (
-                  <div
+                  <EntityModalCard
                     key={sess.id}
-                    className="p-4 rounded-2xl bg-app border border-subtle flex flex-col gap-3 hover:border-brand/40 transition-colors"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 font-sans">
-                          <span className="px-2 py-0.5 rounded text-[11px] bg-brand/20 text-brand-deep font-semibold">
+                    title={sess.title}
+                    indicatorClassName={sess.reminder ? 'bg-status-available' : 'bg-bronze-ink'}
+                    renderContent={() => (
+                      <div>
+                        <div className="flex items-center gap-2 mb-3 text-xs font-sans">
+                          <span className="px-2.5 py-0.5 rounded bg-brand/20 text-brand-deep font-semibold">
                             {sess.track}
                           </span>
-                          <span className="text-xs text-ink-secondary">{sess.day}</span>
+                          <span className="text-ink-secondary">{sess.day}</span>
+                          <span className="ml-auto font-mono text-brand-deep font-semibold">{sess.startsIn}</span>
                         </div>
-                        <h3 className="text-sm font-semibold font-display text-ink-primary">{sess.title}</h3>
+                        <h3 className="text-lg font-bold font-display text-ink-primary mb-4">{sess.title}</h3>
+                        <div className="space-y-2 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary">
+                          <div className="flex items-center gap-2">
+                            <FontAwesomeIcon icon={faClock} className="text-bronze-ink" />
+                            <span className="font-mono text-ink-primary">{sess.time}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep" />
+                            <span className="text-ink-primary">{sess.stage}</span>
+                          </div>
+                        </div>
                       </div>
-
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface text-brand-deep font-semibold shrink-0">
-                        {sess.startsIn}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-subtle/50 font-sans">
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary">
-                        <span className="flex items-center gap-1 font-mono text-[11px] text-ink-primary">
-                          <FontAwesomeIcon icon={faClock} className="text-bronze-ink" />
-                          {sess.time}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <FontAwesomeIcon icon={faLocationDot} className="text-brand-deep" />
-                          {sess.stage}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
+                    )}
+                    renderFooter={(close) => (
+                      <>
                         <button
                           type="button"
                           onClick={() => handleToggleReminder(sess.id)}
-                          className={`px-2.5 py-1 rounded-lg border text-xs transition-colors cursor-pointer flex items-center gap-1 ${
+                          className={`px-3.5 py-2 rounded-xl border text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5 ${
                             sess.reminder
                               ? 'bg-sage/20 border-sage text-bronze-ink font-semibold'
                               : 'bg-surface border-subtle text-ink-secondary'
@@ -786,15 +792,25 @@ GENERATED: ${new Date().toISOString()}
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleRemoveSession(sess.id)}
-                          title="Remove from agenda"
-                          className="p-1.5 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle transition-colors cursor-pointer text-xs"
+                          onClick={() => {
+                            close();
+                            handleRemoveSession(sess.id);
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle transition-colors cursor-pointer text-xs font-sans flex items-center gap-1.5"
                         >
                           <FontAwesomeIcon icon={faTrashCan} />
+                          <span>Remove</span>
                         </button>
-                      </div>
-                    </div>
-                  </div>
+                        <button
+                          type="button"
+                          onClick={close}
+                          className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold cursor-pointer"
+                        >
+                          Close
+                        </button>
+                      </>
+                    )}
+                  />
                 ))}
               </div>
             )}
@@ -808,7 +824,7 @@ GENERATED: ${new Date().toISOString()}
                   Open Workshops
                 </h2>
                 <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                  Reserve open seats directly
+                  Click any workshop to view details or save a seat
                 </p>
               </div>
               <Link to="/schedule" className="text-xs font-sans font-medium text-brand-deep hover:underline">
@@ -816,43 +832,63 @@ GENERATED: ${new Date().toISOString()}
               </Link>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {workshopsCatalog.map((workshop) => {
                 const isRegistered = sessions.some((s) => s.id === workshop.id);
                 return (
-                  <div
+                  <EntityModalCard
                     key={workshop.id}
-                    className="p-4 rounded-2xl bg-app border border-subtle flex flex-col justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-sans mb-1">
-                        <span className="text-bronze-ink font-semibold">{workshop.track}</span>
-                        <span className="font-mono text-[11px] text-ink-secondary">
-                          {workshop.day} • {workshop.time}
-                        </span>
+                    title={workshop.title}
+                    indicatorClassName={isRegistered ? 'bg-status-available' : 'bg-brand'}
+                    renderContent={() => (
+                      <div>
+                        <div className="flex items-center justify-between text-xs font-sans mb-2">
+                          <span className="text-bronze-ink font-semibold">{workshop.track}</span>
+                          <span className="font-mono text-ink-secondary">
+                            {workshop.day} • {workshop.time}
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-bold font-display text-ink-primary mb-4">{workshop.title}</h3>
+                        <div className="space-y-2 p-4 rounded-2xl bg-app border border-subtle text-xs font-sans text-ink-secondary">
+                          <div className="flex justify-between">
+                            <span>Speaker</span>
+                            <span className="text-ink-primary font-medium">{workshop.speaker}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Stage</span>
+                            <span className="text-ink-primary">{workshop.stage}</span>
+                          </div>
+                        </div>
                       </div>
-                      <h3 className="text-sm font-bold font-display text-ink-primary">{workshop.title}</h3>
-                      <p className="text-xs font-sans text-ink-secondary mt-1">
-                        <span className="text-ink-primary font-medium">{workshop.speaker}</span> • {workshop.stage}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-end pt-2 border-t border-subtle/50">
-                      <button
-                        type="button"
-                        disabled={isRegistered}
-                        onClick={() => handleRegisterSession(workshop)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all flex items-center gap-1.5 ${
-                          isRegistered
-                            ? 'bg-status-available/15 text-brand-deep border border-status-available/30 cursor-default'
-                            : 'bg-brand hover:bg-brand-hover text-on-brand cursor-pointer'
-                        }`}
-                      >
-                        <FontAwesomeIcon icon={isRegistered ? faCircleCheck : faPlus} />
-                        <span>{isRegistered ? 'Saved' : 'Save Seat'}</span>
-                      </button>
-                    </div>
-                  </div>
+                    )}
+                    renderFooter={(close) => (
+                      <>
+                        <button
+                          type="button"
+                          disabled={isRegistered}
+                          onClick={() => {
+                            handleRegisterSession(workshop);
+                            close();
+                          }}
+                          className={`px-4 py-2 rounded-xl text-xs font-sans font-semibold transition-all flex items-center gap-1.5 ${
+                            isRegistered
+                              ? 'bg-status-available/15 text-brand-deep border border-status-available/30 cursor-default'
+                              : 'bg-brand hover:bg-brand-hover text-on-brand cursor-pointer'
+                          }`}
+                        >
+                          <FontAwesomeIcon icon={isRegistered ? faCircleCheck : faPlus} />
+                          <span>{isRegistered ? 'Saved' : 'Save Seat'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={close}
+                          className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
+                        >
+                          Close
+                        </button>
+                      </>
+                    )}
+                  />
                 );
               })}
             </div>
@@ -870,7 +906,7 @@ GENERATED: ${new Date().toISOString()}
                 <span>Find Exhibitors</span>
               </h2>
               <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                Search exhibitors, locate booths, and book meetings.
+                Select an exhibitor to inspect booth specs or book a meeting.
               </p>
             </div>
 
@@ -903,44 +939,61 @@ GENERATED: ${new Date().toISOString()}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {filteredExhibitors.map((ex) => (
-              <div
+              <EntityModalCard
                 key={ex.id}
-                className="p-4 rounded-2xl bg-app border border-subtle hover:border-sage/50 transition-all flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs font-sans mb-1">
-                    <span className="text-brand-deep font-medium">{ex.category}</span>
-                    <Link to="/floor-plan" className="font-mono text-bronze-ink hover:underline">
-                      {ex.booth}
-                    </Link>
-                  </div>
-                  <h3 className="text-base font-bold font-display text-ink-primary">{ex.name}</h3>
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {ex.products.slice(0, 2).map((prod, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded bg-surface text-xs font-sans text-ink-primary"
-                      >
-                        {prod}
+                title={ex.name}
+                renderContent={() => (
+                  <div>
+                    <div className="flex items-center justify-between text-xs font-sans mb-2">
+                      <span className="text-brand-deep font-semibold">{ex.category}</span>
+                      <Link to="/floor-plan" className="font-mono text-bronze-ink hover:underline">
+                        {ex.booth} →
+                      </Link>
+                    </div>
+                    <h3 className="text-xl font-bold font-display text-ink-primary mb-1">{ex.name}</h3>
+                    <p className="text-xs font-sans text-ink-secondary mb-4">Representative: {ex.rep}</p>
+                    <div className="p-4 rounded-2xl bg-app border border-subtle">
+                      <span className="text-[11px] font-sans uppercase tracking-wider text-ink-secondary block mb-2">
+                        Showcased Products
                       </span>
-                    ))}
+                      <div className="flex flex-wrap gap-1.5">
+                        {ex.products.map((prod, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2.5 py-1 rounded-lg bg-surface border border-subtle text-xs font-sans text-ink-primary"
+                          >
+                            {prod}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-3 border-t border-subtle/50 font-sans">
-                  <span className="text-xs text-ink-secondary">{ex.rep}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenInquiry(ex)}
-                    className="px-3 py-1 rounded-lg bg-sage hover:bg-sage-hover text-on-sage text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
-                  >
-                    <FontAwesomeIcon icon={faHandshake} />
-                    <span>Meet</span>
-                  </button>
-                </div>
-              </div>
+                )}
+                renderFooter={(close) => (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        handleOpenInquiry(ex);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-sans font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                    >
+                      <FontAwesomeIcon icon={faHandshake} />
+                      <span>Book Meeting</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={close}
+                      className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </>
+                )}
+              />
             ))}
           </div>
         </div>
