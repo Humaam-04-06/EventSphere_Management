@@ -256,7 +256,7 @@ export default function LoginPage() {
 
         {/* Error Message */}
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-sans flex items-center gap-2">
+          <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-sans flex items-center gap-2">
             <FontAwesomeIcon icon={faTriangleExclamation} className="shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -355,7 +355,7 @@ export default function LoginPage() {
 
       {/* Password Recovery Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090d16]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
           <div className="relative w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
             <button
               type="button"
@@ -378,7 +378,7 @@ export default function LoginPage() {
             </div>
 
             {resetError && (
-              <div className="mb-4 p-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs">
+              <div className="mb-4 p-2.5 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs">
                 {resetError}
               </div>
             )}

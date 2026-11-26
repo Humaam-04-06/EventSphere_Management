@@ -27,7 +27,7 @@ const evaluatePasswordStrength = (pw) => {
   if (/[0-9]/.test(pw)) score += 1;
   if (/[^A-Za-z0-9]/.test(pw)) score += 1;
 
-  if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-red-500' };
+  if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-status-danger' };
   if (score === 2) return { score: 50, label: 'Fair', color: 'bg-camel' };
   if (score === 3) return { score: 75, label: 'Strong', color: 'bg-sage' };
   return { score: 100, label: 'Enterprise Enclave Safe', color: 'bg-status-available' };
@@ -173,7 +173,7 @@ export default function RegisterPage() {
 
         {/* Validation Error Alert */}
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
+          <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-mono flex items-center gap-2">
             <FontAwesomeIcon icon={faTriangleExclamation} className="shrink-0" />
             <span>{errorMessage}</span>
           </div>

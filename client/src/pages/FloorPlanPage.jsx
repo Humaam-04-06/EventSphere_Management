@@ -367,7 +367,7 @@ export default function FloorPlanPage() {
               <span>Available</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3.5 h-3.5 rounded bg-camel border border-camel animate-pulse" />
+              <span className="w-3.5 h-3.5 rounded bg-status-pending border border-status-pending animate-pulse" />
               <span>Held (10m)</span>
             </div>
             <div className="flex items-center gap-2">
@@ -425,7 +425,7 @@ export default function FloorPlanPage() {
                   const isSelected = selectedBooth?.id === booth.id;
                   let bgClass = 'bg-status-available/15 border-status-available/40 text-brand-deep hover:border-status-available';
                   if (booth.status === 'held') {
-                    bgClass = 'bg-camel/20 border-camel/60 text-coral-ink hover:border-camel animate-pulse';
+                    bgClass = 'bg-status-pending/20 border-status-pending/60 text-coral-ink hover:border-status-pending animate-pulse';
                   } else if (booth.status === 'booked') {
                     bgClass = 'bg-surface border-subtle text-ink-muted cursor-not-allowed';
                   }
@@ -492,7 +492,7 @@ export default function FloorPlanPage() {
                   </div>
                 )}
                 {selectedBooth.status === 'held' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-camel/15 text-coral-ink text-xs font-sans font-semibold border border-camel/30">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-pending/15 text-coral-ink text-xs font-sans font-semibold border border-status-pending/30">
                     <FontAwesomeIcon icon={faClock} />
                     <span>
                       Held (<span className="font-mono">{Math.floor(selectedBooth.holdRemainingSeconds / 60)}:
@@ -651,7 +651,7 @@ export default function FloorPlanPage() {
 
       {/* Booking Checkout Modal */}
       {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090d16]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151624]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
               onClick={() => setBookingModalOpen(false)}

@@ -97,7 +97,7 @@ export const Highlight = ({
         display: "inline",
       }}
       className={cn(
-        "relative inline-block text-on-brand font-bold px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-brand via-status-available to-brand shadow-lg shadow-brand/30",
+        "relative inline-block text-on-camel font-bold px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-camel via-[#ffd378] to-camel shadow-lg shadow-camel/25",
         className
       )}
     >
