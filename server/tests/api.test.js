@@ -317,4 +317,33 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
     assert.equal(loginNew.status, 200);
     assert.ok(loginNew.data.token);
   });
+
+  it('authenticates via social providers (Google, GitHub, OnlyFans) and rejects unsupported providers', async () => {
+    const invalidProvider = await apiCall('/api/auth/oauth', {
+      method: 'POST',
+      body: { provider: 'myspace', email: 'test@myspace.io' },
+    });
+    assert.equal(invalidProvider.status, 400);
+
+    for (const provider of ['google', 'github', 'onlyfans']) {
+      const oauthRes = await apiCall('/api/auth/oauth', {
+        method: 'POST',
+        body: {
+          provider,
+          role: 'exhibitor',
+          name: `${provider} User`,
+          email: `social.${provider}@eventsphere.test`,
+          company: `${provider} Studio`,
+        },
+      });
+      assert.equal(oauthRes.status, 200);
+      assert.equal(oauthRes.data.provider, provider);
+      assert.ok(oauthRes.data.token);
+      assert.equal(oauthRes.data.user.role, 'exhibitor');
+
+      const meRes = await apiCall('/api/auth/me', { token: oauthRes.data.token });
+      assert.equal(meRes.status, 200);
+      assert.equal(meRes.data.user.email, `social.${provider}@eventsphere.test`);
+    }
+  });
 });

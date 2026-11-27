@@ -21,6 +21,7 @@ import AuthShell, {
   LabelInputContainer,
   RoleSelectorTabs,
 } from '@/components/auth/AuthShell';
+import SocialAuthSection from '@/components/auth/SocialAuthSection';
 
 const DEMO_ACCOUNTS = {
   attendee: {
@@ -429,6 +430,12 @@ export default function LoginPage() {
           <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
 
           <div className="flex flex-col space-y-3">
+            <SocialAuthSection
+              role={role}
+              prefillEmail={email}
+              disabled={isLoading || loginSuccess}
+            />
+
             <button
               className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626] cursor-pointer disabled:opacity-60"
               type="button"

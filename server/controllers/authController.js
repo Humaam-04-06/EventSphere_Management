@@ -250,6 +250,98 @@ export const login = async (req, res, next) => {
   }
 };
 
+// @desc    Continue / Sign in or Register with social provider (Google, GitHub, OnlyFans)
+// @route   POST /api/auth/oauth
+// @access  Public
+export const oauthContinue = async (req, res, next) => {
+  try {
+    const { provider, email, name, role, company, profileImage } = req.body;
+    const normalizedProvider = String(provider || '').toLowerCase().trim();
+    const allowedProviders = ['google', 'github', 'onlyfans'];
+
+    if (!allowedProviders.includes(normalizedProvider)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Unsupported social login provider. Use Google, GitHub, or OnlyFans.',
+      });
+    }
+
+    const safeRole = ['attendee', 'exhibitor', 'admin'].includes(role) ? role : 'attendee';
+    const providerTitle =
+      normalizedProvider === 'github'
+        ? 'GitHub'
+        : normalizedProvider === 'onlyfans'
+        ? 'OnlyFans'
+        : 'Google';
+
+    const defaultEmails = {
+      google: 'alex.morgan@gmail.com',
+      github: 'dev.jordan@github.users.io',
+      onlyfans: 'creator.sam@onlyfans.social',
+    };
+    const defaultNames = {
+      google: 'Alex Morgan',
+      github: 'Jordan Rivera',
+      onlyfans: 'Sam Carter',
+    };
+
+    const normalizedEmail = String(email || defaultEmails[normalizedProvider])
+      .toLowerCase()
+      .trim();
+    const displayName = (name || defaultNames[normalizedProvider]).trim();
+    const safeImage =
+      typeof profileImage === 'string' && profileImage.startsWith('data:image/') ? profileImage : '';
+
+    if (isDBConnected()) {
+      let user = await User.findOne({ email: normalizedEmail });
+      if (!user) {
+        user = await User.create({
+          name: displayName,
+          email: normalizedEmail,
+          password: crypto.randomBytes(24).toString('hex'),
+          role: safeRole,
+          company: (company || `${providerTitle} Member`).trim(),
+          profileImage: safeImage,
+        });
+      }
+
+      const token = generateToken(user);
+      return res.status(200).json({
+        success: true,
+        provider: normalizedProvider,
+        token,
+        user: serializeUser(user),
+      });
+    }
+
+    let fallbackUser = fallbackUserStore.get(normalizedEmail);
+    if (!fallbackUser) {
+      fallbackUser = {
+        _id: `usr_oauth_${normalizedProvider}_${Date.now()}`,
+        name: displayName,
+        email: normalizedEmail,
+        password: crypto.randomBytes(16).toString('hex'),
+        role: safeRole,
+        company: (company || `${providerTitle} Member`).trim(),
+        phone: '',
+        profileImage: safeImage,
+        badgePassId: 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
+      };
+      fallbackUserStore.set(normalizedEmail, fallbackUser);
+    }
+
+    const token = generateToken(fallbackUser);
+    res.status(200).json({
+      success: true,
+      provider: normalizedProvider,
+      token,
+      user: serializeUser(fallbackUser),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // @desc    Update logged-in user's profile & avatar image
 // @route   PATCH /api/auth/profile
 // @access  Private
