@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useAuthSession } from '../lib/auth';
+import { useRequestModalMachine } from '../lib/stateMachines';
 import { onExhibitorChanged } from '../lib/socket';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
@@ -352,8 +353,9 @@ export default function ExhibitorsPage() {
   const [selectedPavilion, setSelectedPavilion] = useState('pav-all');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeMeetingExhibitor, setActiveMeetingExhibitor] = useState(null);
-  const [meetingBooked, setMeetingBooked] = useState(false);
+  const meetingModal = useRequestModalMachine();
+  const rfpModal = useRequestModalMachine();
+  const modalTimerRef = useRef(null);
   const [meetingForm, setMeetingForm] = useState({
     attendeeName: user?.name || 'Delegate Inquiry',
     company: user?.company || 'Partner Organization',
@@ -362,12 +364,24 @@ export default function ExhibitorsPage() {
   });
 
   // RFP state
-  const [activeRfpExhibitor, setActiveRfpExhibitor] = useState(null);
-  const [rfpSubmitted, setRfpSubmitted] = useState(false);
   const [rfpBudget, setRfpBudget] = useState('$500,000 - $2,000,000');
   const [rfpTimeline, setRfpTimeline] = useState('Q1 2027 Commercial Pilot');
   const [rfpOfficer, setRfpOfficer] = useState(user?.name ? `${user.name} (${user.email})` : 'Procurement Representative');
   const [rfpScope, setRfpScope] = useState('Looking for technical demo and partner evaluation.');
+
+  const activeMeetingExhibitor = meetingModal.state.target;
+  const meetingBooked = meetingModal.state.status === 'succeeded';
+  const meetingSubmitting = meetingModal.state.status === 'submitting';
+
+  const activeRfpExhibitor = rfpModal.state.target;
+  const rfpSubmitted = rfpModal.state.status === 'succeeded';
+  const rfpSubmitting = rfpModal.state.status === 'submitting';
+
+  useEffect(() => {
+    return () => {
+      if (modalTimerRef.current) clearTimeout(modalTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -427,70 +441,74 @@ export default function ExhibitorsPage() {
 
   const handleBookMeeting = async () => {
     if (!authenticated) {
-      setActiveMeetingExhibitor(null);
+      meetingModal.close();
       navigate('/login', { state: { from: '/exhibitors' } });
       return;
     }
+    if (meetingSubmitting || meetingBooked || !activeMeetingExhibitor) return;
+    meetingModal.submit();
 
-    if (activeMeetingExhibitor) {
-      try {
-        const res = await api.meetings.create({
-          exhibitorName: activeMeetingExhibitor.name,
-          booth: activeMeetingExhibitor.booth,
-          attendeeName: meetingForm.attendeeName || user?.name,
-          company: meetingForm.company || user?.company,
-          email: user?.email,
-          time: meetingForm.time,
-          topic: meetingForm.topic,
-          type: 'meeting',
-          status: 'confirmed',
-        });
-        if (res?.success === false) {
-          setDownloadSuccessMessage(res.message || 'Unable to book meeting.');
-          return;
-        }
-      } catch {}
+    try {
+      const res = await api.meetings.create({
+        exhibitorName: activeMeetingExhibitor.name,
+        booth: activeMeetingExhibitor.booth,
+        attendeeName: meetingForm.attendeeName || user?.name,
+        company: meetingForm.company || user?.company,
+        email: user?.email,
+        time: meetingForm.time,
+        topic: meetingForm.topic,
+        type: 'meeting',
+      });
+      if (res?.success === false) {
+        meetingModal.fail(res.message || 'Unable to book meeting.');
+        return;
+      }
+    } catch {
+      meetingModal.fail('Server unreachable. Unable to book meeting.');
+      return;
     }
-    setMeetingBooked(true);
-    setTimeout(() => {
-      setActiveMeetingExhibitor(null);
-      setMeetingBooked(false);
+
+    meetingModal.succeed();
+    modalTimerRef.current = setTimeout(() => {
+      meetingModal.close();
     }, 2000);
   };
 
   const handleSubmitRfp = async (e) => {
     e.preventDefault();
     if (!authenticated) {
-      setActiveRfpExhibitor(null);
+      rfpModal.close();
       navigate('/login', { state: { from: '/exhibitors' } });
       return;
     }
+    if (rfpSubmitting || rfpSubmitted || !activeRfpExhibitor) return;
+    rfpModal.submit();
 
-    if (activeRfpExhibitor) {
-      try {
-        const res = await api.meetings.create({
-          exhibitorName: activeRfpExhibitor.name,
-          booth: activeRfpExhibitor.booth,
-          attendeeName: rfpOfficer || user?.name,
-          company: user?.company || 'Enterprise Procurement Delegation',
-          email: user?.email,
-          time: rfpTimeline,
-          topic: rfpScope,
-          budget: rfpBudget,
-          timeline: rfpTimeline,
-          type: 'rfp',
-          status: 'requested',
-        });
-        if (res?.success === false) {
-          setDownloadSuccessMessage(res.message || 'Unable to submit RFP.');
-          return;
-        }
-      } catch {}
+    try {
+      const res = await api.meetings.create({
+        exhibitorName: activeRfpExhibitor.name,
+        booth: activeRfpExhibitor.booth,
+        attendeeName: rfpOfficer || user?.name,
+        company: user?.company || 'Enterprise Procurement Delegation',
+        email: user?.email,
+        time: rfpTimeline,
+        topic: rfpScope,
+        budget: rfpBudget,
+        timeline: rfpTimeline,
+        type: 'rfp',
+      });
+      if (res?.success === false) {
+        rfpModal.fail(res.message || 'Unable to submit RFP.');
+        return;
+      }
+    } catch {
+      rfpModal.fail('Server unreachable. Unable to submit RFP.');
+      return;
     }
-    setRfpSubmitted(true);
-    setTimeout(() => {
-      setActiveRfpExhibitor(null);
-      setRfpSubmitted(false);
+
+    rfpModal.succeed();
+    modalTimerRef.current = setTimeout(() => {
+      rfpModal.close();
     }, 2200);
   };
 
@@ -790,7 +808,7 @@ Accreditation and B2B Trade Agreement NDA.
                     type="button"
                     onClick={() => {
                       close();
-                      setActiveRfpExhibitor(ex);
+                      rfpModal.open(ex);
                     }}
                     className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-bronze-ink flex items-center gap-1.5 cursor-pointer"
                   >
@@ -811,7 +829,7 @@ Accreditation and B2B Trade Agreement NDA.
                     type="button"
                     onClick={() => {
                       close();
-                      setActiveMeetingExhibitor(ex);
+                      meetingModal.open(ex);
                     }}
                     className="py-2 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
@@ -851,7 +869,7 @@ Accreditation and B2B Trade Agreement NDA.
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
-              onClick={() => setActiveMeetingExhibitor(null)}
+              onClick={meetingModal.close}
               className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
@@ -862,7 +880,7 @@ Accreditation and B2B Trade Agreement NDA.
                 <div className="w-14 h-14 rounded-full bg-status-available/20 border border-status-available flex items-center justify-center text-brand-deep mb-4 text-2xl">
                   <FontAwesomeIcon icon={faCircleCheck} />
                 </div>
-                <h3 className="text-xl font-bold font-display text-ink-primary">Meeting Confirmed!</h3>
+                <h3 className="text-xl font-bold font-display text-ink-primary">Meeting Requested!</h3>
                 <p className="text-sm text-ink-secondary mt-2 font-sans max-w-sm">
                   Your B2B briefing with {activeMeetingExhibitor.name} is saved to your schedule.
                 </p>
@@ -883,6 +901,12 @@ Accreditation and B2B Trade Agreement NDA.
                 <p className="text-xs text-ink-secondary mb-6 font-sans">
                   {activeMeetingExhibitor.booth}
                 </p>
+
+                {meetingModal.state.error && (
+                  <div className="mb-4 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs font-sans">
+                    {meetingModal.state.error}
+                  </div>
+                )}
 
                 <div className="space-y-4 mb-6 font-sans">
                   <div>
@@ -930,17 +954,18 @@ Accreditation and B2B Trade Agreement NDA.
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
                   <button
-                    onClick={() => setActiveMeetingExhibitor(null)}
+                    onClick={meetingModal.close}
                     className="px-4 py-2 rounded-lg text-xs font-sans text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleBookMeeting}
-                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5"
+                    disabled={meetingSubmitting}
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
                   >
                     <FontAwesomeIcon icon={faHandshake} />
-                    <span>Confirm Request</span>
+                    <span>{meetingSubmitting ? 'Submitting...' : 'Confirm Request'}</span>
                   </button>
                 </div>
               </div>
@@ -954,7 +979,7 @@ Accreditation and B2B Trade Agreement NDA.
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
-              onClick={() => setActiveRfpExhibitor(null)}
+              onClick={rfpModal.close}
               className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
@@ -986,6 +1011,12 @@ Accreditation and B2B Trade Agreement NDA.
                 <p className="text-xs text-ink-secondary mb-5 font-sans">
                   Systems: {activeRfpExhibitor.products.join(', ')}
                 </p>
+
+                {rfpModal.state.error && (
+                  <div className="mb-4 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs font-sans">
+                    {rfpModal.state.error}
+                  </div>
+                )}
 
                 <div className="space-y-4 mb-6 font-sans">
                   <div className="grid grid-cols-2 gap-3">
@@ -1042,17 +1073,18 @@ Accreditation and B2B Trade Agreement NDA.
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
                   <button
                     type="button"
-                    onClick={() => setActiveRfpExhibitor(null)}
+                    onClick={rfpModal.close}
                     className="px-4 py-2 rounded-lg text-xs font-sans text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-lg bg-sage hover:bg-sage-hover text-on-sage font-semibold text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5"
+                    disabled={rfpSubmitting}
+                    className="px-5 py-2.5 rounded-lg bg-sage hover:bg-sage-hover text-on-sage font-semibold text-xs font-sans transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
                   >
                     <FontAwesomeIcon icon={faDollarSign} />
-                    <span>Submit RFP</span>
+                    <span>{rfpSubmitting ? 'Sending...' : 'Submit RFP'}</span>
                   </button>
                 </div>
               </form>
