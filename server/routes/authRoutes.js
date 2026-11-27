@@ -3,6 +3,7 @@ import {
   register,
   login,
   getMe,
+  updateProfile,
   forgotPassword,
   resetPassword,
 } from '../controllers/authController.js';
@@ -15,5 +16,6 @@ router.post('/login', login);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 router.get('/me', protect, getMe);
+router.patch('/profile', protect, updateProfile);
 
 export default router;

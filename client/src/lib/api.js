@@ -47,6 +47,12 @@ export const api = {
       requestJson('/auth/me', {
         headers: getAuthHeaders(),
       }),
+    updateProfile: async (payload) =>
+      requestJson('/auth/profile', {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify(payload),
+      }),
     forgotPassword: async (email) =>
       requestJson('/auth/forgot-password', {
         method: 'POST',
@@ -67,6 +73,10 @@ export const api = {
       const query = new URLSearchParams(params).toString();
       return requestJson(`/expos${query ? `?${query}` : ''}`);
     },
+    getAnalytics: async () =>
+      requestJson('/expos/analytics', {
+        headers: getAuthHeaders(),
+      }),
     getById: async (id) => requestJson(`/expos/${id}`),
     create: async (payload) =>
       requestJson('/expos', {

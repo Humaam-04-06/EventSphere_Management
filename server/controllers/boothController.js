@@ -114,6 +114,18 @@ export const holdBooth = async (req, res, next) => {
       if (b.status === 'booked') {
         return res.status(409).json({ success: false, message: 'Booth already booked.' });
       }
+      if (
+        b.status === 'held' &&
+        b.holdExpiresAt &&
+        new Date(b.holdExpiresAt) > new Date() &&
+        String(b.heldBy) !== String(userId)
+      ) {
+        const remSecs = Math.round((new Date(b.holdExpiresAt) - new Date()) / 1000);
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${b.boothNumber} is held by another exhibitor (${remSecs}s remaining).`,
+        });
+      }
       memoryStore.booths[idx] = {
         ...b,
         status: 'held',
@@ -163,6 +175,24 @@ export const reserveBooth = async (req, res, next) => {
       if (!booth) {
         return res.status(404).json({ success: false, message: 'Booth not found.' });
       }
+      if (booth.status === 'booked') {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${booth.boothNumber} is already confirmed and booked.`,
+        });
+      }
+      if (
+        booth.status === 'held' &&
+        booth.holdExpiresAt &&
+        new Date(booth.holdExpiresAt) > new Date() &&
+        booth.heldBy &&
+        String(booth.heldBy) !== String(userId)
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${booth.boothNumber} is currently locked by another exhibitor.`,
+        });
+      }
 
       const wasAvailable = booth.status !== 'booked';
       booth.status = 'booked';
@@ -182,6 +212,22 @@ export const reserveBooth = async (req, res, next) => {
       const idx = findBoothInMemory(boothId, hall);
       if (idx === -1) {
         return res.status(404).json({ success: false, message: 'Booth not found.' });
+      }
+      const existingBooth = memoryStore.booths[idx];
+      if (existingBooth.status === 'booked') {
+        return res.status(409).json({ success: false, message: 'Booth already booked.' });
+      }
+      if (
+        existingBooth.status === 'held' &&
+        existingBooth.holdExpiresAt &&
+        new Date(existingBooth.holdExpiresAt) > new Date() &&
+        existingBooth.heldBy &&
+        String(existingBooth.heldBy) !== String(userId)
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${existingBooth.boothNumber} is currently locked by another exhibitor.`,
+        });
       }
       memoryStore.booths[idx] = {
         ...memoryStore.booths[idx],
@@ -220,6 +266,10 @@ export const assignBooth = async (req, res, next) => {
   try {
     const boothId = req.params.id;
     const { companyName, releasePreviousBoothNumber, hall } = req.body;
+    const finalCompany =
+      req.user?.role === 'admin'
+        ? companyName || req.user?.company || 'Verified Exhibitor'
+        : req.user?.company || companyName || req.user?.name || 'Verified Exhibitor';
 
     if (isDBConnected()) {
       if (releasePreviousBoothNumber) {
@@ -236,7 +286,8 @@ export const assignBooth = async (req, res, next) => {
         return res.status(404).json({ success: false, message: 'Target booth not found.' });
       }
       booth.status = 'booked';
-      booth.bookedCompany = companyName;
+      booth.bookedCompany = finalCompany;
+      booth.bookedBy = req.user?._id || null;
       booth.heldBy = null;
       booth.holdExpiresAt = null;
       await booth.save();
@@ -245,7 +296,7 @@ export const assignBooth = async (req, res, next) => {
         req.app.get('io').emit('booth_booked', {
           boothId: booth._id,
           boothNumber: booth.boothNumber,
-          bookedCompany: companyName,
+          bookedCompany: finalCompany,
         });
       }
       return res.status(200).json({ success: true, data: booth });
@@ -266,7 +317,8 @@ export const assignBooth = async (req, res, next) => {
     memoryStore.booths[idx] = {
       ...memoryStore.booths[idx],
       status: 'booked',
-      bookedCompany: companyName,
+      bookedCompany: finalCompany,
+      bookedBy: req.user?._id || null,
       heldBy: null,
       holdExpiresAt: null,
     };
@@ -276,7 +328,7 @@ export const assignBooth = async (req, res, next) => {
       req.app.get('io').emit('booth_booked', {
         boothId: updatedBooth._id,
         boothNumber: updatedBooth.boothNumber,
-        bookedCompany: companyName,
+        bookedCompany: finalCompany,
       });
     }
 

@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
+import { useAuthSession } from '../lib/auth';
+import { onExpoChanged } from '../lib/socket';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
 import { DirectoryPageSkeleton } from '../components/skeletons/PageSkeletons';
@@ -198,6 +200,8 @@ const FAQS = [
 ];
 
 export default function ExposPage() {
+  const navigate = useNavigate();
+  const { authenticated, user } = useAuthSession();
   const [exposList, setExposList] = useState(EXPOS_DATA);
   const [selectedIndustry, setSelectedIndustry] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -207,44 +211,53 @@ export default function ExposPage() {
   const [toastMessage, setToastMessage] = useState(null);
   const [activeVenueTab, setActiveVenueTab] = useState(0);
   const [regForm, setRegForm] = useState({
-    fullName: 'Marcus Sterling',
-    organization: 'NVIDIA Robotics Labs',
+    fullName: user?.name || '',
+    organization: user?.company || '',
     passType: 'vip',
   });
+
+  useEffect(() => {
+    if (user) {
+      setRegForm((prev) => ({
+        ...prev,
+        fullName: prev.fullName || user.name || '',
+        organization: prev.organization || user.company || '',
+      }));
+    }
+  }, [user]);
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  useEffect(() => {
-    let mounted = true;
-    api.expos
-      .getAll()
-      .then((res) => {
-        if (mounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
-          const normalized = res.data.map((e) => ({
-            ...e,
-            id: e._id || e.id,
-            date:
-              e.date ||
-              (e.startDate
-                ? `${new Date(e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit' }).toUpperCase()} - ${new Date(e.endDate || e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}`
-                : 'OCTOBER 2026'),
-            attendees: e.attendees || '48,000+',
-            badgeType: e.badgeType || 'Enterprise Tier',
-            accentColor: e.accentColor || 'var(--color-primary)',
-            halls: e.halls || ['Hall A (Main)', 'Hall B (Partner)'],
-          }));
-          setExposList(normalized);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setDataLoaded(true);
-      });
-    return () => {
-      mounted = false;
-    };
+  const loadExpos = useCallback(async () => {
+    try {
+      const res = await api.expos.getAll();
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        const normalized = res.data.map((e) => ({
+          ...e,
+          id: e._id || e.id,
+          date:
+            e.date ||
+            (e.startDate
+              ? `${new Date(e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit' }).toUpperCase()} - ${new Date(e.endDate || e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}`
+              : 'OCTOBER 2026'),
+          attendees: e.attendees || '48,000+',
+          badgeType: e.badgeType || 'Enterprise Tier',
+          accentColor: e.accentColor || 'var(--color-primary)',
+          halls: e.halls || ['Hall A (Main)', 'Hall B (Partner)'],
+        }));
+        setExposList(normalized);
+      }
+    } catch {
+    } finally {
+      setDataLoaded(true);
+    }
   }, []);
+
+  useEffect(() => {
+    loadExpos();
+    return onExpoChanged(() => loadExpos());
+  }, [loadExpos]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -266,21 +279,36 @@ export default function ExposPage() {
   };
 
   const confirmRegistration = async () => {
+    if (!authenticated) {
+      setSelectedExpo(null);
+      showToast('Please sign in first to register an official digital expo pass.');
+      navigate('/login', { state: { from: '/expos' } });
+      return;
+    }
+
     try {
-      await api.registrations.register({
+      const res = await api.registrations.register({
         expoId: selectedExpo.id,
         passType: regForm.passType,
-        fullName: regForm.fullName,
-        organization: regForm.organization,
+        fullName: regForm.fullName || user?.name,
+        organization: regForm.organization || user?.company,
+        email: user?.email,
       });
-    } catch {}
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to register digital pass.');
+        return;
+      }
+    } catch {
+      showToast('Server error during registration. Please try again.');
+      return;
+    }
     setBookingSuccess(true);
     const title = selectedExpo.title;
     setTimeout(() => {
       setSelectedExpo(null);
       setBookingSuccess(false);
       showToast(`Digital Pass for "${title}" issued & stored! Check Passports tab.`);
-    }, 1800);
+    }, 1500);
   };
 
   if (showSkeleton) {

@@ -13,17 +13,32 @@ const TELEMETRY_LOG_BUFFER = [
 
 // @desc    List issued event passes / registrations
 // @route   GET /api/registrations
-// @access  Public / User
+// @access  Private (Own passes or Admin)
 export const getRegistrations = async (req, res, next) => {
   try {
+    const isAdmin = req.user?.role === 'admin';
+    const userId = req.user?._id ? String(req.user._id) : '';
+    const userEmail = (req.user?.email || '').toLowerCase();
+
+    let allList = [];
     if (isDBConnected()) {
-      const list = await Registration.find().sort({ createdAt: -1 });
-      return res.status(200).json({ success: true, count: list.length, data: list });
+      allList = await Registration.find().sort({ createdAt: -1 });
+    } else {
+      allList = memoryStore.registrations;
     }
+
+    const list = isAdmin
+      ? allList
+      : allList.filter(
+          (r) =>
+            (userId && String(r.userId) === userId) ||
+            (userEmail && (r.email || '').toLowerCase() === userEmail)
+        );
+
     res.status(200).json({
       success: true,
-      count: memoryStore.registrations.length,
-      data: memoryStore.registrations,
+      count: list.length,
+      data: list,
     });
   } catch (err) {
     next(err);

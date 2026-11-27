@@ -22,8 +22,10 @@ import ticketRoutes from './routes/ticketRoutes.js';
 // Load environment variables
 dotenv.config();
 
+const isTestEnv = process.env.NODE_ENV === 'test';
+
 // Connect eagerly in persistent local/VM runtime; serverless awaits per-request in middleware below
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !isTestEnv) {
   connectDB();
 }
 
@@ -70,12 +72,14 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '3mb' }));
+app.use(express.urlencoded({ extended: true, limit: '3mb' }));
 
 // Ensure MongoDB settles before /api route handlers run on serverless cold starts
 app.use('/api', async (req, res, next) => {
-  await connectDB();
+  if (!isTestEnv) {
+    await connectDB();
+  }
   next();
 });
 
@@ -119,7 +123,7 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !isTestEnv) {
   server.listen(PORT, () => {
     console.log(`[EventSphere Backend] Server running on http://localhost:${PORT}`);
     console.log(`[EventSphere Backend] Environment: ${process.env.NODE_ENV || 'development'}`);
@@ -127,4 +131,5 @@ if (!process.env.VERCEL) {
   });
 }
 
+export { app, server };
 export default app;

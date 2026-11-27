@@ -6,7 +6,6 @@ import {
   faCheck,
   faXmark,
   faUsers,
-  faCoins,
   faLock,
   faServer,
   faLayerGroup,
@@ -27,7 +26,15 @@ import EntityModalCard from '../../components/common/EntityModalCard';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
-import { getSocket } from '../../lib/socket';
+import {
+  getSocket,
+  onBoothBooked,
+  onBoothLocked,
+  onExhibitorChanged,
+  onExpoChanged,
+  onScheduleChanged,
+  onTicketChanged,
+} from '../../lib/socket';
 
 const INITIAL_EXPOS = [
   {
@@ -253,6 +260,7 @@ export default function OrganizerDashboard() {
   const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
   const [sessions, setSessions] = useState(INITIAL_SESSIONS);
   const [tickets, setTickets] = useState(INITIAL_TICKETS);
+  const [analytics, setAnalytics] = useState(null);
 
   const [filterStatus, setFilterStatus] = useState('all');
   const [broadcastMessage, setBroadcastMessage] = useState('');
@@ -298,14 +306,19 @@ export default function OrganizerDashboard() {
     let mounted = true;
     const loadAllDashboardData = async () => {
       try {
-        const [expoRes, exhRes, schedRes, tktRes] = await Promise.all([
+        const [expoRes, exhRes, schedRes, tktRes, analyticsRes] = await Promise.all([
           api.expos.getAll(),
           api.exhibitors.getAll(),
           api.schedules.getAll(),
           api.tickets.getAll(),
+          api.expos.getAnalytics().catch(() => null),
         ]);
 
         if (!mounted) return;
+
+        if (analyticsRes?.success && analyticsRes.data) {
+          setAnalytics(analyticsRes.data);
+        }
 
         if (expoRes?.success && Array.isArray(expoRes.data) && expoRes.data.length > 0) {
           setExpos(
@@ -340,7 +353,7 @@ export default function OrganizerDashboard() {
               speaker: typeof s.speaker === 'object' ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}` : s.speaker,
               location: s.stage || s.location,
               track: s.track,
-              registered: s.registeredCount ?? s.registered ?? 240,
+              registered: s.registeredCount ?? s.registered ?? 0,
               capacity: s.capacity || 500,
             }))
           );
@@ -361,8 +374,19 @@ export default function OrganizerDashboard() {
     };
 
     loadAllDashboardData();
+
+    const unsubs = [
+      onExpoChanged(() => loadAllDashboardData()),
+      onExhibitorChanged(() => loadAllDashboardData()),
+      onScheduleChanged(() => loadAllDashboardData()),
+      onTicketChanged(() => loadAllDashboardData()),
+      onBoothBooked(() => loadAllDashboardData()),
+      onBoothLocked(() => loadAllDashboardData()),
+    ];
+
     return () => {
       mounted = false;
+      unsubs.forEach((u) => u());
     };
   }, []);
 
@@ -610,16 +634,51 @@ export default function OrganizerDashboard() {
     showToast('Support ticket marked resolved and persisted.');
   };
 
+  const liveTotalCapacity = analytics?.scheduleStats?.totalCapacity ?? sessions.reduce((a, s) => a + (Number(s.capacity) || 0), 0);
+  const liveTotalRegistered = analytics?.scheduleStats?.totalRegistered ?? sessions.reduce((a, s) => a + (Number(s.registered) || 0), 0);
+  const liveEngagementPct = liveTotalCapacity > 0 ? Math.min(100, Math.round((liveTotalRegistered / liveTotalCapacity) * 100)) : 0;
+
+  const liveTotalBooths = analytics?.boothStats?.total ?? expos.reduce((a, e) => a + (Number(e.totalBooths) || 0), 0);
+  const liveBookedBooths = analytics?.boothStats?.booked ?? expos.reduce((a, e) => a + (Number(e.allocatedBooths) || 0), 0);
+  const liveHeldBooths = analytics?.boothStats?.held ?? 0;
+  const liveAvailableBooths = Math.max(0, liveTotalBooths - liveBookedBooths - liveHeldBooths);
+
+  const liveApprovedApps = analytics?.exhibitorStats?.approved ?? applications.filter((a) => a.status === 'approved').length;
+  const livePendingApps = analytics?.exhibitorStats?.pending ?? applications.filter((a) => a.status === 'pending').length;
+
+  const liveHallMetrics =
+    analytics?.hallMetrics && analytics.hallMetrics.length > 0
+      ? analytics.hallMetrics.map((h, i) => ({
+          hall: h.hall,
+          visitorsToday: h.booked,
+          totalBooths: h.totalBooths,
+          availableBooths: h.available,
+          heldBooths: h.held,
+          avgDwell: `${h.available} open`,
+          occupancyPct: h.occupancyPct,
+          color: ['bg-brand', 'bg-sage', 'bg-status-available', 'bg-camel'][i % 4],
+        }))
+      : BOOTH_TRAFFIC_METRICS.map((h) => ({
+          ...h,
+          totalBooths: 12,
+          availableBooths: 4,
+          heldBooths: 1,
+        }));
+
+  const liveRegistrationCount = analytics?.registrationCount ?? 0;
+  const liveOpenTickets = tickets.filter((t) => t.status === 'open').length;
+  const liveResolvedTickets = tickets.filter((t) => t.status === 'resolved').length;
+
   // Analytics CSV Export
   const handleExportAnalyticsReport = () => {
     const csvRows = [
       ['Section', 'Item', 'Metric A', 'Metric B', 'Status'],
-      ...BOOTH_TRAFFIC_METRICS.map((h) => [
-        'Hall Traffic',
+      ...liveHallMetrics.map((h) => [
+        'Hall Allocation',
         h.hall,
-        `${h.visitorsToday} visitors`,
-        `Dwell: ${h.avgDwell}`,
-        `${h.occupancyPct}% Capacity`,
+        `${h.visitorsToday} booked / ${h.totalBooths} total`,
+        h.avgDwell,
+        `${h.occupancyPct}% Occupied`,
       ]),
       ...sessions.map((s) => [
         'Session Popularity',
@@ -629,10 +688,10 @@ export default function OrganizerDashboard() {
         s.day,
       ]),
       ...applications.map((a) => [
-        'Exhibitor Contract',
+        'Exhibitor Application',
         a.company,
         `Booth ${a.booth}`,
-        a.amount,
+        a.category || a.tier || 'Standard',
         a.status.toUpperCase(),
       ]),
     ];
@@ -717,58 +776,71 @@ export default function OrganizerDashboard() {
         </div>
       </div>
 
-      {/* 1. Executive Telemetry Overview Grid */}
+      {/* 1. Executive Telemetry Overview Grid (Live DB Aggregation) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
           <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-            <span>Venue Occupancy</span>
+            <span>Session Engagement</span>
             <FontAwesomeIcon icon={faUsers} className="text-bronze-ink" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">38,420</span>
-            <span className="text-xs font-mono text-ink-secondary">/ 50,000</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
+              {liveTotalRegistered.toLocaleString()}
+            </span>
+            <span className="text-xs font-mono text-ink-secondary">
+              / {liveTotalCapacity.toLocaleString()} seats
+            </span>
           </div>
           <div className="w-full bg-surface h-1.5 rounded-full mt-3 overflow-hidden">
-            <div className="bg-sage h-full rounded-full" style={{ width: '76.8%' }} />
+            <div className="bg-sage h-full rounded-full transition-all duration-500" style={{ width: `${liveEngagementPct}%` }} />
           </div>
           <span className="block text-[11px] font-sans text-brand-deep mt-2">
-            <span className="font-mono font-semibold">76.8%</span> Safe Density
+            <span className="font-mono font-semibold">{liveEngagementPct}%</span> Seat Utilization ({sessions.length} Sessions)
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
           <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-            <span>Contract Value</span>
-            <FontAwesomeIcon icon={faCoins} className="text-brand-deep" />
+            <span>Booth Allocations</span>
+            <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
           </div>
-          <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">$4,820,500</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{liveBookedBooths}</span>
+            <span className="text-xs font-mono text-ink-secondary">/ {liveTotalBooths} booked</span>
+          </div>
           <span className="block text-[11px] font-sans text-brand-deep mt-2">
-            <span className="font-mono font-semibold">+22.4%</span> vs Target
+            <span className="font-mono font-semibold">{liveAvailableBooths}</span> Open •{' '}
+            <span className="font-mono font-semibold">{liveHeldBooths}</span> Active Holds
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
           <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-            <span>Active Booth Holds</span>
+            <span>Exhibitor Pipeline</span>
             <FontAwesomeIcon icon={faLock} className="text-brand-deep" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">4</span>
-            <span className="text-xs font-sans text-ink-secondary">In-Cart (<span className="font-mono">10m</span>)</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{applications.length}</span>
+            <span className="text-xs font-sans text-ink-secondary">Registered Orgs</span>
           </div>
           <span className="block text-[11px] font-sans text-brand-deep mt-2">
-            Zero Double-Booking Collisions
+            <span className="font-mono font-semibold">{liveApprovedApps}</span> Approved •{' '}
+            <span className="font-mono font-semibold">{livePendingApps}</span> Pending Review
           </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
           <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-            <span>Turnstile Gates</span>
+            <span>Passes & Support Queue</span>
             <FontAwesomeIcon icon={faServer} className="text-brand-deep" />
           </div>
-          <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">24 / 24</span>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{liveRegistrationCount}</span>
+            <span className="text-xs font-sans text-ink-secondary">Issued Passes</span>
+          </div>
           <span className="block text-[11px] font-sans text-brand-deep mt-2">
-            Sub-<span className="font-mono font-semibold">180ms</span> Verification
+            <span className="font-mono font-semibold">{liveOpenTickets}</span> Open •{' '}
+            <span className="font-mono font-semibold">{liveResolvedTickets}</span> Resolved
           </span>
         </div>
       </div>
@@ -925,10 +997,10 @@ export default function OrganizerDashboard() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold font-display text-ink-primary">
-                Booth Contracts & Allocation
+                Exhibitor Applications & Booth Allocation
               </h2>
               <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                Assign floor spaces and approve applications
+                Approve exhibitors and assign floor booth spaces
               </p>
             </div>
 
@@ -958,7 +1030,7 @@ export default function OrganizerDashboard() {
                   <th className="py-3 px-4">Company</th>
                   <th className="py-3 px-4">Booth</th>
                   <th className="py-3 px-4">Power & Fiber</th>
-                  <th className="py-3 px-4">Value</th>
+                  <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -977,7 +1049,7 @@ export default function OrganizerDashboard() {
                       <span className="block text-[11px] text-brand-deep">{app.hall}</span>
                     </td>
                     <td className="py-3.5 px-4 text-ink-secondary font-mono text-[11px]">{app.power}</td>
-                    <td className="py-3.5 px-4 text-ink-primary font-mono font-semibold">{app.amount}</td>
+                    <td className="py-3.5 px-4 text-ink-primary text-xs font-medium">{app.category || app.tier}</td>
                     <td className="py-3.5 px-4">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
@@ -1149,10 +1221,10 @@ export default function OrganizerDashboard() {
                 <div>
                   <h3 className="text-base font-bold font-display text-ink-primary flex items-center gap-2">
                     <FontAwesomeIcon icon={faChartBar} className="text-brand-deep" />
-                    <span>Traffic & Engagement</span>
+                    <span>Hall Occupancy & Booth Traffic</span>
                   </h3>
                   <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                    Hall footfall and average dwell time
+                    Live booked booths and floor capacity per hall
                   </p>
                 </div>
                 <button
@@ -1166,12 +1238,12 @@ export default function OrganizerDashboard() {
               </div>
 
               <div className="space-y-4">
-                {BOOTH_TRAFFIC_METRICS.map((item, idx) => (
+                {liveHallMetrics.map((item, idx) => (
                   <div key={idx} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-sans">
                       <span className="text-ink-primary font-medium">{item.hall}</span>
                       <span className="text-ink-secondary font-mono">
-                        <strong className="text-ink-primary">{item.visitorsToday.toLocaleString()}</strong> visits •{' '}
+                        <strong className="text-ink-primary">{item.visitorsToday}</strong> booked / {item.totalBooths} •{' '}
                         <span className="text-brand-deep">{item.avgDwell}</span>
                       </span>
                     </div>

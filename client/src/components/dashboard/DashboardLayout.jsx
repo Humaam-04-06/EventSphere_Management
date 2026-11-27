@@ -16,6 +16,8 @@ import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import api from '../../lib/api';
 import ThemeToggle from '../common/ThemeToggle';
+import { AvatarUploadModal, UserAvatarBadge } from '../common/UserAvatarMenu';
+import { clearAuthSession, useAuthSession } from '../../lib/auth';
 
 const ROLE_META = {
   organizer: {
@@ -45,38 +47,14 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
   const [open, setOpen] = useState(false);
   const [serverOnline, setServerOnline] = useState(true);
   const [dbConnected, setDbConnected] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const { user } = useAuthSession();
 
   useEffect(() => {
     if (workspaceRef.current) {
       workspaceRef.current.scrollTop = 0;
     }
   }, [pathname]);
-
-  const [user, setUser] = useState(() => {
-    try {
-      return (
-        JSON.parse(localStorage.getItem('eventsphere_user')) || {
-          name: 'Admin Director',
-          email: 'admin@eventsphere.io',
-          role: 'admin',
-          company: 'EventSphere Management Inc.',
-        }
-      );
-    } catch {
-      return {
-        name: 'Admin Director',
-        email: 'admin@eventsphere.io',
-        role: 'admin',
-        company: 'EventSphere Management Inc.',
-      };
-    }
-  });
-
-  const DEMO_CREDENTIALS = {
-    organizer: { email: 'admin@eventsphere.io', password: 'adminPassword123!' },
-    exhibitor: { email: 'marcus@nvidia-robotics.com', password: 'exhibitorPassword123!' },
-    attendee: { email: 'elena.vance@deeptech.io', password: 'attendeePassword123!' },
-  };
 
   useEffect(() => {
     let isMounted = true;
@@ -87,61 +65,10 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       }
     });
 
-    // Ensure showcase/demo sessions obtain a real server-signed JWT when unauthenticated
-    const existingToken = localStorage.getItem('eventsphere_token');
-    if (!existingToken || existingToken === 'mock_jwt_token_fallback') {
-      const creds = DEMO_CREDENTIALS[activeRole] || DEMO_CREDENTIALS.organizer;
-      api.auth
-        .login(creds)
-        .then((res) => {
-          if (isMounted && res?.token) {
-            localStorage.setItem('eventsphere_token', res.token);
-            localStorage.setItem('eventsphere_user', JSON.stringify(res.user));
-            setUser(res.user);
-          }
-        })
-        .catch(() => {});
-    }
     return () => {
       isMounted = false;
     };
-  }, [activeRole]);
-
-  const handleRoleSwitch = async (newRole) => {
-    const creds = DEMO_CREDENTIALS[newRole] || DEMO_CREDENTIALS.organizer;
-    try {
-      const res = await api.auth.login(creds);
-      if (res?.token) {
-        localStorage.setItem('eventsphere_token', res.token);
-        localStorage.setItem('eventsphere_user', JSON.stringify(res.user));
-        setUser(res.user);
-        setOpen(false);
-        navigate(`/dashboard/${newRole}`);
-        return;
-      }
-    } catch {}
-
-    const updatedUser = {
-      ...user,
-      role: newRole === 'organizer' ? 'admin' : newRole,
-      name:
-        newRole === 'organizer'
-          ? 'EventSphere Executive'
-          : newRole === 'exhibitor'
-          ? 'Marcus Sterling'
-          : 'Dr. Elena Vance',
-      company:
-        newRole === 'organizer'
-          ? 'EventSphere Management OS'
-          : newRole === 'exhibitor'
-          ? 'NVIDIA Robotics Labs'
-          : 'DeepTech Ventures',
-    };
-    setUser(updatedUser);
-    localStorage.setItem('eventsphere_user', JSON.stringify(updatedUser));
-    setOpen(false);
-    navigate(`/dashboard/${newRole}`);
-  };
+  }, []);
 
   const handleNavigate = (path) => {
     setOpen(false);
@@ -149,11 +76,13 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('eventsphere_token');
-    localStorage.removeItem('eventsphere_user');
+    clearAuthSession();
     setOpen(false);
     navigate('/login');
   };
+
+  const allowedRoleKey =
+    user?.role === 'admin' ? 'organizer' : user?.role === 'exhibitor' ? 'exhibitor' : 'attendee';
 
   const portalLinks = [
     {
@@ -173,7 +102,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       ),
       onClick: (e) => {
         e.preventDefault();
-        handleRoleSwitch('organizer');
+        handleNavigate('/dashboard/organizer');
       },
     },
     {
@@ -193,7 +122,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       ),
       onClick: (e) => {
         e.preventDefault();
-        handleRoleSwitch('exhibitor');
+        handleNavigate('/dashboard/exhibitor');
       },
     },
     {
@@ -213,10 +142,10 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
       ),
       onClick: (e) => {
         e.preventDefault();
-        handleRoleSwitch('attendee');
+        handleNavigate('/dashboard/attendee');
       },
     },
-  ];
+  ].filter((link) => link.id === allowedRoleKey || link.id === activeRole);
 
   const moduleLinks = [
     {
@@ -374,21 +303,24 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
 
               <SidebarLink
                 link={{
-                  label: user?.name || 'EventSphere Executive',
-                  href: '#profile',
-                  icon: (
-                    <div className="h-7 w-7 shrink-0 rounded-full bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-sm border border-subtle">
-                      {user?.name ? user.name[0].toUpperCase() : 'E'}
-                    </div>
-                  ),
+                  label: user?.name || 'EventSphere User',
+                  href: '#profile-avatar',
+                  icon: <UserAvatarBadge user={user} size="sm" />,
                 }}
                 onClick={(e) => {
                   e.preventDefault();
+                  setAvatarModalOpen(true);
                 }}
               />
             </div>
           </SidebarBody>
         </Sidebar>
+
+        <AvatarUploadModal
+          open={avatarModalOpen}
+          onClose={() => setAvatarModalOpen(false)}
+          user={user}
+        />
 
         {/* Main Workspace Panel matching Aceternity rounded-tl container */}
         <div className="flex flex-1 overflow-hidden">
@@ -434,6 +366,18 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                 </Link>
 
                 <ThemeToggle compact />
+
+                <button
+                  type="button"
+                  onClick={() => setAvatarModalOpen(true)}
+                  title="Update avatar photo"
+                  className="inline-flex items-center gap-1.5 p-0.5 pr-2 rounded-full bg-surface hover:border-brand border border-subtle text-xs font-sans font-medium text-ink-primary transition-colors cursor-pointer"
+                >
+                  <UserAvatarBadge user={user} size="sm" className="w-6 h-6 text-[10px]" />
+                  <span className="hidden sm:inline truncate max-w-[90px]">
+                    {user?.name?.split(' ')[0] || 'Avatar'}
+                  </span>
+                </button>
               </div>
             </div>
 

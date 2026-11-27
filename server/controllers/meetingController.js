@@ -7,11 +7,32 @@ import { memoryStore } from '../store/memoryStore.js';
 // @access  Public
 export const getMeetings = async (req, res, next) => {
   try {
+    const isAdmin = req.user?.role === 'admin';
+    const isExhibitor = req.user?.role === 'exhibitor';
+    const userCompany = (req.user?.company || '').toLowerCase();
+    const userEmail = (req.user?.email || '').toLowerCase();
+    const userName = (req.user?.name || '').toLowerCase();
+
+    let allMeetings = [];
     if (isDBConnected()) {
-      const meetings = await Meeting.find().sort({ createdAt: -1 });
-      return res.status(200).json({ success: true, count: meetings.length, data: meetings });
+      allMeetings = await Meeting.find().sort({ createdAt: -1 });
+    } else {
+      allMeetings = memoryStore.meetings;
     }
-    res.status(200).json({ success: true, count: memoryStore.meetings.length, data: memoryStore.meetings });
+
+    const filtered = isAdmin
+      ? allMeetings
+      : allMeetings.filter((m) => {
+          if (isExhibitor) {
+            return userCompany && (m.exhibitorName || '').toLowerCase().includes(userCompany);
+          }
+          return (
+            (userEmail && (m.email || '').toLowerCase() === userEmail) ||
+            (userName && (m.attendeeName || '').toLowerCase() === userName)
+          );
+        });
+
+    res.status(200).json({ success: true, count: filtered.length, data: filtered });
   } catch (err) {
     next(err);
   }
@@ -19,7 +40,7 @@ export const getMeetings = async (req, res, next) => {
 
 // @desc    Create B2B meeting booking, RFP, or exhibitor inquiry
 // @route   POST /api/meetings
-// @access  Public
+// @access  Private
 export const createMeeting = async (req, res, next) => {
   try {
     const { exhibitorName, booth, attendeeName, company, email, host, time, topic, budget, timeline, type, status } =
@@ -32,8 +53,8 @@ export const createMeeting = async (req, res, next) => {
     const payload = {
       exhibitorName,
       booth: booth || 'Booth TBD',
-      attendeeName: attendeeName || req.user?.name || 'Dr. Elena Vance',
-      company: company || req.user?.company || 'DeepTech Ventures',
+      attendeeName: attendeeName || req.user?.name || 'Registered Delegate',
+      company: company || req.user?.company || '',
       email: email || req.user?.email || '',
       host: host || 'Exhibitor Solutions Lead',
       time: time || 'Tomorrow • 02:00 PM',
@@ -64,21 +85,39 @@ export const createMeeting = async (req, res, next) => {
 export const updateMeeting = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const isAdmin = req.user?.role === 'admin';
+    const userCompany = (req.user?.company || '').toLowerCase();
+    const userEmail = (req.user?.email || '').toLowerCase();
+    const userName = (req.user?.name || '').toLowerCase();
     let updated = null;
 
+    const canAccess = (m) =>
+      isAdmin ||
+      (req.user?.role === 'exhibitor' && userCompany && (m.exhibitorName || '').toLowerCase().includes(userCompany)) ||
+      (userEmail && (m.email || '').toLowerCase() === userEmail) ||
+      (userName && (m.attendeeName || '').toLowerCase() === userName);
+
     if (isDBConnected()) {
+      const existing = await Meeting.findById(id).catch(() => null);
+      if (!existing) {
+        return res.status(404).json({ success: false, message: 'Meeting not found.' });
+      }
+      if (!canAccess(existing)) {
+        return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
+      }
       updated = await Meeting.findByIdAndUpdate(id, req.body, { new: true });
     } else {
       const idx = memoryStore.meetings.findIndex((m) => m._id === id);
-      if (idx !== -1) {
-        memoryStore.meetings[idx] = { ...memoryStore.meetings[idx], ...req.body };
-        updated = memoryStore.meetings[idx];
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Meeting not found.' });
       }
+      if (!canAccess(memoryStore.meetings[idx])) {
+        return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
+      }
+      memoryStore.meetings[idx] = { ...memoryStore.meetings[idx], ...req.body };
+      updated = memoryStore.meetings[idx];
     }
 
-    if (!updated) {
-      return res.status(404).json({ success: false, message: 'Meeting not found.' });
-    }
     res.status(200).json({ success: true, data: updated });
   } catch (err) {
     next(err);

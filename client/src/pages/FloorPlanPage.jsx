@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useAuthSession } from '../lib/auth';
 import {
   faLayerGroup,
   faLock,
@@ -215,64 +217,89 @@ export default function FloorPlanPage() {
     return () => clearInterval(timer);
   }, []);
 
+  const navigate = useNavigate();
+  const { authenticated, user } = useAuthSession();
+  const activeCompanyName = user?.company || user?.name || 'Your Company';
+
   const handleHoldBooth = async (booth) => {
     if (booth.status !== 'available') return;
+    if (!authenticated) {
+      showToast('Sign in as an Exhibitor or Organizer to hold a booth.');
+      navigate('/login', { state: { from: '/floor-plan' } });
+      return;
+    }
 
-    // Broadcast via Socket
+    try {
+      const res = await api.booths.hold(booth.backendId || booth.id, {
+        company: activeCompanyName,
+        hall: activeHall,
+      });
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to engage booth hold.');
+        return;
+      }
+    } catch {
+      showToast('Unable to reach booking lock server.');
+      return;
+    }
+
     const socket = getSocket();
     socket.emit('request_booth_hold', {
       boothNumber: booth.number || booth.id,
-      company: 'Your Company (Mutex Lock)',
+      company: activeCompanyName,
       holdDurationSeconds: 600,
     });
-
-    try {
-      await api.booths.hold(booth.backendId || booth.id, {
-        company: 'Your Company',
-        hall: activeHall,
-      });
-    } catch {
-      // offline fallback
-    }
 
     setBooths((prev) =>
       prev.map((b) =>
         b.id === booth.id
-          ? { ...b, status: 'held', heldBy: 'Your Session (Mutex Lock)', holdRemainingSeconds: 600 }
+          ? { ...b, status: 'held', heldBy: activeCompanyName, holdRemainingSeconds: 600 }
           : b
       )
     );
     setSelectedBooth((prev) => ({
       ...prev,
       status: 'held',
-      heldBy: 'Your Session (Mutex Lock)',
+      heldBy: activeCompanyName,
       holdRemainingSeconds: 600,
     }));
     showToast(`10-Minute Mutex Lock engaged on Booth ${booth.number}!`);
   };
 
   const handleConfirmReservation = async () => {
+    if (!authenticated) {
+      setBookingModalOpen(false);
+      showToast('Sign in as an Exhibitor or Organizer to confirm booth reservations.');
+      navigate('/login', { state: { from: '/floor-plan' } });
+      return;
+    }
+
+    try {
+      const res = await api.booths.reserve(selectedBooth.backendId || selectedBooth.id, {
+        company: activeCompanyName,
+        hall: activeHall,
+      });
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to confirm booth reservation.');
+        return;
+      }
+    } catch {
+      showToast('Reservation failed. Please verify connection.');
+      return;
+    }
+
     setBookedSuccess(true);
 
     const socket = getSocket();
     socket.emit('confirm_booth_booking', {
       boothNumber: selectedBooth.number || selectedBooth.id,
-      company: 'Your Company',
+      company: activeCompanyName,
     });
-
-    try {
-      await api.booths.reserve(selectedBooth.backendId || selectedBooth.id, {
-        company: 'Your Company',
-        hall: activeHall,
-      });
-    } catch {
-      // offline fallback
-    }
 
     setBooths((prev) =>
       prev.map((b) =>
         b.id === selectedBooth.id
-          ? { ...b, status: 'booked', bookedCompany: 'Your Company', holdRemainingSeconds: 0 }
+          ? { ...b, status: 'booked', bookedCompany: activeCompanyName, holdRemainingSeconds: 0 }
           : b
       )
     );
@@ -283,11 +310,11 @@ export default function FloorPlanPage() {
       setSelectedBooth((prev) => ({
         ...prev,
         status: 'booked',
-        bookedCompany: 'Your Company',
+        bookedCompany: activeCompanyName,
         holdRemainingSeconds: 0,
       }));
       showToast(`Booth ${selectedBooth.number} successfully confirmed and allocated!`);
-    }, 1800);
+    }, 1500);
   };
 
   // Filter booths

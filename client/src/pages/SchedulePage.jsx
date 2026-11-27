@@ -1,5 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
+import { useAuthSession } from '../lib/auth';
+import { onScheduleChanged } from '../lib/socket';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
 import { DirectoryPageSkeleton } from '../components/skeletons/PageSkeletons';
@@ -270,43 +273,44 @@ export default function SchedulePage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  const navigate = useNavigate();
+  const { authenticated, user } = useAuthSession();
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  useEffect(() => {
-    let mounted = true;
-    api.schedules
-      .getAll()
-      .then((res) => {
-        if (mounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
-          const normalized = res.data.map((s) => ({
-            id: s._id || s.id,
-            day: s.day,
-            time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
-            stage: s.stage,
-            format: s.format || 'Keynote',
-            track: s.track,
-            title: s.title,
-            speaker: typeof s.speaker === 'object' ? s.speaker.name : s.speaker,
-            role: typeof s.speaker === 'object' ? s.speaker.role : s.role || 'Summit Speaker',
-            company: typeof s.speaker === 'object' ? s.speaker.company : s.company || '',
-            bio: s.bio || 'Distinguished Summit Speaker.',
-            description: s.description || '',
-            capacity: `${s.capacity || 500} Seats`,
-            tags: s.tags || [s.track],
-            happeningNow: Boolean(s.happeningNow),
-          }));
-          setSessions(normalized);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setDataLoaded(true);
-      });
-    return () => {
-      mounted = false;
-    };
+  const loadSchedules = useCallback(async () => {
+    try {
+      const res = await api.schedules.getAll();
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        const normalized = res.data.map((s) => ({
+          id: s._id || s.id,
+          day: s.day,
+          time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
+          stage: s.stage,
+          format: s.format || 'Keynote',
+          track: s.track,
+          title: s.title,
+          speaker: typeof s.speaker === 'object' ? s.speaker.name : s.speaker,
+          role: typeof s.speaker === 'object' ? s.speaker.role : s.role || 'Summit Speaker',
+          company: typeof s.speaker === 'object' ? s.speaker.company : s.company || '',
+          bio: s.bio || 'Distinguished Summit Speaker.',
+          description: s.description || '',
+          capacity: `${s.capacity || 500} Seats`,
+          tags: s.tags || [s.track],
+          happeningNow: Boolean(s.happeningNow),
+        }));
+        setSessions(normalized);
+      }
+    } catch {
+    } finally {
+      setDataLoaded(true);
+    }
   }, []);
+
+  useEffect(() => {
+    loadSchedules();
+    return onScheduleChanged(() => loadSchedules());
+  }, [loadSchedules]);
 
   useEffect(() => {
     try {
@@ -319,10 +323,19 @@ export default function SchedulePage() {
       setBookmarkedIds((prev) => prev.filter((item) => item !== id));
       showToast('Removed from your synchronized personal agenda.');
     } else {
-      setBookmarkedIds((prev) => [...prev, id]);
+      if (!authenticated) {
+        showToast('Please sign in to register and sync sessions to your account.');
+        navigate('/login', { state: { from: '/schedule' } });
+        return;
+      }
       try {
-        await api.schedules.registerAttendee(id);
+        const res = await api.schedules.registerAttendee(id, user?.email);
+        if (res?.success === false) {
+          showToast(res.message || 'Could not register for session.');
+          return;
+        }
       } catch {}
+      setBookmarkedIds((prev) => [...prev, id]);
       showToast(`Bookmarked "${title}"! Registered & synced to Digital Passport.`);
     }
   };

@@ -2,9 +2,12 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import VenomButton from '../originkit/ui/venom-button';
 import ThemeToggle from '../common/ThemeToggle';
+import UserAvatarMenu from '../common/UserAvatarMenu';
+import { useAuthSession } from '../../lib/auth';
 
 export default function TopHeader() {
   const navigate = useNavigate();
+  const { authenticated } = useAuthSession();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-4 pointer-events-none backdrop-blur-sm sm:backdrop-blur-none bg-app/60 sm:bg-transparent border-b border-subtle/40 sm:border-b-0 transition-all">
@@ -27,16 +30,20 @@ export default function TopHeader() {
         </div>
       </Link>
 
-      {/* Top Right: Theme Toggle + Sign In + Book a Booth Venom Button */}
+      {/* Top Right: Theme Toggle + Sign In / User Avatar + Book a Booth Venom Button */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 pointer-events-auto">
         <ThemeToggle />
 
-        <Link
-          to="/login"
-          className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"
-        >
-          Sign In
-        </Link>
+        {authenticated ? (
+          <UserAvatarMenu />
+        ) : (
+          <Link
+            to="/login"
+            className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap"
+          >
+            Sign In
+          </Link>
+        )}
 
         {/* Originkit Venom Button for 'Book a Booth' (Terracotta Symbiote Liquid Pill) */}
         <div className="relative inline-flex items-center justify-center w-[125px] xs:w-[135px] sm:w-[155px] h-[36px] sm:h-[40px]">

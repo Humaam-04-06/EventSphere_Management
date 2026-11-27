@@ -23,9 +23,17 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
+import { useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
-import { getSocket } from '../../lib/socket';
+import {
+  getSocket,
+  onBoothBooked,
+  onBoothLocked,
+  onExhibitorChanged,
+  onTicketChanged,
+} from '../../lib/socket';
 
 const INITIAL_LEADS = [
   {
@@ -169,28 +177,66 @@ const WORKSPACE_TABS = [
 ];
 
 export default function ExhibitorDashboard() {
+  const { user } = useAuthSession();
+  const userEmail = user?.email || '';
+  const userName = user?.name || 'Exhibitor Lead';
+  const userCompany = user?.company || userName || 'Partner Company';
+  const isDemoExhibitor = userEmail.toLowerCase() === 'marcus@nvidia-robotics.com';
+
   const [activeTab, setActiveTab] = useState('overview');
   const [exhibitorRecordId, setExhibitorRecordId] = useState(null);
-  const [leads, setLeads] = useState(INITIAL_LEADS);
-  const [staff, setStaff] = useState(INITIAL_STAFF);
-  const [meetings, setMeetings] = useState(INITIAL_MEETINGS);
+  const [applicationStatus, setApplicationStatus] = useState(isDemoExhibitor ? 'approved' : null);
+  const [exposCatalog, setExposCatalog] = useState([]);
+  const [leads, setLeads] = useState(isDemoExhibitor ? INITIAL_LEADS : []);
+  const [staff, setStaff] = useState(isDemoExhibitor ? INITIAL_STAFF : []);
+  const [meetings, setMeetings] = useState(isDemoExhibitor ? INITIAL_MEETINGS : []);
   const [booths, setBooths] = useState(INITIAL_BOOTHS);
   const [documents, setDocuments] = useState(INITIAL_DOCUMENTS);
   const [neighbors, setNeighbors] = useState(NEIGHBORS);
-  const [inquiries, setInquiries] = useState(INITIAL_INQUIRIES);
+  const [inquiries, setInquiries] = useState(isDemoExhibitor ? INITIAL_INQUIRIES : []);
 
   const [filterScore, setFilterScore] = useState('all');
   const [toastMessage, setToastMessage] = useState(null);
+  const [showApplyModal, setShowApplyModal] = useState(false);
+  const [applyForm, setApplyForm] = useState({
+    expoId: 'expo-robotics-2026',
+    company: userCompany,
+    contact: userName,
+    email: userEmail,
+    category: 'Robotics & AI',
+    tier: 'Corner Pavilion - 15x15',
+    power: '50A 208V Dual Drop',
+    city: 'San Francisco, CA',
+    tagline: '',
+    productsText: '',
+    insuranceDoc: 'General-Liability-COI-2026.pdf',
+    safetyDoc: 'Electrical-Rigging-Spec-2026.pdf',
+  });
 
   // Company Profile state
   const [profile, setProfile] = useState({
-    company: 'NVIDIA Robotics Labs',
-    tagline: 'Physical AI Compute, Jetson Thor Edge Modules & Isaac Sim Synthesis',
-    hall: 'Hall A: Autonomous Systems & Humanoid AI • Island Pavilion (20ft × 20ft / 400 sq ft)',
-    email: 'marcus@nvidia-robotics.com',
-    logoText: 'NV',
-    products: ['Jetson Thor Edge Rig', 'Isaac Lab RL Pipeline', 'Project GR00T Weights'],
+    company: userCompany,
+    tagline: isDemoExhibitor
+      ? 'Physical AI Compute, Jetson Thor Edge Modules & Isaac Sim Synthesis'
+      : 'Submit your expo application or update your showcase profile.',
+    hall: isDemoExhibitor
+      ? 'Hall A: Autonomous Systems & Humanoid AI • Island Pavilion (20ft × 20ft / 400 sq ft)'
+      : 'Pending Hall Assignment',
+    email: userEmail || 'contact@company.com',
+    logoText: userCompany.slice(0, 2).toUpperCase(),
+    products: isDemoExhibitor
+      ? ['Jetson Thor Edge Rig', 'Isaac Lab RL Pipeline', 'Project GR00T Weights']
+      : [],
   });
+
+  useEffect(() => {
+    setApplyForm((prev) => ({
+      ...prev,
+      company: prev.company || userCompany,
+      contact: prev.contact || userName,
+      email: prev.email || userEmail,
+    }));
+  }, [userCompany, userName, userEmail]);
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
@@ -199,8 +245,9 @@ export default function ExhibitorDashboard() {
     let mounted = true;
     const loadExhibitorPortalData = async () => {
       try {
-        const [exhRes, leadRes, boothRes, meetRes, tktRes] = await Promise.all([
+        const [exhRes, expoRes, leadRes, boothRes, meetRes, tktRes] = await Promise.all([
           api.exhibitors.getAll(),
+          api.expos.getAll(),
           api.leads.getAll(),
           api.booths.getAll({ hall: 'Hall A (Robotics)' }),
           api.meetings.getAll(),
@@ -209,21 +256,34 @@ export default function ExhibitorDashboard() {
 
         if (!mounted) return;
 
+        if (expoRes?.success && Array.isArray(expoRes.data)) {
+          setExposCatalog(expoRes.data);
+          if (expoRes.data.length > 0) {
+            setApplyForm((prev) => ({
+              ...prev,
+              expoId: expoRes.data[0]._id || expoRes.data[0].id || prev.expoId,
+            }));
+          }
+        }
+
         if (exhRes?.success && Array.isArray(exhRes.data)) {
           const mine = exhRes.data.find(
             (e) =>
-              e.email === 'marcus@nvidia-robotics.com' ||
-              (e.company || '').toLowerCase().includes('nvidia')
+              (user?.id && e.userId && String(e.userId) === String(user.id)) ||
+              (userEmail && e.email && e.email.toLowerCase() === userEmail.toLowerCase()) ||
+              (userCompany && e.company && e.company.toLowerCase() === userCompany.toLowerCase())
           );
           if (mine) {
             setExhibitorRecordId(mine._id || mine.id);
+            setApplicationStatus(mine.status || 'pending');
             setProfile((prev) => ({
               ...prev,
               company: mine.company || prev.company,
               tagline: mine.tagline || mine.description || prev.tagline,
+              hall: mine.booth ? `${mine.hall || 'Assigned Hall'} • ${mine.booth}` : prev.hall,
               email: mine.email || prev.email,
-              logoText: mine.logoText || prev.logoText,
-              products: Array.isArray(mine.products) && mine.products.length > 0 ? mine.products : prev.products,
+              logoText: mine.logoText || (mine.company || prev.company).slice(0, 2).toUpperCase(),
+              products: Array.isArray(mine.products) ? mine.products : prev.products,
             }));
             if (Array.isArray(mine.documents) && mine.documents.length > 0) {
               setDocuments(mine.documents.map((d, i) => ({ ...d, id: d._id || `doc-${i}` })));
@@ -231,10 +291,13 @@ export default function ExhibitorDashboard() {
             if (Array.isArray(mine.staff) && mine.staff.length > 0) {
               setStaff(mine.staff.map((s, i) => ({ ...s, id: s._id || `st-${i}` })));
             }
+          } else {
+            setExhibitorRecordId(null);
+            setApplicationStatus(null);
           }
         }
 
-        if (leadRes?.success && Array.isArray(leadRes.data) && leadRes.data.length > 0) {
+        if (leadRes?.success && Array.isArray(leadRes.data)) {
           setLeads(
             leadRes.data.map((l) => ({
               ...l,
@@ -252,9 +315,9 @@ export default function ExhibitorDashboard() {
             price: `$${Number(b.price || 4200).toLocaleString()}`,
             power: (b.power || '30A').split(' +')[0],
             status:
-              b.bookedCompany && b.bookedCompany.toLowerCase().includes('nvidia')
+              b.bookedCompany && userCompany && b.bookedCompany.toLowerCase() === userCompany.toLowerCase()
                 ? 'mine'
-                : b.boothNumber === 'A-14' && !b.bookedCompany
+                : isDemoExhibitor && b.boothNumber === 'A-14' && !b.bookedCompany
                 ? 'mine'
                 : b.status === 'booked'
                 ? 'occupied'
@@ -263,7 +326,7 @@ export default function ExhibitorDashboard() {
           if (subset.length > 0) setBooths(subset);
         }
 
-        if (meetRes?.success && Array.isArray(meetRes.data) && meetRes.data.length > 0) {
+        if (meetRes?.success && Array.isArray(meetRes.data)) {
           setMeetings(
             meetRes.data.map((m) => ({
               id: m._id || m.id,
@@ -276,7 +339,7 @@ export default function ExhibitorDashboard() {
           );
         }
 
-        if (tktRes?.success && Array.isArray(tktRes.data) && tktRes.data.length > 0) {
+        if (tktRes?.success && Array.isArray(tktRes.data)) {
           setInquiries(
             tktRes.data.slice(0, 8).map((t) => ({
               id: t._id || t.id,
@@ -295,10 +358,17 @@ export default function ExhibitorDashboard() {
     };
 
     loadExhibitorPortalData();
+    const unsubs = [
+      onExhibitorChanged(() => loadExhibitorPortalData()),
+      onTicketChanged(() => loadExhibitorPortalData()),
+      onBoothBooked(() => loadExhibitorPortalData()),
+      onBoothLocked(() => loadExhibitorPortalData()),
+    ];
     return () => {
       mounted = false;
+      unsubs.forEach((u) => u());
     };
-  }, []);
+  }, [user?.id, userEmail, userCompany, isDemoExhibitor]);
   const [newProductText, setNewProductText] = useState('');
   const [showProfileModal, setShowProfileModal] = useState(false);
 
@@ -396,6 +466,64 @@ export default function ExhibitorDashboard() {
     try {
       await api.exhibitors.update(exhibitorRecordId, patch);
     } catch {}
+  };
+
+  const handleApplyToExpo = async (e) => {
+    e.preventDefault();
+    if (!applyForm.company.trim()) return;
+
+    const selectedExpo = exposCatalog.find(
+      (ex) => (ex._id || ex.id) === applyForm.expoId
+    );
+    const parsedProducts = applyForm.productsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const payload = {
+      expoId: applyForm.expoId,
+      expoTitle: selectedExpo?.title || 'World Robotics & Autonomous Systems Expo 2026',
+      company: applyForm.company.trim(),
+      contact: applyForm.contact.trim() || userName,
+      email: applyForm.email.trim() || userEmail,
+      category: applyForm.category,
+      tier: applyForm.tier,
+      power: applyForm.power,
+      city: applyForm.city,
+      tagline: applyForm.tagline.trim() || `${applyForm.company.trim()} showcase`,
+      description: applyForm.tagline.trim() || `${applyForm.company.trim()} showcase`,
+      products: parsedProducts.length > 0 ? parsedProducts : ['Core Showcase System'],
+      documents: [
+        { name: applyForm.insuranceDoc || 'Liability Insurance COI', status: 'verified', updated: 'Submitted Just Now' },
+        { name: applyForm.safetyDoc || 'Safety & Electrical Plan', status: 'verified', updated: 'Submitted Just Now' },
+      ],
+    };
+
+    try {
+      const res = await api.exhibitors.create(payload);
+      if (res?.success && res.data) {
+        const created = res.data;
+        setExhibitorRecordId(created._id || created.id);
+        setApplicationStatus(created.status || 'pending');
+        setProfile((prev) => ({
+          ...prev,
+          company: created.company,
+          tagline: created.tagline || created.description,
+          email: created.email,
+          logoText: created.logoText || created.company.slice(0, 2).toUpperCase(),
+          products: created.products || payload.products,
+        }));
+        if (Array.isArray(created.documents)) {
+          setDocuments(created.documents.map((d, i) => ({ ...d, id: d._id || `doc-${i}` })));
+        }
+        setShowApplyModal(false);
+        showToast('Expo application submitted! Pending Organizer approval and booth assignment.');
+      } else {
+        showToast(res?.message || 'Unable to submit expo application.');
+      }
+    } catch {
+      showToast('Failed to reach server for expo application.');
+    }
   };
 
   const handleSaveProfile = async (e) => {
@@ -579,17 +707,43 @@ export default function ExhibitorDashboard() {
         </div>
       )}
 
+      {/* Onboarding Banner if Exhibitor Has Not Applied Yet */}
+      {!exhibitorRecordId && (
+        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-brand/10 border border-brand/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans">
+          <div>
+            <h2 className="text-sm font-bold text-ink-primary">
+              Complete Your Expo Exhibitor Registration
+            </h2>
+            <p className="text-xs text-ink-secondary mt-0.5">
+              Submit your company details, showcased products/services, and required compliance documents for Organizer review.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowApplyModal(true)}
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-semibold cursor-pointer shrink-0 shadow-sm"
+          >
+            Apply to Expo →
+          </button>
+        </div>
+      )}
+
       {/* Hero Header & Booth Rig Specs Capsule */}
       <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 mb-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-brand flex items-center justify-center font-display font-bold text-xl text-on-brand shadow-sm shrink-0 border border-subtle">
-              {profile.logoText}
-            </div>
+            <UserAvatarBadge user={user} size="xl" className="w-14 h-14 text-lg rounded-2xl" />
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-status-available/15 border border-status-available/30 text-xs font-sans font-medium text-brand-deep mb-2">
                 <FontAwesomeIcon icon={faStore} />
-                <span>Verified Exhibitor • Booth <span className="font-mono">{activeBooth.id}</span></span>
+                <span>
+                  {applicationStatus === 'approved'
+                    ? 'Verified Exhibitor'
+                    : applicationStatus === 'pending'
+                    ? 'Application Pending Review'
+                    : 'Draft Exhibitor Profile'}{' '}
+                  • Booth <span className="font-mono">{exhibitorRecordId ? activeBooth.id : 'TBD'}</span>
+                </span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
                 {profile.company}
@@ -611,6 +765,14 @@ export default function ExhibitorDashboard() {
                 <FontAwesomeIcon icon={faWifi} className="text-bronze-ink" />
                 <span><span className="font-mono">1Gbps</span> Fiber</span>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowApplyModal(true)}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand hover:bg-brand-hover text-xs text-on-brand font-semibold transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faFileArrowUp} />
+                <span>{exhibitorRecordId ? 'New Expo Application' : 'Apply to Expo'}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setShowProfileModal(true)}
@@ -1489,6 +1651,186 @@ export default function ExhibitorDashboard() {
                   className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   Save Lead
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Apply to Expo */}
+      {showApplyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h3 className="text-lg font-bold font-display text-ink-primary">Apply to Expo Event</h3>
+                <p className="text-xs text-ink-secondary font-sans">
+                  Submit company details, showcase products, and required compliance docs.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowApplyModal(false)}
+                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleApplyToExpo} className="space-y-3.5 text-xs font-sans">
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Target Expo</label>
+                <select
+                  value={applyForm.expoId}
+                  onChange={(e) => setApplyForm({ ...applyForm, expoId: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                >
+                  {(exposCatalog.length > 0
+                    ? exposCatalog
+                    : [{ _id: 'expo-robotics-2026', title: 'World Robotics & Autonomous Systems Expo 2026' }]
+                  ).map((ex) => (
+                    <option key={ex._id || ex.id} value={ex._id || ex.id}>
+                      {ex.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
+                  <input
+                    type="text"
+                    required
+                    value={applyForm.company}
+                    onChange={(e) => setApplyForm({ ...applyForm, company: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Primary Contact</label>
+                  <input
+                    type="text"
+                    required
+                    value={applyForm.contact}
+                    onChange={(e) => setApplyForm({ ...applyForm, contact: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Work Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={applyForm.email}
+                    onChange={(e) => setApplyForm({ ...applyForm, email: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Industry Category</label>
+                  <select
+                    value={applyForm.category}
+                    onChange={(e) => setApplyForm({ ...applyForm, category: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    <option value="Robotics & AI">Robotics & AI</option>
+                    <option value="Autonomous Systems">Autonomous Systems</option>
+                    <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
+                    <option value="Industrial Automation">Industrial Automation</option>
+                    <option value="BioTech & Diagnostics">BioTech & Diagnostics</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Preferred Booth Tier</label>
+                  <select
+                    value={applyForm.tier}
+                    onChange={(e) => setApplyForm({ ...applyForm, tier: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    <option value="Standard Inline - 10x10">Standard Inline - 10x10</option>
+                    <option value="Corner Pavilion - 15x15">Corner Pavilion - 15x15</option>
+                    <option value="Island Pavilion - 20x20">Island Pavilion - 20x20</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Headquarters City</label>
+                  <input
+                    type="text"
+                    value={applyForm.city}
+                    onChange={(e) => setApplyForm({ ...applyForm, city: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">
+                  Products & Services Showcased (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Autonomous Arm V4, Vision Edge Controller"
+                  value={applyForm.productsText}
+                  onChange={(e) => setApplyForm({ ...applyForm, productsText: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Company Overview</label>
+                <textarea
+                  rows={2}
+                  required
+                  placeholder="Briefly describe what visitors will experience at your booth..."
+                  value={applyForm.tagline}
+                  onChange={(e) => setApplyForm({ ...applyForm, tagline: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Liability Insurance File</label>
+                  <input
+                    type="text"
+                    value={applyForm.insuranceDoc}
+                    onChange={(e) => setApplyForm({ ...applyForm, insuranceDoc: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary font-mono focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Safety / Rigging Spec File</label>
+                  <input
+                    type="text"
+                    value={applyForm.safetyDoc}
+                    onChange={(e) => setApplyForm({ ...applyForm, safetyDoc: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary font-mono focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
+                <button
+                  type="button"
+                  onClick={() => setShowApplyModal(false)}
+                  className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer"
+                >
+                  Submit Expo Application
                 </button>
               </div>
             </form>

@@ -82,6 +82,54 @@ export const onTurnstileIngress = (callback) => {
   return () => s.off('turnstile_ingress', callback);
 };
 
+export const onScheduleChanged = (callback) => {
+  const s = getSocket();
+  const handle = () => callback();
+  s.on('schedule_created', handle);
+  s.on('schedule_updated', handle);
+  s.on('schedule_deleted', handle);
+  return () => {
+    s.off('schedule_created', handle);
+    s.off('schedule_updated', handle);
+    s.off('schedule_deleted', handle);
+  };
+};
+
+export const onExpoChanged = (callback) => {
+  const s = getSocket();
+  const handle = () => callback();
+  s.on('expo_created', handle);
+  s.on('expo_updated', handle);
+  s.on('expo_deleted', handle);
+  return () => {
+    s.off('expo_created', handle);
+    s.off('expo_updated', handle);
+    s.off('expo_deleted', handle);
+  };
+};
+
+export const onExhibitorChanged = (callback) => {
+  const s = getSocket();
+  const handle = () => callback();
+  s.on('exhibitor_created', handle);
+  s.on('exhibitor_updated', handle);
+  return () => {
+    s.off('exhibitor_created', handle);
+    s.off('exhibitor_updated', handle);
+  };
+};
+
+export const onTicketChanged = (callback) => {
+  const s = getSocket();
+  const handle = () => callback();
+  s.on('ticket_created', handle);
+  s.on('ticket_updated', handle);
+  return () => {
+    s.off('ticket_created', handle);
+    s.off('ticket_updated', handle);
+  };
+};
+
 export default {
   getSocket,
   joinExpoFloor,
@@ -89,4 +137,8 @@ export default {
   onBoothReleased,
   onBoothBooked,
   onTurnstileIngress,
+  onScheduleChanged,
+  onExpoChanged,
+  onExhibitorChanged,
+  onTicketChanged,
 };

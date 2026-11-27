@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
+import { useAuthSession } from '../lib/auth';
+import { onExhibitorChanged } from '../lib/socket';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
 import { DirectoryPageSkeleton } from '../components/skeletons/PageSkeletons';
@@ -344,6 +346,8 @@ const CATEGORIES = [
 ];
 
 export default function ExhibitorsPage() {
+  const navigate = useNavigate();
+  const { authenticated, user } = useAuthSession();
   const [exhibitors, setExhibitors] = useState(EXHIBITORS_DATA);
   const [selectedPavilion, setSelectedPavilion] = useState('pav-all');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
@@ -351,10 +355,10 @@ export default function ExhibitorsPage() {
   const [activeMeetingExhibitor, setActiveMeetingExhibitor] = useState(null);
   const [meetingBooked, setMeetingBooked] = useState(false);
   const [meetingForm, setMeetingForm] = useState({
-    attendeeName: 'Dr. Marcus Sterling • Head of Procurement',
-    company: 'North American Logistics Alliance',
+    attendeeName: user?.name || 'Delegate Inquiry',
+    company: user?.company || 'Partner Organization',
     time: 'Day 1 (Oct 14): 02:00 PM - 02:30 PM (Private Hospitality Suite)',
-    topic: 'Fleet procurement inquiry for 25 bipedal manipulation units.',
+    topic: 'Fleet procurement inquiry for bipedal manipulation units.',
   });
 
   // RFP state
@@ -362,8 +366,19 @@ export default function ExhibitorsPage() {
   const [rfpSubmitted, setRfpSubmitted] = useState(false);
   const [rfpBudget, setRfpBudget] = useState('$500,000 - $2,000,000');
   const [rfpTimeline, setRfpTimeline] = useState('Q1 2027 Commercial Pilot');
-  const [rfpOfficer, setRfpOfficer] = useState('Dr. Elena Vance (elena.vance@deeptechventures.org)');
-  const [rfpScope, setRfpScope] = useState('Looking for 50-node fleet with 99.98% uptime SLA.');
+  const [rfpOfficer, setRfpOfficer] = useState(user?.name ? `${user.name} (${user.email})` : 'Procurement Representative');
+  const [rfpScope, setRfpScope] = useState('Looking for technical demo and partner evaluation.');
+
+  useEffect(() => {
+    if (user) {
+      setMeetingForm((prev) => ({
+        ...prev,
+        attendeeName: user.name || prev.attendeeName,
+        company: user.company || prev.company,
+      }));
+      setRfpOfficer(`${user.name} (${user.email})`);
+    }
+  }, [user]);
 
   // Details & Spec Sheet download status
   const [downloadSuccessMessage, setDownloadSuccessMessage] = useState('');
@@ -371,13 +386,13 @@ export default function ExhibitorsPage() {
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  useEffect(() => {
-    let mounted = true;
-    api.exhibitors
-      .getAll()
-      .then((res) => {
-        if (mounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
-          const normalized = res.data.map((ex) => ({
+  const loadExhibitors = useCallback(async () => {
+    try {
+      const res = await api.exhibitors.getAll();
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        const normalized = res.data
+          .filter((ex) => ex.status !== 'rejected')
+          .map((ex) => ({
             ...ex,
             id: ex._id || ex.id,
             name: ex.company || ex.name,
@@ -386,17 +401,18 @@ export default function ExhibitorsPage() {
             pavilionName: ex.pavilionName || 'Silicon Valley AI Vanguard',
             pavilionId: ex.pavilionId || 'pav-sv',
           }));
-          setExhibitors(normalized);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (mounted) setDataLoaded(true);
-      });
-    return () => {
-      mounted = false;
-    };
+        if (normalized.length > 0) setExhibitors(normalized);
+      }
+    } catch {
+    } finally {
+      setDataLoaded(true);
+    }
   }, []);
+
+  useEffect(() => {
+    loadExhibitors();
+    return onExhibitorChanged(() => loadExhibitors());
+  }, [loadExhibitors]);
 
   const filteredExhibitors = exhibitors.filter((ex) => {
     const matchesPavilion = selectedPavilion === 'pav-all' || ex.pavilionId === selectedPavilion;
@@ -410,36 +426,54 @@ export default function ExhibitorsPage() {
   });
 
   const handleBookMeeting = async () => {
+    if (!authenticated) {
+      setActiveMeetingExhibitor(null);
+      navigate('/login', { state: { from: '/exhibitors' } });
+      return;
+    }
+
     if (activeMeetingExhibitor) {
       try {
-        await api.meetings.create({
+        const res = await api.meetings.create({
           exhibitorName: activeMeetingExhibitor.name,
           booth: activeMeetingExhibitor.booth,
-          attendeeName: meetingForm.attendeeName,
-          company: meetingForm.company,
+          attendeeName: meetingForm.attendeeName || user?.name,
+          company: meetingForm.company || user?.company,
+          email: user?.email,
           time: meetingForm.time,
           topic: meetingForm.topic,
           type: 'meeting',
           status: 'confirmed',
         });
+        if (res?.success === false) {
+          setDownloadSuccessMessage(res.message || 'Unable to book meeting.');
+          return;
+        }
       } catch {}
     }
     setMeetingBooked(true);
     setTimeout(() => {
       setActiveMeetingExhibitor(null);
       setMeetingBooked(false);
-    }, 2400);
+    }, 2000);
   };
 
   const handleSubmitRfp = async (e) => {
     e.preventDefault();
+    if (!authenticated) {
+      setActiveRfpExhibitor(null);
+      navigate('/login', { state: { from: '/exhibitors' } });
+      return;
+    }
+
     if (activeRfpExhibitor) {
       try {
-        await api.meetings.create({
+        const res = await api.meetings.create({
           exhibitorName: activeRfpExhibitor.name,
           booth: activeRfpExhibitor.booth,
-          attendeeName: rfpOfficer,
-          company: 'Enterprise Procurement Delegation',
+          attendeeName: rfpOfficer || user?.name,
+          company: user?.company || 'Enterprise Procurement Delegation',
+          email: user?.email,
           time: rfpTimeline,
           topic: rfpScope,
           budget: rfpBudget,
@@ -447,13 +481,17 @@ export default function ExhibitorsPage() {
           type: 'rfp',
           status: 'requested',
         });
+        if (res?.success === false) {
+          setDownloadSuccessMessage(res.message || 'Unable to submit RFP.');
+          return;
+        }
       } catch {}
     }
     setRfpSubmitted(true);
     setTimeout(() => {
       setActiveRfpExhibitor(null);
       setRfpSubmitted(false);
-    }, 2800);
+    }, 2200);
   };
 
   const handleDownloadSpecSheet = (exhibitor) => {

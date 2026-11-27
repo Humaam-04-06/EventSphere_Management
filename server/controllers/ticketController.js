@@ -7,11 +7,31 @@ import { memoryStore } from '../store/memoryStore.js';
 // @access  Public
 export const getTickets = async (req, res, next) => {
   try {
+    const isAdmin = req.user?.role === 'admin';
+    const userName = (req.user?.name || '').toLowerCase();
+    const userCompany = (req.user?.company || '').toLowerCase();
+    const userEmail = (req.user?.email || '').toLowerCase();
+
+    let allTickets = [];
     if (isDBConnected()) {
-      const tickets = await Ticket.find().sort({ createdAt: -1 });
-      return res.status(200).json({ success: true, count: tickets.length, data: tickets });
+      allTickets = await Ticket.find().sort({ createdAt: -1 });
+    } else {
+      allTickets = memoryStore.tickets;
     }
-    res.status(200).json({ success: true, count: memoryStore.tickets.length, data: memoryStore.tickets });
+
+    const filtered = isAdmin
+      ? allTickets
+      : allTickets.filter((t) => {
+          const sender = (t.sender || '').toLowerCase();
+          const target = (t.target || '').toLowerCase();
+          return (
+            (userName && (sender.includes(userName) || target.includes(userName))) ||
+            (userCompany && (sender.includes(userCompany) || target.includes(userCompany))) ||
+            (userEmail && sender.includes(userEmail))
+          );
+        });
+
+    res.status(200).json({ success: true, count: filtered.length, data: filtered });
   } catch (err) {
     next(err);
   }
@@ -19,7 +39,7 @@ export const getTickets = async (req, res, next) => {
 
 // @desc    Create a feedback submission, support ticket, or neighbor chat message
 // @route   POST /api/tickets
-// @access  Public
+// @access  Private
 export const createTicket = async (req, res, next) => {
   try {
     const { sender, target, category, rating, subject, reply, priority, status } = req.body;
@@ -47,6 +67,10 @@ export const createTicket = async (req, res, next) => {
       memoryStore.tickets.unshift(created);
     }
 
+    if (req.app.get('io')) {
+      req.app.get('io').emit('ticket_created', created);
+    }
+
     res.status(201).json({ success: true, data: created });
   } catch (err) {
     next(err);
@@ -55,7 +79,7 @@ export const createTicket = async (req, res, next) => {
 
 // @desc    Resolve or reply to a ticket
 // @route   PATCH /api/tickets/:id
-// @access  Public
+// @access  Private/Admin
 export const updateTicket = async (req, res, next) => {
   try {
     const id = req.params.id;
@@ -73,6 +97,9 @@ export const updateTicket = async (req, res, next) => {
 
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Ticket not found.' });
+    }
+    if (req.app.get('io')) {
+      req.app.get('io').emit('ticket_updated', updated);
     }
     res.status(200).json({ success: true, data: updated });
   } catch (err) {

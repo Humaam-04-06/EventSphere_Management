@@ -75,6 +75,10 @@ export const createSchedule = async (req, res, next) => {
       memoryStore.schedules.unshift(session);
     }
 
+    if (req.app.get('io')) {
+      req.app.get('io').emit('schedule_created', session);
+    }
+
     res.status(201).json({ success: true, data: session });
   } catch (err) {
     next(err);
@@ -107,6 +111,9 @@ export const updateSchedule = async (req, res, next) => {
     if (!updated) {
       return res.status(404).json({ success: false, message: 'Session not found.' });
     }
+    if (req.app.get('io')) {
+      req.app.get('io').emit('schedule_updated', updated);
+    }
     res.status(200).json({ success: true, data: updated });
   } catch (err) {
     next(err);
@@ -133,6 +140,9 @@ export const deleteSchedule = async (req, res, next) => {
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Session not found.' });
     }
+    if (req.app.get('io')) {
+      req.app.get('io').emit('schedule_deleted', { id });
+    }
     res.status(200).json({ success: true, message: 'Session removed from schedule.' });
   } catch (err) {
     next(err);
@@ -141,11 +151,14 @@ export const deleteSchedule = async (req, res, next) => {
 
 // @desc    Register / bookmark attendee for a session
 // @route   POST /api/schedules/:id/register
-// @access  Public / Session
+// @access  Private
 export const registerForSchedule = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const userKey = req.user?.email || req.body.email || 'elena.vance@deeptech.io';
+    const userKey = req.user?.email || req.body.email;
+    if (!userKey) {
+      return res.status(400).json({ success: false, message: 'User email is required for registration.' });
+    }
 
     let session = null;
     if (isDBConnected()) {
@@ -173,6 +186,9 @@ export const registerForSchedule = async (req, res, next) => {
 
     if (!session) {
       return res.status(404).json({ success: false, message: 'Session not found.' });
+    }
+    if (req.app.get('io')) {
+      req.app.get('io').emit('schedule_updated', session);
     }
     res.status(200).json({ success: true, data: session });
   } catch (err) {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   IconAlertTriangle,
   IconCheck,
@@ -11,6 +11,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import api from '../lib/api';
+import { getDashboardPathForRole, setAuthSession } from '../lib/auth';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { Label } from '@/components/ui/label';
@@ -41,6 +42,7 @@ const DEMO_ACCOUNTS = {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [role, setRole] = useState('attendee');
   const [email, setEmail] = useState(DEMO_ACCOUNTS.attendee.email);
   const [password, setPassword] = useState(DEMO_ACCOUNTS.attendee.password);
@@ -74,47 +76,34 @@ export default function LoginPage() {
   const performLogin = async ({ targetRole = role, loginEmail = email, loginPassword = password }) => {
     setIsLoading(true);
     setErrorMessage('');
-    const routeRole = targetRole === 'admin' ? 'organizer' : targetRole;
 
     try {
       const response = await api.auth.login({ email: loginEmail, password: loginPassword });
 
-      if (response && response.success === false) {
+      if (!response || response.success === false || !response.token) {
         setIsLoading(false);
-        setErrorMessage(response.message || 'Invalid credentials.');
+        setErrorMessage(response?.message || 'Invalid credentials. Please try again.');
         return;
       }
 
-      if (response && response.token) {
-        localStorage.setItem('eventsphere_token', response.token);
-        localStorage.setItem(
-          'eventsphere_user',
-          JSON.stringify(response.user || { email: loginEmail, role: targetRole })
-        );
-      } else {
-        localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
-        localStorage.setItem(
-          'eventsphere_user',
-          JSON.stringify({ email: loginEmail, role: targetRole, name: loginEmail.split('@')[0] })
-        );
-      }
+      const signedInUser = response.user || { email: loginEmail, role: targetRole };
+      setAuthSession(response.token, signedInUser);
+
+      const actualDashboard = getDashboardPathForRole(signedInUser.role || targetRole);
+      const requestedFrom = location.state?.from;
+      const destination =
+        requestedFrom && !requestedFrom.startsWith('/dashboard')
+          ? requestedFrom
+          : actualDashboard;
 
       setIsLoading(false);
       setLoginSuccess(true);
       setTimeout(() => {
-        navigate(`/dashboard/${routeRole}`);
-      }, 950);
+        navigate(destination, { replace: true });
+      }, 750);
     } catch {
-      localStorage.setItem('eventsphere_token', 'mock_jwt_token_fallback');
-      localStorage.setItem(
-        'eventsphere_user',
-        JSON.stringify({ email: loginEmail, role: targetRole, name: loginEmail.split('@')[0] })
-      );
       setIsLoading(false);
-      setLoginSuccess(true);
-      setTimeout(() => {
-        navigate(`/dashboard/${routeRole}`);
-      }, 950);
+      setErrorMessage('Unable to reach authentication server. Please verify the API is running.');
     }
   };
 

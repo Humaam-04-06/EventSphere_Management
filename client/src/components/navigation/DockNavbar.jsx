@@ -20,11 +20,15 @@ import {
   faMoon,
 } from '@fortawesome/free-solid-svg-icons';
 import { useTheme } from '@/lib/theme';
+import { getDashboardPathForRole, useAuthSession } from '@/lib/auth';
 
 export default function DockNavbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isDark, toggle } = useTheme();
+  const { authenticated, user } = useAuthSession();
+
+  const portalTarget = authenticated && user ? getDashboardPathForRole(user.role) : '/login';
 
   // Multi-Page Routes for the MERN Stack EventSphere Architecture
   const navPages = [
@@ -35,7 +39,13 @@ export default function DockNavbar() {
     { id: 'exhibitors', label: 'Exhibitor Hub', icon: faStore, path: '/exhibitors' },
     { id: 'schedule', label: 'Schedule', icon: faClock, path: '/schedule' },
     { id: 'security', label: 'Security OS', icon: faShieldHalved, path: '/security' },
-    { id: 'dashboards', label: 'Portals & Dashboards', icon: faGaugeHigh, path: '/dashboard/organizer' },
+    {
+      id: 'dashboards',
+      label: authenticated ? 'My Dashboard' : 'Sign In / Portal',
+      icon: faGaugeHigh,
+      path: portalTarget,
+      matchPrefix: '/dashboard',
+    },
   ];
 
   const handlePageClick = (path) => {
@@ -52,10 +62,11 @@ export default function DockNavbar() {
           distance={100}
         >
           {navPages.map((page) => {
+            const prefix = page.matchPrefix || page.path;
             const isActive =
-              page.path === '/'
+              prefix === '/'
                 ? location.pathname === '/'
-                : location.pathname.startsWith(page.path);
+                : location.pathname.startsWith(prefix);
 
             return (
               <DockItem

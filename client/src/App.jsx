@@ -4,6 +4,8 @@ import { MotionConfig } from 'motion/react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import ScrollToTop from './components/common/ScrollToTop';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import { getDashboardPathForRole, useAuthSession } from './lib/auth';
 
 // Dedicated MERN Multi-Page Architecture
 import HomePage from './pages/HomePage';
@@ -23,6 +25,14 @@ import AttendeeDashboard from './pages/dashboard/AttendeeDashboard';
 
 // Global Footer Section with Originkit Morphing Glyph Cloud ("EventSpahre")
 import FooterSection from './components/sections/FooterSection';
+
+function DashboardRedirect() {
+  const { authenticated, user } = useAuthSession();
+  if (!authenticated || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Navigate to={getDashboardPathForRole(user.role)} replace />;
+}
 
 export default function App() {
   const location = useLocation();
@@ -50,11 +60,32 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
-            {/* Phase 3 Role-Based Portals */}
-            <Route path="/dashboard" element={<Navigate to="/dashboard/organizer" replace />} />
-            <Route path="/dashboard/organizer" element={<OrganizerDashboard />} />
-            <Route path="/dashboard/exhibitor" element={<ExhibitorDashboard />} />
-            <Route path="/dashboard/attendee" element={<AttendeeDashboard />} />
+            {/* Protected Role-Based Portals */}
+            <Route path="/dashboard" element={<DashboardRedirect />} />
+            <Route
+              path="/dashboard/organizer"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <OrganizerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/exhibitor"
+              element={
+                <ProtectedRoute allowedRoles={['exhibitor']}>
+                  <ExhibitorDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/attendee"
+              element={
+                <ProtectedRoute allowedRoles={['attendee']}>
+                  <AttendeeDashboard />
+                </ProtectedRoute>
+              }
+            />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -15,6 +15,6 @@ router.get('/', getSchedules);
 router.post('/', protect, authorize('admin'), createSchedule);
 router.put('/:id', protect, authorize('admin'), updateSchedule);
 router.delete('/:id', protect, authorize('admin'), deleteSchedule);
-router.post('/:id/register', registerForSchedule);
+router.post('/:id/register', protect, registerForSchedule);
 
 export default router;

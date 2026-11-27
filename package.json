@@ -8,6 +8,8 @@
     "server": "npm run dev --prefix server",
     "build": "npm run build --prefix client",
     "seed": "npm run seed --prefix server",
+    "backup": "npm run backup --prefix server",
+    "test": "npm test --prefix server",
     "install:all": "npm install && npm install --prefix client && npm install --prefix server"
   },
   "devDependencies": {

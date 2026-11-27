@@ -23,10 +23,17 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
+import { useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
-import { getSocket, onTurnstileIngress } from '../../lib/socket';
+import {
+  getSocket,
+  onExhibitorChanged,
+  onScheduleChanged,
+  onTurnstileIngress,
+} from '../../lib/socket';
 
 const INITIAL_BOOKMARKED_SESSIONS = [
   {
@@ -178,19 +185,28 @@ const WORKSPACE_TABS = [
 ];
 
 export default function AttendeeDashboard() {
+  const { user } = useAuthSession();
+  const attendeeEmail = user?.email || 'elena.vance@deeptech.io';
+  const attendeeName = user?.name || 'Registered Delegate';
+  const attendeeCompany = user?.company || 'Independent Delegate';
+  const isDemoAttendee = attendeeEmail.toLowerCase() === 'elena.vance@deeptech.io';
+
   const [activeTab, setActiveTab] = useState('overview');
-  const [sessions, setSessions] = useState(INITIAL_BOOKMARKED_SESSIONS);
+  const [sessions, setSessions] = useState(isDemoAttendee ? INITIAL_BOOKMARKED_SESSIONS : []);
   const [workshopsCatalog, setWorkshopsCatalog] = useState(OPEN_WORKSHOPS_CATALOG);
   const [directoryExhibitors, setDirectoryExhibitors] = useState(DIRECTORY_EXHIBITORS);
-  const [meetings, setMeetings] = useState(INITIAL_MEETINGS);
-  const [qrToken, setQrToken] = useState('0x9E7F4A2B7C1D88E3');
+  const [meetings, setMeetings] = useState(isDemoAttendee ? INITIAL_MEETINGS : []);
+  const [qrToken, setQrToken] = useState(user?.badgePassId || '0x9E7F4A2B7C1D88E3');
+  const [activePassTier, setActivePassTier] = useState(isDemoAttendee ? 'VIP Platinum' : 'Summit Delegate');
   const [countdown, setCountdown] = useState(30);
   const [toastMessage, setToastMessage] = useState(null);
   const [nfcTapped, setNfcTapped] = useState(false);
 
   // Live notification banner (triggered by reminder or socket)
   const [liveAlert, setLiveAlert] = useState(
-    'REMINDER: Opening Keynote ("Physical Embodiment of Foundation Models") starts in 2h 14m at Grand Arena Stage (Hall A).'
+    isDemoAttendee
+      ? 'REMINDER: Opening Keynote ("Physical Embodiment of Foundation Models") starts in 2h 14m at Grand Arena Stage (Hall A).'
+      : `Welcome ${attendeeName}! Browse sessions or search exhibitors below to customize your expo agenda.`
   );
 
   // Exhibitor discovery & inquiry modal
@@ -206,32 +222,43 @@ export default function AttendeeDashboard() {
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackCategory, setFeedbackCategory] = useState('General Experience');
   const [feedbackNotes, setFeedbackNotes] = useState('');
-  const [submittedTickets, setSubmittedTickets] = useState([
-    {
-      id: 'fb-01',
-      category: 'Keynote Audio Feedback',
-      rating: 5,
-      message: 'Sub-10ms live captioning screen at Grand Arena Hall A is super crisp.',
-      time: 'Today • 10:05 AM',
-    },
-  ]);
+  const [submittedTickets, setSubmittedTickets] = useState(
+    isDemoAttendee
+      ? [
+          {
+            id: 'fb-01',
+            category: 'Keynote Audio Feedback',
+            rating: 5,
+            message: 'Sub-10ms live captioning screen at Grand Arena Hall A is super crisp.',
+            time: 'Today • 10:05 AM',
+          },
+        ]
+      : []
+  );
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  // Fetch real Schedules, Exhibitors, Meetings & Feedback Tickets on mount
+  // Fetch real Schedules, Exhibitors, Registrations, Meetings & Feedback Tickets on mount & socket sync
   useEffect(() => {
     let mounted = true;
     const loadAttendeePortalData = async () => {
       try {
-        const [schedRes, exhRes, meetRes, tktRes] = await Promise.all([
+        const [schedRes, exhRes, regRes, meetRes, tktRes] = await Promise.all([
           api.schedules.getAll(),
           api.exhibitors.getAll(),
+          api.registrations.getAll(),
           api.meetings.getAll(),
           api.tickets.getAll(),
         ]);
 
         if (!mounted) return;
+
+        if (regRes?.success && Array.isArray(regRes.data) && regRes.data.length > 0) {
+          const primaryReg = regRes.data[0];
+          if (primaryReg.passTierName) setActivePassTier(primaryReg.passTierName);
+          if (primaryReg.dynamicQrSeed) setQrToken(primaryReg.dynamicQrSeed);
+        }
 
         if (schedRes?.success && Array.isArray(schedRes.data) && schedRes.data.length > 0) {
           const mapped = schedRes.data.map((s) => ({
@@ -240,29 +267,50 @@ export default function AttendeeDashboard() {
             time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
             stage: s.stage,
             title: s.title,
-            speaker: typeof s.speaker === 'object' ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}` : s.speaker,
+            speaker:
+              typeof s.speaker === 'object'
+                ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}`
+                : s.speaker,
             track: s.track,
             startsIn: s.day.includes('Day 1') ? 'Today' : s.day.includes('Day 2') ? 'Tomorrow' : 'Day 3',
             reminder: true,
+            registeredAttendees: s.registeredAttendees || [],
           }));
-          setSessions(mapped.slice(0, 3));
-          setWorkshopsCatalog(mapped.slice(3));
+          const emailLower = attendeeEmail.toLowerCase();
+          const mine = mapped.filter((s) =>
+            s.registeredAttendees.some((e) => String(e).toLowerCase() === emailLower)
+          );
+          const remaining = mapped.filter(
+            (s) => !s.registeredAttendees.some((e) => String(e).toLowerCase() === emailLower)
+          );
+          if (mine.length > 0) {
+            setSessions(mine);
+            setWorkshopsCatalog(remaining);
+          } else if (isDemoAttendee) {
+            setSessions(mapped.slice(0, 3));
+            setWorkshopsCatalog(mapped.slice(3));
+          } else {
+            setSessions([]);
+            setWorkshopsCatalog(mapped);
+          }
         }
 
         if (exhRes?.success && Array.isArray(exhRes.data) && exhRes.data.length > 0) {
           setDirectoryExhibitors(
-            exhRes.data.map((ex) => ({
-              id: ex._id || ex.id,
-              name: ex.company || ex.name,
-              category: ex.category,
-              booth: ex.booth,
-              products: ex.products || [],
-              rep: (ex.contact || 'Exhibitor Lead').split(' (')[0],
-            }))
+            exhRes.data
+              .filter((ex) => ex.status !== 'rejected')
+              .map((ex) => ({
+                id: ex._id || ex.id,
+                name: ex.company || ex.name,
+                category: ex.category,
+                booth: ex.booth,
+                products: ex.products || [],
+                rep: (ex.contact || 'Exhibitor Lead').split(' (')[0],
+              }))
           );
         }
 
-        if (meetRes?.success && Array.isArray(meetRes.data) && meetRes.data.length > 0) {
+        if (meetRes?.success && Array.isArray(meetRes.data)) {
           setMeetings(
             meetRes.data.map((m) => ({
               id: m._id || m.id,
@@ -276,9 +324,14 @@ export default function AttendeeDashboard() {
           );
         }
 
-        if (tktRes?.success && Array.isArray(tktRes.data) && tktRes.data.length > 0) {
+        if (tktRes?.success && Array.isArray(tktRes.data)) {
           const feedbackRows = tktRes.data
-            .filter((t) => t.rating || (t.category || '').toLowerCase().includes('feedback') || (t.category || '').toLowerCase().includes('experience'))
+            .filter(
+              (t) =>
+                t.rating ||
+                (t.category || '').toLowerCase().includes('feedback') ||
+                (t.category || '').toLowerCase().includes('experience')
+            )
             .map((t) => ({
               id: t._id || t.id,
               category: t.category,
@@ -296,16 +349,21 @@ export default function AttendeeDashboard() {
 
     loadAttendeePortalData();
 
-    const unsub = onTurnstileIngress((data) => {
+    const unsubIngress = onTurnstileIngress((data) => {
       if (data?.gate === 'EMERGENCY_BROADCAST') {
         setLiveAlert('LIVE ORGANIZER ALERT: Keynote Hall A VIP FastTrack doors now open.');
       }
     });
+    const unsubSchedule = onScheduleChanged(() => loadAttendeePortalData());
+    const unsubExhibitor = onExhibitorChanged(() => loadAttendeePortalData());
+
     return () => {
       mounted = false;
-      unsub();
+      unsubIngress();
+      unsubSchedule();
+      unsubExhibitor();
     };
-  }, []);
+  }, [attendeeEmail, isDemoAttendee]);
 
   // Revolving TOTP Cryptography Timer
   useEffect(() => {
@@ -332,11 +390,27 @@ export default function AttendeeDashboard() {
 
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
 
-  const handleToggleReminder = (id) => {
+  const handleToggleReminder = async (id) => {
+    const target = sessions.find((s) => s.id === id);
+    const enabling = target ? !target.reminder : true;
     setSessions((prev) =>
       prev.map((s) => (s.id === id ? { ...s, reminder: !s.reminder } : s))
     );
-    showToast('Updated push notification reminder preference for session.');
+    if (enabling && typeof window !== 'undefined' && 'Notification' in window) {
+      if (Notification.permission === 'default') {
+        await Notification.requestPermission().catch(() => {});
+      }
+      if (Notification.permission === 'granted' && target) {
+        new Notification('EventSphere Session Reminder Active', {
+          body: `${target.title} (${target.day} • ${target.time})`,
+        });
+      }
+    }
+    showToast(
+      enabling
+        ? 'Push reminder armed for this session.'
+        : 'Session reminder muted.'
+    );
   };
 
   const handleRegisterSession = async (workshop) => {
@@ -345,9 +419,10 @@ export default function AttendeeDashboard() {
       return;
     }
     try {
-      await api.schedules.registerAttendee(workshop.id);
+      await api.schedules.registerAttendee(workshop.id, attendeeEmail);
     } catch {}
     setSessions((prev) => [{ ...workshop, reminder: true }, ...prev]);
+    setWorkshopsCatalog((prev) => prev.filter((s) => s.id !== workshop.id));
     setLiveAlert(`REGISTERED: "${workshop.title}" added with reminder enabled (${workshop.stage}).`);
     showToast(`Registered & bookmarked "${workshop.title}"!`);
   };
@@ -379,7 +454,7 @@ export default function AttendeeDashboard() {
     const content = `EVENTSPHERE MANAGEMENT OS — ATTENDEE DOCUMENT
 ================================================================================
 DOCUMENT: ${fileName}
-HOLDER: Dr. Elena Vance (VIP Platinum • ${qrToken})
+HOLDER: ${attendeeName} (${activePassTier} • ${qrToken})
 SUMMARY: ${summaryText}
 GENERATED: ${new Date().toISOString()}
 ================================================================================`;
@@ -421,8 +496,9 @@ GENERATED: ${new Date().toISOString()}
       const res = await api.meetings.create({
         exhibitorName: inquiryExhibitor.name,
         booth: inquiryExhibitor.booth,
-        attendeeName: 'Dr. Elena Vance',
-        company: 'DeepTech Ventures',
+        attendeeName,
+        company: attendeeCompany,
+        email: attendeeEmail,
         host: inquiryExhibitor.rep,
         time: inquiryForm.time,
         topic: inquiryForm.topic.trim(),
@@ -456,7 +532,7 @@ GENERATED: ${new Date().toISOString()}
 
     try {
       const res = await api.tickets.create({
-        sender: 'Dr. Elena Vance (VIP Delegate)',
+        sender: `${attendeeName} (${attendeeEmail})`,
         target: 'Organizer Command',
         category: feedbackCategory,
         rating: feedbackRating,
@@ -550,12 +626,19 @@ GENERATED: ${new Date().toISOString()}
                   PassOS
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-[11px] font-sans font-bold uppercase tracking-wide">
-                  VIP Platinum
+                  {activePassTier}
                 </span>
               </div>
 
-              <h2 className="text-xl font-bold font-display text-ink-primary">Dr. Elena Vance</h2>
-              <p className="text-xs font-sans text-ink-secondary mt-0.5">Managing Partner • DeepTech Ventures</p>
+              <div className="flex items-center gap-3">
+                <UserAvatarBadge user={user} size="lg" />
+                <div className="min-w-0">
+                  <h2 className="text-xl font-bold font-display text-ink-primary truncate">{attendeeName}</h2>
+                  <p className="text-xs font-sans text-ink-secondary mt-0.5 truncate">
+                    {attendeeCompany} • {attendeeEmail}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {/* Rotating TOTP QR Code Container */}
@@ -670,8 +753,8 @@ GENERATED: ${new Date().toISOString()}
                   type="button"
                   onClick={() =>
                     handleDownloadFile(
-                      'VAT-Invoice-VIP-Pass-8492.txt',
-                      'Official VIP Platinum Delegate Pass Receipt ($1,499 USD)'
+                      'EventSphere-Delegate-Confirmation.txt',
+                      `Official EventSphere Delegate Pass Verification (${activePassTier})`
                     )
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
@@ -680,7 +763,7 @@ GENERATED: ${new Date().toISOString()}
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
                     Pass Receipt
                   </span>
-                  <span className="text-[11px] font-mono text-ink-secondary">#INV-8492</span>
+                  <span className="text-[11px] font-mono text-ink-secondary">#{user?.badgePassId || 'PASS-8492'}</span>
                 </button>
               </div>
             </div>

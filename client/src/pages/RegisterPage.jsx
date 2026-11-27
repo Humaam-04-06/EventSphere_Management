@@ -1,13 +1,21 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   IconAlertTriangle,
+  IconCamera,
   IconCheck,
   IconEye,
   IconEyeOff,
   IconLogin,
+  IconTrash,
 } from '@tabler/icons-react';
 import api from '../lib/api';
+import {
+  getDashboardPathForRole,
+  getUserInitials,
+  resizeImageToDataUrl,
+  setAuthSession,
+} from '../lib/auth';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { Label } from '@/components/ui/label';
@@ -34,12 +42,14 @@ const evaluatePasswordStrength = (pw) => {
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const avatarInputRef = useRef(null);
   const [role, setRole] = useState('attendee');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
+  const [profileImage, setProfileImage] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,6 +60,19 @@ export default function RegisterPage() {
   const showSkeleton = usePageSkeleton(true, 320);
 
   const strength = evaluatePasswordStrength(password);
+
+  const handleAvatarPick = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setErrorMessage('');
+    try {
+      const dataUrl = await resizeImageToDataUrl(file, 256);
+      setProfileImage(dataUrl);
+    } catch (err) {
+      setErrorMessage(err.message || 'Unable to process image.');
+    }
+    e.target.value = '';
+  };
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -83,38 +106,27 @@ export default function RegisterPage() {
         role,
         company,
         phone,
+        profileImage,
       });
 
-      if (response && response.success === false) {
+      if (!response || response.success === false || !response.token) {
         setIsLoading(false);
-        setErrorMessage(response.message || 'Unable to register account.');
+        setErrorMessage(response?.message || 'Unable to register account.');
         return;
       }
 
-      if (response && response.token) {
-        localStorage.setItem('eventsphere_token', response.token);
-        localStorage.setItem('eventsphere_user', JSON.stringify(response.user));
-      } else {
-        localStorage.setItem('eventsphere_token', 'mock_token_registered');
-        localStorage.setItem(
-          'eventsphere_user',
-          JSON.stringify({ name: fullName, email, role, company, phone })
-        );
-      }
-    } catch {
-      localStorage.setItem('eventsphere_token', 'mock_token_registered');
-      localStorage.setItem(
-        'eventsphere_user',
-        JSON.stringify({ name: fullName, email, role, company, phone })
-      );
-    }
+      const createdUser = response.user || { name: fullName, email, role, company, phone, profileImage };
+      setAuthSession(response.token, createdUser);
 
-    setIsLoading(false);
-    setRegistered(true);
-    setTimeout(() => {
-      const targetRole = role === 'admin' ? 'organizer' : role;
-      navigate(`/dashboard/${targetRole}`);
-    }, 1200);
+      setIsLoading(false);
+      setRegistered(true);
+      setTimeout(() => {
+        navigate(getDashboardPathForRole(createdUser.role || role), { replace: true });
+      }, 900);
+    } catch {
+      setIsLoading(false);
+      setErrorMessage('Unable to reach server to create account. Please try again.');
+    }
   };
 
   if (showSkeleton) {
@@ -140,6 +152,52 @@ export default function RegisterPage() {
 
         <form className="my-6" onSubmit={handleRegister}>
           <RoleSelectorTabs role={role} onSelect={setRole} />
+
+          {/* Optional Profile Avatar Upload */}
+          <div className="mb-5 flex items-center gap-3.5 p-3 rounded-xl bg-neutral-50 dark:bg-zinc-900/90 border border-neutral-200 dark:border-zinc-800">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden bg-neutral-900 dark:bg-zinc-800 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0 border border-neutral-300 dark:border-zinc-700">
+              {profileImage ? (
+                <img src={profileImage} alt="Avatar preview" className="w-full h-full object-cover" />
+              ) : (
+                <span>{getUserInitials(`${firstName} ${lastName}` || email)}</span>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                Profile Avatar (Optional)
+              </p>
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                Upload a photo from your device or change it later.
+              </p>
+            </div>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={handleAvatarPick}
+              className="hidden"
+            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-300 dark:border-zinc-700 text-[11px] font-semibold text-neutral-800 dark:text-neutral-200 hover:border-neutral-500 cursor-pointer flex items-center gap-1"
+              >
+                <IconCamera className="w-3.5 h-3.5" />
+                <span>{profileImage ? 'Change' : 'Upload'}</span>
+              </button>
+              {profileImage && (
+                <button
+                  type="button"
+                  onClick={() => setProfileImage('')}
+                  className="p-1.5 rounded-lg text-neutral-500 hover:text-red-500 cursor-pointer"
+                  aria-label="Remove uploaded avatar"
+                >
+                  <IconTrash className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
 
           {errorMessage && (
             <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">

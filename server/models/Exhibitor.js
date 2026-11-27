@@ -2,6 +2,9 @@ import mongoose from 'mongoose';
 
 const exhibitorSchema = new mongoose.Schema(
   {
+    userId: { type: mongoose.Schema.Types.Mixed, default: null },
+    expoId: { type: String, default: 'expo-robotics-2026' },
+    expoTitle: { type: String, default: 'World Robotics & Autonomous Systems Expo 2026' },
     company: { type: String, required: true, trim: true },
     contact: { type: String, default: '' },
     email: { type: String, default: '' },
