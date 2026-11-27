@@ -84,8 +84,15 @@ export default function RegisterPage() {
       setErrorMessage('Please enter your first and last name.');
       return;
     }
-    if (password.length < 8) {
-      setErrorMessage('Security password must be at least 8 characters.');
+    if (
+      password.length < 8 ||
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) ||
+      !/[0-9!@#$%^&*]/.test(password)
+    ) {
+      setErrorMessage(
+        'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.'
+      );
       return;
     }
     if (password !== confirmPassword) {
@@ -110,14 +117,14 @@ export default function RegisterPage() {
         profileImage,
       });
 
-      if (!response || response.success === false || !response.token) {
+      if (!response || response.success === false || !response.user) {
         setIsLoading(false);
         setErrorMessage(response?.message || 'Unable to register account.');
         return;
       }
 
-      const createdUser = response.user || { name: fullName, email, role, company, phone, profileImage };
-      setAuthSession(response.token, createdUser);
+      const createdUser = response.user;
+      setAuthSession(createdUser);
 
       setIsLoading(false);
       setRegistered(true);

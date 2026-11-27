@@ -26,17 +26,14 @@ import SocialAuthSection from '@/components/auth/SocialAuthSection';
 const DEMO_ACCOUNTS = {
   attendee: {
     email: 'elena.vance@deeptech.io',
-    password: 'attendeePassword123!',
     name: 'Dr. Elena Vance',
   },
   exhibitor: {
     email: 'marcus@nvidia-robotics.com',
-    password: 'exhibitorPassword123!',
     name: 'Marcus Sterling',
   },
   admin: {
     email: 'admin@eventsphere.io',
-    password: 'adminPassword123!',
     name: 'EventSphere Organizer',
   },
 };
@@ -46,11 +43,14 @@ export default function LoginPage() {
   const location = useLocation();
   const [role, setRole] = useState('attendee');
   const [email, setEmail] = useState(DEMO_ACCOUNTS.attendee.email);
-  const [password, setPassword] = useState(DEMO_ACCOUNTS.attendee.password);
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loginSuccess, setLoginSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaToken, setMfaToken] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
 
   // Forgot Password / Recovery Modal state
   const [showForgotModal, setShowForgotModal] = useState(false);
@@ -67,11 +67,31 @@ export default function LoginPage() {
   const fillDemoAccount = (selectedRole) => {
     setRole(selectedRole);
     setErrorMessage('');
+    setMfaRequired(false);
+    setMfaToken('');
+    setMfaCode('');
     const demo = DEMO_ACCOUNTS[selectedRole];
     if (demo) {
       setEmail(demo.email);
-      setPassword(demo.password);
+      setPassword('');
     }
+  };
+
+  const finishLogin = (signedInUser, targetRole) => {
+    setAuthSession(signedInUser);
+
+    const actualDashboard = getDashboardPathForRole(signedInUser.role || targetRole);
+    const requestedFrom = location.state?.from;
+    const destination =
+      requestedFrom && !requestedFrom.startsWith('/dashboard')
+        ? requestedFrom
+        : actualDashboard;
+
+    setIsLoading(false);
+    setLoginSuccess(true);
+    setTimeout(() => {
+      navigate(destination, { replace: true });
+    }, 750);
   };
 
   const performLogin = async ({ targetRole = role, loginEmail = email, loginPassword = password }) => {
@@ -81,27 +101,21 @@ export default function LoginPage() {
     try {
       const response = await api.auth.login({ email: loginEmail, password: loginPassword });
 
-      if (!response || response.success === false || !response.token) {
+      if (response?.mfaRequired && response?.mfaToken) {
+        setIsLoading(false);
+        setMfaRequired(true);
+        setMfaToken(response.mfaToken);
+        setMfaCode('');
+        return;
+      }
+
+      if (!response || response.success === false || !response.user) {
         setIsLoading(false);
         setErrorMessage(response?.message || 'Invalid credentials. Please try again.');
         return;
       }
 
-      const signedInUser = response.user || { email: loginEmail, role: targetRole };
-      setAuthSession(response.token, signedInUser);
-
-      const actualDashboard = getDashboardPathForRole(signedInUser.role || targetRole);
-      const requestedFrom = location.state?.from;
-      const destination =
-        requestedFrom && !requestedFrom.startsWith('/dashboard')
-          ? requestedFrom
-          : actualDashboard;
-
-      setIsLoading(false);
-      setLoginSuccess(true);
-      setTimeout(() => {
-        navigate(destination, { replace: true });
-      }, 750);
+      finishLogin(response.user, targetRole);
     } catch {
       setIsLoading(false);
       setErrorMessage('Unable to reach authentication server. Please verify the API is running.');
@@ -113,12 +127,44 @@ export default function LoginPage() {
     await performLogin({ targetRole: role, loginEmail: email, loginPassword: password });
   };
 
+  const handleVerifyMfa = async (e) => {
+    e.preventDefault();
+    if (!mfaToken) return;
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await api.auth.mfaVerifyLogin({
+        mfaToken,
+        code: mfaCode.trim(),
+      });
+      if (!response || response.success === false || !response.user) {
+        setIsLoading(false);
+        setErrorMessage(response?.message || 'Invalid authenticator code.');
+        return;
+      }
+      finishLogin(response.user, role);
+    } catch {
+      setIsLoading(false);
+      setErrorMessage('Unable to verify authenticator code right now.');
+    }
+  };
+
   const handleQuickDemoSignIn = async () => {
-    const demo = DEMO_ACCOUNTS[role];
-    if (!demo) return;
-    setEmail(demo.email);
-    setPassword(demo.password);
-    await performLogin({ targetRole: role, loginEmail: demo.email, loginPassword: demo.password });
+    setIsLoading(true);
+    setErrorMessage('');
+    setMfaRequired(false);
+    try {
+      const response = await api.auth.demoLogin(role);
+      if (!response || response.success === false || !response.user) {
+        setIsLoading(false);
+        setErrorMessage(response?.message || 'Demo access is unavailable.');
+        return;
+      }
+      finishLogin(response.user, role);
+    } catch {
+      setIsLoading(false);
+      setErrorMessage('Unable to reach authentication server. Please verify the API is running.');
+    }
   };
 
   const openForgotModal = (e) => {
@@ -142,18 +188,15 @@ export default function LoginPage() {
     try {
       const res = await api.auth.forgotPassword(resetEmail.trim());
       if (res && res.success) {
-        const code = res.previewCode || '849201';
+        const code = res.previewCode || '';
         setIssuedCodePreview(code);
-        setResetCode(code);
+        if (code) setResetCode(code);
         setResetStep(2);
       } else {
         setResetError(res?.message || 'Unable to generate reset code.');
       }
     } catch {
-      const mockCode = String(Math.floor(100000 + Math.random() * 900000));
-      setIssuedCodePreview(mockCode);
-      setResetCode(mockCode);
-      setResetStep(2);
+      setResetError('Unable to reach password recovery service. Please try again.');
     } finally {
       setResetLoading(false);
     }
@@ -163,8 +206,15 @@ export default function LoginPage() {
     e.preventDefault();
     setResetError('');
 
-    if (newPassword.length < 8) {
-      setResetError('New password must be at least 8 characters.');
+    if (
+      newPassword.length < 8 ||
+      !/[A-Z]/.test(newPassword) ||
+      !/[a-z]/.test(newPassword) ||
+      !/[0-9!@#$%^&*]/.test(newPassword)
+    ) {
+      setResetError(
+        'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.'
+      );
       return;
     }
     if (newPassword !== confirmNewPassword) {
@@ -180,17 +230,15 @@ export default function LoginPage() {
         newPassword,
       });
 
-      if (res && res.success === false) {
-        setResetError(res.message || 'Verification failed.');
+      if (!res || res.success === false) {
+        setResetError(res?.message || 'Verification failed.');
         setResetLoading(false);
         return;
       }
     } catch {
-      if (resetCode.trim() !== issuedCodePreview) {
-        setResetError('Verification code does not match.');
-        setResetLoading(false);
-        return;
-      }
+      setResetError('Unable to verify reset code with server. Please try again.');
+      setResetLoading(false);
+      return;
     }
 
     setResetLoading(false);
@@ -351,116 +399,173 @@ export default function LoginPage() {
     >
       <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white/95 p-6 md:p-8 dark:bg-black/95 border border-neutral-200/80 dark:border-zinc-800 backdrop-blur-xl">
         <h1 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
-          Welcome to EventSphere
+          {mfaRequired ? 'Two-Factor Verification' : 'Welcome to EventSphere'}
         </h1>
         <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
-          Sign in to manage digital badges, exhibitor booths, and live schedules.
+          {mfaRequired
+            ? `Enter the 6-digit authenticator code for ${email}.`
+            : 'Sign in to manage digital badges, exhibitor booths, and live schedules.'}
         </p>
 
-        <form className="my-6" onSubmit={handleLogin}>
-          <RoleSelectorTabs role={role} onSelect={fillDemoAccount} />
+        {mfaRequired ? (
+          <form className="my-6 space-y-4" onSubmit={handleVerifyMfa}>
+            {errorMessage && (
+              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+                <IconAlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
-          {errorMessage && (
-            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
-              <IconAlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          <LabelInputContainer className="mb-4">
-            <Label htmlFor="login-email">Email Address</Label>
-            <Input
-              id="login-email"
-              type="email"
-              required
-              placeholder="elena.vance@deeptech.io"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </LabelInputContainer>
-
-          <LabelInputContainer className="mb-6">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="login-password">Password</Label>
-              <button
-                type="button"
-                onClick={openForgotModal}
-                className="text-xs font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200 hover:underline cursor-pointer"
-              >
-                Forgot password?
-              </button>
-            </div>
-            <div className="relative">
+            <LabelInputContainer>
+              <Label htmlFor="login-mfa-code">6-Digit Authenticator Code</Label>
               <Input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
+                id="login-mfa-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pr-10"
+                maxLength={6}
+                placeholder="123456"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer z-10"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
-              </button>
-            </div>
-          </LabelInputContainer>
+            </LabelInputContainer>
 
-          {loginSuccess && (
-            <div className="mb-4 p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
-              <IconCheck className="w-4 h-4 shrink-0" />
-              <span>Signed in! Redirecting to {roleLabel} dashboard...</span>
-            </div>
-          )}
-
-          <button
-            className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
-            type="submit"
-            disabled={isLoading || loginSuccess}
-          >
-            {isLoading ? 'Signing in...' : `Sign in as ${roleLabel} →`}
-            <BottomGradient />
-          </button>
-
-          <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-
-          <div className="flex flex-col space-y-3">
-            <SocialAuthSection
-              role={role}
-              prefillEmail={email}
-              disabled={isLoading || loginSuccess}
-            />
+            {loginSuccess && (
+              <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+                <IconCheck className="w-4 h-4 shrink-0" />
+                <span>Verified! Redirecting to {roleLabel} dashboard...</span>
+              </div>
+            )}
 
             <button
-              className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626] cursor-pointer disabled:opacity-60"
-              type="button"
-              disabled={isLoading || loginSuccess}
-              onClick={handleQuickDemoSignIn}
+              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
+              type="submit"
+              disabled={isLoading || loginSuccess || mfaCode.trim().length !== 6}
             >
-              <IconSparkles className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-              <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                1-Tap {roleLabel} Demo Access
-              </span>
+              {isLoading ? 'Verifying...' : 'Verify & Sign in →'}
               <BottomGradient />
             </button>
 
-            <Link
-              to="/register"
-              className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+            <button
+              type="button"
+              onClick={() => {
+                setMfaRequired(false);
+                setMfaToken('');
+                setMfaCode('');
+                setErrorMessage('');
+              }}
+              className="w-full h-9 rounded-md border border-neutral-200 dark:border-zinc-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer"
             >
-              <IconUserPlus className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-              <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                Create New Account
-              </span>
+              Back to password sign in
+            </button>
+          </form>
+        ) : (
+          <form className="my-6" onSubmit={handleLogin}>
+            <RoleSelectorTabs role={role} onSelect={fillDemoAccount} />
+
+            {errorMessage && (
+              <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+                <IconAlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            <LabelInputContainer className="mb-4">
+              <Label htmlFor="login-email">Email Address</Label>
+              <Input
+                id="login-email"
+                type="email"
+                required
+                placeholder="elena.vance@deeptech.io"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </LabelInputContainer>
+
+            <LabelInputContainer className="mb-6">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="login-password">Password</Label>
+                <button
+                  type="button"
+                  onClick={openForgotModal}
+                  className="text-xs font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:underline cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <Input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer z-10"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
+                </button>
+              </div>
+            </LabelInputContainer>
+
+            {loginSuccess && (
+              <div className="mb-4 p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+                <IconCheck className="w-4 h-4 shrink-0" />
+                <span>Signed in! Redirecting to {roleLabel} dashboard...</span>
+              </div>
+            )}
+
+            <button
+              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
+              type="submit"
+              disabled={isLoading || loginSuccess}
+            >
+              {isLoading ? 'Signing in...' : `Sign in as ${roleLabel} →`}
               <BottomGradient />
-            </Link>
-          </div>
-        </form>
+            </button>
+
+            <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+
+            <div className="flex flex-col space-y-3">
+              <SocialAuthSection
+                role={role}
+                prefillEmail={email}
+                disabled={isLoading || loginSuccess}
+              />
+
+              <button
+                className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626] cursor-pointer disabled:opacity-60"
+                type="button"
+                disabled={isLoading || loginSuccess}
+                onClick={handleQuickDemoSignIn}
+              >
+                <IconSparkles className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+                <span className="text-sm text-neutral-700 dark:text-neutral-300">
+                  1-Tap {roleLabel} Demo Access
+                </span>
+                <BottomGradient />
+              </button>
+
+              <Link
+                to="/register"
+                className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+              >
+                <IconUserPlus className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
+                <span className="text-sm text-neutral-700 dark:text-neutral-300">
+                  Create New Account
+                </span>
+                <BottomGradient />
+              </Link>
+            </div>
+          </form>
+        )}
       </div>
     </AuthShell>
   );

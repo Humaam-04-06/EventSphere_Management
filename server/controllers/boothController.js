@@ -66,9 +66,12 @@ export const holdBooth = async (req, res, next) => {
     const boothId = req.params.id;
     const holdDurationMinutes = parseInt(process.env.MUTEX_HOLD_MINUTES || '10', 10);
     const holdExpiresAt = new Date(Date.now() + holdDurationMinutes * 60 * 1000);
-    const userId = req.user?._id || req.body.userId || `session_${Date.now()}`;
-    const companyName = req.body.company || req.user?.company || 'Prospective Exhibitor';
-    const hall = req.body.hall;
+    const userId = req.user._id;
+    const companyName =
+      req.user.role === 'admin'
+        ? req.body.company || req.user.company || 'Organizer Hold'
+        : req.user.company || req.user.name || 'Verified Exhibitor';
+    const hall = typeof req.body.hall === 'string' ? req.body.hall : undefined;
 
     let booth = null;
 
@@ -266,59 +269,132 @@ export const assignBooth = async (req, res, next) => {
   try {
     const boothId = req.params.id;
     const { companyName, releasePreviousBoothNumber, hall } = req.body;
-    const finalCompany =
-      req.user?.role === 'admin'
-        ? companyName || req.user?.company || 'Verified Exhibitor'
-        : req.user?.company || companyName || req.user?.name || 'Verified Exhibitor';
+    const isAdmin = req.user.role === 'admin';
+    const userId = String(req.user._id || '');
+    const userCompany = req.user.company || req.user.name || '';
+    const finalCompany = isAdmin
+      ? companyName || userCompany || 'Verified Exhibitor'
+      : userCompany || 'Verified Exhibitor';
 
     if (isDBConnected()) {
-      if (releasePreviousBoothNumber) {
-        await Booth.updateMany(
-          { boothNumber: releasePreviousBoothNumber },
-          { status: 'available', bookedCompany: null, heldBy: null, holdExpiresAt: null }
-        );
-      }
-      const booth =
+      const targetBooth =
         (await Booth.findById(boothId).catch(() => null)) ||
-        (await Booth.findOne({ boothNumber: boothId, ...(hall ? { hall } : {}) }));
+        (await Booth.findOne({ boothNumber: boothId, ...(typeof hall === 'string' ? { hall } : {}) }));
 
-      if (!booth) {
+      if (!targetBooth) {
         return res.status(404).json({ success: false, message: 'Target booth not found.' });
       }
-      booth.status = 'booked';
-      booth.bookedCompany = finalCompany;
-      booth.bookedBy = req.user?._id || null;
-      booth.heldBy = null;
-      booth.holdExpiresAt = null;
-      await booth.save();
+
+      if (!isAdmin) {
+        const ownsTarget =
+          (targetBooth.bookedBy && String(targetBooth.bookedBy) === userId) ||
+          (targetBooth.bookedCompany && userCompany && targetBooth.bookedCompany.toLowerCase() === userCompany.toLowerCase());
+
+        if (targetBooth.status === 'booked' && !ownsTarget) {
+          return res.status(409).json({
+            success: false,
+            message: `Booth ${targetBooth.boothNumber} is already allocated to another exhibitor.`,
+          });
+        }
+        if (
+          targetBooth.status === 'held' &&
+          targetBooth.holdExpiresAt &&
+          new Date(targetBooth.holdExpiresAt) > new Date() &&
+          String(targetBooth.heldBy) !== userId
+        ) {
+          return res.status(409).json({
+            success: false,
+            message: `Booth ${targetBooth.boothNumber} is currently held by another exhibitor.`,
+          });
+        }
+      }
+
+      if (typeof releasePreviousBoothNumber === 'string' && releasePreviousBoothNumber.trim()) {
+        const prevFilter = isAdmin
+          ? { boothNumber: releasePreviousBoothNumber }
+          : {
+              boothNumber: releasePreviousBoothNumber,
+              $or: [
+                { bookedBy: req.user._id },
+                ...(userCompany ? [{ bookedCompany: userCompany }] : []),
+              ],
+            };
+        await Booth.updateMany(prevFilter, {
+          status: 'available',
+          bookedCompany: null,
+          bookedBy: null,
+          heldBy: null,
+          holdExpiresAt: null,
+        });
+      }
+
+      targetBooth.status = 'booked';
+      targetBooth.bookedCompany = finalCompany;
+      targetBooth.bookedBy = req.user._id;
+      targetBooth.heldBy = null;
+      targetBooth.holdExpiresAt = null;
+      await targetBooth.save();
 
       if (req.app.get('io')) {
         req.app.get('io').emit('booth_booked', {
-          boothId: booth._id,
-          boothNumber: booth.boothNumber,
+          boothId: targetBooth._id,
+          boothNumber: targetBooth.boothNumber,
           bookedCompany: finalCompany,
         });
       }
-      return res.status(200).json({ success: true, data: booth });
+      return res.status(200).json({ success: true, data: targetBooth });
     }
 
-    if (releasePreviousBoothNumber) {
-      memoryStore.booths = memoryStore.booths.map((b) =>
-        b.boothNumber === releasePreviousBoothNumber
-          ? { ...b, status: 'available', bookedCompany: null, heldBy: null, holdExpiresAt: null }
-          : b
-      );
-    }
-
-    const idx = findBoothInMemory(boothId, hall);
+    const idx = findBoothInMemory(boothId, typeof hall === 'string' ? hall : undefined);
     if (idx === -1) {
       return res.status(404).json({ success: false, message: 'Target booth not found.' });
     }
+
+    const existingTarget = memoryStore.booths[idx];
+    if (!isAdmin) {
+      const ownsTarget =
+        (existingTarget.bookedBy && String(existingTarget.bookedBy) === userId) ||
+        (existingTarget.bookedCompany &&
+          userCompany &&
+          existingTarget.bookedCompany.toLowerCase() === userCompany.toLowerCase());
+
+      if (existingTarget.status === 'booked' && !ownsTarget) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${existingTarget.boothNumber} is already allocated to another exhibitor.`,
+        });
+      }
+      if (
+        existingTarget.status === 'held' &&
+        existingTarget.holdExpiresAt &&
+        new Date(existingTarget.holdExpiresAt) > new Date() &&
+        String(existingTarget.heldBy) !== userId
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${existingTarget.boothNumber} is currently held by another exhibitor.`,
+        });
+      }
+    }
+
+    if (typeof releasePreviousBoothNumber === 'string' && releasePreviousBoothNumber.trim()) {
+      memoryStore.booths = memoryStore.booths.map((b) => {
+        if (b.boothNumber !== releasePreviousBoothNumber) return b;
+        const canRelease =
+          isAdmin ||
+          (b.bookedBy && String(b.bookedBy) === userId) ||
+          (b.bookedCompany && userCompany && b.bookedCompany.toLowerCase() === userCompany.toLowerCase());
+        return canRelease
+          ? { ...b, status: 'available', bookedCompany: null, bookedBy: null, heldBy: null, holdExpiresAt: null }
+          : b;
+      });
+    }
+
     memoryStore.booths[idx] = {
       ...memoryStore.booths[idx],
       status: 'booked',
       bookedCompany: finalCompany,
-      bookedBy: req.user?._id || null,
+      bookedBy: req.user._id,
       heldBy: null,
       holdExpiresAt: null,
     };

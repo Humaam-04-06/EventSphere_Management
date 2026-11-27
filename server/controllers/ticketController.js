@@ -1,17 +1,36 @@
 import Ticket from '../models/Ticket.js';
 import { isDBConnected } from '../config/db.js';
+import { pickAllowedFields } from '../config/security.js';
 import { memoryStore } from '../store/memoryStore.js';
 
-// @desc    Get support tickets, feedback, and collaboration inquiries
+const TICKET_CREATE_FIELDS = ['target', 'category', 'rating', 'subject', 'priority'];
+const TICKET_UPDATE_FIELDS = ['status', 'reply', 'priority'];
+
+const canViewTicket = (t, user) => {
+  if (!t || !user) return false;
+  if (user.role === 'admin') return true;
+  if (t.userId && user._id && String(t.userId) === String(user._id)) return true;
+  if (t.senderEmail && user.email && t.senderEmail.toLowerCase() === user.email.toLowerCase()) return true;
+  if (user.company) {
+    const companyLower = user.company.toLowerCase();
+    const targetLower = (t.target || '').toLowerCase();
+    const senderLower = (t.sender || '').toLowerCase();
+    if (
+      targetLower === companyLower ||
+      targetLower === `neighbor • ${companyLower}` ||
+      senderLower.startsWith(companyLower)
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+
+// @desc    Get support tickets, feedback, and collaboration inquiries (strictly scoped)
 // @route   GET /api/tickets
-// @access  Public
+// @access  Private
 export const getTickets = async (req, res, next) => {
   try {
-    const isAdmin = req.user?.role === 'admin';
-    const userName = (req.user?.name || '').toLowerCase();
-    const userCompany = (req.user?.company || '').toLowerCase();
-    const userEmail = (req.user?.email || '').toLowerCase();
-
     let allTickets = [];
     if (isDBConnected()) {
       allTickets = await Ticket.find().sort({ createdAt: -1 });
@@ -19,18 +38,7 @@ export const getTickets = async (req, res, next) => {
       allTickets = memoryStore.tickets;
     }
 
-    const filtered = isAdmin
-      ? allTickets
-      : allTickets.filter((t) => {
-          const sender = (t.sender || '').toLowerCase();
-          const target = (t.target || '').toLowerCase();
-          return (
-            (userName && (sender.includes(userName) || target.includes(userName))) ||
-            (userCompany && (sender.includes(userCompany) || target.includes(userCompany))) ||
-            (userEmail && sender.includes(userEmail))
-          );
-        });
-
+    const filtered = allTickets.filter((t) => canViewTicket(t, req.user));
     res.status(200).json({ success: true, count: filtered.length, data: filtered });
   } catch (err) {
     next(err);
@@ -42,21 +50,29 @@ export const getTickets = async (req, res, next) => {
 // @access  Private
 export const createTicket = async (req, res, next) => {
   try {
-    const { sender, target, category, rating, subject, reply, priority, status } = req.body;
-    if (!subject) {
+    const safeFields = pickAllowedFields(req.body, TICKET_CREATE_FIELDS);
+    if (!safeFields.subject) {
       return res.status(400).json({ success: false, message: 'Message or subject is required.' });
     }
 
+    const rawRating = safeFields.rating;
+    const rating =
+      rawRating !== undefined && rawRating !== null
+        ? Math.min(5, Math.max(1, Number(rawRating) || 5))
+        : null;
+
     const payload = {
-      sender: sender || req.user?.name || 'EventSphere User',
-      target: target || 'Organizer Command',
-      category: category || 'Operations Support',
-      rating: rating ?? null,
-      subject,
-      reply: reply || '',
-      priority: priority || 'medium',
+      userId: req.user._id,
+      senderEmail: req.user.email || '',
+      sender: req.user.company ? `${req.user.name} (${req.user.company})` : req.user.name,
+      target: safeFields.target || 'Organizer Command',
+      category: safeFields.category || 'Operations Support',
+      rating,
+      subject: safeFields.subject,
+      reply: '',
+      priority: ['low', 'medium', 'high'].includes(safeFields.priority) ? safeFields.priority : 'medium',
       time: 'Just Now',
-      status: status || 'open',
+      status: 'open',
     };
 
     let created;
@@ -83,14 +99,15 @@ export const createTicket = async (req, res, next) => {
 export const updateTicket = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const safePatch = pickAllowedFields(req.body, TICKET_UPDATE_FIELDS);
     let updated = null;
 
     if (isDBConnected()) {
-      updated = await Ticket.findByIdAndUpdate(id, req.body, { new: true });
+      updated = await Ticket.findByIdAndUpdate(id, safePatch, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.tickets.findIndex((t) => t._id === id);
       if (idx !== -1) {
-        memoryStore.tickets[idx] = { ...memoryStore.tickets[idx], ...req.body };
+        memoryStore.tickets[idx] = { ...memoryStore.tickets[idx], ...safePatch };
         updated = memoryStore.tickets[idx];
       }
     }

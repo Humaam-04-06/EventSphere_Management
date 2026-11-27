@@ -42,18 +42,32 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: () => 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
     },
+    mfaEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    mfaSecret: {
+      type: String,
+      default: '',
+      select: false,
+    },
+    mfaTempSecret: {
+      type: String,
+      default: '',
+      select: false,
+    },
     resetPasswordToken: String,
     resetPasswordExpire: Date,
   },
   { timestamps: true }
 );
 
-// Encrypt password before saving
+// Encrypt password before saving using bcrypt work factor 12
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
   }
-  const salt = await bcrypt.genSalt(10);
+  const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });

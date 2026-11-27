@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import {
   IconCamera,
   IconCheck,
+  IconKey,
   IconLayoutDashboard,
   IconLogout,
+  IconShieldCheck,
   IconTrash,
   IconUpload,
   IconX,
@@ -230,11 +232,263 @@ export function AvatarUploadModal({ open, onClose, user }) {
   );
 }
 
+function MfaSettingsModal({ open, onClose, user }) {
+  const [setupData, setSetupData] = useState(null);
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setSetupData(null);
+      setCode('');
+      setPassword('');
+      setError('');
+      setFeedback('');
+    }
+  }, [open, user?.mfaEnabled]);
+
+  if (!open || !user) return null;
+
+  const handleStartSetup = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.auth.mfaSetup();
+      if (!res || res.success === false || !res.secret) {
+        setError(res?.message || 'Unable to generate authenticator secret.');
+      } else {
+        setSetupData(res);
+      }
+    } catch {
+      setError('Unable to reach server to initialize MFA setup.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEnableMfa = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.auth.mfaVerifySetup(code.trim());
+      if (!res || res.success === false) {
+        setError(res?.message || 'Invalid 6-digit verification code.');
+      } else {
+        updateStoredUser(res.user || { mfaEnabled: true });
+        setFeedback('Two-factor authentication is now enabled.');
+        setSetupData(null);
+        setCode('');
+      }
+    } catch {
+      setError('Failed to verify authenticator code.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDisableMfa = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const res = await api.auth.mfaDisable({ code: code.trim(), password });
+      if (!res || res.success === false) {
+        setError(res?.message || 'Could not disable MFA.');
+      } else {
+        updateStoredUser(res.user || { mfaEnabled: false });
+        setFeedback('Two-factor authentication disabled.');
+        setCode('');
+        setPassword('');
+      }
+    } catch {
+      setError('Failed to disable two-factor authentication.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+      <div className="relative w-full max-w-md rounded-2xl bg-sidebar border border-subtle p-6 shadow-2xl font-sans">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 text-ink-secondary hover:text-ink-primary cursor-pointer"
+          aria-label="Close security modal"
+        >
+          <IconX className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5 mb-2">
+          <div className="w-9 h-9 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-deep">
+            <IconShieldCheck className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-ink-primary">Two-Factor Authentication</h3>
+            <p className="text-xs text-ink-secondary">
+              RFC-6238 TOTP protection for your EventSphere account
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div className="mt-3 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs">
+            {error}
+          </div>
+        )}
+
+        {feedback && (
+          <div className="mt-3 p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+            <IconCheck className="w-4 h-4 shrink-0" />
+            <span>{feedback}</span>
+          </div>
+        )}
+
+        {user.mfaEnabled ? (
+          <form onSubmit={handleDisableMfa} className="mt-4 space-y-3">
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-ink-primary flex items-center justify-between">
+              <span className="font-semibold">Authenticator 2FA Active</span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                Protected
+              </span>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-ink-secondary mb-1">
+                6-Digit Authenticator Code
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                placeholder="123456"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className="w-full px-3 py-2 rounded-xl bg-surface border border-subtle text-sm font-mono text-ink-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-ink-secondary mb-1">
+                Current Password (if set)
+              </label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-surface border border-subtle text-sm text-ink-primary"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3.5 py-2 rounded-xl bg-surface text-xs font-medium text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="submit"
+                disabled={loading || code.length !== 6}
+                className="px-4 py-2 rounded-xl bg-status-danger/20 hover:bg-status-danger/30 text-xs font-semibold text-coral-ink border border-status-danger/30 cursor-pointer disabled:opacity-50"
+              >
+                {loading ? 'Disabling...' : 'Disable MFA'}
+              </button>
+            </div>
+          </form>
+        ) : !setupData ? (
+          <div className="mt-4 space-y-4">
+            <p className="text-xs text-ink-secondary leading-relaxed">
+              Add a 6-digit verification step with Google Authenticator, Authy, or 1Password before
+              issuing session cookies.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3.5 py-2 rounded-xl bg-surface text-xs font-medium text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleStartSetup}
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-xs font-semibold text-on-brand cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
+              >
+                <IconKey className="w-3.5 h-3.5" />
+                <span>{loading ? 'Generating...' : 'Generate Authenticator Key'}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleEnableMfa} className="mt-4 space-y-3">
+            <div className="p-3 rounded-xl bg-surface border border-subtle space-y-1.5">
+              <p className="text-[11px] font-semibold text-ink-secondary">
+                1. Add this Base32 key to your authenticator app:
+              </p>
+              <p className="font-mono text-xs font-bold text-ink-primary break-all select-all">
+                {setupData.secret}
+              </p>
+              {setupData.otpauthUrl && (
+                <p className="font-mono text-[10px] text-ink-secondary break-all select-all">
+                  {setupData.otpauthUrl}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-ink-secondary mb-1">
+                2. Enter the 6-digit code shown in your app:
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                placeholder="123456"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className="w-full px-3 py-2 rounded-xl bg-surface border border-subtle text-sm font-mono text-ink-primary"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setSetupData(null)}
+                className="px-3.5 py-2 rounded-xl bg-surface text-xs font-medium text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                disabled={loading || code.length !== 6}
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-xs font-semibold text-on-brand cursor-pointer disabled:opacity-60"
+              >
+                {loading ? 'Verifying...' : 'Verify & Enable 2FA'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function UserAvatarMenu() {
   const navigate = useNavigate();
   const { user } = useAuthSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [mfaModalOpen, setMfaModalOpen] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -318,13 +572,25 @@ export default function UserAvatarMenu() {
               <span>Change Avatar Photo</span>
             </button>
 
-            <div className="my-1.5 border-t border-subtle/70" />
-
             <button
               type="button"
               onClick={() => {
                 setMenuOpen(false);
-                clearAuthSession();
+                setMfaModalOpen(true);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-primary hover:bg-surface transition-colors cursor-pointer text-left"
+            >
+              <IconShieldCheck className="w-4 h-4 text-emerald-500" />
+              <span>{user.mfaEnabled ? 'MFA Active • Manage 2FA' : 'Two-Factor Auth (2FA)'}</span>
+            </button>
+
+            <div className="my-1.5 border-t border-subtle/70" />
+
+            <button
+              type="button"
+              onClick={async () => {
+                setMenuOpen(false);
+                await clearAuthSession();
                 navigate('/login');
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-coral-ink hover:bg-status-danger/15 transition-colors cursor-pointer text-left"
@@ -339,6 +605,12 @@ export default function UserAvatarMenu() {
       <AvatarUploadModal
         open={uploadModalOpen}
         onClose={() => setUploadModalOpen(false)}
+        user={user}
+      />
+
+      <MfaSettingsModal
+        open={mfaModalOpen}
+        onClose={() => setMfaModalOpen(false)}
         user={user}
       />
     </>

@@ -1,13 +1,30 @@
 import Lead from '../models/Lead.js';
 import { isDBConnected } from '../config/db.js';
+import { escapeRegex, pickAllowedFields } from '../config/security.js';
 import { memoryStore } from '../store/memoryStore.js';
 
-// @desc    Get captured exhibitor leads
+const LEAD_CREATE_FIELDS = [
+  'attendeeId',
+  'name',
+  'role',
+  'company',
+  'email',
+  'badgeId',
+  'score',
+  'qualification',
+  'expoId',
+  'notes',
+  'capturedMethod',
+];
+
+const LEAD_UPDATE_FIELDS = ['score', 'notes', 'role'];
+
+// @desc    Get captured exhibitor leads (scoped strictly to exhibitor owner unless Admin)
 // @route   GET /api/leads
-// @access  Public / Exhibitor
+// @access  Private (Exhibitor / Admin)
 export const getLeads = async (req, res, next) => {
   try {
-    const { score } = req.query;
+    const score = typeof req.query.score === 'string' ? req.query.score : '';
     const isAdmin = req.user?.role === 'admin';
     const userCompany = req.user?.company || '';
     const userId = req.user?._id ? String(req.user._id) : '';
@@ -15,12 +32,12 @@ export const getLeads = async (req, res, next) => {
     if (isDBConnected()) {
       const query = {};
       if (score && score !== 'all') {
-        query.score = new RegExp(`^${score}$`, 'i');
+        query.score = new RegExp(`^${escapeRegex(score)}$`, 'i');
       }
       if (!isAdmin) {
         query.$or = [
           ...(userId ? [{ exhibitorId: userId }] : []),
-          ...(userCompany ? [{ exhibitorCompany: new RegExp(`^${userCompany.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }] : []),
+          ...(userCompany ? [{ exhibitorCompany: new RegExp(`^${escapeRegex(userCompany)}$`, 'i') }] : []),
         ];
       }
       const leads = await Lead.find(query).sort({ createdAt: -1 });
@@ -44,26 +61,34 @@ export const getLeads = async (req, res, next) => {
 
 // @desc    Capture attendee lead via 1-Tap NFC/QR or manual entry
 // @route   POST /api/leads
-// @access  Public / Exhibitor
+// @access  Private (Exhibitor / Admin)
 export const captureLead = async (req, res, next) => {
   try {
-    const { name, role, company, email, score, notes, qualification, capturedMethod, exhibitorCompany } =
-      req.body;
+    const safeFields = pickAllowedFields(req.body, LEAD_CREATE_FIELDS);
+    const { name, role, company, email, score, notes, qualification, capturedMethod } = safeFields;
 
     const leadData = {
-      exhibitorId: req.user?._id || 'exhibitor_nvidia',
-      exhibitorCompany: exhibitorCompany || req.user?.company || 'NVIDIA Robotics Labs',
-      attendeeId: req.body.attendeeId || 'attendee_sample',
+      exhibitorId: req.user._id,
+      exhibitorCompany:
+        req.user.role === 'admin'
+          ? String(req.body.exhibitorCompany || req.user.company || 'EventSphere Exhibitor')
+          : req.user.company || req.user.name || 'Exhibitor Partner',
+      attendeeId: safeFields.attendeeId || 'walkup',
       name: name || 'Walkup Delegate',
       role: role || 'Executive Attendee',
       company: company || 'Enterprise Partner',
-      email: email || 'delegate@enterprise.io',
-      badgeId: req.body.badgeId || `WALK-0x${Math.floor(Math.random() * 0xffffff).toString(16).toUpperCase()}`,
-      score: score || (qualification ? qualification[0].toUpperCase() + qualification.slice(1) : 'Hot'),
-      expoId: 'expo-robotics-2026',
-      notes: notes || 'Met at Hall A booth; requested commercial quotation.',
+      email: email || '',
+      badgeId:
+        safeFields.badgeId || `WALK-0x${Math.floor(Math.random() * 0xffffff).toString(16).toUpperCase()}`,
+      score: ['Hot', 'Warm', 'Cold'].includes(score)
+        ? score
+        : qualification
+        ? String(qualification).charAt(0).toUpperCase() + String(qualification).slice(1)
+        : 'Hot',
+      expoId: safeFields.expoId || 'expo-robotics-2026',
+      notes: notes || 'Met at booth; requested technical follow-up.',
       scannedAt: 'Just Now',
-      capturedMethod: capturedMethod || 'nfc_tap',
+      capturedMethod: ['nfc_tap', 'qr_scan', 'manual'].includes(capturedMethod) ? capturedMethod : 'nfc_tap',
     };
 
     let lead;
@@ -86,13 +111,14 @@ export const captureLead = async (req, res, next) => {
 
 // @desc    Update lead qualification score or notes
 // @route   PATCH /api/leads/:id
-// @access  Public / Exhibitor
+// @access  Private (Owner Exhibitor / Admin)
 export const updateLead = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const isAdmin = req.user?.role === 'admin';
-    const userCompany = (req.user?.company || '').toLowerCase();
-    const userId = req.user?._id ? String(req.user._id) : '';
+    const isAdmin = req.user.role === 'admin';
+    const userCompany = (req.user.company || '').toLowerCase();
+    const userId = String(req.user._id || '');
+    const safePatch = pickAllowedFields(req.body, LEAD_UPDATE_FIELDS);
     let updated = null;
 
     if (isDBConnected()) {
@@ -107,7 +133,7 @@ export const updateLead = async (req, res, next) => {
       if (!owns) {
         return res.status(403).json({ success: false, message: 'Not authorized to update this lead.' });
       }
-      updated = await Lead.findByIdAndUpdate(id, req.body, { new: true });
+      updated = await Lead.findByIdAndUpdate(id, safePatch, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.leads.findIndex((l) => l._id === id);
       if (idx === -1) {
@@ -121,7 +147,7 @@ export const updateLead = async (req, res, next) => {
       if (!owns) {
         return res.status(403).json({ success: false, message: 'Not authorized to update this lead.' });
       }
-      memoryStore.leads[idx] = { ...existing, ...req.body };
+      memoryStore.leads[idx] = { ...existing, ...safePatch };
       updated = memoryStore.leads[idx];
     }
 

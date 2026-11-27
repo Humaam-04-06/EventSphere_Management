@@ -1,5 +1,5 @@
 export const errorHandler = (err, req, res, next) => {
-  console.error('[Server Error]', err.stack || err.message);
+  console.error(`[Server Error] ${req.method} ${req.path}: ${err.message}`);
 
   let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
   let message = err.message || 'Internal Server Error';
@@ -27,6 +27,6 @@ export const errorHandler = (err, req, res, next) => {
   res.status(statusCode).json({
     success: false,
     message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+    ...(process.env.NODE_ENV === 'development' && statusCode === 500 ? { errorType: err.name } : {}),
   });
 };

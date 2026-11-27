@@ -75,8 +75,8 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
     navigate(path);
   };
 
-  const handleLogout = () => {
-    clearAuthSession();
+  const handleLogout = async () => {
+    await clearAuthSession();
     setOpen(false);
     navigate('/login');
   };

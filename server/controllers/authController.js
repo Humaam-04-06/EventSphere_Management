@@ -3,9 +3,28 @@ import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import User from '../models/User.js';
 import { isDBConnected } from '../config/db.js';
+import {
+  generateBase32Secret,
+  getJwtSecret,
+  stripHtmlTags,
+  validateAvatarDataUrl,
+  verifyTotpCode,
+} from '../config/security.js';
+import {
+  CSRF_COOKIE_NAME,
+  getCookieBaseOptions,
+  issueCsrfToken,
+  SESSION_COOKIE_NAME,
+} from '../middleware/securityMiddleware.js';
 
-// Ephemeral stores when MongoDB is disconnected in local simulation mode
 const fallbackResetStore = new Map();
+
+const getSeedPassword = (role) => {
+  if (role === 'admin') return process.env.SEED_ADMIN_PASSWORD || 'EsAdm!2026#Vault9xQ';
+  if (role === 'exhibitor') return process.env.SEED_EXHIBITOR_PASSWORD || 'EsExh!2026#Vault4kP';
+  return process.env.SEED_ATTENDEE_PASSWORD || 'EsAtt!2026#Vault7mN';
+};
+
 const fallbackUserStore = new Map([
   [
     'elena.vance@deeptech.io',
@@ -13,12 +32,15 @@ const fallbackUserStore = new Map([
       _id: 'usr_demo_elena',
       name: 'Dr. Elena Vance',
       email: 'elena.vance@deeptech.io',
-      password: 'attendeePassword123!',
+      password: getSeedPassword('attendee'),
       role: 'attendee',
       company: 'DeepTech Ventures',
       phone: '+1 (415) 555-0142',
       profileImage: '',
       badgePassId: 'VIP-948210',
+      mfaEnabled: false,
+      mfaSecret: '',
+      mfaTempSecret: '',
     },
   ],
   [
@@ -27,12 +49,15 @@ const fallbackUserStore = new Map([
       _id: 'usr_demo_marcus',
       name: 'Marcus Sterling',
       email: 'marcus@nvidia-robotics.com',
-      password: 'exhibitorPassword123!',
+      password: getSeedPassword('exhibitor'),
       role: 'exhibitor',
       company: 'NVIDIA Robotics Labs',
       phone: '+1 (408) 555-0199',
       profileImage: '',
       badgePassId: 'EXH-772104',
+      mfaEnabled: false,
+      mfaSecret: '',
+      mfaTempSecret: '',
     },
   ],
   [
@@ -41,12 +66,15 @@ const fallbackUserStore = new Map([
       _id: 'usr_demo_admin',
       name: 'EventSphere Admin',
       email: 'admin@eventsphere.io',
-      password: 'adminPassword123!',
+      password: getSeedPassword('admin'),
       role: 'admin',
       company: 'EventSphere Management Inc.',
       phone: '+1 (415) 555-0100',
       profileImage: '',
       badgePassId: 'ADM-100001',
+      mfaEnabled: false,
+      mfaSecret: '',
+      mfaTempSecret: '',
     },
   ],
 ]);
@@ -63,20 +91,44 @@ const serializeUser = (user) => ({
   phone: user.phone || '',
   profileImage: user.profileImage || '',
   badgePassId: user.badgePassId || '',
+  mfaEnabled: Boolean(user.mfaEnabled),
 });
 
-const generateToken = (user) => {
-  return jwt.sign(
+const isStrongPassword = (pw) =>
+  typeof pw === 'string' &&
+  pw.length >= 8 &&
+  /[A-Z]/.test(pw) &&
+  /[a-z]/.test(pw) &&
+  /([0-9]|[^A-Za-z0-9])/.test(pw);
+
+const generateToken = (user, expiresIn = process.env.JWT_EXPIRE || '7d', type = 'session') =>
+  jwt.sign(
     {
       id: user._id || user.id,
       name: user.name,
       email: user.email,
       role: user.role,
       company: user.company || '',
+      type,
     },
-    process.env.JWT_SECRET || 'eventsphere_super_secret_jwt_key_2026_concurrency_os',
-    { expiresIn: process.env.JWT_EXPIRE || '7d' }
+    getJwtSecret(),
+    { expiresIn }
   );
+
+const issueSessionResponse = (res, user, statusCode = 200, extra = {}) => {
+  const token = generateToken(user, process.env.JWT_EXPIRE || '7d', 'session');
+  res.cookie(SESSION_COOKIE_NAME, token, {
+    ...getCookieBaseOptions(true),
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+  const csrfToken = issueCsrfToken(res);
+
+  return res.status(statusCode).json({
+    success: true,
+    csrfToken,
+    user: serializeUser(user),
+    ...extra,
+  });
 };
 
 const sendRecoveryEmailIfConfigured = async (toEmail, resetCode) => {
@@ -102,29 +154,58 @@ const sendRecoveryEmailIfConfigured = async (toEmail, resetCode) => {
   return true;
 };
 
+// @desc    Issue CSRF double-submit cookie & token
+// @route   GET /api/auth/csrf-token
+// @access  Public
+export const getCsrfToken = (req, res) => {
+  const csrfToken = issueCsrfToken(res);
+  res.status(200).json({ success: true, csrfToken });
+};
+
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
 export const register = async (req, res, next) => {
   try {
     const { name, email, password, role, company, phone, profileImage } = req.body;
-    const normalizedEmail = String(email || '').toLowerCase().trim();
 
-    if (!name || !normalizedEmail || !password) {
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and password must be valid text values.',
+      });
+    }
+
+    const cleanName = stripHtmlTags(name).trim();
+    const normalizedEmail = email.toLowerCase().trim();
+
+    if (!cleanName || !normalizedEmail || !password) {
       return res.status(400).json({
         success: false,
         message: 'Please provide name, email, and password.',
       });
     }
 
-    if (password.length < 8) {
+    if (!isStrongPassword(password)) {
       return res.status(400).json({
         success: false,
-        message: 'Password must be at least 8 characters long.',
+        message:
+          'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
       });
     }
 
+    let safeAvatar = '';
+    if (profileImage !== undefined && profileImage !== '') {
+      const check = validateAvatarDataUrl(profileImage);
+      if (!check.valid) {
+        return res.status(400).json({ success: false, message: check.message });
+      }
+      safeAvatar = check.value;
+    }
+
     const safeRole = ['attendee', 'exhibitor', 'admin'].includes(role) ? role : 'attendee';
+    const cleanCompany = typeof company === 'string' ? stripHtmlTags(company).trim() : '';
+    const cleanPhone = typeof phone === 'string' ? stripHtmlTags(phone).trim() : '';
 
     if (isDBConnected()) {
       const existingUser = await User.findOne({ email: normalizedEmail });
@@ -136,21 +217,16 @@ export const register = async (req, res, next) => {
       }
 
       const user = await User.create({
-        name: name.trim(),
+        name: cleanName,
         email: normalizedEmail,
         password,
         role: safeRole,
-        company: (company || '').trim(),
-        phone: (phone || '').trim(),
-        profileImage: typeof profileImage === 'string' && profileImage.startsWith('data:image/') ? profileImage : '',
+        company: cleanCompany,
+        phone: cleanPhone,
+        profileImage: safeAvatar,
       });
 
-      const token = generateToken(user);
-      return res.status(201).json({
-        success: true,
-        token,
-        user: serializeUser(user),
-      });
+      return issueSessionResponse(res, user, 201);
     }
 
     if (fallbackUserStore.has(normalizedEmail)) {
@@ -162,36 +238,41 @@ export const register = async (req, res, next) => {
 
     const memUser = {
       _id: 'usr_' + Date.now(),
-      name: name.trim(),
+      name: cleanName,
       email: normalizedEmail,
       password,
       role: safeRole,
-      company: (company || '').trim(),
-      phone: (phone || '').trim(),
-      profileImage: typeof profileImage === 'string' && profileImage.startsWith('data:image/') ? profileImage : '',
+      company: cleanCompany,
+      phone: cleanPhone,
+      profileImage: safeAvatar,
       badgePassId: 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
+      mfaEnabled: false,
+      mfaSecret: '',
+      mfaTempSecret: '',
     };
     fallbackUserStore.set(normalizedEmail, memUser);
 
-    const token = generateToken(memUser);
-    res.status(201).json({
-      success: true,
-      token,
-      user: serializeUser(memUser),
-    });
+    return issueSessionResponse(res, memUser, 201);
   } catch (err) {
     next(err);
   }
 };
 
-// @desc    Authenticate user & get token
+// @desc    Authenticate user & set HttpOnly cookie (or challenge with MFA)
 // @route   POST /api/auth/login
 // @access  Public
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const normalizedEmail = String(email || '').toLowerCase().trim();
 
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and password must be valid strings.',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
     if (!normalizedEmail || !password) {
       return res.status(400).json({
         success: false,
@@ -199,52 +280,81 @@ export const login = async (req, res, next) => {
       });
     }
 
+    let user = null;
     if (isDBConnected()) {
-      const user = await User.findOne({ email: normalizedEmail }).select('+password');
-      if (!user) {
+      user = await User.findOne({ email: normalizedEmail }).select('+password +mfaSecret');
+      if (!user || !(await user.matchPassword(password))) {
         return res.status(401).json({
           success: false,
-          message: 'Invalid credentials. User not found.',
+          message: 'Invalid email or password.',
         });
       }
-
-      const isMatch = await user.matchPassword(password);
-      if (!isMatch) {
+    } else {
+      user = fallbackUserStore.get(normalizedEmail);
+      if (!user || user.password !== password) {
         return res.status(401).json({
           success: false,
-          message: 'Invalid credentials. Incorrect password.',
+          message: 'Invalid email or password.',
         });
       }
+    }
 
-      const token = generateToken(user);
+    if (user.mfaEnabled && user.mfaSecret) {
+      const mfaToken = generateToken(user, '5m', 'mfa_pending');
       return res.status(200).json({
         success: true,
-        token,
-        user: serializeUser(user),
+        mfaRequired: true,
+        mfaToken,
+        message: 'Multi-factor authenticator verification required.',
       });
     }
 
-    const fallbackUser = fallbackUserStore.get(normalizedEmail);
-    if (!fallbackUser) {
-      return res.status(401).json({
+    return issueSessionResponse(res, user, 200);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Development-only 1-tap Demo Login (keeps credentials strictly server-side)
+// @route   POST /api/auth/demo
+// @access  Public (Development / Non-Production Only)
+export const demoLogin = async (req, res, next) => {
+  try {
+    const allowDemo =
+      process.env.ALLOW_DEMO_LOGIN === 'true' ||
+      (process.env.NODE_ENV !== 'production' && process.env.DISABLE_DEMO_LOGIN !== 'true');
+
+    if (!allowDemo) {
+      return res.status(403).json({
         success: false,
-        message: 'Invalid credentials. User not found.',
+        message: 'Demo login shortcuts are disabled in production environments.',
       });
     }
 
-    if (fallbackUser.password !== password) {
-      return res.status(401).json({
+    const { role } = req.body;
+    const targetRole = ['attendee', 'exhibitor', 'admin'].includes(role) ? role : 'attendee';
+    const demoEmails = {
+      admin: 'admin@eventsphere.io',
+      exhibitor: 'marcus@nvidia-robotics.com',
+      attendee: 'elena.vance@deeptech.io',
+    };
+    const email = demoEmails[targetRole];
+
+    let user = null;
+    if (isDBConnected()) {
+      user = await User.findOne({ email });
+    } else {
+      user = fallbackUserStore.get(email);
+    }
+
+    if (!user) {
+      return res.status(404).json({
         success: false,
-        message: 'Invalid credentials. Incorrect password.',
+        message: 'Seeded demo user not found.',
       });
     }
 
-    const token = generateToken(fallbackUser);
-    res.status(200).json({
-      success: true,
-      token,
-      user: serializeUser(fallbackUser),
-    });
+    return issueSessionResponse(res, user, 200);
   } catch (err) {
     next(err);
   }
@@ -256,7 +366,7 @@ export const login = async (req, res, next) => {
 export const oauthContinue = async (req, res, next) => {
   try {
     const { provider, email, name, role, company, profileImage } = req.body;
-    const normalizedProvider = String(provider || '').toLowerCase().trim();
+    const normalizedProvider = typeof provider === 'string' ? provider.toLowerCase().trim() : '';
     const allowedProviders = ['google', 'github', 'onlyfans'];
 
     if (!allowedProviders.includes(normalizedProvider)) {
@@ -285,12 +395,25 @@ export const oauthContinue = async (req, res, next) => {
       onlyfans: 'Sam Carter',
     };
 
-    const normalizedEmail = String(email || defaultEmails[normalizedProvider])
+    const normalizedEmail = (typeof email === 'string' && email.trim() ? email : defaultEmails[normalizedProvider])
       .toLowerCase()
       .trim();
-    const displayName = (name || defaultNames[normalizedProvider]).trim();
-    const safeImage =
-      typeof profileImage === 'string' && profileImage.startsWith('data:image/') ? profileImage : '';
+    const displayName = stripHtmlTags(
+      typeof name === 'string' && name.trim() ? name : defaultNames[normalizedProvider]
+    ).trim();
+    const cleanCompany =
+      typeof company === 'string' && company.trim()
+        ? stripHtmlTags(company).trim()
+        : `${providerTitle} Member`;
+
+    let safeImage = '';
+    if (profileImage !== undefined && profileImage !== '') {
+      const check = validateAvatarDataUrl(profileImage);
+      if (!check.valid) {
+        return res.status(400).json({ success: false, message: check.message });
+      }
+      safeImage = check.value;
+    }
 
     if (isDBConnected()) {
       let user = await User.findOne({ email: normalizedEmail });
@@ -300,18 +423,11 @@ export const oauthContinue = async (req, res, next) => {
           email: normalizedEmail,
           password: crypto.randomBytes(24).toString('hex'),
           role: safeRole,
-          company: (company || `${providerTitle} Member`).trim(),
+          company: cleanCompany,
           profileImage: safeImage,
         });
       }
-
-      const token = generateToken(user);
-      return res.status(200).json({
-        success: true,
-        provider: normalizedProvider,
-        token,
-        user: serializeUser(user),
-      });
+      return issueSessionResponse(res, user, 200, { provider: normalizedProvider });
     }
 
     let fallbackUser = fallbackUserStore.get(normalizedEmail);
@@ -322,27 +438,33 @@ export const oauthContinue = async (req, res, next) => {
         email: normalizedEmail,
         password: crypto.randomBytes(16).toString('hex'),
         role: safeRole,
-        company: (company || `${providerTitle} Member`).trim(),
+        company: cleanCompany,
         phone: '',
         profileImage: safeImage,
         badgePassId: 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
+        mfaEnabled: false,
+        mfaSecret: '',
+        mfaTempSecret: '',
       };
       fallbackUserStore.set(normalizedEmail, fallbackUser);
     }
 
-    const token = generateToken(fallbackUser);
-    res.status(200).json({
-      success: true,
-      provider: normalizedProvider,
-      token,
-      user: serializeUser(fallbackUser),
-    });
+    return issueSessionResponse(res, fallbackUser, 200, { provider: normalizedProvider });
   } catch (err) {
     next(err);
   }
 };
 
-// @desc    Update logged-in user's profile & avatar image
+// @desc    Clear session & CSRF cookies
+// @route   POST /api/auth/logout
+// @access  Public
+export const logout = (req, res) => {
+  res.clearCookie(SESSION_COOKIE_NAME, getCookieBaseOptions(true));
+  res.clearCookie(CSRF_COOKIE_NAME, getCookieBaseOptions(false));
+  res.status(200).json({ success: true, message: 'Signed out cleanly.' });
+};
+
+// @desc    Update logged-in user's profile & avatar image (validated by binary magic bytes)
 // @route   PATCH /api/auth/profile
 // @access  Private
 export const updateProfile = async (req, res, next) => {
@@ -350,29 +472,16 @@ export const updateProfile = async (req, res, next) => {
     const { name, company, phone, profileImage } = req.body;
 
     if (profileImage !== undefined) {
-      if (typeof profileImage !== 'string') {
-        return res.status(400).json({ success: false, message: 'Invalid avatar format.' });
-      }
-      const isEmptyReset = profileImage === '';
-      const isSafeDataUri = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(profileImage);
-      if (!isEmptyReset && !isSafeDataUri) {
-        return res.status(400).json({
-          success: false,
-          message: 'Avatar must be a PNG, JPG, WebP, or GIF image.',
-        });
-      }
-      if (profileImage.length > 2_000_000) {
-        return res.status(400).json({
-          success: false,
-          message: 'Avatar image exceeds maximum 2MB limit.',
-        });
+      const check = validateAvatarDataUrl(profileImage);
+      if (!check.valid) {
+        return res.status(400).json({ success: false, message: check.message });
       }
     }
 
     const updates = {};
-    if (typeof name === 'string' && name.trim()) updates.name = name.trim();
-    if (typeof company === 'string') updates.company = company.trim();
-    if (typeof phone === 'string') updates.phone = phone.trim();
+    if (typeof name === 'string' && name.trim()) updates.name = stripHtmlTags(name).trim();
+    if (typeof company === 'string') updates.company = stripHtmlTags(company).trim();
+    if (typeof phone === 'string') updates.phone = stripHtmlTags(phone).trim();
     if (profileImage !== undefined) updates.profileImage = profileImage;
 
     if (isDBConnected()) {
@@ -409,13 +518,200 @@ export const updateProfile = async (req, res, next) => {
   }
 };
 
+// @desc    Start TOTP MFA Setup (returns base32 secret & otpauth provisioning URI)
+// @route   POST /api/auth/mfa/setup
+// @access  Private
+export const setupMfa = async (req, res, next) => {
+  try {
+    const secret = generateBase32Secret(20);
+    const label = encodeURIComponent(`EventSphere:${req.user.email}`);
+    const issuer = encodeURIComponent('EventSphere Management OS');
+    const otpauthUrl = `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
+
+    if (isDBConnected()) {
+      await User.findByIdAndUpdate(req.user._id, { mfaTempSecret: secret });
+    } else {
+      const existing = fallbackUserStore.get(String(req.user.email || '').toLowerCase().trim());
+      if (existing) existing.mfaTempSecret = secret;
+    }
+
+    res.status(200).json({
+      success: true,
+      secret,
+      otpauthUrl,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Confirm TOTP MFA Setup with valid 6-digit code
+// @route   POST /api/auth/mfa/verify-setup
+// @access  Private
+export const verifyMfaSetup = async (req, res, next) => {
+  try {
+    const { code } = req.body;
+    if (typeof code !== 'string') {
+      return res.status(400).json({ success: false, message: '6-digit verification code is required.' });
+    }
+
+    if (isDBConnected()) {
+      const user = await User.findById(req.user._id).select('+mfaTempSecret');
+      if (!user || !user.mfaTempSecret || !verifyTotpCode(user.mfaTempSecret, code)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid verification code. Please check your authenticator clock.',
+        });
+      }
+      user.mfaEnabled = true;
+      user.mfaSecret = user.mfaTempSecret;
+      user.mfaTempSecret = '';
+      await user.save({ validateBeforeSave: false });
+      return res.status(200).json({
+        success: true,
+        message: 'Two-factor authentication enabled successfully.',
+        user: serializeUser(user),
+      });
+    }
+
+    const user = fallbackUserStore.get(String(req.user.email || '').toLowerCase().trim());
+    if (!user || !user.mfaTempSecret || !verifyTotpCode(user.mfaTempSecret, code)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid verification code. Please check your authenticator clock.',
+      });
+    }
+    user.mfaEnabled = true;
+    user.mfaSecret = user.mfaTempSecret;
+    user.mfaTempSecret = '';
+
+    res.status(200).json({
+      success: true,
+      message: 'Two-factor authentication enabled successfully.',
+      user: serializeUser(user),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Disable TOTP MFA after verifying TOTP code or password
+// @route   POST /api/auth/mfa/disable
+// @access  Private
+export const disableMfa = async (req, res, next) => {
+  try {
+    const { code, password } = req.body;
+
+    if (isDBConnected()) {
+      const user = await User.findById(req.user._id).select('+password +mfaSecret');
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'Account not found.' });
+      }
+      const validCode = typeof code === 'string' && verifyTotpCode(user.mfaSecret, code);
+      const validPw = typeof password === 'string' && (await user.matchPassword(password));
+      if (!validCode && !validPw) {
+        return res.status(401).json({
+          success: false,
+          message: 'Provide a valid 6-digit MFA code or account password to disable MFA.',
+        });
+      }
+      user.mfaEnabled = false;
+      user.mfaSecret = '';
+      user.mfaTempSecret = '';
+      await user.save({ validateBeforeSave: false });
+      return res.status(200).json({
+        success: true,
+        message: 'Two-factor authentication disabled.',
+        user: serializeUser(user),
+      });
+    }
+
+    const user = fallbackUserStore.get(String(req.user.email || '').toLowerCase().trim());
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Account not found.' });
+    }
+    const validCode = typeof code === 'string' && verifyTotpCode(user.mfaSecret, code);
+    const validPw = typeof password === 'string' && user.password === password;
+    if (!validCode && !validPw) {
+      return res.status(401).json({
+        success: false,
+        message: 'Provide a valid 6-digit MFA code or account password to disable MFA.',
+      });
+    }
+    user.mfaEnabled = false;
+    user.mfaSecret = '';
+    user.mfaTempSecret = '';
+    res.status(200).json({
+      success: true,
+      message: 'Two-factor authentication disabled.',
+      user: serializeUser(user),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Complete login when MFA is active
+// @route   POST /api/auth/mfa/login-verify
+// @access  Public (Requires valid 5-minute MFA pending token + 6-digit TOTP)
+export const verifyMfaLogin = async (req, res, next) => {
+  try {
+    const { mfaToken, code } = req.body;
+    if (typeof mfaToken !== 'string' || typeof code !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'MFA token and 6-digit code are required.',
+      });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(mfaToken, getJwtSecret());
+    } catch {
+      return res.status(401).json({
+        success: false,
+        message: 'MFA challenge token expired. Please sign in again.',
+      });
+    }
+
+    if (!decoded || decoded.type !== 'mfa_pending') {
+      return res.status(401).json({ success: false, message: 'Invalid MFA token type.' });
+    }
+
+    let user = null;
+    if (isDBConnected()) {
+      user = await User.findById(decoded.id).select('+mfaSecret');
+    } else {
+      user = fallbackUserStore.get(String(decoded.email || '').toLowerCase().trim());
+    }
+
+    if (!user || !user.mfaEnabled || !verifyTotpCode(user.mfaSecret, code)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid 6-digit authenticator code.',
+      });
+    }
+
+    return issueSessionResponse(res, user, 200);
+  } catch (err) {
+    next(err);
+  }
+};
+
 // @desc    Request password reset code / token
 // @route   POST /api/auth/forgot-password
 // @access  Public
 export const forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
-    const normalizedEmail = String(email || '').toLowerCase().trim();
+    if (typeof email !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a valid work email address.',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
     if (!normalizedEmail) {
       return res.status(400).json({
         success: false,
@@ -472,17 +768,22 @@ export const forgotPassword = async (req, res, next) => {
 export const resetPassword = async (req, res, next) => {
   try {
     const { email, resetCode, newPassword } = req.body;
-    if (!email || !resetCode || !newPassword) {
+    if (
+      typeof email !== 'string' ||
+      typeof resetCode !== 'string' ||
+      typeof newPassword !== 'string'
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Email, recovery code, and new password are required.',
+        message: 'Email, recovery code, and new password must be valid strings.',
       });
     }
 
-    if (newPassword.length < 8) {
+    if (!isStrongPassword(newPassword)) {
       return res.status(400).json({
         success: false,
-        message: 'New password must be at least 8 characters long.',
+        message:
+          'New password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
       });
     }
 

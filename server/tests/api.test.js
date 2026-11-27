@@ -1,30 +1,85 @@
+import crypto from 'crypto';
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.NODE_ENV = 'test';
+process.env.ALLOW_DEMO_LOGIN = 'true';
 
 const { server } = await import('../server.js');
+const { generateTotpToken, getWebhookSecret } = await import('../config/security.js');
 
 let baseUrl = '';
 
-const apiCall = async (endpoint, { method = 'GET', token = null, body = null } = {}) => {
-  const headers = { 'Content-Type': 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
+const createSessionClient = () => {
+  const cookies = new Map();
 
-  const res = await fetch(`${baseUrl}${endpoint}`, {
-    method,
-    headers,
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
-  const data = await res.json();
-  return { status: res.status, data };
+  const applySetCookies = (setCookieHeaders = []) => {
+    for (const rawCookie of setCookieHeaders) {
+      const [pair] = rawCookie.split(';');
+      const eqIdx = pair.indexOf('=');
+      if (eqIdx === -1) continue;
+      const name = pair.slice(0, eqIdx).trim();
+      const value = pair.slice(eqIdx + 1).trim();
+      if (!value || /Max-Age=0/i.test(rawCookie)) {
+        cookies.delete(name);
+      } else {
+        cookies.set(name, value);
+      }
+    }
+  };
+
+  const request = async (
+    endpoint,
+    { method = 'GET', body = null, rawBody = null, headers: extraHeaders = {}, omitCsrf = false, csrfOverride = null } = {}
+  ) => {
+    const upperMethod = method.toUpperCase();
+    const headers = { 'Content-Type': 'application/json', ...extraHeaders };
+
+    if (cookies.size > 0) {
+      headers.Cookie = Array.from(cookies.entries())
+        .map(([k, v]) => `${k}=${v}`)
+        .join('; ');
+    }
+
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(upperMethod) && !omitCsrf) {
+      if (!cookies.has('eventsphere_csrf')) {
+        await request('/api/auth/csrf-token');
+        if (cookies.size > 0) {
+          headers.Cookie = Array.from(cookies.entries())
+            .map(([k, v]) => `${k}=${v}`)
+            .join('; ');
+        }
+      }
+      const csrfVal = csrfOverride !== null ? csrfOverride : cookies.get('eventsphere_csrf');
+      if (csrfVal) {
+        headers['X-CSRF-Token'] = csrfVal;
+      }
+    }
+
+    const res = await fetch(`${baseUrl}${endpoint}`, {
+      method: upperMethod,
+      headers,
+      ...(rawBody !== null ? { body: rawBody } : body ? { body: JSON.stringify(body) } : {}),
+    });
+
+    const setCookies =
+      typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
+    applySetCookies(setCookies);
+
+    const data = await res.json();
+    return { status: res.status, headers: res.headers, setCookies, data };
+  };
+
+  return { cookies, request };
 };
 
-describe('EventSphere Management OS API & RBAC Suite', () => {
-  let attendeeToken = '';
-  let exhibitorToken = '';
-  let secondExhibitorToken = '';
-  let adminToken = '';
+describe('EventSphere Management OS API, RBAC & Security Suite', () => {
+  const anonClient = createSessionClient();
+  const attendeeClient = createSessionClient();
+  const exhibitorClient = createSessionClient();
+  const secondExhibitorClient = createSessionClient();
+  const adminClient = createSessionClient();
+
   let createdExhibitorId = '';
   let createdExpoId = '';
   let createdScheduleId = '';
@@ -47,20 +102,29 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
     await new Promise((resolve) => server.close(resolve));
   });
 
-  it('returns online health telemetry', async () => {
-    const { status, data } = await apiCall('/api/health');
+  it('returns online health telemetry, sets security headers, and seeds CSRF cookie', async () => {
+    const { status, headers, data } = await anonClient.request('/api/health');
     assert.equal(status, 200);
     assert.equal(data.status, 'online');
+    assert.equal(headers.get('x-content-type-options'), 'nosniff');
+    assert.ok(headers.get('content-security-policy'));
+    assert.ok(anonClient.cookies.get('eventsphere_csrf'));
   });
 
-  it('registers users, enforces password validation, and blocks bad passwords', async () => {
-    const shortPw = await apiCall('/api/auth/register', {
+  it('enforces strong passwords, issues HttpOnly session cookies without exposing tokens in JSON, and supports demo access', async () => {
+    const shortPw = await attendeeClient.request('/api/auth/register', {
       method: 'POST',
       body: { name: 'Short Pw', email: 'short@test.io', password: '123', role: 'attendee' },
     });
     assert.equal(shortPw.status, 400);
 
-    const attendeeRes = await apiCall('/api/auth/register', {
+    const weakPw = await attendeeClient.request('/api/auth/register', {
+      method: 'POST',
+      body: { name: 'Weak Pw', email: 'weak@test.io', password: 'lowercaseonly', role: 'attendee' },
+    });
+    assert.equal(weakPw.status, 400);
+
+    const attendeeRes = await attendeeClient.request('/api/auth/register', {
       method: 'POST',
       body: {
         name: 'Test Attendee',
@@ -71,16 +135,19 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
       },
     });
     assert.equal(attendeeRes.status, 201);
-    assert.ok(attendeeRes.data.token);
-    attendeeToken = attendeeRes.data.token;
+    assert.equal(attendeeRes.data.token, undefined);
+    assert.ok(
+      attendeeRes.setCookies.some((c) => c.includes('eventsphere_session=') && /HttpOnly/i.test(c))
+    );
+    assert.ok(attendeeClient.cookies.has('eventsphere_session'));
 
-    const badLogin = await apiCall('/api/auth/login', {
+    const badLogin = await createSessionClient().request('/api/auth/login', {
       method: 'POST',
       body: { email: 'test.attendee@eventsphere.test', password: 'WrongPassword!' },
     });
     assert.equal(badLogin.status, 401);
 
-    const exhRes = await apiCall('/api/auth/register', {
+    const exhRes = await exhibitorClient.request('/api/auth/register', {
       method: 'POST',
       body: {
         name: 'Test Exhibitor',
@@ -91,9 +158,9 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
       },
     });
     assert.equal(exhRes.status, 201);
-    exhibitorToken = exhRes.data.token;
+    assert.equal(exhRes.data.token, undefined);
 
-    const exh2Res = await apiCall('/api/auth/register', {
+    const exh2Res = await secondExhibitorClient.request('/api/auth/register', {
       method: 'POST',
       body: {
         name: 'Competitor Exhibitor',
@@ -104,86 +171,134 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
       },
     });
     assert.equal(exh2Res.status, 201);
-    secondExhibitorToken = exh2Res.data.token;
 
-    const adminLogin = await apiCall('/api/auth/login', {
+    const adminDemo = await adminClient.request('/api/auth/demo', {
       method: 'POST',
-      body: { email: 'admin@eventsphere.io', password: 'adminPassword123!' },
+      body: { role: 'admin' },
     });
-    assert.equal(adminLogin.status, 200);
-    adminToken = adminLogin.data.token;
+    assert.equal(adminDemo.status, 200);
+    assert.equal(adminDemo.data.token, undefined);
+    assert.equal(adminDemo.data.user.role, 'admin');
+    assert.ok(adminClient.cookies.has('eventsphere_session'));
   });
 
-  it('uploads, persists, validates, and removes user avatar images', async () => {
-    const unauth = await apiCall('/api/auth/profile', {
+  it('blocks state-changing requests with missing or mismatched CSRF tokens', async () => {
+    const missingCsrf = await attendeeClient.request('/api/auth/profile', {
+      method: 'PATCH',
+      omitCsrf: true,
+      body: { company: 'CSRF Attempt Co' },
+    });
+    assert.equal(missingCsrf.status, 403);
+
+    const wrongCsrf = await attendeeClient.request('/api/auth/profile', {
+      method: 'PATCH',
+      csrfOverride: 'tampered_csrf_token_0000000000',
+      body: { company: 'CSRF Attempt Co' },
+    });
+    assert.equal(wrongCsrf.status, 403);
+  });
+
+  it('neutralizes NoSQL operator payloads and strips XSS HTML tags from text fields', async () => {
+    const nosqlLogin = await createSessionClient().request('/api/auth/login', {
+      method: 'POST',
+      body: { email: { $ne: '' }, password: { $gt: '' } },
+    });
+    assert.ok(nosqlLogin.status === 400 || nosqlLogin.status === 401);
+
+    const xssTicket = await attendeeClient.request('/api/tickets', {
+      method: 'POST',
+      body: {
+        category: 'Event Feedback',
+        rating: 5,
+        subject: '<script>alert("xss")</script>Verified Summit Inquiry',
+      },
+    });
+    assert.equal(xssTicket.status, 201);
+    assert.equal(xssTicket.data.data.subject.includes('<script>'), false);
+    assert.ok(xssTicket.data.data.subject.includes('Verified Summit Inquiry'));
+    createdTicketId = xssTicket.data.data._id;
+  });
+
+  it('validates uploaded avatar magic bytes, persists valid images, and supports removal', async () => {
+    const unauth = await createSessionClient().request('/api/auth/profile', {
       method: 'PATCH',
       body: { profileImage: TINY_PNG_DATA_URL },
     });
     assert.equal(unauth.status, 401);
 
-    const invalidMime = await apiCall('/api/auth/profile', {
+    const invalidMime = await attendeeClient.request('/api/auth/profile', {
       method: 'PATCH',
-      token: attendeeToken,
       body: { profileImage: 'javascript:alert(1)' },
     });
     assert.equal(invalidMime.status, 400);
 
-    const uploadRes = await apiCall('/api/auth/profile', {
+    const fakePngDataUrl = `data:image/png;base64,${Buffer.from('<svg onload=alert(1)>').toString('base64')}`;
+    const forgedMagic = await attendeeClient.request('/api/auth/profile', {
       method: 'PATCH',
-      token: attendeeToken,
+      body: { profileImage: fakePngDataUrl },
+    });
+    assert.equal(forgedMagic.status, 400);
+
+    const uploadRes = await attendeeClient.request('/api/auth/profile', {
+      method: 'PATCH',
       body: { profileImage: TINY_PNG_DATA_URL },
     });
     assert.equal(uploadRes.status, 200);
     assert.equal(uploadRes.data.user.profileImage, TINY_PNG_DATA_URL);
 
-    const meRes = await apiCall('/api/auth/me', { token: attendeeToken });
+    const meRes = await attendeeClient.request('/api/auth/me');
     assert.equal(meRes.status, 200);
     assert.equal(meRes.data.user.profileImage, TINY_PNG_DATA_URL);
 
-    const removeRes = await apiCall('/api/auth/profile', {
+    const removeRes = await attendeeClient.request('/api/auth/profile', {
       method: 'PATCH',
-      token: attendeeToken,
       body: { profileImage: '' },
     });
     assert.equal(removeRes.status, 200);
     assert.equal(removeRes.data.user.profileImage, '');
   });
 
-  it('enforces RBAC on protected endpoints and prevents self-approval', async () => {
-    const unauthHold = await apiCall('/api/booths/A-10/hold', {
+  it('enforces RBAC, BOLA tenant privacy redaction, and prevents self-approval', async () => {
+    const unauthHold = await createSessionClient().request('/api/booths/A-10/hold', {
       method: 'POST',
       body: { company: 'Ghost Co' },
     });
     assert.equal(unauthHold.status, 401);
 
-    const attendeeCreateExpo = await apiCall('/api/expos', {
+    const attendeeCreateExpo = await attendeeClient.request('/api/expos', {
       method: 'POST',
-      token: attendeeToken,
       body: { title: 'Unauthorized Expo', venue: 'Nowhere' },
     });
     assert.equal(attendeeCreateExpo.status, 403);
 
-    const attendeeAnalytics = await apiCall('/api/expos/analytics', { token: attendeeToken });
+    const attendeeAnalytics = await attendeeClient.request('/api/expos/analytics');
     assert.equal(attendeeAnalytics.status, 403);
 
-    const applyRes = await apiCall('/api/exhibitors', {
+    const applyRes = await exhibitorClient.request('/api/exhibitors', {
       method: 'POST',
-      token: exhibitorToken,
       body: {
         company: 'Acme Robotics',
         category: 'Robotics & AI',
         products: ['Acme Arm V1'],
         tagline: 'Modular warehouse manipulation',
+        contactEmail: 'private@acme-robotics.test',
       },
     });
     assert.equal(applyRes.status, 201);
     assert.equal(applyRes.data.data.status, 'pending');
     createdExhibitorId = applyRes.data.data._id;
 
+    // Public anonymous view redacts non-public contact fields
+    const publicDirectory = await createSessionClient().request('/api/exhibitors');
+    assert.equal(publicDirectory.status, 200);
+    const acmePublic = publicDirectory.data.data.find((e) => e._id === createdExhibitorId);
+    if (acmePublic) {
+      assert.equal(acmePublic.contactEmail, undefined);
+    }
+
     // Non-admin cannot self-approve their application
-    const selfApprove = await apiCall(`/api/exhibitors/${createdExhibitorId}`, {
+    const selfApprove = await exhibitorClient.request(`/api/exhibitors/${createdExhibitorId}`, {
       method: 'PATCH',
-      token: exhibitorToken,
       body: { status: 'approved', tagline: 'Updated showcase overview' },
     });
     assert.equal(selfApprove.status, 200);
@@ -191,56 +306,166 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
     assert.equal(selfApprove.data.data.tagline, 'Updated showcase overview');
 
     // Competitor exhibitor cannot modify Acme Robotics' record
-    const crossTenantEdit = await apiCall(`/api/exhibitors/${createdExhibitorId}`, {
+    const crossTenantEdit = await secondExhibitorClient.request(`/api/exhibitors/${createdExhibitorId}`, {
       method: 'PATCH',
-      token: secondExhibitorToken,
       body: { tagline: 'Tampered' },
     });
     assert.equal(crossTenantEdit.status, 403);
   });
 
-  it('prevents concurrent booth double-booking via mutex hold locks', async () => {
-    const boothsRes = await apiCall('/api/booths');
+  it('prevents concurrent booth double-booking and unauthorized booth reassignment', async () => {
+    const boothsRes = await anonClient.request('/api/booths');
     assert.equal(boothsRes.status, 200);
     const availableBooth = boothsRes.data.data.find((b) => b.status === 'available');
     assert.ok(availableBooth, 'Expected an available booth in store');
 
-    const hold1 = await apiCall(`/api/booths/${availableBooth._id}/hold`, {
+    const hold1 = await exhibitorClient.request(`/api/booths/${availableBooth._id}/hold`, {
       method: 'POST',
-      token: exhibitorToken,
       body: { company: 'Acme Robotics' },
     });
     assert.equal(hold1.status, 200);
     assert.equal(hold1.data.data.status, 'held');
 
-    const hold2 = await apiCall(`/api/booths/${availableBooth._id}/hold`, {
+    const hold2 = await secondExhibitorClient.request(`/api/booths/${availableBooth._id}/hold`, {
       method: 'POST',
-      token: secondExhibitorToken,
       body: { company: 'Rival Robotics' },
     });
     assert.equal(hold2.status, 409);
+
+    const hijackAssign = await secondExhibitorClient.request(`/api/booths/${availableBooth._id}/assign`, {
+      method: 'POST',
+      body: { company: 'Rival Robotics' },
+    });
+    assert.equal(hijackAssign.status, 409);
+  });
+
+  it('verifies HMAC-SHA256 signatures and replay timestamps on signed webhooks', async () => {
+    const payloadStr = JSON.stringify({
+      gate: 'Gate-North',
+      passId: 'BADGE-999111',
+      eventType: 'PASS_SCAN',
+    });
+
+    const missingSig = await createSessionClient().request('/api/webhooks/turnstile', {
+      method: 'POST',
+      rawBody: payloadStr,
+    });
+    assert.equal(missingSig.status, 401);
+
+    const staleTs = String(Date.now() - 10 * 60 * 1000);
+    const staleSig =
+      'sha256=' +
+      crypto.createHmac('sha256', getWebhookSecret()).update(`${staleTs}.${payloadStr}`).digest('hex');
+
+    const staleRes = await createSessionClient().request('/api/webhooks/turnstile', {
+      method: 'POST',
+      rawBody: payloadStr,
+      headers: {
+        'x-eventsphere-timestamp': staleTs,
+        'x-eventsphere-signature': staleSig,
+      },
+    });
+    assert.equal(staleRes.status, 401);
+
+    const badSig = await createSessionClient().request('/api/webhooks/turnstile', {
+      method: 'POST',
+      rawBody: payloadStr,
+      headers: {
+        'x-eventsphere-timestamp': String(Date.now()),
+        'x-eventsphere-signature': 'sha256=' + '0'.repeat(64),
+      },
+    });
+    assert.equal(badSig.status, 401);
+
+    const freshTs = String(Date.now());
+    const validSig =
+      'sha256=' +
+      crypto.createHmac('sha256', getWebhookSecret()).update(`${freshTs}.${payloadStr}`).digest('hex');
+
+    const validRes = await createSessionClient().request('/api/webhooks/turnstile', {
+      method: 'POST',
+      rawBody: payloadStr,
+      headers: {
+        'x-eventsphere-timestamp': freshTs,
+        'x-eventsphere-signature': validSig,
+      },
+    });
+    assert.equal(validRes.status, 200);
+    assert.equal(validRes.data.verified, true);
+  });
+
+  it('supports RFC-6238 TOTP MFA enrollment, login challenge, verification, and disablement', async () => {
+    const setupRes = await attendeeClient.request('/api/auth/mfa/setup', { method: 'POST' });
+    assert.equal(setupRes.status, 200);
+    assert.ok(setupRes.data.secret);
+    assert.ok(setupRes.data.otpauthUrl?.startsWith('otpauth://totp/'));
+
+    const realCode = generateTotpToken(setupRes.data.secret);
+    const wrongCode = `${(Number(realCode[0]) + 1) % 10}${realCode.slice(1)}`;
+
+    const badVerify = await attendeeClient.request('/api/auth/mfa/verify-setup', {
+      method: 'POST',
+      body: { code: wrongCode },
+    });
+    assert.ok(badVerify.status >= 400 && badVerify.status < 500);
+
+    const enableRes = await attendeeClient.request('/api/auth/mfa/verify-setup', {
+      method: 'POST',
+      body: { code: realCode },
+    });
+    assert.equal(enableRes.status, 200);
+    assert.equal(enableRes.data.user.mfaEnabled, true);
+
+    const mfaSession = createSessionClient();
+    const mfaChallenge = await mfaSession.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'test.attendee@eventsphere.test', password: 'Password123!' },
+    });
+    assert.equal(mfaChallenge.status, 200);
+    assert.equal(mfaChallenge.data.mfaRequired, true);
+    assert.ok(mfaChallenge.data.mfaToken);
+    assert.equal(mfaSession.cookies.has('eventsphere_session'), false);
+
+    const verifyLogin = await mfaSession.request('/api/auth/mfa/login-verify', {
+      method: 'POST',
+      body: {
+        mfaToken: mfaChallenge.data.mfaToken,
+        code: generateTotpToken(setupRes.data.secret),
+      },
+    });
+    assert.equal(verifyLogin.status, 200);
+    assert.equal(verifyLogin.data.token, undefined);
+    assert.equal(verifyLogin.data.user.email, 'test.attendee@eventsphere.test');
+    assert.ok(mfaSession.cookies.has('eventsphere_session'));
+
+    const disableRes = await mfaSession.request('/api/auth/mfa/disable', {
+      method: 'POST',
+      body: {
+        code: generateTotpToken(setupRes.data.secret),
+        password: 'Password123!',
+      },
+    });
+    assert.equal(disableRes.status, 200);
+    assert.equal(disableRes.data.user.mfaEnabled, false);
   });
 
   it('supports Admin expo/schedule CRUD, exhibitor approval, tickets, and live analytics', async () => {
-    const approveRes = await apiCall(`/api/exhibitors/${createdExhibitorId}`, {
+    const approveRes = await adminClient.request(`/api/exhibitors/${createdExhibitorId}`, {
       method: 'PATCH',
-      token: adminToken,
       body: { status: 'approved', booth: 'Hall A • Booth A-20' },
     });
     assert.equal(approveRes.status, 200);
     assert.equal(approveRes.data.data.status, 'approved');
 
-    const expoCreate = await apiCall('/api/expos', {
+    const expoCreate = await adminClient.request('/api/expos', {
       method: 'POST',
-      token: adminToken,
       body: { title: 'Test Robotics Expo', venue: 'Moscone West', totalBooths: 120 },
     });
     assert.equal(expoCreate.status, 201);
     createdExpoId = expoCreate.data.data._id;
 
-    const scheduleCreate = await apiCall('/api/schedules', {
+    const scheduleCreate = await adminClient.request('/api/schedules', {
       method: 'POST',
-      token: adminToken,
       body: {
         title: 'AI Safety Keynote',
         speaker: 'Dr. Test Speaker',
@@ -251,56 +476,44 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
     assert.equal(scheduleCreate.status, 201);
     createdScheduleId = scheduleCreate.data.data._id;
 
-    const sessReg = await apiCall(`/api/schedules/${createdScheduleId}/register`, {
+    const sessReg = await attendeeClient.request(`/api/schedules/${createdScheduleId}/register`, {
       method: 'POST',
-      token: attendeeToken,
     });
     assert.equal(sessReg.status, 200);
     assert.equal(sessReg.data.data.registeredCount, 1);
 
-    const tktCreate = await apiCall('/api/tickets', {
-      method: 'POST',
-      token: attendeeToken,
-      body: { category: 'Event Feedback', rating: 5, subject: 'Great summit schedule!' },
-    });
-    assert.equal(tktCreate.status, 201);
-    createdTicketId = tktCreate.data.data._id;
-
-    const tktResolve = await apiCall(`/api/tickets/${createdTicketId}`, {
+    const tktResolve = await adminClient.request(`/api/tickets/${createdTicketId}`, {
       method: 'PATCH',
-      token: adminToken,
       body: { status: 'resolved' },
     });
     assert.equal(tktResolve.status, 200);
     assert.equal(tktResolve.data.data.status, 'resolved');
 
-    const analyticsRes = await apiCall('/api/expos/analytics', { token: adminToken });
+    const analyticsRes = await adminClient.request('/api/expos/analytics');
     assert.equal(analyticsRes.status, 200);
     assert.ok(analyticsRes.data.data.totalExpos >= 1);
     assert.ok(analyticsRes.data.data.scheduleStats.totalSessions >= 1);
 
-    const delSched = await apiCall(`/api/schedules/${createdScheduleId}`, {
+    const delSched = await adminClient.request(`/api/schedules/${createdScheduleId}`, {
       method: 'DELETE',
-      token: adminToken,
     });
     assert.equal(delSched.status, 200);
 
-    const delExpo = await apiCall(`/api/expos/${createdExpoId}`, {
+    const delExpo = await adminClient.request(`/api/expos/${createdExpoId}`, {
       method: 'DELETE',
-      token: adminToken,
     });
     assert.equal(delExpo.status, 200);
   });
 
   it('completes forgot-password and reset-password flow end-to-end', async () => {
-    const forgot = await apiCall('/api/auth/forgot-password', {
+    const forgot = await anonClient.request('/api/auth/forgot-password', {
       method: 'POST',
       body: { email: 'test.attendee@eventsphere.test' },
     });
     assert.equal(forgot.status, 200);
     assert.ok(forgot.data.previewCode);
 
-    const reset = await apiCall('/api/auth/reset-password', {
+    const reset = await anonClient.request('/api/auth/reset-password', {
       method: 'POST',
       body: {
         email: 'test.attendee@eventsphere.test',
@@ -310,23 +523,26 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
     });
     assert.equal(reset.status, 200);
 
-    const loginNew = await apiCall('/api/auth/login', {
+    const freshSession = createSessionClient();
+    const loginNew = await freshSession.request('/api/auth/login', {
       method: 'POST',
       body: { email: 'test.attendee@eventsphere.test', password: 'UpdatedPassword99!' },
     });
     assert.equal(loginNew.status, 200);
-    assert.ok(loginNew.data.token);
+    assert.equal(loginNew.data.token, undefined);
+    assert.ok(freshSession.cookies.has('eventsphere_session'));
   });
 
-  it('authenticates via social providers (Google, GitHub, OnlyFans) and rejects unsupported providers', async () => {
-    const invalidProvider = await apiCall('/api/auth/oauth', {
+  it('authenticates via social providers (Google, GitHub, OnlyFans), rejects unsupported providers, and clears cookies on logout', async () => {
+    const invalidProvider = await anonClient.request('/api/auth/oauth', {
       method: 'POST',
       body: { provider: 'myspace', email: 'test@myspace.io' },
     });
     assert.equal(invalidProvider.status, 400);
 
     for (const provider of ['google', 'github', 'onlyfans']) {
-      const oauthRes = await apiCall('/api/auth/oauth', {
+      const oauthClient = createSessionClient();
+      const oauthRes = await oauthClient.request('/api/auth/oauth', {
         method: 'POST',
         body: {
           provider,
@@ -338,12 +554,20 @@ describe('EventSphere Management OS API & RBAC Suite', () => {
       });
       assert.equal(oauthRes.status, 200);
       assert.equal(oauthRes.data.provider, provider);
-      assert.ok(oauthRes.data.token);
+      assert.equal(oauthRes.data.token, undefined);
       assert.equal(oauthRes.data.user.role, 'exhibitor');
+      assert.ok(oauthClient.cookies.has('eventsphere_session'));
 
-      const meRes = await apiCall('/api/auth/me', { token: oauthRes.data.token });
+      const meRes = await oauthClient.request('/api/auth/me');
       assert.equal(meRes.status, 200);
       assert.equal(meRes.data.user.email, `social.${provider}@eventsphere.test`);
+
+      const logoutRes = await oauthClient.request('/api/auth/logout', { method: 'POST' });
+      assert.equal(logoutRes.status, 200);
+      assert.equal(oauthClient.cookies.has('eventsphere_session'), false);
+
+      const postLogoutMe = await oauthClient.request('/api/auth/me');
+      assert.equal(postLogoutMe.status, 401);
     }
   });
 });

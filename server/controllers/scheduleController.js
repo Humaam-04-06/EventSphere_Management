@@ -1,13 +1,35 @@
 import Schedule from '../models/Schedule.js';
 import { isDBConnected } from '../config/db.js';
+import { pickAllowedFields } from '../config/security.js';
 import { memoryStore } from '../store/memoryStore.js';
+
+const SCHEDULE_ALLOWED_FIELDS = [
+  'expoId',
+  'day',
+  'time',
+  'startTime',
+  'endTime',
+  'stage',
+  'location',
+  'format',
+  'track',
+  'title',
+  'description',
+  'speaker',
+  'capacity',
+  'tags',
+  'happeningNow',
+];
 
 // @desc    Get schedules with optional day/track/format filter
 // @route   GET /api/schedules
 // @access  Public
 export const getSchedules = async (req, res, next) => {
   try {
-    const { expoId, day, track, format } = req.query;
+    const expoId = typeof req.query.expoId === 'string' ? req.query.expoId : '';
+    const day = typeof req.query.day === 'string' ? req.query.day : '';
+    const track = typeof req.query.track === 'string' ? req.query.track : '';
+    const format = typeof req.query.format === 'string' ? req.query.format : '';
 
     if (isDBConnected()) {
       const query = {};
@@ -38,8 +60,9 @@ export const getSchedules = async (req, res, next) => {
 // @access  Private/Admin
 export const createSchedule = async (req, res, next) => {
   try {
+    const safeFields = pickAllowedFields(req.body, SCHEDULE_ALLOWED_FIELDS);
     const { title, day, time, startTime, endTime, stage, location, track, format, speaker, capacity, description } =
-      req.body;
+      safeFields;
 
     if (!title || !speaker) {
       return res.status(400).json({ success: false, message: 'Title and speaker are required.' });
@@ -51,10 +74,11 @@ export const createSchedule = async (req, res, next) => {
         : speaker;
 
     const payload = {
-      expoId: req.body.expoId || 'expo-robotics-2026',
+      expoId: safeFields.expoId || 'expo-robotics-2026',
       day: day || 'Day 1 (Oct 14)',
-      startTime: startTime || (time ? time.split('-')[0].trim() : '09:00 AM'),
-      endTime: endTime || (time && time.includes('-') ? time.split('-')[1].trim() : '10:00 AM'),
+      startTime: startTime || (typeof time === 'string' ? time.split('-')[0].trim() : '09:00 AM'),
+      endTime:
+        endTime || (typeof time === 'string' && time.includes('-') ? time.split('-')[1].trim() : '10:00 AM'),
       time: time || `${startTime || '09:00 AM'} - ${endTime || '10:00 AM'}`,
       stage: stage || location || 'Grand Arena Stage (Hall A)',
       format: format || 'Keynote',
@@ -62,9 +86,9 @@ export const createSchedule = async (req, res, next) => {
       title,
       description: description || 'Technical session added via EventSphere Schedule Builder.',
       speaker: speakerObj,
-      capacity: Number(capacity) || 500,
-      registeredCount: req.body.registeredCount ?? 0,
-      tags: req.body.tags || [track || 'Robotics & AI'],
+      capacity: Math.max(10, Number(capacity) || 500),
+      registeredCount: 0,
+      tags: Array.isArray(safeFields.tags) ? safeFields.tags : [track || 'Robotics & AI'],
     };
 
     let session;
@@ -91,15 +115,16 @@ export const createSchedule = async (req, res, next) => {
 export const updateSchedule = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const body = { ...req.body };
+    const body = pickAllowedFields(req.body, SCHEDULE_ALLOWED_FIELDS);
     if (body.location && !body.stage) body.stage = body.location;
+    delete body.location;
     if (typeof body.speaker === 'string') {
       body.speaker = { name: body.speaker, role: 'Summit Speaker', company: '' };
     }
 
     let updated = null;
     if (isDBConnected()) {
-      updated = await Schedule.findByIdAndUpdate(id, body, { new: true });
+      updated = await Schedule.findByIdAndUpdate(id, body, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.schedules.findIndex((s) => s._id === id);
       if (idx !== -1) {
@@ -155,7 +180,7 @@ export const deleteSchedule = async (req, res, next) => {
 export const registerForSchedule = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const userKey = req.user?.email || req.body.email;
+    const userKey = req.user.email;
     if (!userKey) {
       return res.status(400).json({ success: false, message: 'User email is required for registration.' });
     }

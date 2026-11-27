@@ -1,18 +1,38 @@
 import Meeting from '../models/Meeting.js';
 import { isDBConnected } from '../config/db.js';
+import { pickAllowedFields } from '../config/security.js';
 import { memoryStore } from '../store/memoryStore.js';
 
-// @desc    Get B2B meetings / RFPs / exhibitor inquiries
+const MEETING_CREATE_FIELDS = [
+  'exhibitorName',
+  'booth',
+  'host',
+  'time',
+  'topic',
+  'budget',
+  'timeline',
+  'type',
+];
+
+const MEETING_UPDATE_FIELDS = ['status', 'time', 'topic', 'host'];
+
+const ownsOrParticipatesInMeeting = (m, user) => {
+  if (!m || !user) return false;
+  if (user.role === 'admin') return true;
+  if (m.userId && user._id && String(m.userId) === String(user._id)) return true;
+  if (user.role === 'exhibitor' && user.company) {
+    return (m.exhibitorName || '').toLowerCase() === user.company.toLowerCase();
+  }
+  return Boolean(
+    user.email && (m.email || '').toLowerCase() === user.email.toLowerCase()
+  );
+};
+
+// @desc    Get B2B meetings / RFPs / exhibitor inquiries (tenant scoped)
 // @route   GET /api/meetings
-// @access  Public
+// @access  Private
 export const getMeetings = async (req, res, next) => {
   try {
-    const isAdmin = req.user?.role === 'admin';
-    const isExhibitor = req.user?.role === 'exhibitor';
-    const userCompany = (req.user?.company || '').toLowerCase();
-    const userEmail = (req.user?.email || '').toLowerCase();
-    const userName = (req.user?.name || '').toLowerCase();
-
     let allMeetings = [];
     if (isDBConnected()) {
       allMeetings = await Meeting.find().sort({ createdAt: -1 });
@@ -20,18 +40,7 @@ export const getMeetings = async (req, res, next) => {
       allMeetings = memoryStore.meetings;
     }
 
-    const filtered = isAdmin
-      ? allMeetings
-      : allMeetings.filter((m) => {
-          if (isExhibitor) {
-            return userCompany && (m.exhibitorName || '').toLowerCase().includes(userCompany);
-          }
-          return (
-            (userEmail && (m.email || '').toLowerCase() === userEmail) ||
-            (userName && (m.attendeeName || '').toLowerCase() === userName)
-          );
-        });
-
+    const filtered = allMeetings.filter((m) => ownsOrParticipatesInMeeting(m, req.user));
     res.status(200).json({ success: true, count: filtered.length, data: filtered });
   } catch (err) {
     next(err);
@@ -43,26 +52,26 @@ export const getMeetings = async (req, res, next) => {
 // @access  Private
 export const createMeeting = async (req, res, next) => {
   try {
-    const { exhibitorName, booth, attendeeName, company, email, host, time, topic, budget, timeline, type, status } =
-      req.body;
+    const safeFields = pickAllowedFields(req.body, MEETING_CREATE_FIELDS);
 
-    if (!exhibitorName || !topic) {
+    if (!safeFields.exhibitorName || !safeFields.topic) {
       return res.status(400).json({ success: false, message: 'Exhibitor name and topic are required.' });
     }
 
     const payload = {
-      exhibitorName,
-      booth: booth || 'Booth TBD',
-      attendeeName: attendeeName || req.user?.name || 'Registered Delegate',
-      company: company || req.user?.company || '',
-      email: email || req.user?.email || '',
-      host: host || 'Exhibitor Solutions Lead',
-      time: time || 'Tomorrow • 02:00 PM',
-      topic,
-      budget: budget || '',
-      timeline: timeline || '',
-      type: type || 'meeting',
-      status: status || 'requested',
+      userId: req.user._id,
+      exhibitorName: safeFields.exhibitorName,
+      booth: safeFields.booth || 'Booth TBD',
+      attendeeName: req.user.name,
+      company: req.user.company || '',
+      email: req.user.email || '',
+      host: safeFields.host || 'Exhibitor Solutions Lead',
+      time: safeFields.time || 'Tomorrow • 02:00 PM',
+      topic: safeFields.topic,
+      budget: safeFields.budget || '',
+      timeline: safeFields.timeline || '',
+      type: ['meeting', 'rfp', 'inquiry'].includes(safeFields.type) ? safeFields.type : 'meeting',
+      status: 'requested',
     };
 
     let meeting;
@@ -81,40 +90,31 @@ export const createMeeting = async (req, res, next) => {
 
 // @desc    Update B2B meeting status (confirm/reschedule)
 // @route   PATCH /api/meetings/:id
-// @access  Public
+// @access  Private (Participant or Admin)
 export const updateMeeting = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const isAdmin = req.user?.role === 'admin';
-    const userCompany = (req.user?.company || '').toLowerCase();
-    const userEmail = (req.user?.email || '').toLowerCase();
-    const userName = (req.user?.name || '').toLowerCase();
+    const safePatch = pickAllowedFields(req.body, MEETING_UPDATE_FIELDS);
     let updated = null;
-
-    const canAccess = (m) =>
-      isAdmin ||
-      (req.user?.role === 'exhibitor' && userCompany && (m.exhibitorName || '').toLowerCase().includes(userCompany)) ||
-      (userEmail && (m.email || '').toLowerCase() === userEmail) ||
-      (userName && (m.attendeeName || '').toLowerCase() === userName);
 
     if (isDBConnected()) {
       const existing = await Meeting.findById(id).catch(() => null);
       if (!existing) {
         return res.status(404).json({ success: false, message: 'Meeting not found.' });
       }
-      if (!canAccess(existing)) {
+      if (!ownsOrParticipatesInMeeting(existing, req.user)) {
         return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
       }
-      updated = await Meeting.findByIdAndUpdate(id, req.body, { new: true });
+      updated = await Meeting.findByIdAndUpdate(id, safePatch, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.meetings.findIndex((m) => m._id === id);
       if (idx === -1) {
         return res.status(404).json({ success: false, message: 'Meeting not found.' });
       }
-      if (!canAccess(memoryStore.meetings[idx])) {
+      if (!ownsOrParticipatesInMeeting(memoryStore.meetings[idx], req.user)) {
         return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
       }
-      memoryStore.meetings[idx] = { ...memoryStore.meetings[idx], ...req.body };
+      memoryStore.meetings[idx] = { ...memoryStore.meetings[idx], ...safePatch };
       updated = memoryStore.meetings[idx];
     }
 

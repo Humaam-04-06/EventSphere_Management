@@ -1,12 +1,12 @@
 import Registration from '../models/Registration.js';
 import { isDBConnected } from '../config/db.js';
+import { pickAllowedFields, stripHtmlTags } from '../config/security.js';
 import { memoryStore } from '../store/memoryStore.js';
 
-// Runtime turnstile/security audit telemetry log buffer
 const TELEMETRY_LOG_BUFFER = [
   { time: '15:32:01.482', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-04 (North Concourse)', passId: '0x9E7F4A2B', ms: 14, status: 'AUTHORIZED' },
   { time: '15:32:01.610', event: 'MUTEX_BOOTH_HOLD', booth: 'A-14 (Island Rig)', user: 'NVIDIA Robotics Labs', ms: 8, status: 'LOCKED_10MIN' },
-  { time: '15:32:02.102', event: 'REVOLVING_TOKEN_ROTATE', attendee: 'Elena Vance (VIP)', hash: '0x3F88B1CA', ms: 2, status: 'ROTATED' },
+  { time: '15:32:02.102', event: 'REVOLVING_TOKEN_ROTATE', attendee: 'Delegate VIP', hash: '0x3F88B1CA', ms: 2, status: 'ROTATED' },
   { time: '15:32:02.441', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-02 (VIP FastTrack)', passId: '0x1C9955E4', ms: 11, status: 'AUTHORIZED' },
   { time: '15:32:03.018', event: 'ANTI_PASSBACK_BLOCK', gate: 'Gate-04', passId: '0x4A8188F2', reason: 'Cooldown in progress (84s remaining)', ms: 6, status: 'DENIED' },
 ];
@@ -45,7 +45,7 @@ export const getRegistrations = async (req, res, next) => {
   }
 };
 
-// @desc    Get latest turnstile/security telemetry logs
+// @desc    Get latest non-PII turnstile/security telemetry logs
 // @route   GET /api/registrations/telemetry
 // @access  Public
 export const getTelemetryLogs = async (req, res) => {
@@ -58,11 +58,13 @@ export const getTelemetryLogs = async (req, res) => {
 
 // @desc    Register attendee for an expo & issue dynamic badge credentials
 // @route   POST /api/registrations
-// @access  Public / User
+// @access  Private
 export const registerPass = async (req, res, next) => {
   try {
-    const { expoId, passType, fullName, organization, email } = req.body;
-    const userId = req.user?._id || email || `demo_attendee_${Date.now()}`;
+    const safeFields = pickAllowedFields(req.body, ['expoId', 'passType', 'fullName', 'organization']);
+    const passType = ['vip', 'exhibitor', 'speaker', 'general'].includes(safeFields.passType)
+      ? safeFields.passType
+      : 'general';
 
     const passNames = {
       vip: 'VIP Platinum All-Access',
@@ -79,12 +81,12 @@ export const registerPass = async (req, res, next) => {
     };
 
     const regData = {
-      userId,
-      fullName: fullName || req.user?.name || 'Delegate Passholder',
-      organization: organization || req.user?.company || 'Enterprise Partner',
-      email: email || req.user?.email || '',
-      expoId: expoId || 'expo-robotics-2026',
-      passType: passType || 'general',
+      userId: req.user._id,
+      fullName: safeFields.fullName || req.user.name || 'Delegate Passholder',
+      organization: safeFields.organization || req.user.company || 'Enterprise Partner',
+      email: req.user.email || '',
+      expoId: safeFields.expoId || 'expo-robotics-2026',
+      passType,
       passTierName: passNames[passType] || 'General Trade Pass',
       dynamicQrSeed: '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase(),
       nfcTagId: 'NFC-424-DESFIRE-' + Math.floor(Math.random() * 900000 + 100000),
@@ -110,20 +112,27 @@ export const registerPass = async (req, res, next) => {
   }
 };
 
-// @desc    Simulate Sub-180ms Turnstile Edge Verification & log audit telemetry
+// @desc    Simulate Sub-180ms Turnstile Edge Verification & log non-PII audit telemetry
 // @route   POST /api/registrations/verify-turnstile
-// @access  Public
+// @access  Public Simulator (blocks privileged EMERGENCY_BROADCAST spoofing)
 export const verifyTurnstile = async (req, res, next) => {
   try {
-    const { passId, gate, simulateAttack } = req.body;
+    const passId = stripHtmlTags(String(req.body.passId || '0x9E7F4A2B')).slice(0, 24);
+    let gate = stripHtmlTags(String(req.body.gate || 'Gate-04 (North Entrance)')).slice(0, 48);
+    if (gate === 'EMERGENCY_BROADCAST') {
+      gate = 'Gate-04 (North Entrance)';
+    }
+
+    const simulateAttack = req.body.simulateAttack;
     const latencyMs = Math.floor(Math.random() * 14 + 8);
-    const nowTime = new Date().toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
+    const nowTime =
+      new Date().toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
 
     if (simulateAttack) {
       const logEntry = {
         time: nowTime,
         event: simulateAttack === 'REPLAY' ? 'ANOMALY_ATTACK_INTERCEPTED' : 'ANTI_PASSBACK_BLOCK',
-        gate: gate || 'Gate-04 (North Entrance)',
+        gate,
         passId: passId || '0xCLONED-HASH',
         reason:
           simulateAttack === 'REPLAY'
@@ -143,8 +152,8 @@ export const verifyTurnstile = async (req, res, next) => {
 
     const response = {
       status: 'AUTHORIZED',
-      gate: gate || 'Gate-04 (North Entrance)',
-      token: passId || '0x9E7F4A2B',
+      gate,
+      token: passId,
       latency: `${latencyMs}ms`,
       verifiedAt: new Date().toISOString(),
       clearance: 'All Levels Approved',

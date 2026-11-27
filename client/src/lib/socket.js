@@ -32,6 +32,7 @@ export const getSocket = () => {
 
   if (!socket) {
     socket = io(SOCKET_URL, {
+      withCredentials: true,
       autoConnect: true,
       reconnectionAttempts: 5,
       reconnectionDelay: 1000,

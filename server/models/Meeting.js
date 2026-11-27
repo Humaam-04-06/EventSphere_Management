@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 const meetingSchema = new mongoose.Schema(
   {
+    userId: { type: mongoose.Schema.Types.Mixed, default: null },
     exhibitorName: { type: String, required: true, trim: true },
     booth: { type: String, default: 'Booth TBD' },
     attendeeName: { type: String, required: true, trim: true },

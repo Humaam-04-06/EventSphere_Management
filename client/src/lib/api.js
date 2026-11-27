@@ -1,22 +1,71 @@
 /**
  * EventSphere Management OS - Client API Service
- * Handles communication with the Express + Node.js + MongoDB backend.
+ * Authenticates exclusively via HttpOnly SameSite cookies + Double-Submit CSRF header.
  */
 
 const API_BASE =
   import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
 
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('eventsphere_token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+let cachedCsrfToken = '';
+
+const readCookie = (name) => {
+  if (typeof document === 'undefined') return '';
+  const match = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split('=')[1]) : '';
+};
+
+const ensureCsrfToken = async () => {
+  const fromCookie = readCookie('eventsphere_csrf');
+  if (fromCookie) {
+    cachedCsrfToken = fromCookie;
+    return fromCookie;
+  }
+  if (cachedCsrfToken) return cachedCsrfToken;
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/csrf-token`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    const data = await res.json();
+    if (data?.csrfToken) {
+      cachedCsrfToken = data.csrfToken;
+      return data.csrfToken;
+    }
+  } catch {}
+  return '';
 };
 
 const requestJson = async (path, options = {}) => {
-  const res = await fetch(`${API_BASE}${path}`, options);
-  return await res.json();
+  const method = (options.method || 'GET').toUpperCase();
+  const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(options.headers || {}),
+  };
+
+  if (isMutation) {
+    const csrf = await ensureCsrfToken();
+    if (csrf) {
+      headers['X-CSRF-Token'] = csrf;
+    }
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    method,
+    headers,
+    credentials: 'include',
+  });
+
+  const data = await res.json();
+  if (data?.csrfToken) {
+    cachedCsrfToken = data.csrfToken;
+  }
+  return data;
 };
 
 export const api = {
@@ -29,46 +78,63 @@ export const api = {
     }
   },
 
-  // Auth APIs
+  // Auth & MFA APIs
   auth: {
+    getCsrfToken: async () => requestJson('/auth/csrf-token'),
     login: async (credentials) =>
       requestJson('/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials),
+      }),
+    demoLogin: async (role) =>
+      requestJson('/auth/demo', {
+        method: 'POST',
+        body: JSON.stringify({ role }),
       }),
     register: async (userData) =>
       requestJson('/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData),
       }),
     oauthLogin: async (payload) =>
       requestJson('/auth/oauth', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       }),
-    getMe: async () =>
-      requestJson('/auth/me', {
-        headers: getAuthHeaders(),
-      }),
+    logout: async () => {
+      cachedCsrfToken = '';
+      return requestJson('/auth/logout', { method: 'POST' });
+    },
+    getMe: async () => requestJson('/auth/me'),
     updateProfile: async (payload) =>
       requestJson('/auth/profile', {
         method: 'PATCH',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     forgotPassword: async (email) =>
       requestJson('/auth/forgot-password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       }),
     resetPassword: async (payload) =>
       requestJson('/auth/reset-password', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }),
+    mfaSetup: async () => requestJson('/auth/mfa/setup', { method: 'POST' }),
+    mfaVerifySetup: async (code) =>
+      requestJson('/auth/mfa/verify-setup', {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      }),
+    mfaDisable: async (payload) =>
+      requestJson('/auth/mfa/disable', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    mfaVerifyLogin: async (payload) =>
+      requestJson('/auth/mfa/login-verify', {
+        method: 'POST',
         body: JSON.stringify(payload),
       }),
   },
@@ -79,27 +145,21 @@ export const api = {
       const query = new URLSearchParams(params).toString();
       return requestJson(`/expos${query ? `?${query}` : ''}`);
     },
-    getAnalytics: async () =>
-      requestJson('/expos/analytics', {
-        headers: getAuthHeaders(),
-      }),
+    getAnalytics: async () => requestJson('/expos/analytics'),
     getById: async (id) => requestJson(`/expos/${id}`),
     create: async (payload) =>
       requestJson('/expos', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     update: async (id, payload) =>
       requestJson(`/expos/${id}`, {
         method: 'PUT',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     remove: async (id) =>
       requestJson(`/expos/${id}`, {
         method: 'DELETE',
-        headers: getAuthHeaders(),
       }),
   },
 
@@ -112,19 +172,16 @@ export const api = {
     hold: async (boothId, data = {}) =>
       requestJson(`/booths/${boothId}/hold`, {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(data),
       }),
     reserve: async (boothId, data = {}) =>
       requestJson(`/booths/${boothId}/reserve`, {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(data),
       }),
     assign: async (boothId, data = {}) =>
       requestJson(`/booths/${boothId}/assign`, {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(data),
       }),
   },
@@ -138,13 +195,11 @@ export const api = {
     create: async (payload) =>
       requestJson('/exhibitors', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     update: async (id, payload) =>
       requestJson(`/exhibitors/${id}`, {
         method: 'PATCH',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
   },
@@ -158,24 +213,20 @@ export const api = {
     create: async (payload) =>
       requestJson('/schedules', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     update: async (id, payload) =>
       requestJson(`/schedules/${id}`, {
         method: 'PUT',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     remove: async (id) =>
       requestJson(`/schedules/${id}`, {
         method: 'DELETE',
-        headers: getAuthHeaders(),
       }),
     registerAttendee: async (id, email) =>
       requestJson(`/schedules/${id}/register`, {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify({ email }),
       }),
   },
@@ -187,13 +238,11 @@ export const api = {
     register: async (passData) =>
       requestJson('/registrations', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(passData),
       }),
     verifyTurnstile: async (data) =>
       requestJson('/registrations/verify-turnstile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       }),
   },
@@ -207,13 +256,11 @@ export const api = {
     capture: async (leadData) =>
       requestJson('/leads', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(leadData),
       }),
     update: async (id, payload) =>
       requestJson(`/leads/${id}`, {
         method: 'PATCH',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
   },
@@ -224,13 +271,11 @@ export const api = {
     create: async (payload) =>
       requestJson('/meetings', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     update: async (id, payload) =>
       requestJson(`/meetings/${id}`, {
         method: 'PATCH',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
   },
@@ -241,13 +286,11 @@ export const api = {
     create: async (payload) =>
       requestJson('/tickets', {
         method: 'POST',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
     update: async (id, payload) =>
       requestJson(`/tickets/${id}`, {
         method: 'PATCH',
-        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       }),
   },

@@ -9,6 +9,7 @@ import Lead from '../models/Lead.js';
 import Meeting from '../models/Meeting.js';
 import Ticket from '../models/Ticket.js';
 import Registration from '../models/Registration.js';
+import { redactMongoUri } from '../config/security.js';
 import {
   INITIAL_USERS,
   INITIAL_EXPOS,
@@ -109,7 +110,7 @@ if (isDirectRun) {
   mongoose
     .connect(mongoURI, { serverSelectionTimeoutMS: 5000 })
     .then(async () => {
-      console.log('[Seed] Connected to MongoDB:', mongoURI);
+      console.log('[Seed] Connected to MongoDB:', redactMongoUri(mongoURI));
       await seedDatabase(true);
       console.log('[Seed] Full database seed complete!');
       process.exit(0);

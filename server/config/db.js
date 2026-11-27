@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { seedDatabase } from '../seed/seedData.js';
+import { redactMongoUri } from './security.js';
 
 // Disable Mongoose command buffering when disconnected so offline fallback is instant (sub-2ms)
 mongoose.set('bufferCommands', false);
@@ -32,7 +33,7 @@ export const connectDB = async () => {
       return conn.connection;
     } catch (error) {
       connectPromise = null;
-      console.warn(`[Database Warning] Could not connect to MongoDB at ${mongoURI}`);
+      console.warn(`[Database Warning] Could not connect to MongoDB at ${redactMongoUri(mongoURI)}`);
       console.log('[Database Info] Running in hybrid fallback mode with shared runtime memoryStore.');
       return null;
     }

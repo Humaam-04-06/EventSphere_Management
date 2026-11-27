@@ -1,55 +1,72 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { isDBConnected } from '../config/db.js';
+import { getJwtSecret } from '../config/security.js';
 import { getFallbackUserByEmail } from '../controllers/authController.js';
+import { SESSION_COOKIE_NAME } from './securityMiddleware.js';
 
-export const protect = async (req, res, next) => {
-  let token;
+export const extractAuthToken = (req) => {
+  if (req.cookies && req.cookies[SESSION_COOKIE_NAME]) {
+    return req.cookies[SESSION_COOKIE_NAME];
+  }
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    return req.headers.authorization.split(' ')[1];
+  }
+  return null;
+};
 
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
+export const verifySessionToken = async (token) => {
+  if (!token) return null;
+
+  const decoded = jwt.verify(token, getJwtSecret());
+  if (!decoded || (decoded.type && decoded.type !== 'session')) {
+    return null;
   }
 
-  if (!token) {
-    return res.status(401).json({
-      success: false,
-      message: 'Not authorized to access this route. Missing authentication token.',
-    });
+  if (isDBConnected()) {
+    const user = await User.findById(decoded.id).select('-password').catch(() => null);
+    return user || null;
   }
 
-  try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'eventsphere_super_secret_jwt_key_2026_concurrency_os'
-    );
-
-    if (isDBConnected()) {
-      const user = await User.findById(decoded.id).select('-password').catch(() => null);
-      if (!user) {
-        return res.status(401).json({
-          success: false,
-          message: 'Account associated with this session no longer exists.',
-        });
-      }
-      req.user = user;
-      return next();
-    }
-
-    const fallback = decoded.email ? getFallbackUserByEmail(decoded.email) : null;
-    req.user = fallback || {
+  const fallback = decoded.email ? getFallbackUserByEmail(decoded.email) : null;
+  return (
+    fallback || {
       _id: decoded.id,
       name: decoded.name || 'Verified User',
       email: decoded.email,
       role: decoded.role || 'attendee',
       company: decoded.company || 'Enterprise Partner',
       profileImage: '',
-    };
+      mfaEnabled: false,
+    }
+  );
+};
 
-    next();
-  } catch (err) {
+export const protect = async (req, res, next) => {
+  const token = extractAuthToken(req);
+
+  if (!token) {
     return res.status(401).json({
       success: false,
-      message: 'Token verification failed or token has expired.',
+      message: 'Not authorized to access this route. Missing authentication session.',
+    });
+  }
+
+  try {
+    const user = await verifySessionToken(token);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Account associated with this session is invalid or no longer exists.',
+      });
+    }
+
+    req.user = user;
+    next();
+  } catch {
+    return res.status(401).json({
+      success: false,
+      message: 'Session verification failed or session has expired.',
     });
   }
 };

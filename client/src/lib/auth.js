@@ -1,54 +1,69 @@
 import { useState, useEffect } from 'react';
+import api from './api';
 
-export const TOKEN_KEY = 'eventsphere_token';
-export const USER_KEY = 'eventsphere_user';
 export const AUTH_EVENT = 'eventsphere:auth-changed';
 
-export const getStoredToken = () => {
-  try {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token || token === 'mock_jwt_token_fallback' || token === 'mock_token_registered') {
-      return null;
-    }
-    return token;
-  } catch {
-    return null;
-  }
-};
+// In-memory session store ONLY — zero tokens or credentials in localStorage/sessionStorage
+let currentUser = null;
+let sessionResolved = false;
+let bootstrapPromise = null;
 
-export const getStoredUser = () => {
-  try {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-};
+// Clean up any legacy localStorage keys left from earlier builds
+try {
+  localStorage.removeItem('eventsphere_token');
+  localStorage.removeItem('eventsphere_user');
+} catch {}
 
-export const isAuthenticated = () => Boolean(getStoredToken() && getStoredUser());
+export const getStoredUser = () => currentUser;
+
+export const isAuthenticated = () => Boolean(currentUser);
 
 export const notifyAuthChanged = () => {
-  window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  }
 };
 
-export const setAuthSession = (token, user) => {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+export const setAuthSession = (user) => {
+  currentUser = user || null;
+  sessionResolved = true;
   notifyAuthChanged();
 };
 
 export const updateStoredUser = (patchOrUser) => {
-  const current = getStoredUser() || {};
-  const next = { ...current, ...patchOrUser };
-  localStorage.setItem(USER_KEY, JSON.stringify(next));
+  currentUser = currentUser ? { ...currentUser, ...patchOrUser } : { ...patchOrUser };
+  sessionResolved = true;
   notifyAuthChanged();
-  return next;
+  return currentUser;
 };
 
-export const clearAuthSession = () => {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
+export const clearAuthSession = async () => {
+  currentUser = null;
+  sessionResolved = true;
+  try {
+    await api.auth.logout();
+  } catch {}
   notifyAuthChanged();
+};
+
+export const bootstrapAuthSession = async () => {
+  if (sessionResolved) return currentUser;
+  if (!bootstrapPromise) {
+    bootstrapPromise = api.auth
+      .getMe()
+      .then((res) => {
+        currentUser = res?.success && res.user ? res.user : null;
+      })
+      .catch(() => {
+        currentUser = null;
+      })
+      .finally(() => {
+        sessionResolved = true;
+        bootstrapPromise = null;
+        notifyAuthChanged();
+      });
+  }
+  return bootstrapPromise;
 };
 
 export const getDashboardPathForRole = (role) => {
@@ -68,8 +83,7 @@ export const getUserInitials = (name) => {
 };
 
 /**
- * Center-crops and compresses an uploaded image file to a clean square Data URL
- * so device uploads fit smoothly inside JSON API payloads and MongoDB documents.
+ * Center-crops and compresses an uploaded image file cleanly to a square Data URL.
  */
 export const resizeImageToDataUrl = (file, size = 256) => {
   return new Promise((resolve, reject) => {
@@ -115,30 +129,31 @@ export const resizeImageToDataUrl = (file, size = 256) => {
 };
 
 export const useAuthSession = () => {
-  const [session, setSession] = useState(() => ({
-    token: getStoredToken(),
-    user: getStoredUser(),
+  const [state, setState] = useState(() => ({
+    user: currentUser,
+    resolved: sessionResolved,
   }));
 
   useEffect(() => {
     const sync = () => {
-      setSession({
-        token: getStoredToken(),
-        user: getStoredUser(),
+      setState({
+        user: currentUser,
+        resolved: sessionResolved,
       });
     };
 
     window.addEventListener(AUTH_EVENT, sync);
-    window.addEventListener('storage', sync);
+    if (!sessionResolved) {
+      bootstrapAuthSession();
+    }
     return () => {
       window.removeEventListener(AUTH_EVENT, sync);
-      window.removeEventListener('storage', sync);
     };
   }, []);
 
   return {
-    token: session.token,
-    user: session.user,
-    authenticated: Boolean(session.token && session.user),
+    user: state.user,
+    resolved: state.resolved,
+    authenticated: Boolean(state.user),
   };
 };

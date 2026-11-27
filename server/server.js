@@ -2,11 +2,21 @@ import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
 import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import morgan from 'morgan';
 import { connectDB, getDBStatus } from './config/db.js';
+import { getJwtSecret } from './config/security.js';
 import { initSocket } from './socket/socketHandler.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import {
+  csrfProtection,
+  globalApiLimiter,
+  issueCsrfToken,
+  noSqlAndXssSanitizer,
+  verifyWebhookSignature,
+} from './middleware/securityMiddleware.js';
 
 // Route Imports
 import authRoutes from './routes/authRoutes.js';
@@ -24,6 +34,9 @@ dotenv.config();
 
 const isTestEnv = process.env.NODE_ENV === 'test';
 
+// Ensure strong JWT secret is configured early at boot
+getJwtSecret();
+
 // Connect eagerly in persistent local/VM runtime; serverless awaits per-request in middleware below
 if (!process.env.VERCEL && !isTestEnv) {
   connectDB();
@@ -34,12 +47,20 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .map((item) => item.trim())
   .filter(Boolean);
 
+if (process.env.NODE_ENV !== 'production') {
+  if (!allowedOrigins.includes('http://localhost:5173')) allowedOrigins.push('http://localhost:5173');
+  if (!allowedOrigins.includes('http://127.0.0.1:5173')) allowedOrigins.push('http://127.0.0.1:5173');
+}
+if (process.env.VERCEL_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+}
+if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+}
+
 const isOriginAllowed = (origin) => {
   if (!origin) return true;
-  if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) return true;
-  if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) return true;
-  if (/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.vercel\.app$/i.test(origin)) return true;
-  return false;
+  return allowedOrigins.includes(origin);
 };
 
 const corsOriginHandler = (origin, callback) => {
@@ -52,7 +73,7 @@ const corsOriginHandler = (origin, callback) => {
 const app = express();
 const server = http.createServer(app);
 
-// Initialize Socket.io
+// Initialize Socket.io with same strict origin allowlist and cookie credentials
 const io = new Server(server, {
   cors: {
     origin: corsOriginHandler,
@@ -65,15 +86,49 @@ const io = new Server(server, {
 app.set('io', io);
 initSocket(io);
 
+// Security Headers & Reverse-Proxy Readiness
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'https://images.unsplash.com'],
+        connectSrc: ["'self'", ...allowedOrigins, 'ws:', 'wss:'],
+        fontSrc: ["'self'", 'data:'],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+  })
+);
+
 // Core Middleware
 app.use(
   cors({
     origin: corsOriginHandler,
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
   })
 );
-app.use(express.json({ limit: '3mb' }));
+app.use(cookieParser());
+app.use(
+  express.json({
+    limit: '3mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '3mb' }));
+app.use('/api', globalApiLimiter);
+app.use('/api', noSqlAndXssSanitizer);
+app.use('/api', csrfProtection);
 
 // Ensure MongoDB settles before /api route handlers run on serverless cold starts
 app.use('/api', async (req, res, next) => {
@@ -83,12 +138,19 @@ app.use('/api', async (req, res, next) => {
   next();
 });
 
-if (process.env.NODE_ENV !== 'production') {
-  app.use(morgan('dev'));
+// Sanitized request logging (strips query strings and excludes headers/tokens/bodies)
+if (process.env.NODE_ENV !== 'production' && !isTestEnv) {
+  app.use(morgan(':method :path :status :response-time ms', {
+    skip: (req) => req.path === '/api/health',
+  }));
 }
+morgan.token('path', (req) => req.originalUrl.split('?')[0]);
 
-// Health Check Endpoint
+// Health Check Endpoint (also seeds initial CSRF token cookie for browser sessions)
 app.get('/api/health', (req, res) => {
+  if (!req.cookies?.eventsphere_csrf) {
+    issueCsrfToken(res);
+  }
   res.status(200).json({
     status: 'online',
     service: 'EventSphere Management OS - Concurrency Backend',
@@ -97,6 +159,18 @@ app.get('/api/health', (req, res) => {
     database: getDBStatus(),
     version: '4.8.2',
   });
+});
+
+// Signed Inbound Webhook Receiver (HMAC-SHA256 + timestamp replay protection)
+app.post('/api/webhooks/turnstile', verifyWebhookSignature, (req, res) => {
+  const { gate, passId, eventType } = req.body || {};
+  io.emit('turnstile_ingress', {
+    gate: gate || 'Gate-01',
+    passId: passId ? `${String(passId).slice(0, 6)}***` : '0xWEBHOOK',
+    eventType: eventType || 'VERIFIED_WEBHOOK',
+    time: new Date().toLocaleTimeString(),
+  });
+  res.status(200).json({ success: true, verified: true });
 });
 
 // API Routes Mounting

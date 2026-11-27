@@ -5,7 +5,28 @@ import Schedule from '../models/Schedule.js';
 import Registration from '../models/Registration.js';
 import Ticket from '../models/Ticket.js';
 import { isDBConnected } from '../config/db.js';
+import { escapeRegex, pickAllowedFields } from '../config/security.js';
 import { memoryStore } from '../store/memoryStore.js';
+
+const EXPO_ALLOWED_FIELDS = [
+  'title',
+  'theme',
+  'industry',
+  'startDate',
+  'endDate',
+  'date',
+  'venue',
+  'city',
+  'totalBooths',
+  'availableBooths',
+  'allocatedBooths',
+  'status',
+  'description',
+  'halls',
+  'badgeType',
+  'accentColor',
+  'attendees',
+];
 
 // @desc    Get live aggregated organizer analytics across all collections
 // @route   GET /api/expos/analytics
@@ -103,32 +124,31 @@ export const getAnalytics = async (req, res, next) => {
 // @access  Public
 export const getExpos = async (req, res, next) => {
   try {
-    const { industry, city, search } = req.query;
+    const industry = typeof req.query.industry === 'string' ? req.query.industry : '';
+    const city = typeof req.query.city === 'string' ? req.query.city : '';
+    const search = typeof req.query.search === 'string' ? req.query.search : '';
 
     if (isDBConnected()) {
       const query = {};
       if (industry && industry !== 'All') query.industry = industry;
-      if (city) query.city = new RegExp(city, 'i');
+      if (city) query.city = new RegExp(escapeRegex(city), 'i');
       if (search) {
-        query.$or = [
-          { title: new RegExp(search, 'i') },
-          { venue: new RegExp(search, 'i') },
-          { city: new RegExp(search, 'i') },
-          { theme: new RegExp(search, 'i') },
-        ];
+        const rx = new RegExp(escapeRegex(search), 'i');
+        query.$or = [{ title: rx }, { venue: rx }, { city: rx }, { theme: rx }];
       }
       const expos = await Expo.find(query).sort({ startDate: 1 });
       return res.status(200).json({ success: true, count: expos.length, data: expos });
     }
 
+    const q = search.toLowerCase();
+    const c = city.toLowerCase();
     const expos = memoryStore.expos.filter((e) => {
       const matchesInd = !industry || industry === 'All' || e.industry === industry;
-      const matchesCity = !city || e.city.toLowerCase().includes(city.toLowerCase());
-      const q = (search || '').toLowerCase();
+      const matchesCity = !c || (e.city || '').toLowerCase().includes(c);
       const matchesSearch =
         !q ||
         e.title.toLowerCase().includes(q) ||
-        e.city.toLowerCase().includes(q) ||
+        (e.city || '').toLowerCase().includes(q) ||
         (e.venue || '').toLowerCase().includes(q) ||
         (e.theme || '').toLowerCase().includes(q);
       return matchesInd && matchesCity && matchesSearch;
@@ -145,21 +165,20 @@ export const getExpos = async (req, res, next) => {
 // @access  Public
 export const getExpoById = async (req, res, next) => {
   try {
+    const id = typeof req.params.id === 'string' ? req.params.id : '';
     let expo = null;
     if (isDBConnected()) {
       expo =
-        (await Expo.findOne({ $or: [{ slug: req.params.id }] }).catch(() => null)) ||
-        (await Expo.findById(req.params.id).catch(() => null));
+        (await Expo.findOne({ slug: id }).catch(() => null)) ||
+        (await Expo.findById(id).catch(() => null));
     } else {
-      expo = memoryStore.expos.find(
-        (e) => e._id === req.params.id || e.id === req.params.id || e.slug === req.params.id
-      );
+      expo = memoryStore.expos.find((e) => e._id === id || e.id === id || e.slug === id);
     }
 
     if (!expo) {
       return res.status(404).json({
         success: false,
-        message: `Expo not found with identifier ${req.params.id}`,
+        message: `Expo not found with identifier ${id}`,
       });
     }
 
@@ -174,20 +193,23 @@ export const getExpoById = async (req, res, next) => {
 // @access  Private/Admin
 export const createExpo = async (req, res, next) => {
   try {
-    const title = (req.body.title || '').trim();
-    if (!title || !req.body.venue) {
+    const safeFields = pickAllowedFields(req.body, EXPO_ALLOWED_FIELDS);
+    const title = String(safeFields.title || '').trim();
+    if (!title || !safeFields.venue) {
       return res.status(400).json({ success: false, message: 'Title and venue are required.' });
     }
 
     const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const totalBooths = Number(safeFields.totalBooths) || 250;
     const expoData = {
-      ...req.body,
+      ...safeFields,
       title,
       slug,
-      createdBy: req.user?._id || null,
-      allocatedBooths: req.body.allocatedBooths || 0,
-      availableBooths: req.body.availableBooths ?? req.body.totalBooths ?? 250,
-      date: req.body.date || `${req.body.startDate || 'TBD'} - ${req.body.endDate || 'TBD'}`,
+      createdBy: req.user._id,
+      totalBooths,
+      allocatedBooths: Number(safeFields.allocatedBooths) || 0,
+      availableBooths: safeFields.availableBooths ?? totalBooths,
+      date: safeFields.date || `${safeFields.startDate || 'TBD'} - ${safeFields.endDate || 'TBD'}`,
     };
 
     let expo;
@@ -214,14 +236,15 @@ export const createExpo = async (req, res, next) => {
 export const updateExpo = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const safeFields = pickAllowedFields(req.body, EXPO_ALLOWED_FIELDS);
     let updated = null;
 
     if (isDBConnected()) {
-      updated = await Expo.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+      updated = await Expo.findByIdAndUpdate(id, safeFields, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.expos.findIndex((e) => e._id === id || e.id === id);
       if (idx !== -1) {
-        memoryStore.expos[idx] = { ...memoryStore.expos[idx], ...req.body };
+        memoryStore.expos[idx] = { ...memoryStore.expos[idx], ...safeFields };
         updated = memoryStore.expos[idx];
       }
     }

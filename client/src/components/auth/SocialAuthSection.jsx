@@ -91,19 +91,14 @@ export default function SocialAuthSection({
         profileImage: prefillAvatar || '',
       });
 
-      if (!response || response.success === false || !response.token) {
+      if (!response || response.success === false || !response.user) {
         setSubmitting(false);
         setError(response?.message || `Unable to sign in with ${activeProvider.name}.`);
         return;
       }
 
-      const signedUser = response.user || {
-        name: oauthName.trim(),
-        email: oauthEmail.trim(),
-        role,
-        company: oauthCompany.trim(),
-      };
-      setAuthSession(response.token, signedUser);
+      const signedUser = response.user;
+      setAuthSession(signedUser);
 
       const actualDashboard = getDashboardPathForRole(signedUser.role || role);
       const requestedFrom = location.state?.from;

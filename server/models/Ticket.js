@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 
 const ticketSchema = new mongoose.Schema(
   {
+    userId: { type: mongoose.Schema.Types.Mixed, default: null },
+    senderEmail: { type: String, default: '' },
     sender: { type: String, required: true, trim: true },
     target: { type: String, default: 'Organizer Command' },
     category: { type: String, default: 'Operations Support' },

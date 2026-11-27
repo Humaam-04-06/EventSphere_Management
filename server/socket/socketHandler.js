@@ -1,64 +1,96 @@
+import { verifySessionToken } from '../middleware/authMiddleware.js';
+import { SESSION_COOKIE_NAME } from '../middleware/securityMiddleware.js';
+
+const parseCookieHeader = (cookieHeader = '') => {
+  const result = {};
+  for (const part of String(cookieHeader).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) result[key] = decodeURIComponent(val);
+  }
+  return result;
+};
+
 export const initSocket = (io) => {
   console.log('[Socket.io] Real-time Concurrency & Mutex Engine Initialized');
 
-  io.on('connection', (socket) => {
-    console.log(`[Socket.io] Client connected: ${socket.id}`);
+  // Attach verified session identity from HttpOnly cookie when available
+  io.use(async (socket, next) => {
+    try {
+      const cookies = parseCookieHeader(socket.handshake.headers?.cookie || '');
+      const token = cookies[SESSION_COOKIE_NAME] || socket.handshake.auth?.token;
+      if (token) {
+        const user = await verifySessionToken(token).catch(() => null);
+        if (user) {
+          socket.user = user;
+        }
+      }
+    } catch {}
+    next();
+  });
 
-    // Join Expo Floor Room
-    socket.on('join_expo_floor', ({ expoId, hall }) => {
-      const room = `expo_${expoId || 'default'}_${hall || 'Hall-A'}`;
+  io.on('connection', (socket) => {
+    const role = socket.user?.role || 'guest';
+
+    // Any visitor can subscribe passively to a public hall room for live availability updates
+    socket.on('join_expo_floor', ({ expoId, hall } = {}) => {
+      const safeExpo = String(expoId || 'default').replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeHall = String(hall || 'Hall-A').replace(/[^a-zA-Z0-9_-]/g, '');
+      const room = `expo_${safeExpo}_${safeHall}`;
       socket.join(room);
-      console.log(`[Socket.io] Socket ${socket.id} joined ${room}`);
       socket.emit('joined_room', { room, message: `Connected to live telemetry for ${room}` });
     });
 
-    // Leave Expo Floor Room
-    socket.on('leave_expo_floor', ({ expoId, hall }) => {
-      const room = `expo_${expoId || 'default'}_${hall || 'Hall-A'}`;
+    socket.on('leave_expo_floor', ({ expoId, hall } = {}) => {
+      const safeExpo = String(expoId || 'default').replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeHall = String(hall || 'Hall-A').replace(/[^a-zA-Z0-9_-]/g, '');
+      const room = `expo_${safeExpo}_${safeHall}`;
       socket.leave(room);
-      console.log(`[Socket.io] Socket ${socket.id} left ${room}`);
     });
 
-    // Broadcast Booth Hold (Mutex Lock)
-    socket.on('request_booth_hold', ({ boothNumber, company, holdDurationSeconds = 600 }) => {
-      const expiresAt = new Date(Date.now() + holdDurationSeconds * 1000);
+    // Mutating broadcasts require verified authenticated roles server-side
+    socket.on('request_booth_hold', ({ boothNumber, holdDurationSeconds = 600 } = {}) => {
+      if (!socket.user || !['exhibitor', 'admin'].includes(role)) return;
+      const expiresAt = new Date(Date.now() + Math.min(600, Number(holdDurationSeconds) || 600) * 1000);
+      const actor = socket.user.company || socket.user.name || 'Exhibitor';
       io.emit('booth_locked', {
         boothNumber,
-        heldBy: company || 'Prospective Exhibitor',
+        heldBy: actor,
         expiresAt,
-        message: `Booth ${boothNumber} locked by ${company}. Mutex active for 10 minutes.`,
+        message: `Booth ${boothNumber} locked by ${actor}. Mutex active.`,
       });
     });
 
-    // Broadcast Booth Release
-    socket.on('release_booth_hold', ({ boothNumber }) => {
+    socket.on('release_booth_hold', ({ boothNumber } = {}) => {
+      if (!socket.user || !['exhibitor', 'admin'].includes(role)) return;
       io.emit('booth_released', {
         boothNumber,
         message: `Booth ${boothNumber} released and returned to available inventory.`,
       });
     });
 
-    // Broadcast Confirmed Booking
-    socket.on('confirm_booth_booking', ({ boothNumber, company }) => {
+    socket.on('confirm_booth_booking', ({ boothNumber } = {}) => {
+      if (!socket.user || !['exhibitor', 'admin'].includes(role)) return;
+      const actor = socket.user.company || socket.user.name || 'Exhibitor';
       io.emit('booth_booked', {
         boothNumber,
-        bookedCompany: company,
-        message: `Booth ${boothNumber} confirmed for ${company}.`,
+        bookedCompany: actor,
+        message: `Booth ${boothNumber} confirmed for ${actor}.`,
       });
     });
 
-    // Broadcast Turnstile Ingress Event
-    socket.on('turnstile_scan', ({ gate, passId, latencyMs }) => {
+    socket.on('turnstile_scan', ({ gate, passId, latencyMs } = {}) => {
+      if (!socket.user) return;
+      // Restrict venue-wide EMERGENCY_BROADCAST strictly to Organizer admins
+      if (gate === 'EMERGENCY_BROADCAST' && role !== 'admin') return;
       io.emit('turnstile_ingress', {
         gate: gate || 'Gate-04',
         passId: passId || '0x9E7F4A2B',
         latencyMs: latencyMs || 14,
         time: new Date().toLocaleTimeString(),
       });
-    });
-
-    socket.on('disconnect', () => {
-      console.log(`[Socket.io] Client disconnected: ${socket.id}`);
     });
   });
 };
