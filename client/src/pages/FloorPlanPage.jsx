@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useAuthSession } from '../lib/auth';
+import { useRequestModalMachine } from '../lib/stateMachines';
 import {
   faLayerGroup,
   faLock,
@@ -84,17 +85,30 @@ export default function FloorPlanPage() {
   const [booths, setBooths] = useState(INITIAL_BOOTHS);
   const [selectedBooth, setSelectedBooth] = useState(INITIAL_BOOTHS[0]);
   const [filterType, setFilterType] = useState('all');
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [bookedSuccess, setBookedSuccess] = useState(false);
+  const bookingModal = useRequestModalMachine();
+  const bookingTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [showMoveIn, setShowMoveIn] = useState(false);
+
+  const bookingModalOpen = bookingModal.state.status !== 'closed';
+  const bookedSuccess = bookingModal.state.status === 'succeeded';
+  const bookingSubmitting = bookingModal.state.status === 'submitting';
+
+  useEffect(() => {
+    return () => {
+      if (bookingTimerRef.current) clearTimeout(bookingTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Utility Addons State
   const [selectedAddons, setSelectedAddons] = useState(['fiber-1g', 'lead-scanner']);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
   };
 
   const toggleAddon = (addonId) => {
@@ -268,11 +282,13 @@ export default function FloorPlanPage() {
 
   const handleConfirmReservation = async () => {
     if (!authenticated) {
-      setBookingModalOpen(false);
+      bookingModal.close();
       showToast('Sign in as an Exhibitor or Organizer to confirm booth reservations.');
       navigate('/login', { state: { from: '/floor-plan' } });
       return;
     }
+    if (bookingSubmitting || bookedSuccess) return;
+    bookingModal.submit();
 
     try {
       const res = await api.booths.reserve(selectedBooth.backendId || selectedBooth.id, {
@@ -280,15 +296,17 @@ export default function FloorPlanPage() {
         hall: activeHall,
       });
       if (!res?.success) {
+        bookingModal.fail(res?.message || 'Unable to confirm booth reservation.');
         showToast(res?.message || 'Unable to confirm booth reservation.');
         return;
       }
     } catch {
+      bookingModal.fail('Reservation failed. Please verify connection.');
       showToast('Reservation failed. Please verify connection.');
       return;
     }
 
-    setBookedSuccess(true);
+    bookingModal.succeed();
 
     const socket = getSocket();
     socket.emit('confirm_booth_booking', {
@@ -304,16 +322,16 @@ export default function FloorPlanPage() {
       )
     );
 
-    setTimeout(() => {
-      setBookingModalOpen(false);
-      setBookedSuccess(false);
+    const confirmedNumber = selectedBooth.number;
+    bookingTimerRef.current = setTimeout(() => {
+      bookingModal.close();
       setSelectedBooth((prev) => ({
         ...prev,
         status: 'booked',
         bookedCompany: activeCompanyName,
         holdRemainingSeconds: 0,
       }));
-      showToast(`Booth ${selectedBooth.number} successfully confirmed and allocated!`);
+      showToast(`Booth ${confirmedNumber} successfully confirmed and allocated!`);
     }, 1500);
   };
 
@@ -618,7 +636,7 @@ export default function FloorPlanPage() {
                     Hold for 10 Min
                   </button>
                   <button
-                    onClick={() => setBookingModalOpen(true)}
+                    onClick={() => bookingModal.open(selectedBooth)}
                     className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm active:scale-95 cursor-pointer"
                   >
                     Reserve {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
@@ -628,7 +646,7 @@ export default function FloorPlanPage() {
 
               {selectedBooth.status === 'held' && (
                 <button
-                  onClick={() => setBookingModalOpen(true)}
+                  onClick={() => bookingModal.open(selectedBooth)}
                   className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-on-camel font-sans font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
                 >
                   Checkout Booth ({selectedBooth.number}) →
@@ -689,7 +707,7 @@ export default function FloorPlanPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
-              onClick={() => setBookingModalOpen(false)}
+              onClick={bookingModal.close}
               className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
@@ -713,6 +731,12 @@ export default function FloorPlanPage() {
                 <p className="text-xs text-ink-secondary mb-4 font-sans">
                   {selectedBooth.type} • Total: <span className="font-mono font-semibold text-ink-primary">${calculatedTotal.toLocaleString()}</span>
                 </p>
+
+                {bookingModal.state.error && (
+                  <div className="mb-3 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs font-sans">
+                    {bookingModal.state.error}
+                  </div>
+                )}
 
                 <div className="space-y-3.5 mb-6 text-xs font-sans">
                   <div>
@@ -749,16 +773,23 @@ export default function FloorPlanPage() {
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50 font-sans">
                   <button
-                    onClick={() => setBookingModalOpen(false)}
+                    onClick={bookingModal.close}
                     className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleConfirmReservation}
-                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer"
+                    disabled={bookingSubmitting}
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    Reserve (<span className="font-mono">${calculatedTotal.toLocaleString()}</span>)
+                    {bookingSubmitting ? (
+                      'Reserving...'
+                    ) : (
+                      <>
+                        Reserve (<span className="font-mono">${calculatedTotal.toLocaleString()}</span>)
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

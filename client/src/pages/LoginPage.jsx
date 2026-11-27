@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   IconAlertTriangle,
@@ -23,6 +23,75 @@ import AuthShell, {
 } from '@/components/auth/AuthShell';
 import SocialAuthSection from '@/components/auth/SocialAuthSection';
 
+const AUTH_FSM_INITIAL = Object.freeze({
+  phase: 'idle', // 'idle' | 'submitting' | 'mfa_challenge' | 'verifying_mfa' | 'authenticated'
+  mfaToken: '',
+  error: '',
+});
+
+const authFsmReducer = (state, action) => {
+  switch (action.type) {
+    case 'RESET':
+      return AUTH_FSM_INITIAL;
+    case 'SUBMIT_CREDENTIALS':
+      if (state.phase === 'submitting' || state.phase === 'authenticated') return state;
+      return { phase: 'submitting', mfaToken: '', error: '' };
+    case 'REQUIRE_MFA':
+      return { phase: 'mfa_challenge', mfaToken: action.mfaToken, error: '' };
+    case 'SUBMIT_MFA':
+      if (state.phase !== 'mfa_challenge' && !state.mfaToken) return state;
+      return { phase: 'verifying_mfa', mfaToken: state.mfaToken, error: '' };
+    case 'FAIL':
+      return {
+        phase: state.mfaToken && (state.phase === 'verifying_mfa' || state.phase === 'mfa_challenge')
+          ? 'mfa_challenge'
+          : 'idle',
+        mfaToken: state.phase === 'verifying_mfa' ? state.mfaToken : '',
+        error: action.error || 'Authentication failed.',
+      };
+    case 'AUTHENTICATE':
+      return { phase: 'authenticated', mfaToken: '', error: '' };
+    default:
+      return state;
+  }
+};
+
+const RECOVERY_FSM_INITIAL = Object.freeze({
+  phase: 'closed', // 'closed' | 'request_email' | 'sending_code' | 'verify_code' | 'updating_password' | 'completed'
+  error: '',
+});
+
+const recoveryFsmReducer = (state, action) => {
+  switch (action.type) {
+    case 'OPEN':
+      return { phase: 'request_email', error: '' };
+    case 'CLOSE':
+      return RECOVERY_FSM_INITIAL;
+    case 'SEND_CODE':
+      return { phase: 'sending_code', error: '' };
+    case 'CODE_SENT':
+      return { phase: 'verify_code', error: '' };
+    case 'UPDATE_PASSWORD':
+      return { phase: 'updating_password', error: '' };
+    case 'COMPLETED':
+      return { phase: 'completed', error: '' };
+    case 'FAIL':
+      return {
+        phase:
+          state.phase === 'sending_code'
+            ? 'request_email'
+            : state.phase === 'updating_password'
+            ? 'verify_code'
+            : state.phase,
+        error: action.error || 'Recovery request failed.',
+      };
+    case 'SET_ERROR':
+      return { ...state, error: action.error || '' };
+    default:
+      return state;
+  }
+};
+
 const DEMO_ACCOUNTS = {
   attendee: {
     email: 'elena.vance@deeptech.io',
@@ -41,34 +110,48 @@ const DEMO_ACCOUNTS = {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const navTimerRef = useRef(null);
   const [role, setRole] = useState('attendee');
   const [email, setEmail] = useState(DEMO_ACCOUNTS.attendee.email);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [loginSuccess, setLoginSuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [mfaRequired, setMfaRequired] = useState(false);
-  const [mfaToken, setMfaToken] = useState('');
   const [mfaCode, setMfaCode] = useState('');
+  const [authFsm, dispatchAuth] = useReducer(authFsmReducer, AUTH_FSM_INITIAL);
 
-  // Forgot Password / Recovery Modal state
-  const [showForgotModal, setShowForgotModal] = useState(false);
-  const [resetStep, setResetStep] = useState(1);
+  // Forgot Password / Recovery Modal state machine
+  const [recoveryFsm, dispatchRecovery] = useReducer(recoveryFsmReducer, RECOVERY_FSM_INITIAL);
   const [resetEmail, setResetEmail] = useState('');
   const [issuedCodePreview, setIssuedCodePreview] = useState('');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [resetError, setResetError] = useState('');
-  const [resetLoading, setResetLoading] = useState(false);
   const showSkeleton = usePageSkeleton(true, 320);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+    };
+  }, []);
+
+  const isLoading = authFsm.phase === 'submitting' || authFsm.phase === 'verifying_mfa';
+  const loginSuccess = authFsm.phase === 'authenticated';
+  const mfaRequired = authFsm.phase === 'mfa_challenge' || authFsm.phase === 'verifying_mfa';
+  const errorMessage = authFsm.error;
+
+  const showForgotModal = recoveryFsm.phase !== 'closed';
+  const resetStep =
+    recoveryFsm.phase === 'completed'
+      ? 3
+      : recoveryFsm.phase === 'verify_code' || recoveryFsm.phase === 'updating_password'
+      ? 2
+      : 1;
+  const resetLoading =
+    recoveryFsm.phase === 'sending_code' || recoveryFsm.phase === 'updating_password';
+  const resetError = recoveryFsm.error;
 
   const fillDemoAccount = (selectedRole) => {
     setRole(selectedRole);
-    setErrorMessage('');
-    setMfaRequired(false);
-    setMfaToken('');
+    dispatchAuth({ type: 'RESET' });
     setMfaCode('');
     const demo = DEMO_ACCOUNTS[selectedRole];
     if (demo) {
@@ -87,38 +170,38 @@ export default function LoginPage() {
         ? requestedFrom
         : actualDashboard;
 
-    setIsLoading(false);
-    setLoginSuccess(true);
-    setTimeout(() => {
+    dispatchAuth({ type: 'AUTHENTICATE' });
+    navTimerRef.current = setTimeout(() => {
       navigate(destination, { replace: true });
     }, 750);
   };
 
   const performLogin = async ({ targetRole = role, loginEmail = email, loginPassword = password }) => {
-    setIsLoading(true);
-    setErrorMessage('');
+    dispatchAuth({ type: 'SUBMIT_CREDENTIALS' });
 
     try {
       const response = await api.auth.login({ email: loginEmail, password: loginPassword });
 
       if (response?.mfaRequired && response?.mfaToken) {
-        setIsLoading(false);
-        setMfaRequired(true);
-        setMfaToken(response.mfaToken);
         setMfaCode('');
+        dispatchAuth({ type: 'REQUIRE_MFA', mfaToken: response.mfaToken });
         return;
       }
 
       if (!response || response.success === false || !response.user) {
-        setIsLoading(false);
-        setErrorMessage(response?.message || 'Invalid credentials. Please try again.');
+        dispatchAuth({
+          type: 'FAIL',
+          error: response?.message || 'Invalid credentials. Please try again.',
+        });
         return;
       }
 
       finishLogin(response.user, targetRole);
     } catch {
-      setIsLoading(false);
-      setErrorMessage('Unable to reach authentication server. Please verify the API is running.');
+      dispatchAuth({
+        type: 'FAIL',
+        error: 'Unable to reach authentication server. Please verify the API is running.',
+      });
     }
   };
 
@@ -129,61 +212,63 @@ export default function LoginPage() {
 
   const handleVerifyMfa = async (e) => {
     e.preventDefault();
-    if (!mfaToken) return;
-    setIsLoading(true);
-    setErrorMessage('');
+    if (!authFsm.mfaToken) return;
+    dispatchAuth({ type: 'SUBMIT_MFA' });
     try {
       const response = await api.auth.mfaVerifyLogin({
-        mfaToken,
+        mfaToken: authFsm.mfaToken,
         code: mfaCode.trim(),
       });
       if (!response || response.success === false || !response.user) {
-        setIsLoading(false);
-        setErrorMessage(response?.message || 'Invalid authenticator code.');
+        dispatchAuth({
+          type: 'FAIL',
+          error: response?.message || 'Invalid authenticator code.',
+        });
         return;
       }
       finishLogin(response.user, role);
     } catch {
-      setIsLoading(false);
-      setErrorMessage('Unable to verify authenticator code right now.');
+      dispatchAuth({
+        type: 'FAIL',
+        error: 'Unable to verify authenticator code right now.',
+      });
     }
   };
 
   const handleQuickDemoSignIn = async () => {
-    setIsLoading(true);
-    setErrorMessage('');
-    setMfaRequired(false);
+    dispatchAuth({ type: 'SUBMIT_CREDENTIALS' });
     try {
       const response = await api.auth.demoLogin(role);
       if (!response || response.success === false || !response.user) {
-        setIsLoading(false);
-        setErrorMessage(response?.message || 'Demo access is unavailable.');
+        dispatchAuth({
+          type: 'FAIL',
+          error: response?.message || 'Demo access is unavailable.',
+        });
         return;
       }
       finishLogin(response.user, role);
     } catch {
-      setIsLoading(false);
-      setErrorMessage('Unable to reach authentication server. Please verify the API is running.');
+      dispatchAuth({
+        type: 'FAIL',
+        error: 'Unable to reach authentication server. Please verify the API is running.',
+      });
     }
   };
 
   const openForgotModal = (e) => {
     e.preventDefault();
     setResetEmail(email || '');
-    setResetStep(1);
     setResetCode('');
     setIssuedCodePreview('');
     setNewPassword('');
     setConfirmNewPassword('');
-    setResetError('');
-    setShowForgotModal(true);
+    dispatchRecovery({ type: 'OPEN' });
   };
 
   const handleRequestResetCode = async (e) => {
     e.preventDefault();
     if (!resetEmail.trim()) return;
-    setResetLoading(true);
-    setResetError('');
+    dispatchRecovery({ type: 'SEND_CODE' });
 
     try {
       const res = await api.auth.forgotPassword(resetEmail.trim());
@@ -191,20 +276,23 @@ export default function LoginPage() {
         const code = res.previewCode || '';
         setIssuedCodePreview(code);
         if (code) setResetCode(code);
-        setResetStep(2);
+        dispatchRecovery({ type: 'CODE_SENT' });
       } else {
-        setResetError(res?.message || 'Unable to generate reset code.');
+        dispatchRecovery({
+          type: 'FAIL',
+          error: res?.message || 'Unable to generate reset code.',
+        });
       }
     } catch {
-      setResetError('Unable to reach password recovery service. Please try again.');
-    } finally {
-      setResetLoading(false);
+      dispatchRecovery({
+        type: 'FAIL',
+        error: 'Unable to reach password recovery service. Please try again.',
+      });
     }
   };
 
   const handleConfirmResetPassword = async (e) => {
     e.preventDefault();
-    setResetError('');
 
     if (
       newPassword.length < 8 ||
@@ -212,17 +300,19 @@ export default function LoginPage() {
       !/[a-z]/.test(newPassword) ||
       !/[0-9!@#$%^&*]/.test(newPassword)
     ) {
-      setResetError(
-        'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.'
-      );
+      dispatchRecovery({
+        type: 'SET_ERROR',
+        error:
+          'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
+      });
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setResetError('Passwords do not match.');
+      dispatchRecovery({ type: 'SET_ERROR', error: 'Passwords do not match.' });
       return;
     }
 
-    setResetLoading(true);
+    dispatchRecovery({ type: 'UPDATE_PASSWORD' });
     try {
       const res = await api.auth.resetPassword({
         email: resetEmail.trim(),
@@ -231,18 +321,18 @@ export default function LoginPage() {
       });
 
       if (!res || res.success === false) {
-        setResetError(res?.message || 'Verification failed.');
-        setResetLoading(false);
+        dispatchRecovery({ type: 'FAIL', error: res?.message || 'Verification failed.' });
         return;
       }
     } catch {
-      setResetError('Unable to verify reset code with server. Please try again.');
-      setResetLoading(false);
+      dispatchRecovery({
+        type: 'FAIL',
+        error: 'Unable to verify reset code with server. Please try again.',
+      });
       return;
     }
 
-    setResetLoading(false);
-    setResetStep(3);
+    dispatchRecovery({ type: 'COMPLETED' });
     setEmail(resetEmail.trim());
     setPassword(newPassword);
   };
@@ -258,7 +348,7 @@ export default function LoginPage() {
       <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-black border border-neutral-200 dark:border-zinc-800 p-6 sm:p-8 shadow-2xl font-sans">
         <button
           type="button"
-          onClick={() => setShowForgotModal(false)}
+          onClick={() => dispatchRecovery({ type: 'CLOSE' })}
           className="absolute top-5 right-5 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
           aria-label="Close password recovery"
         >
@@ -377,7 +467,7 @@ export default function LoginPage() {
             </p>
             <button
               type="button"
-              onClick={() => setShowForgotModal(false)}
+              onClick={() => dispatchRecovery({ type: 'CLOSE' })}
               className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-xs cursor-pointer"
             >
               Back to Sign In
@@ -450,10 +540,8 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => {
-                setMfaRequired(false);
-                setMfaToken('');
+                dispatchAuth({ type: 'RESET' });
                 setMfaCode('');
-                setErrorMessage('');
               }}
               className="w-full h-9 rounded-md border border-neutral-200 dark:border-zinc-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer"
             >

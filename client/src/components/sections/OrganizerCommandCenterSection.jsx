@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Highlight } from '@/components/ui/hero-highlight';
+import { useRequestModalMachine } from '@/lib/stateMachines';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTowerBroadcast,
@@ -20,11 +21,22 @@ export default function OrganizerCommandCenterSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
 
-  const [isEmergencyBroadcastOpen, setIsEmergencyBroadcastOpen] = useState(false);
-  const [broadcastMessage, setBroadcastMessage] = useState('Attention all attendees: Hall A Keynote starting in 15 minutes.');
-  const [broadcastSent, setBroadcastSent] = useState(false);
   const [liveSocketCount, setLiveSocketCount] = useState(48219);
   const [checkedInCount, setCheckedInCount] = useState(14820);
+  const [broadcastMessage, setBroadcastMessage] = useState(
+    'Attention all attendees: Hall A Keynote starting in 15 minutes.'
+  );
+  const broadcastModal = useRequestModalMachine();
+  const broadcastTimerRef = useRef(null);
+
+  const isEmergencyBroadcastOpen = broadcastModal.state.status !== 'closed';
+  const broadcastSent = broadcastModal.state.status === 'succeeded';
+
+  useEffect(() => {
+    return () => {
+      if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
+    };
+  }, []);
 
   // Live Telemetry Simulation: Periodic live ticker pulses
   useEffect(() => {
@@ -63,10 +75,11 @@ export default function OrganizerCommandCenterSection() {
   }, []);
 
   const handleSendBroadcast = () => {
-    setBroadcastSent(true);
-    setTimeout(() => {
-      setBroadcastSent(false);
-      setIsEmergencyBroadcastOpen(false);
+    if (broadcastModal.state.status !== 'editing') return;
+    broadcastModal.submit();
+    broadcastModal.succeed();
+    broadcastTimerRef.current = setTimeout(() => {
+      broadcastModal.close();
     }, 2000);
   };
 
@@ -180,7 +193,7 @@ export default function OrganizerCommandCenterSection() {
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <button
-              onClick={() => setIsEmergencyBroadcastOpen(true)}
+              onClick={() => broadcastModal.open()}
               className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95 w-full sm:w-auto"
             >
               <FontAwesomeIcon icon={faBell} />
@@ -220,14 +233,15 @@ export default function OrganizerCommandCenterSection() {
 
             <div className="flex items-center justify-end gap-3">
               <button
-                onClick={() => setIsEmergencyBroadcastOpen(false)}
+                onClick={broadcastModal.close}
                 className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] text-ink-secondary hover:text-ink-primary text-xs font-sans font-medium transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSendBroadcast}
-                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
+                disabled={broadcastSent}
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-70"
               >
                 {broadcastSent ? "Sent to 14,820 Badges!" : "Send Broadcast"}
               </button>

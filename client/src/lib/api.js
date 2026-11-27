@@ -184,6 +184,11 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(data),
       }),
+    release: async (boothId, data = {}) =>
+      requestJson(`/booths/${boothId}/release`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
   },
 
   // Exhibitors & Applications APIs

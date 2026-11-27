@@ -24,6 +24,7 @@ import {
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
 import { usePageSkeleton } from '../../lib/skeleton';
+import { canExhibitorTransitionTo } from '../../lib/stateMachines';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
 import {
@@ -264,12 +265,14 @@ export default function OrganizerDashboard() {
 
   const [filterStatus, setFilterStatus] = useState('all');
   const [broadcastMessage, setBroadcastMessage] = useState('');
-  const [broadcastSent, setBroadcastSent] = useState(false);
+  const [broadcastStatus, setBroadcastStatus] = useState('idle'); // 'idle' | 'sent'
+  const broadcastSent = broadcastStatus === 'sent';
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Expo CRUD Modal state
-  const [showExpoModal, setShowExpoModal] = useState(false);
-  const [editingExpoId, setEditingExpoId] = useState(null);
+  // Unified Mutually Exclusive Modal FSM:
+  // { type: 'none' } | { type: 'expo', mode: 'create'|'edit', expoId } | { type: 'schedule', mode: 'create'|'edit', sessionId } | { type: 'assign_booth', app }
+  const [activeModal, setActiveModal] = useState({ type: 'none' });
+
   const [expoForm, setExpoForm] = useState({
     title: '',
     theme: '',
@@ -282,9 +285,6 @@ export default function OrganizerDashboard() {
     status: 'upcoming',
   });
 
-  // Schedule CRUD Modal state
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
-  const [editingSessionId, setEditingSessionId] = useState(null);
   const [sessionForm, setSessionForm] = useState({
     day: 'Day 1 (Oct 14)',
     time: '04:00 PM - 05:00 PM',
@@ -295,9 +295,15 @@ export default function OrganizerDashboard() {
     capacity: 600,
   });
 
-  // Booth Re-assign Modal state
-  const [assignBoothApp, setAssignBoothApp] = useState(null);
   const [selectedNewBooth, setSelectedNewBooth] = useState(AVAILABLE_BOOTH_SLOTS[0]);
+
+  const showExpoModal = activeModal.type === 'expo';
+  const editingExpoId = activeModal.type === 'expo' && activeModal.mode === 'edit' ? activeModal.expoId : null;
+  const showScheduleModal = activeModal.type === 'schedule';
+  const editingSessionId =
+    activeModal.type === 'schedule' && activeModal.mode === 'edit' ? activeModal.sessionId : null;
+  const assignBoothApp = activeModal.type === 'assign_booth' ? activeModal.app : null;
+  const closeActiveModal = () => setActiveModal({ type: 'none' });
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
@@ -397,7 +403,6 @@ export default function OrganizerDashboard() {
 
   // Expo Management handlers
   const openCreateExpoModal = () => {
-    setEditingExpoId(null);
     setExpoForm({
       title: '',
       theme: '',
@@ -409,11 +414,10 @@ export default function OrganizerDashboard() {
       totalBooths: 250,
       status: 'upcoming',
     });
-    setShowExpoModal(true);
+    setActiveModal({ type: 'expo', mode: 'create', expoId: null });
   };
 
   const openEditExpoModal = (expo) => {
-    setEditingExpoId(expo.id);
     setExpoForm({
       title: expo.title,
       theme: expo.theme || '',
@@ -425,7 +429,7 @@ export default function OrganizerDashboard() {
       totalBooths: expo.totalBooths,
       status: expo.status,
     });
-    setShowExpoModal(true);
+    setActiveModal({ type: 'expo', mode: 'edit', expoId: expo.id });
   };
 
   const handleExpoFormSubmit = async (e) => {
@@ -434,7 +438,11 @@ export default function OrganizerDashboard() {
 
     if (editingExpoId) {
       try {
-        await api.expos.update(editingExpoId, expoForm);
+        const res = await api.expos.update(editingExpoId, expoForm);
+        if (res && res.success === false) {
+          showToast(res.message || 'Unable to update expo status.');
+          return;
+        }
       } catch {}
       setExpos((prev) =>
         prev.map((ex) => (ex.id === editingExpoId ? { ...ex, ...expoForm } : ex))
@@ -448,6 +456,10 @@ export default function OrganizerDashboard() {
       };
       try {
         const res = await api.expos.create(expoForm);
+        if (res && res.success === false) {
+          showToast(res.message || 'Unable to publish expo.');
+          return;
+        }
         if (res?.success && res.data) {
           createdRecord = {
             ...res.data,
@@ -461,7 +473,7 @@ export default function OrganizerDashboard() {
       setExpos((prev) => [createdRecord, ...prev]);
       showToast(`Expo "${expoForm.title}" provisioned and published.`);
     }
-    setShowExpoModal(false);
+    closeActiveModal();
   };
 
   const handleDeleteExpo = async (id, title) => {
@@ -472,30 +484,49 @@ export default function OrganizerDashboard() {
     showToast(`Archived and removed "${title}" from database.`);
   };
 
-  // Exhibitor Contract & Booth Allocation handlers
-  const handleApprove = async (id) => {
+  // Exhibitor Contract & Booth Allocation handlers (FSM-validated transitions)
+  const handleTransitionExhibitor = async (id, nextStatus, successMessage) => {
+    const target = applications.find((a) => a.id === id);
+    if (target && !canExhibitorTransitionTo(target.status, nextStatus)) {
+      showToast(
+        `Invalid transition: "${target.status}" cannot move directly to "${nextStatus}".`
+      );
+      return;
+    }
+
     try {
-      await api.exhibitors.update(id, { status: 'approved' });
+      const res = await api.exhibitors.update(id, { status: nextStatus });
+      if (res && res.success === false) {
+        showToast(res.message || `Cannot transition application to ${nextStatus}.`);
+        return;
+      }
     } catch {}
     setApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: 'approved' } : app))
+      prev.map((app) => (app.id === id ? { ...app, status: nextStatus } : app))
     );
-    showToast('Contract approved! Status synced to database.');
+    showToast(successMessage);
   };
 
-  const handleReject = async (id) => {
-    try {
-      await api.exhibitors.update(id, { status: 'rejected' });
-    } catch {}
-    setApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: 'rejected' } : app))
+  const handleApprove = (id) =>
+    handleTransitionExhibitor(id, 'approved', 'Contract approved! Status synced to database.');
+
+  const handleReject = (id) =>
+    handleTransitionExhibitor(
+      id,
+      'rejected',
+      'Application rejected. Assigned booth space released to inventory.'
     );
-    showToast('Application rejected. Assigned booth space released to inventory.');
-  };
+
+  const handleReopen = (id) =>
+    handleTransitionExhibitor(
+      id,
+      'pending',
+      'Application reopened to Pending Review. Ready for approval decision.'
+    );
 
   const openBoothAssignment = (app) => {
-    setAssignBoothApp(app);
     setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
+    setActiveModal({ type: 'assign_booth', app });
   };
 
   const handleConfirmBoothAssignment = async (e) => {
@@ -503,23 +534,30 @@ export default function OrganizerDashboard() {
     if (!assignBoothApp) return;
     const [boothCode, tierLabel] = selectedNewBooth.split(' (');
     const cleanedTier = tierLabel ? tierLabel.replace(')', '') : assignBoothApp.tier;
+    const nextStatus = canExhibitorTransitionTo(assignBoothApp.status, 'approved')
+      ? 'approved'
+      : assignBoothApp.status;
 
     try {
-      await Promise.all([
+      const [exRes, boothRes] = await Promise.all([
         api.exhibitors.update(assignBoothApp.id, {
           booth: `Hall A • Booth ${boothCode} (${cleanedTier})`,
           floorPlanId: boothCode,
           tier: cleanedTier,
-          status: 'approved',
+          ...(nextStatus !== assignBoothApp.status ? { status: nextStatus } : {}),
         }),
         api.booths.assign(boothCode, { companyName: assignBoothApp.company }),
       ]);
+      if (exRes?.success === false || boothRes?.success === false) {
+        showToast(exRes?.message || boothRes?.message || 'Unable to assign booth.');
+        return;
+      }
     } catch {}
 
     setApplications((prev) =>
       prev.map((a) =>
         a.id === assignBoothApp.id
-          ? { ...a, booth: boothCode, tier: cleanedTier, status: 'approved' }
+          ? { ...a, booth: boothCode, tier: cleanedTier, status: nextStatus }
           : a
       )
     );
@@ -531,12 +569,11 @@ export default function OrganizerDashboard() {
     });
 
     showToast(`Assigned ${boothCode} (${cleanedTier}) to ${assignBoothApp.company}.`);
-    setAssignBoothApp(null);
+    closeActiveModal();
   };
 
   // Schedule CRUD handlers
   const openCreateSessionModal = () => {
-    setEditingSessionId(null);
     setSessionForm({
       day: 'Day 1 (Oct 14)',
       time: '04:00 PM - 05:00 PM',
@@ -546,11 +583,10 @@ export default function OrganizerDashboard() {
       track: 'Robotics & AI',
       capacity: 600,
     });
-    setShowScheduleModal(true);
+    setActiveModal({ type: 'schedule', mode: 'create', sessionId: null });
   };
 
   const openEditSessionModal = (session) => {
-    setEditingSessionId(session.id);
     setSessionForm({
       day: session.day,
       time: session.time,
@@ -560,7 +596,7 @@ export default function OrganizerDashboard() {
       track: session.track,
       capacity: session.capacity,
     });
-    setShowScheduleModal(true);
+    setActiveModal({ type: 'schedule', mode: 'edit', sessionId: session.id });
   };
 
   const handleSessionFormSubmit = async (e) => {
@@ -593,7 +629,7 @@ export default function OrganizerDashboard() {
       setSessions((prev) => [created, ...prev]);
       showToast(`Published new session "${sessionForm.title}" to schedule.`);
     }
-    setShowScheduleModal(false);
+    closeActiveModal();
   };
 
   const handleDeleteSession = async (id, title) => {
@@ -607,7 +643,7 @@ export default function OrganizerDashboard() {
   // Broadcast & Support Tickets
   const handleSendBroadcast = (e) => {
     e.preventDefault();
-    if (!broadcastMessage.trim()) return;
+    if (!broadcastMessage.trim() || broadcastStatus === 'sent') return;
 
     const socket = getSocket();
     socket.emit('turnstile_scan', {
@@ -616,17 +652,21 @@ export default function OrganizerDashboard() {
       latencyMs: 4,
     });
 
-    setBroadcastSent(true);
+    setBroadcastStatus('sent');
     showToast('Alert broadcasted instantaneously across venue turnstiles and mobile badges.');
     setTimeout(() => {
-      setBroadcastSent(false);
+      setBroadcastStatus('idle');
       setBroadcastMessage('');
     }, 2000);
   };
 
   const handleResolveTicket = async (id) => {
     try {
-      await api.tickets.update(id, { status: 'resolved' });
+      const res = await api.tickets.update(id, { status: 'resolved' });
+      if (res && res.success === false) {
+        showToast(res.message || 'Unable to resolve ticket.');
+        return;
+      }
     } catch {}
     setTickets((prev) =>
       prev.map((t) => (t.id === id ? { ...t, status: 'resolved' } : t))
@@ -1070,7 +1110,7 @@ export default function OrganizerDashboard() {
                           <FontAwesomeIcon icon={faLayerGroup} className="w-2.5 h-2.5 text-bronze-ink" />
                           <span>Assign Booth</span>
                         </button>
-                        {app.status !== 'approved' && (
+                        {app.status !== 'approved' && canExhibitorTransitionTo(app.status, 'approved') && (
                           <button
                             type="button"
                             onClick={() => handleApprove(app.id)}
@@ -1080,7 +1120,17 @@ export default function OrganizerDashboard() {
                             <span>Approve</span>
                           </button>
                         )}
-                        {app.status !== 'rejected' && (
+                        {app.status === 'rejected' && canExhibitorTransitionTo(app.status, 'pending') && (
+                          <button
+                            type="button"
+                            onClick={() => handleReopen(app.id)}
+                            className="px-2.5 py-1 rounded-lg bg-brand/20 hover:bg-brand/30 text-brand-deep border border-brand/40 text-xs font-medium transition-colors cursor-pointer"
+                            title="Reopen Rejected Application for Review"
+                          >
+                            Reopen
+                          </button>
+                        )}
+                        {app.status !== 'rejected' && canExhibitorTransitionTo(app.status, 'rejected') && (
                           <button
                             type="button"
                             onClick={() => handleReject(app.id)}
@@ -1443,7 +1493,7 @@ export default function OrganizerDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowExpoModal(false)}
+                onClick={closeActiveModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1550,7 +1600,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setShowExpoModal(false)}
+                  onClick={closeActiveModal}
                   className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
@@ -1577,7 +1627,7 @@ export default function OrganizerDashboard() {
               </h3>
               <button
                 type="button"
-                onClick={() => setShowScheduleModal(false)}
+                onClick={closeActiveModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1678,7 +1728,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setShowScheduleModal(false)}
+                  onClick={closeActiveModal}
                   className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
@@ -1705,7 +1755,7 @@ export default function OrganizerDashboard() {
               </h3>
               <button
                 type="button"
-                onClick={() => setAssignBoothApp(null)}
+                onClick={closeActiveModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1735,7 +1785,7 @@ export default function OrganizerDashboard() {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setAssignBoothApp(null)}
+                  onClick={closeActiveModal}
                   className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel

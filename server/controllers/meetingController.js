@@ -1,6 +1,7 @@
 import Meeting from '../models/Meeting.js';
 import { isDBConnected } from '../config/db.js';
 import { pickAllowedFields } from '../config/security.js';
+import { MEETING_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { memoryStore } from '../store/memoryStore.js';
 
 const MEETING_CREATE_FIELDS = [
@@ -88,34 +89,62 @@ export const createMeeting = async (req, res, next) => {
   }
 };
 
-// @desc    Update B2B meeting status (confirm/reschedule)
+const canConfirmMeeting = (meeting, user) => {
+  if (!meeting || !user) return false;
+  if (user.role === 'admin') return true;
+  if (user.role === 'exhibitor' && user.company) {
+    return (meeting.exhibitorName || '').toLowerCase() === user.company.toLowerCase();
+  }
+  return false;
+};
+
+// @desc    Update B2B meeting status (confirm/reschedule/cancel with FSM guard)
 // @route   PATCH /api/meetings/:id
 // @access  Private (Participant or Admin)
 export const updateMeeting = async (req, res, next) => {
   try {
     const id = req.params.id;
     const safePatch = pickAllowedFields(req.body, MEETING_UPDATE_FIELDS);
-    let updated = null;
+    let existing = null;
+    let memIdx = -1;
 
     if (isDBConnected()) {
-      const existing = await Meeting.findById(id).catch(() => null);
-      if (!existing) {
-        return res.status(404).json({ success: false, message: 'Meeting not found.' });
+      existing = await Meeting.findById(id).catch(() => null);
+    } else {
+      memIdx = memoryStore.meetings.findIndex((m) => m._id === id);
+      if (memIdx !== -1) existing = memoryStore.meetings[memIdx];
+    }
+
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Meeting not found.' });
+    }
+    if (!ownsOrParticipatesInMeeting(existing, req.user)) {
+      return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
+    }
+
+    if (safePatch.status !== undefined) {
+      const check = validateStateTransition(MEETING_TRANSITIONS, existing.status, safePatch.status, 'Meeting');
+      if (!check.valid) {
+        return res.status(check.statusCode).json({ success: false, message: check.message });
       }
-      if (!ownsOrParticipatesInMeeting(existing, req.user)) {
-        return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
+      if (
+        ['confirmed', 'pending'].includes(safePatch.status) &&
+        safePatch.status !== existing.status &&
+        !canConfirmMeeting(existing, req.user)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: 'Only the host exhibitor or an organizer can confirm a meeting request.',
+        });
       }
+    }
+
+    let updated = null;
+    if (isDBConnected()) {
       updated = await Meeting.findByIdAndUpdate(id, safePatch, { new: true, runValidators: true });
     } else {
-      const idx = memoryStore.meetings.findIndex((m) => m._id === id);
-      if (idx === -1) {
-        return res.status(404).json({ success: false, message: 'Meeting not found.' });
-      }
-      if (!ownsOrParticipatesInMeeting(memoryStore.meetings[idx], req.user)) {
-        return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
-      }
-      memoryStore.meetings[idx] = { ...memoryStore.meetings[idx], ...safePatch };
-      updated = memoryStore.meetings[idx];
+      memoryStore.meetings[memIdx] = { ...existing, ...safePatch };
+      updated = memoryStore.meetings[memIdx];
     }
 
     res.status(200).json({ success: true, data: updated });

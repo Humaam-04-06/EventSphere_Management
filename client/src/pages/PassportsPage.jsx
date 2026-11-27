@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import api from '../lib/api';
 import { usePageSkeleton } from '../lib/skeleton';
+import { TURNSTILE_GATE_INITIAL, turnstileGateReducer } from '../lib/stateMachines';
 import { PassportsPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -109,15 +110,30 @@ export default function PassportsPage() {
   const [selectedTier, setSelectedTier] = useState(TIERS[0]);
   const [secondsRemaining, setSecondsRemaining] = useState(24);
   const [currentToken, setCurrentToken] = useState('0x9E7F4A2B');
-  const [turnstileTesting, setTurnstileTesting] = useState(false);
-  const [turnstileVerified, setTurnstileVerified] = useState(false);
+  // Explicit Gate Simulator FSM: 'idle' | 'verifying' | 'authorized' | 'anti_passback_blocked'
+  const [gateFsm, dispatchGate] = useReducer(turnstileGateReducer, TURNSTILE_GATE_INITIAL);
   const [biometricsOptIn, setBiometricsOptIn] = useState(true);
   const [toastMessage, setToastMessage] = useState(null);
-  const [passbackBreachActive, setPassbackBreachActive] = useState(false);
+  const gateTimerRef = useRef(null);
+  const verifyTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  const turnstileTesting = gateFsm.status === 'verifying';
+  const turnstileVerified = gateFsm.status === 'authorized';
+  const passbackBreachActive = gateFsm.status === 'anti_passback_blocked';
+
+  useEffect(() => {
+    return () => {
+      if (gateTimerRef.current) clearTimeout(gateTimerRef.current);
+      if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
   };
 
   const showSkeleton = usePageSkeleton(true, 360);
@@ -139,24 +155,30 @@ export default function PassportsPage() {
   }, []);
 
   const simulateTurnstileTap = async () => {
-    setTurnstileTesting(true);
-    setTurnstileVerified(false);
+    if (gateFsm.status === 'verifying') return;
+    if (gateTimerRef.current) clearTimeout(gateTimerRef.current);
+    if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current);
+
+    dispatchGate({ type: 'START_VERIFY' });
     try {
       await api.registrations.verifyTurnstile({
         passId: currentToken,
         gate: 'Gate 04 (North Concourse)',
       });
     } catch {}
-    setTimeout(() => {
-      setTurnstileTesting(false);
-      setTurnstileVerified(true);
+    verifyTimerRef.current = setTimeout(() => {
+      dispatchGate({ type: 'GRANT_ACCESS' });
       showToast(`Gate 04: ACCESS GRANTED (12.4ms P99 • Anti-Passback Verified)`);
-      setTimeout(() => setTurnstileVerified(false), 3000);
+      gateTimerRef.current = setTimeout(() => dispatchGate({ type: 'RESET' }), 3000);
     }, 140);
   };
 
   const handleSimulatePassbackAttack = async () => {
-    setPassbackBreachActive(true);
+    if (gateFsm.status === 'verifying') return;
+    if (gateTimerRef.current) clearTimeout(gateTimerRef.current);
+    if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current);
+
+    dispatchGate({ type: 'TRIGGER_PASSBACK_LOCK' });
     try {
       await api.registrations.verifyTurnstile({
         passId: currentToken,
@@ -165,8 +187,8 @@ export default function PassportsPage() {
       });
     } catch {}
     showToast(`ALERT: Anti-Passback Lock Triggered! Badge reused within 60s cooldown.`);
-    setTimeout(() => {
-      setPassbackBreachActive(false);
+    gateTimerRef.current = setTimeout(() => {
+      dispatchGate({ type: 'RESET' });
     }, 3500);
   };
 

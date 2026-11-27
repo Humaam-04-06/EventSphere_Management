@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   IconAlertTriangle,
@@ -16,6 +16,7 @@ import {
   resizeImageToDataUrl,
   setAuthSession,
 } from '../lib/auth';
+import { SUBMISSION_INITIAL, submissionReducer } from '../lib/stateMachines';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { Label } from '@/components/ui/label';
@@ -44,6 +45,7 @@ const evaluatePasswordStrength = (pw) => {
 export default function RegisterPage() {
   const navigate = useNavigate();
   const avatarInputRef = useRef(null);
+  const navTimerRef = useRef(null);
   const [role, setRole] = useState('attendee');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -55,33 +57,40 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [gdprConsent, setGdprConsent] = useState(true);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [registered, setRegistered] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [submitState, dispatchSubmit] = useReducer(submissionReducer, SUBMISSION_INITIAL);
   const showSkeleton = usePageSkeleton(true, 320);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+    };
+  }, []);
+
+  const isLoading = submitState.status === 'submitting';
+  const registered = submitState.status === 'succeeded';
+  const errorMessage = submitState.error;
 
   const strength = evaluatePasswordStrength(password);
 
   const handleAvatarPick = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setErrorMessage('');
+    dispatchSubmit({ type: 'RESET' });
     try {
       const dataUrl = await resizeImageToDataUrl(file, 256);
       setProfileImage(dataUrl);
     } catch (err) {
-      setErrorMessage(err.message || 'Unable to process image.');
+      dispatchSubmit({ type: 'SET_ERROR', error: err.message || 'Unable to process image.' });
     }
     e.target.value = '';
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setErrorMessage('');
 
     const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     if (!fullName) {
-      setErrorMessage('Please enter your first and last name.');
+      dispatchSubmit({ type: 'SET_ERROR', error: 'Please enter your first and last name.' });
       return;
     }
     if (
@@ -90,21 +99,26 @@ export default function RegisterPage() {
       !/[a-z]/.test(password) ||
       !/[0-9!@#$%^&*]/.test(password)
     ) {
-      setErrorMessage(
-        'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.'
-      );
+      dispatchSubmit({
+        type: 'SET_ERROR',
+        error:
+          'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
+      });
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMessage('Passwords do not match.');
+      dispatchSubmit({ type: 'SET_ERROR', error: 'Passwords do not match.' });
       return;
     }
     if (!gdprConsent) {
-      setErrorMessage('Please accept encrypted credential & digital badge consent to continue.');
+      dispatchSubmit({
+        type: 'SET_ERROR',
+        error: 'Please accept encrypted credential & digital badge consent to continue.',
+      });
       return;
     }
 
-    setIsLoading(true);
+    dispatchSubmit({ type: 'SUBMIT' });
 
     try {
       const response = await api.auth.register({
@@ -118,22 +132,25 @@ export default function RegisterPage() {
       });
 
       if (!response || response.success === false || !response.user) {
-        setIsLoading(false);
-        setErrorMessage(response?.message || 'Unable to register account.');
+        dispatchSubmit({
+          type: 'FAIL',
+          error: response?.message || 'Unable to register account.',
+        });
         return;
       }
 
       const createdUser = response.user;
       setAuthSession(createdUser);
 
-      setIsLoading(false);
-      setRegistered(true);
-      setTimeout(() => {
+      dispatchSubmit({ type: 'SUCCEED' });
+      navTimerRef.current = setTimeout(() => {
         navigate(getDashboardPathForRole(createdUser.role || role), { replace: true });
       }, 900);
     } catch {
-      setIsLoading(false);
-      setErrorMessage('Unable to reach server to create account. Please try again.');
+      dispatchSubmit({
+        type: 'FAIL',
+        error: 'Unable to reach server to create account. Please try again.',
+      });
     }
   };
 

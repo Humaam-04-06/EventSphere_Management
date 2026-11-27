@@ -20,8 +20,8 @@ const meetingSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'requested'],
-      default: 'pending',
+      enum: ['pending', 'confirmed', 'requested', 'cancelled'],
+      default: 'requested',
     },
   },
   { timestamps: true }

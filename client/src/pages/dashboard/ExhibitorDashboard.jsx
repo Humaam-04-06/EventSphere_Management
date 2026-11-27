@@ -197,7 +197,13 @@ export default function ExhibitorDashboard() {
 
   const [filterScore, setFilterScore] = useState('all');
   const [toastMessage, setToastMessage] = useState(null);
-  const [showApplyModal, setShowApplyModal] = useState(false);
+  // Mutually Exclusive Modal FSM: 'none' | 'apply' | 'profile' | 'add_lead' | 'add_staff'
+  const [activeModal, setActiveModal] = useState('none');
+  const showApplyModal = activeModal === 'apply';
+  const showProfileModal = activeModal === 'profile';
+  const showAddLeadModal = activeModal === 'add_lead';
+  const showAddStaffModal = activeModal === 'add_staff';
+  const closeModal = () => setActiveModal('none');
   const [applyForm, setApplyForm] = useState({
     expoId: 'expo-robotics-2026',
     company: userCompany,
@@ -370,11 +376,8 @@ export default function ExhibitorDashboard() {
     };
   }, [user?.id, userEmail, userCompany, isDemoExhibitor]);
   const [newProductText, setNewProductText] = useState('');
-  const [showProfileModal, setShowProfileModal] = useState(false);
 
-  // Add Lead & Add Staff Modals
-  const [showAddLeadModal, setShowAddLeadModal] = useState(false);
-  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
+  // Add Lead & Add Staff Form state
   const [newLead, setNewLead] = useState({
     name: '',
     role: '',
@@ -422,7 +425,7 @@ export default function ExhibitorDashboard() {
     } catch {}
 
     setLeads([leadObj, ...leads]);
-    setShowAddLeadModal(false);
+    closeModal();
     showToast(`Lead for ${newLead.name} (${newLead.company}) saved to database!`);
     setNewLead({ name: '', role: '', company: '', email: '', score: 'Hot', notes: '' });
   };
@@ -516,7 +519,7 @@ export default function ExhibitorDashboard() {
         if (Array.isArray(created.documents)) {
           setDocuments(created.documents.map((d, i) => ({ ...d, id: d._id || `doc-${i}` })));
         }
-        setShowApplyModal(false);
+        closeModal();
         showToast('Expo application submitted! Pending Organizer approval and booth assignment.');
       } else {
         showToast(res?.message || 'Unable to submit expo application.');
@@ -535,7 +538,7 @@ export default function ExhibitorDashboard() {
       email: profile.email,
       logoText: profile.logoText,
     });
-    setShowProfileModal(false);
+    closeModal();
     showToast(`Updated public showcase profile for ${profile.company}.`);
   };
 
@@ -617,7 +620,7 @@ export default function ExhibitorDashboard() {
     const nextStaff = [...staff, created];
     setStaff(nextStaff);
     await syncExhibitorPatch({ staff: nextStaff });
-    setShowAddStaffModal(false);
+    closeModal();
     setNewStaff({ name: '', role: '' });
     showToast(`Provisioned revolving TOTP staff badge for ${created.name}.`);
   };
@@ -632,7 +635,11 @@ export default function ExhibitorDashboard() {
 
   const handleConfirmMeeting = async (id) => {
     try {
-      await api.meetings.update(id, { status: 'confirmed' });
+      const res = await api.meetings.update(id, { status: 'confirmed' });
+      if (res && res.success === false) {
+        showToast(res.message || 'Unable to confirm meeting.');
+        return;
+      }
     } catch {}
     setMeetings((prev) =>
       prev.map((m) => (m.id === id ? { ...m, status: 'confirmed' } : m))
@@ -720,7 +727,7 @@ export default function ExhibitorDashboard() {
           </div>
           <button
             type="button"
-            onClick={() => setShowApplyModal(true)}
+            onClick={() => setActiveModal('apply')}
             className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-semibold cursor-pointer shrink-0 shadow-sm"
           >
             Apply to Expo →
@@ -767,7 +774,7 @@ export default function ExhibitorDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowApplyModal(true)}
+                onClick={() => setActiveModal('apply')}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand hover:bg-brand-hover text-xs text-on-brand font-semibold transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faFileArrowUp} />
@@ -775,7 +782,7 @@ export default function ExhibitorDashboard() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowProfileModal(true)}
+                onClick={() => setActiveModal('profile')}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-status-available hover:bg-status-available-hover text-xs text-on-status font-semibold transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faPenToSquare} />
@@ -882,7 +889,7 @@ export default function ExhibitorDashboard() {
 
               <button
                 type="button"
-                onClick={() => setShowAddLeadModal(true)}
+                onClick={() => setActiveModal('add_lead')}
                 className="px-3.5 py-1.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
@@ -1143,7 +1150,7 @@ export default function ExhibitorDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowAddStaffModal(true)}
+                onClick={() => setActiveModal('add_staff')}
                 className="px-3 py-1 rounded-lg bg-surface hover:bg-sage border border-subtle text-xs font-sans font-medium text-ink-primary hover:text-on-sage transition-colors cursor-pointer"
               >
                 + Issue Pass (<span className="font-mono">{staff.length}/6</span>)
@@ -1418,7 +1425,7 @@ export default function ExhibitorDashboard() {
               <h3 className="text-lg font-bold font-display text-ink-primary">Edit Company Profile</h3>
               <button
                 type="button"
-                onClick={() => setShowProfileModal(false)}
+                onClick={closeModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1473,7 +1480,7 @@ export default function ExhibitorDashboard() {
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setShowProfileModal(false)}
+                  onClick={closeModal}
                   className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
                 >
                   Cancel
@@ -1498,7 +1505,7 @@ export default function ExhibitorDashboard() {
               <h3 className="text-base font-bold font-display text-ink-primary">Issue Staff Badge</h3>
               <button
                 type="button"
-                onClick={() => setShowAddStaffModal(false)}
+                onClick={closeModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1532,7 +1539,7 @@ export default function ExhibitorDashboard() {
               <div className="flex justify-end gap-2 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setShowAddStaffModal(false)}
+                  onClick={closeModal}
                   className="px-3.5 py-2 rounded-xl bg-surface text-ink-secondary cursor-pointer"
                 >
                   Cancel
@@ -1557,7 +1564,7 @@ export default function ExhibitorDashboard() {
               <h3 className="text-lg font-bold font-display text-ink-primary">Capture Lead</h3>
               <button
                 type="button"
-                onClick={() => setShowAddLeadModal(false)}
+                onClick={closeModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1641,7 +1648,7 @@ export default function ExhibitorDashboard() {
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setShowAddLeadModal(false)}
+                  onClick={closeModal}
                   className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
                 >
                   Cancel
@@ -1671,7 +1678,7 @@ export default function ExhibitorDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowApplyModal(false)}
+                onClick={closeModal}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
@@ -1821,7 +1828,7 @@ export default function ExhibitorDashboard() {
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
                 <button
                   type="button"
-                  onClick={() => setShowApplyModal(false)}
+                  onClick={closeModal}
                   className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
                 >
                   Cancel

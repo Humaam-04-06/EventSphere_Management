@@ -570,4 +570,211 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       assert.equal(postLogoutMe.status, 401);
     }
   });
+
+  it('enforces explicit domain state machines across exhibitors, expos, tickets, meetings, booths, MFA, and schedule capacity', async () => {
+    // 1. Exhibitor FSM: rejected cannot jump directly to approved (must reopen to pending first)
+    const fsmExCreate = await exhibitorClient.request('/api/exhibitors', {
+      method: 'POST',
+      body: { company: 'FSM Robotics Systems' },
+    });
+    assert.equal(fsmExCreate.status, 201);
+    const fsmExId = fsmExCreate.data.data._id;
+
+    const rejectRes = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
+      method: 'PATCH',
+      body: { status: 'rejected' },
+    });
+    assert.equal(rejectRes.status, 200);
+    assert.equal(rejectRes.data.data.status, 'rejected');
+
+    const invalidSkip = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
+      method: 'PATCH',
+      body: { status: 'approved' },
+    });
+    assert.equal(invalidSkip.status, 409);
+
+    const reopenRes = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
+      method: 'PATCH',
+      body: { status: 'pending' },
+    });
+    assert.equal(reopenRes.status, 200);
+    assert.equal(reopenRes.data.data.status, 'pending');
+
+    const approveAfterReopen = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
+      method: 'PATCH',
+      body: { status: 'approved' },
+    });
+    assert.equal(approveAfterReopen.status, 200);
+
+    // 2. Expo Lifecycle FSM: completed expos cannot regress back to live
+    const fsmExpoCreate = await adminClient.request('/api/expos', {
+      method: 'POST',
+      body: { title: 'FSM Lifecycle Summit', venue: 'Moscone South', status: 'upcoming' },
+    });
+    assert.equal(fsmExpoCreate.status, 201);
+    const fsmExpoId = fsmExpoCreate.data.data._id;
+
+    const toLive = await adminClient.request(`/api/expos/${fsmExpoId}`, {
+      method: 'PUT',
+      body: { status: 'live' },
+    });
+    assert.equal(toLive.status, 200);
+
+    const toCompleted = await adminClient.request(`/api/expos/${fsmExpoId}`, {
+      method: 'PUT',
+      body: { status: 'completed' },
+    });
+    assert.equal(toCompleted.status, 200);
+
+    const invalidRegression = await adminClient.request(`/api/expos/${fsmExpoId}`, {
+      method: 'PUT',
+      body: { status: 'live' },
+    });
+    assert.equal(invalidRegression.status, 409);
+
+    await adminClient.request(`/api/expos/${fsmExpoId}`, { method: 'DELETE' });
+
+    // 3. Ticket FSM: resolved cannot jump to answered; reopen to open works
+    const fsmTktCreate = await attendeeClient.request('/api/tickets', {
+      method: 'POST',
+      body: { category: 'Support', subject: 'FSM Ticket Flow' },
+    });
+    assert.equal(fsmTktCreate.status, 201);
+    const fsmTktId = fsmTktCreate.data.data._id;
+
+    const resolveTkt = await adminClient.request(`/api/tickets/${fsmTktId}`, {
+      method: 'PATCH',
+      body: { status: 'resolved' },
+    });
+    assert.equal(resolveTkt.status, 200);
+
+    const invalidTktJump = await adminClient.request(`/api/tickets/${fsmTktId}`, {
+      method: 'PATCH',
+      body: { status: 'answered' },
+    });
+    assert.equal(invalidTktJump.status, 409);
+
+    const reopenTkt = await adminClient.request(`/api/tickets/${fsmTktId}`, {
+      method: 'PATCH',
+      body: { status: 'open' },
+    });
+    assert.equal(reopenTkt.status, 200);
+
+    // 4. Meeting FSM + authority: requester cannot self-confirm, cancelled cannot re-confirm
+    const meetCreate = await attendeeClient.request('/api/meetings', {
+      method: 'POST',
+      body: { exhibitorName: 'Acme Robotics', topic: 'FSM Procurement Review' },
+    });
+    assert.equal(meetCreate.status, 201);
+    const meetId = meetCreate.data.data._id;
+
+    const attendeeSelfConfirm = await attendeeClient.request(`/api/meetings/${meetId}`, {
+      method: 'PATCH',
+      body: { status: 'confirmed' },
+    });
+    assert.equal(attendeeSelfConfirm.status, 403);
+
+    const exhibitorConfirm = await exhibitorClient.request(`/api/meetings/${meetId}`, {
+      method: 'PATCH',
+      body: { status: 'confirmed' },
+    });
+    assert.equal(exhibitorConfirm.status, 200);
+    assert.equal(exhibitorConfirm.data.data.status, 'confirmed');
+
+    const cancelMeet = await attendeeClient.request(`/api/meetings/${meetId}`, {
+      method: 'PATCH',
+      body: { status: 'cancelled' },
+    });
+    assert.equal(cancelMeet.status, 200);
+
+    const reconfirmCancelled = await exhibitorClient.request(`/api/meetings/${meetId}`, {
+      method: 'PATCH',
+      body: { status: 'confirmed' },
+    });
+    assert.equal(reconfirmCancelled.status, 409);
+
+    // 5. Booth Hold & Release FSM
+    const boothsRes = await anonClient.request('/api/booths');
+    const openBooth = boothsRes.data.data.find((b) => b.status === 'available');
+    assert.ok(openBooth);
+
+    const holdOk = await exhibitorClient.request(`/api/booths/${openBooth._id}/hold`, {
+      method: 'POST',
+      body: { company: 'Acme Robotics' },
+    });
+    assert.equal(holdOk.status, 200);
+
+    const rivalRelease = await secondExhibitorClient.request(`/api/booths/${openBooth._id}/release`, {
+      method: 'POST',
+    });
+    assert.equal(rivalRelease.status, 403);
+
+    const ownerRelease = await exhibitorClient.request(`/api/booths/${openBooth._id}/release`, {
+      method: 'POST',
+    });
+    assert.equal(ownerRelease.status, 200);
+    assert.equal(ownerRelease.data.data.status, 'available');
+
+    const doubleRelease = await exhibitorClient.request(`/api/booths/${openBooth._id}/release`, {
+      method: 'POST',
+    });
+    assert.equal(doubleRelease.status, 409);
+
+    // 6. MFA State Machine Guards (unconfigured vs setup_pending vs enabled)
+    const verifyUnconfigured = await secondExhibitorClient.request('/api/auth/mfa/verify-setup', {
+      method: 'POST',
+      body: { code: '123456' },
+    });
+    assert.equal(verifyUnconfigured.status, 409);
+
+    const disableUnconfigured = await secondExhibitorClient.request('/api/auth/mfa/disable', {
+      method: 'POST',
+      body: { password: 'Password123!' },
+    });
+    assert.equal(disableUnconfigured.status, 409);
+
+    const mfaStart = await secondExhibitorClient.request('/api/auth/mfa/setup', { method: 'POST' });
+    assert.equal(mfaStart.status, 200);
+    const mfaConfirm = await secondExhibitorClient.request('/api/auth/mfa/verify-setup', {
+      method: 'POST',
+      body: { code: generateTotpToken(mfaStart.data.secret) },
+    });
+    assert.equal(mfaConfirm.status, 200);
+
+    const setupWhileEnabled = await secondExhibitorClient.request('/api/auth/mfa/setup', {
+      method: 'POST',
+    });
+    assert.equal(setupWhileEnabled.status, 409);
+
+    // 7. Schedule Capacity State (open -> full -> 409 Conflict)
+    const smallSess = await adminClient.request('/api/schedules', {
+      method: 'POST',
+      body: { title: 'FSM Capacity Workshop', speaker: 'Dr. Cap', capacity: 10 },
+    });
+    assert.equal(smallSess.status, 201);
+    const smallSessId = smallSess.data.data._id;
+
+    for (let i = 0; i < 10; i += 1) {
+      const guest = createSessionClient();
+      await guest.request('/api/auth/oauth', {
+        method: 'POST',
+        body: {
+          provider: 'github',
+          name: `Seat User ${i}`,
+          email: `seat.${i}.${Date.now()}@eventsphere.test`,
+        },
+      });
+      const fillSeat = await guest.request(`/api/schedules/${smallSessId}/register`, {
+        method: 'POST',
+      });
+      assert.equal(fillSeat.status, 200);
+    }
+
+    const overCapacity = await attendeeClient.request(`/api/schedules/${smallSessId}/register`, {
+      method: 'POST',
+    });
+    assert.equal(overCapacity.status, 409);
+
+    await adminClient.request(`/api/schedules/${smallSessId}`, { method: 'DELETE' });
+  });
 });

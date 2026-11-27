@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react';
 import api from '../../lib/api';
 import { getDashboardPathForRole, setAuthSession } from '../../lib/auth';
+import { useRequestModalMachine } from '../../lib/stateMachines';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { BottomGradient, LabelInputContainer } from './AuthShell';
@@ -55,31 +56,37 @@ export default function SocialAuthSection({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeProvider, setActiveProvider] = useState(null);
+  const modal = useRequestModalMachine();
   const [oauthName, setOauthName] = useState('');
   const [oauthEmail, setOauthEmail] = useState('');
   const [oauthCompany, setOauthCompany] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-  const [connected, setConnected] = useState(false);
+  const navTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+    };
+  }, []);
+
+  const activeProvider = modal.state.target;
+  const isModalOpen = modal.state.status !== 'closed' && Boolean(activeProvider);
+  const isSubmitting = modal.state.status === 'submitting';
+  const isConnected = modal.state.status === 'succeeded';
 
   const roleLabel =
     role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1);
 
   const openProviderModal = (provider) => {
-    setActiveProvider(provider);
     setOauthName(prefillName?.trim() || provider.defaultName);
     setOauthEmail(prefillEmail?.trim() || provider.defaultEmail);
     setOauthCompany(prefillCompany?.trim() || provider.defaultCompany);
-    setError('');
-    setConnected(false);
+    modal.open(provider);
   };
 
   const handleOAuthSubmit = async (e) => {
     e.preventDefault();
-    if (!activeProvider) return;
-    setSubmitting(true);
-    setError('');
+    if (!activeProvider || modal.state.status !== 'editing') return;
+    modal.submit();
 
     try {
       const response = await api.auth.oauthLogin({
@@ -92,8 +99,7 @@ export default function SocialAuthSection({
       });
 
       if (!response || response.success === false || !response.user) {
-        setSubmitting(false);
-        setError(response?.message || `Unable to sign in with ${activeProvider.name}.`);
+        modal.fail(response?.message || `Unable to sign in with ${activeProvider.name}.`);
         return;
       }
 
@@ -107,20 +113,18 @@ export default function SocialAuthSection({
           ? requestedFrom
           : actualDashboard;
 
-      setSubmitting(false);
-      setConnected(true);
-      setTimeout(() => {
-        setActiveProvider(null);
+      modal.succeed();
+      navTimerRef.current = setTimeout(() => {
+        modal.close();
         navigate(destination, { replace: true });
       }, 650);
     } catch {
-      setSubmitting(false);
-      setError('Unable to reach server for social authentication.');
+      modal.fail('Unable to reach server for social authentication.');
     }
   };
 
   const providerModal =
-    activeProvider &&
+    isModalOpen &&
     typeof document !== 'undefined' &&
     createPortal(
       <div
@@ -132,7 +136,7 @@ export default function SocialAuthSection({
         <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-black border border-neutral-200 dark:border-zinc-800 p-6 sm:p-8 shadow-2xl font-sans">
           <button
             type="button"
-            onClick={() => setActiveProvider(null)}
+            onClick={modal.close}
             className="absolute top-5 right-5 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
             aria-label="Close social sign in dialog"
           >
@@ -153,14 +157,14 @@ export default function SocialAuthSection({
             </div>
           </div>
 
-          {error && (
+          {modal.state.error && (
             <div className="mb-4 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
               <IconAlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
+              <span>{modal.state.error}</span>
             </div>
           )}
 
-          {connected && (
+          {isConnected && (
             <div className="mb-4 p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
               <IconCheck className="w-4 h-4 shrink-0" />
               <span>Authenticated via {activeProvider.name}! Opening dashboard...</span>
@@ -202,10 +206,10 @@ export default function SocialAuthSection({
 
             <button
               type="submit"
-              disabled={submitting || connected}
+              disabled={isSubmitting || isConnected}
               className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-sm cursor-pointer disabled:opacity-60"
             >
-              {submitting ? 'Connecting...' : `${activeProvider.buttonLabel} →`}
+              {isSubmitting ? 'Connecting...' : `${activeProvider.buttonLabel} →`}
               <BottomGradient />
             </button>
           </form>

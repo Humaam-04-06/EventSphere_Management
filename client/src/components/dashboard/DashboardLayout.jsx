@@ -45,10 +45,13 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
   const { pathname } = useLocation();
   const workspaceRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const [serverOnline, setServerOnline] = useState(true);
-  const [dbConnected, setDbConnected] = useState(false);
+  // Explicit Health FSM: 'checking' | 'db_connected' | 'memory_fallback' | 'offline'
+  const [healthStatus, setHealthStatus] = useState('checking');
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const { user } = useAuthSession();
+
+  const serverOnline = healthStatus !== 'offline';
+  const dbConnected = healthStatus === 'db_connected';
 
   useEffect(() => {
     if (workspaceRef.current) {
@@ -59,9 +62,13 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
   useEffect(() => {
     let isMounted = true;
     api.checkHealth().then((res) => {
-      if (isMounted) {
-        setServerOnline(res.status === 'online');
-        setDbConnected(Boolean(res.database?.connected));
+      if (!isMounted) return;
+      if (res?.status !== 'online') {
+        setHealthStatus('offline');
+      } else if (res.database?.connected) {
+        setHealthStatus('db_connected');
+      } else {
+        setHealthStatus('memory_fallback');
       }
     });
 

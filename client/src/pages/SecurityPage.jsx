@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShieldHalved,
@@ -21,6 +21,7 @@ import {
 import api from '../lib/api';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
+import { PIPELINE_INITIAL, pipelineReducer } from '../lib/stateMachines';
 import { SecurityPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { onTurnstileIngress, onBoothLocked } from '../lib/socket';
 
@@ -83,15 +84,27 @@ export default function SecurityPage() {
   const [isPaused, setIsPaused] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState('');
 
-  // Pipeline simulation state
-  const [isSimulatingPipeline, setIsSimulatingPipeline] = useState(false);
-  const [simStep, setSimStep] = useState(0); // 0: Idle, 1: NFC Tap, 2: Crypto Challenge, 3: Mutex & Passback, 4: Turnstile Actuate
-  const [simLatency, setSimLatency] = useState({ stage1: 0, stage2: 0, stage3: 0, stage4: 0, total: 0 });
+  // Explicit Pipeline Handshake FSM ('idle' | 'nfc_tap' | 'crypto_challenge' | 'mutex_check' | 'turnstile_actuate')
+  const [pipeline, dispatchPipeline] = useReducer(pipelineReducer, PIPELINE_INITIAL);
+  const pipelineTimersRef = useRef([]);
+  const attackTimerRef = useRef(null);
 
-  // Attack simulator state
-  const [attackActive, setAttackActive] = useState(null);
+  // Attack simulator state ('idle' | 'active')
+  const [attackState, setAttackState] = useState({ status: 'idle', type: null });
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
+  const isSimulatingPipeline = pipeline.phase !== 'idle';
+  const simStep = pipeline.stepIndex;
+  const simLatency = pipeline.latencies;
+  const attackActive = attackState.type;
+
+  useEffect(() => {
+    return () => {
+      pipelineTimersRef.current.forEach(clearTimeout);
+      if (attackTimerRef.current) clearTimeout(attackTimerRef.current);
+    };
+  }, []);
 
   // Query Backend Server Health & Initial Telemetry Audit Logs
   useEffect(() => {
@@ -215,11 +228,11 @@ export default function SecurityPage() {
     return () => clearInterval(timer);
   }, [isPaused]);
 
-  // Run Sub-180ms Pipeline Step Simulation
+  // Run Sub-180ms Pipeline Step Simulation using Explicit Pipeline FSM
   const handleRunPipelineSimulation = () => {
-    if (isSimulatingPipeline) return;
-    setIsSimulatingPipeline(true);
-    setSimStep(1);
+    if (pipeline.phase !== 'idle') return;
+    pipelineTimersRef.current.forEach(clearTimeout);
+    pipelineTimersRef.current = [];
 
     const s1 = Math.floor(Math.random() * 6 + 10); // 10-15ms
     const s2 = Math.floor(Math.random() * 3 + 3);  // 3-5ms
@@ -227,39 +240,38 @@ export default function SecurityPage() {
     const s4 = Math.floor(Math.random() * 6 + 14); // 14-19ms
     const tot = s1 + s2 + s3 + s4;
 
-    setSimLatency({ stage1: s1, stage2: s2, stage3: s3, stage4: s4, total: tot });
+    dispatchPipeline({
+      type: 'START',
+      latencies: { stage1: s1, stage2: s2, stage3: s3, stage4: s4, total: tot },
+    });
 
-    setTimeout(() => {
-      setSimStep(2);
+    const stageDelays = [450, 850, 1300, 2300];
+    pipelineTimersRef.current = stageDelays.map((delayMs, idx) =>
       setTimeout(() => {
-        setSimStep(3);
-        setTimeout(() => {
-          setSimStep(4);
-          setTimeout(() => {
-            setIsSimulatingPipeline(false);
-            setSimStep(0);
-
-            // Log event to terminal
-            const now = new Date();
-            const timeStr = now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
-            const simLog = {
-              time: timeStr,
-              event: 'PIPELINE_HANDSHAKE_BENCHMARK',
-              gate: `Gate-01 (Speed-Test Bench: Total ${tot}ms / SLA 180ms)`,
-              passId: '0xBENCHMARK-PASS',
-              ms: tot,
-              status: 'AUTHORIZED',
-            };
-            setLogs((prev) => [simLog, ...prev.slice(0, 39)]);
-          }, 1000);
-        }, 450);
-      }, 400);
-    }, 450);
+        dispatchPipeline({ type: 'ADVANCE' });
+        if (idx === stageDelays.length - 1) {
+          const now = new Date();
+          const timeStr =
+            now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
+          const simLog = {
+            time: timeStr,
+            event: 'PIPELINE_HANDSHAKE_BENCHMARK',
+            gate: `Gate-01 (Speed-Test Bench: Total ${tot}ms / SLA 180ms)`,
+            passId: '0xBENCHMARK-PASS',
+            ms: tot,
+            status: 'AUTHORIZED',
+          };
+          setLogs((prev) => [simLog, ...prev.slice(0, 39)]);
+        }
+      }, delayMs)
+    );
   };
 
   // Run Anomaly Attack Simulation (persisted & broadcast to backend telemetry)
   const handleTriggerAttack = async (attackType) => {
-    setAttackActive(attackType);
+    if (attackState.status !== 'idle') return;
+    if (attackTimerRef.current) clearTimeout(attackTimerRef.current);
+    setAttackState({ status: 'active', type: attackType });
     const now = new Date();
     const timeStr = now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
 
@@ -306,8 +318,8 @@ export default function SecurityPage() {
 
     setLogs((prev) => [attackLog, ...prev.slice(0, 39)]);
 
-    setTimeout(() => {
-      setAttackActive(null);
+    attackTimerRef.current = setTimeout(() => {
+      setAttackState({ status: 'idle', type: null });
     }, 3200);
   };
 

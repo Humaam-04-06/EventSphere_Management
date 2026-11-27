@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useAuthSession } from '../lib/auth';
+import { useRequestModalMachine } from '../lib/stateMachines';
 import { onExpoChanged } from '../lib/socket';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
@@ -205,8 +206,9 @@ export default function ExposPage() {
   const [exposList, setExposList] = useState(EXPOS_DATA);
   const [selectedIndustry, setSelectedIndustry] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedExpo, setSelectedExpo] = useState(null);
-  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const regModal = useRequestModalMachine();
+  const regTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
   const [activeFaq, setActiveFaq] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [activeVenueTab, setActiveVenueTab] = useState(0);
@@ -215,6 +217,17 @@ export default function ExposPage() {
     organization: user?.company || '',
     passType: 'vip',
   });
+
+  const selectedExpo = regModal.state.target;
+  const bookingSuccess = regModal.state.status === 'succeeded';
+  const bookingSubmitting = regModal.state.status === 'submitting';
+
+  useEffect(() => {
+    return () => {
+      if (regTimerRef.current) clearTimeout(regTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -260,8 +273,9 @@ export default function ExposPage() {
   }, [loadExpos]);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
   };
 
   const filteredExpos = exposList.filter((expo) => {
@@ -274,17 +288,18 @@ export default function ExposPage() {
   });
 
   const handleRegister = (expo) => {
-    setSelectedExpo(expo);
-    setBookingSuccess(false);
+    regModal.open(expo);
   };
 
   const confirmRegistration = async () => {
     if (!authenticated) {
-      setSelectedExpo(null);
+      regModal.close();
       showToast('Please sign in first to register an official digital expo pass.');
       navigate('/login', { state: { from: '/expos' } });
       return;
     }
+    if (bookingSubmitting || bookingSuccess || !selectedExpo) return;
+    regModal.submit();
 
     try {
       const res = await api.registrations.register({
@@ -295,18 +310,19 @@ export default function ExposPage() {
         email: user?.email,
       });
       if (!res?.success) {
+        regModal.fail(res?.message || 'Unable to register digital pass.');
         showToast(res?.message || 'Unable to register digital pass.');
         return;
       }
     } catch {
+      regModal.fail('Server error during registration. Please try again.');
       showToast('Server error during registration. Please try again.');
       return;
     }
-    setBookingSuccess(true);
+    regModal.succeed();
     const title = selectedExpo.title;
-    setTimeout(() => {
-      setSelectedExpo(null);
-      setBookingSuccess(false);
+    regTimerRef.current = setTimeout(() => {
+      regModal.close();
       showToast(`Digital Pass for "${title}" issued & stored! Check Passports tab.`);
     }, 1500);
   };
@@ -694,7 +710,7 @@ export default function ExposPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
           <div className="relative w-full max-w-lg rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
             <button
-              onClick={() => setSelectedExpo(null)}
+              onClick={regModal.close}
               className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             >
               <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
@@ -728,6 +744,12 @@ export default function ExposPage() {
                 <p className="text-xs text-ink-secondary mb-6 font-sans">
                   <span className="font-mono">{selectedExpo.date}</span> • {selectedExpo.venue}
                 </p>
+
+                {regModal.state.error && (
+                  <div className="mb-4 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs font-sans">
+                    {regModal.state.error}
+                  </div>
+                )}
 
                 <div className="space-y-4 mb-6 font-sans">
                   <div>
@@ -764,16 +786,17 @@ export default function ExposPage() {
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50 font-sans">
                   <button
-                    onClick={() => setSelectedExpo(null)}
+                    onClick={regModal.close}
                     className="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:text-ink-primary cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={confirmRegistration}
-                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer"
+                    disabled={bookingSubmitting}
+                    className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold text-xs transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    Confirm Badge
+                    {bookingSubmitting ? 'Issuing Badge...' : 'Confirm Badge'}
                   </button>
                 </div>
               </div>

@@ -1,5 +1,5 @@
 import express from 'express';
-import { getBooths, holdBooth, reserveBooth, assignBooth } from '../controllers/boothController.js';
+import { getBooths, holdBooth, reserveBooth, assignBooth, releaseBooth } from '../controllers/boothController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/roleMiddleware.js';
 
@@ -9,5 +9,6 @@ router.get('/', getBooths);
 router.post('/:id/hold', protect, authorize('exhibitor', 'admin'), holdBooth);
 router.post('/:id/reserve', protect, authorize('exhibitor', 'admin'), reserveBooth);
 router.post('/:id/assign', protect, authorize('admin', 'exhibitor'), assignBooth);
+router.post('/:id/release', protect, authorize('admin', 'exhibitor'), releaseBooth);
 
 export default router;

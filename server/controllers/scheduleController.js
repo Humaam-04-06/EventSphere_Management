@@ -191,6 +191,12 @@ export const registerForSchedule = async (req, res, next) => {
       if (session) {
         const exists = (session.registeredAttendees || []).includes(userKey);
         if (!exists) {
+          if ((session.registeredCount || 0) >= (session.capacity || 0)) {
+            return res.status(409).json({
+              success: false,
+              message: `Session "${session.title}" has reached full seat capacity.`,
+            });
+          }
           session.registeredAttendees.push(userKey);
           session.registeredCount = (session.registeredCount || 0) + 1;
           await session.save();
@@ -202,6 +208,12 @@ export const registerForSchedule = async (req, res, next) => {
         const s = memoryStore.schedules[idx];
         const list = s.registeredAttendees || [];
         if (!list.includes(userKey)) {
+          if ((s.registeredCount || 0) >= (s.capacity || 0)) {
+            return res.status(409).json({
+              success: false,
+              message: `Session "${s.title}" has reached full seat capacity.`,
+            });
+          }
           s.registeredAttendees = [...list, userKey];
           s.registeredCount = (s.registeredCount || 0) + 1;
         }

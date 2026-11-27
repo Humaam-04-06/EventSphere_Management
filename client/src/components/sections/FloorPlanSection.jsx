@@ -223,57 +223,75 @@ export default function FloorPlanSection() {
 
   const [activeHallKey, setActiveHallKey] = useState('hall-a');
   const [hallsState, setHallsState] = useState(HALL_DATA);
-  const [heldBoothId, setHeldBoothId] = useState(null);
-  const [countdown, setCountdown] = useState(120);
+  // Explicit Hold FSM: { status: 'idle' } | { status: 'held', boothId, hallKey, secondsRemaining }
+  // Storing hallKey directly prevents cross-hall timer leaks when the user switches hall tabs.
+  const [holdState, setHoldState] = useState({
+    status: 'idle',
+    boothId: null,
+    hallKey: null,
+    secondsRemaining: 120,
+  });
+
+  const heldBoothId = holdState.status === 'held' && holdState.hallKey === activeHallKey ? holdState.boothId : null;
+  const countdown = holdState.secondsRemaining;
 
   // Countdown Timer for Active Session Mutex Hold
   useEffect(() => {
-    if (!heldBoothId) return;
+    if (holdState.status !== 'held' || !holdState.boothId || !holdState.hallKey) return;
+    const targetHall = holdState.hallKey;
+    const targetBooth = holdState.boothId;
+
     const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
+      setHoldState((prev) => {
+        if (prev.status !== 'held') return prev;
+        if (prev.secondsRemaining <= 1) {
           setHallsState((state) => {
-            const hall = state[activeHallKey];
+            const hall = state[targetHall];
+            if (!hall) return state;
             return {
               ...state,
-              [activeHallKey]: {
+              [targetHall]: {
                 ...hall,
                 booths: hall.booths.map((b) =>
-                  b.id === heldBoothId ? { ...b, status: 'available', company: undefined } : b
+                  b.id === targetBooth ? { ...b, status: 'available', company: undefined } : b
                 ),
               },
             };
           });
-          setHeldBoothId(null);
-          return 120;
+          return { status: 'idle', boothId: null, hallKey: null, secondsRemaining: 120 };
         }
-        return prev - 1;
+        return { ...prev, secondsRemaining: prev.secondsRemaining - 1 };
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [heldBoothId, activeHallKey]);
+  }, [holdState.status, holdState.boothId, holdState.hallKey]);
 
   const handleHoldBooth = (boothId) => {
+    const prevHeldId = holdState.status === 'held' ? holdState.boothId : null;
+    const prevHeldHall = holdState.status === 'held' ? holdState.hallKey : null;
+
     setHallsState((prev) => {
-      const hall = prev[activeHallKey];
-      return {
-        ...prev,
-        [activeHallKey]: {
-          ...hall,
-          booths: hall.booths.map((b) => {
-            if (b.id === heldBoothId) {
-              return { ...b, status: 'available', company: undefined };
-            }
-            if (b.id === boothId && b.status === 'available') {
-              return { ...b, status: 'held', company: 'Your Organization (Active Hold)' };
-            }
-            return b;
-          }),
-        },
+      const next = { ...prev };
+      if (prevHeldHall && prevHeldId && next[prevHeldHall]) {
+        next[prevHeldHall] = {
+          ...next[prevHeldHall],
+          booths: next[prevHeldHall].booths.map((b) =>
+            b.id === prevHeldId ? { ...b, status: 'available', company: undefined } : b
+          ),
+        };
+      }
+      const activeHall = next[activeHallKey];
+      next[activeHallKey] = {
+        ...activeHall,
+        booths: activeHall.booths.map((b) =>
+          b.id === boothId && b.status === 'available'
+            ? { ...b, status: 'held', company: 'Your Organization (Active Hold)' }
+            : b
+        ),
       };
+      return next;
     });
-    setHeldBoothId(boothId);
-    setCountdown(120);
+    setHoldState({ status: 'held', boothId, hallKey: activeHallKey, secondsRemaining: 120 });
   };
 
   const handleReleaseHold = (boothId) => {
@@ -289,8 +307,7 @@ export default function FloorPlanSection() {
         },
       };
     });
-    setHeldBoothId(null);
-    setCountdown(120);
+    setHoldState({ status: 'idle', boothId: null, hallKey: null, secondsRemaining: 120 });
   };
 
   useEffect(() => {
@@ -408,8 +425,6 @@ export default function FloorPlanSection() {
             tabs={hallTabs}
             onTabChange={(tab) => {
               setActiveHallKey(tab.value);
-              setHeldBoothId(null);
-              setCountdown(120);
             }}
           />
         </div>

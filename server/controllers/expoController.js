@@ -6,6 +6,7 @@ import Registration from '../models/Registration.js';
 import Ticket from '../models/Ticket.js';
 import { isDBConnected } from '../config/db.js';
 import { escapeRegex, pickAllowedFields } from '../config/security.js';
+import { EXPO_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { memoryStore } from '../store/memoryStore.js';
 
 const EXPO_ALLOWED_FIELDS = [
@@ -240,18 +241,43 @@ export const updateExpo = async (req, res, next) => {
     let updated = null;
 
     if (isDBConnected()) {
+      const existing = await Expo.findById(id).catch(() => null);
+      if (!existing) {
+        return res.status(404).json({ success: false, message: 'Expo not found.' });
+      }
+      if (safeFields.status !== undefined) {
+        const check = validateStateTransition(
+          EXPO_TRANSITIONS,
+          existing.status || 'upcoming',
+          safeFields.status,
+          'Expo'
+        );
+        if (!check.valid) {
+          return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+      }
       updated = await Expo.findByIdAndUpdate(id, safeFields, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.expos.findIndex((e) => e._id === id || e.id === id);
-      if (idx !== -1) {
-        memoryStore.expos[idx] = { ...memoryStore.expos[idx], ...safeFields };
-        updated = memoryStore.expos[idx];
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Expo not found.' });
       }
+      const existing = memoryStore.expos[idx];
+      if (safeFields.status !== undefined) {
+        const check = validateStateTransition(
+          EXPO_TRANSITIONS,
+          existing.status || 'upcoming',
+          safeFields.status,
+          'Expo'
+        );
+        if (!check.valid) {
+          return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+      }
+      memoryStore.expos[idx] = { ...existing, ...safeFields };
+      updated = memoryStore.expos[idx];
     }
 
-    if (!updated) {
-      return res.status(404).json({ success: false, message: 'Expo not found.' });
-    }
     if (req.app.get('io')) {
       req.app.get('io').emit('expo_updated', updated);
     }

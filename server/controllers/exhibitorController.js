@@ -1,6 +1,7 @@
 import Exhibitor from '../models/Exhibitor.js';
 import { isDBConnected } from '../config/db.js';
 import { escapeRegex, pickAllowedFields } from '../config/security.js';
+import { EXHIBITOR_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { extractAuthToken, verifySessionToken } from '../middleware/authMiddleware.js';
 import { memoryStore } from '../store/memoryStore.js';
 
@@ -194,6 +195,17 @@ export const updateExhibitor = async (req, res, next) => {
           message: 'Not authorized to modify another exhibitor profile.',
         });
       }
+      if (isAdmin && patch.status !== undefined) {
+        const check = validateStateTransition(
+          EXHIBITOR_TRANSITIONS,
+          existing.status,
+          patch.status,
+          'Exhibitor application'
+        );
+        if (!check.valid) {
+          return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+      }
       updated = await Exhibitor.findByIdAndUpdate(id, patch, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.exhibitors.findIndex(
@@ -202,13 +214,25 @@ export const updateExhibitor = async (req, res, next) => {
       if (idx === -1) {
         return res.status(404).json({ success: false, message: 'Exhibitor record not found.' });
       }
-      if (!ownsExhibitorRecord(memoryStore.exhibitors[idx], req.user)) {
+      const existing = memoryStore.exhibitors[idx];
+      if (!ownsExhibitorRecord(existing, req.user)) {
         return res.status(403).json({
           success: false,
           message: 'Not authorized to modify another exhibitor profile.',
         });
       }
-      memoryStore.exhibitors[idx] = { ...memoryStore.exhibitors[idx], ...patch };
+      if (isAdmin && patch.status !== undefined) {
+        const check = validateStateTransition(
+          EXHIBITOR_TRANSITIONS,
+          existing.status,
+          patch.status,
+          'Exhibitor application'
+        );
+        if (!check.valid) {
+          return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+      }
+      memoryStore.exhibitors[idx] = { ...existing, ...patch };
       updated = memoryStore.exhibitors[idx];
     }
 

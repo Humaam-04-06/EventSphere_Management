@@ -3,9 +3,11 @@ import api from './api';
 
 export const AUTH_EVENT = 'eventsphere:auth-changed';
 
-// In-memory session store ONLY — zero tokens or credentials in localStorage/sessionStorage
-let currentUser = null;
-let sessionResolved = false;
+// Explicit Session FSM: 'resolving' | 'authenticated' | 'anonymous'
+let sessionState = {
+  status: 'resolving',
+  user: null,
+};
 let bootstrapPromise = null;
 
 // Clean up any legacy localStorage keys left from earlier builds
@@ -14,9 +16,9 @@ try {
   localStorage.removeItem('eventsphere_user');
 } catch {}
 
-export const getStoredUser = () => currentUser;
+export const getStoredUser = () => sessionState.user;
 
-export const isAuthenticated = () => Boolean(currentUser);
+export const isAuthenticated = () => sessionState.status === 'authenticated';
 
 export const notifyAuthChanged = () => {
   if (typeof window !== 'undefined') {
@@ -25,21 +27,23 @@ export const notifyAuthChanged = () => {
 };
 
 export const setAuthSession = (user) => {
-  currentUser = user || null;
-  sessionResolved = true;
+  sessionState = user
+    ? { status: 'authenticated', user }
+    : { status: 'anonymous', user: null };
   notifyAuthChanged();
 };
 
 export const updateStoredUser = (patchOrUser) => {
-  currentUser = currentUser ? { ...currentUser, ...patchOrUser } : { ...patchOrUser };
-  sessionResolved = true;
+  const nextUser = sessionState.user
+    ? { ...sessionState.user, ...patchOrUser }
+    : { ...patchOrUser };
+  sessionState = { status: 'authenticated', user: nextUser };
   notifyAuthChanged();
-  return currentUser;
+  return sessionState.user;
 };
 
 export const clearAuthSession = async () => {
-  currentUser = null;
-  sessionResolved = true;
+  sessionState = { status: 'anonymous', user: null };
   try {
     await api.auth.logout();
   } catch {}
@@ -47,18 +51,20 @@ export const clearAuthSession = async () => {
 };
 
 export const bootstrapAuthSession = async () => {
-  if (sessionResolved) return currentUser;
+  if (sessionState.status !== 'resolving') return sessionState.user;
   if (!bootstrapPromise) {
     bootstrapPromise = api.auth
       .getMe()
       .then((res) => {
-        currentUser = res?.success && res.user ? res.user : null;
+        sessionState =
+          res?.success && res.user
+            ? { status: 'authenticated', user: res.user }
+            : { status: 'anonymous', user: null };
       })
       .catch(() => {
-        currentUser = null;
+        sessionState = { status: 'anonymous', user: null };
       })
       .finally(() => {
-        sessionResolved = true;
         bootstrapPromise = null;
         notifyAuthChanged();
       });
@@ -129,21 +135,15 @@ export const resizeImageToDataUrl = (file, size = 256) => {
 };
 
 export const useAuthSession = () => {
-  const [state, setState] = useState(() => ({
-    user: currentUser,
-    resolved: sessionResolved,
-  }));
+  const [state, setState] = useState(() => sessionState);
 
   useEffect(() => {
     const sync = () => {
-      setState({
-        user: currentUser,
-        resolved: sessionResolved,
-      });
+      setState({ ...sessionState });
     };
 
     window.addEventListener(AUTH_EVENT, sync);
-    if (!sessionResolved) {
+    if (sessionState.status === 'resolving') {
       bootstrapAuthSession();
     }
     return () => {
@@ -153,7 +153,8 @@ export const useAuthSession = () => {
 
   return {
     user: state.user,
-    resolved: state.resolved,
-    authenticated: Boolean(state.user),
+    status: state.status,
+    resolved: state.status !== 'resolving',
+    authenticated: state.status === 'authenticated' && Boolean(state.user),
   };
 };

@@ -54,65 +54,135 @@ export function UserAvatarBadge({ user, size = 'md', className }) {
   );
 }
 
+const MFA_MODAL_INITIAL = Object.freeze({
+  phase: 'idle_disabled', // 'idle_disabled' | 'initializing' | 'awaiting_code' | 'verifying' | 'idle_enabled' | 'disabling'
+  secret: '',
+  otpauthUrl: '',
+  error: '',
+  feedback: '',
+});
+
+const mfaModalReducer = (state, action) => {
+  switch (action.type) {
+    case 'SYNC':
+      return {
+        phase: action.enabled ? 'idle_enabled' : 'idle_disabled',
+        secret: '',
+        otpauthUrl: '',
+        error: '',
+        feedback: '',
+      };
+    case 'START_INIT':
+      return { ...state, phase: 'initializing', error: '', feedback: '' };
+    case 'INIT_SUCCESS':
+      return {
+        phase: 'awaiting_code',
+        secret: action.secret,
+        otpauthUrl: action.otpauthUrl || '',
+        error: '',
+        feedback: '',
+      };
+    case 'START_VERIFY':
+      return { ...state, phase: 'verifying', error: '' };
+    case 'ENABLE_SUCCESS':
+      return {
+        phase: 'idle_enabled',
+        secret: '',
+        otpauthUrl: '',
+        error: '',
+        feedback: 'Two-factor authentication is now enabled.',
+      };
+    case 'START_DISABLE':
+      return { ...state, phase: 'disabling', error: '' };
+    case 'DISABLE_SUCCESS':
+      return {
+        phase: 'idle_disabled',
+        secret: '',
+        otpauthUrl: '',
+        error: '',
+        feedback: 'Two-factor authentication disabled.',
+      };
+    case 'CANCEL_SETUP':
+      return { ...MFA_MODAL_INITIAL, phase: 'idle_disabled' };
+    case 'FAIL':
+      return {
+        ...state,
+        phase:
+          state.phase === 'verifying'
+            ? 'awaiting_code'
+            : state.phase === 'initializing'
+            ? 'idle_disabled'
+            : state.phase === 'disabling'
+            ? 'idle_enabled'
+            : state.phase,
+        error: action.error || 'MFA operation failed.',
+      };
+    default:
+      return state;
+  }
+};
+
 export function AvatarUploadModal({ open, onClose, user }) {
   const fileInputRef = useRef(null);
+  const closeTimerRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(user?.profileImage || '');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [savedOk, setSavedOk] = useState(false);
+  const [uploadState, setUploadState] = useState({ status: 'idle', error: '' }); // 'idle' | 'saving' | 'saved'
 
   useEffect(() => {
     if (open) {
       setPreviewUrl(user?.profileImage || '');
-      setError('');
-      setSavedOk(false);
+      setUploadState({ status: 'idle', error: '' });
     }
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
   }, [open, user?.profileImage]);
 
   if (!open) return null;
 
+  const saving = uploadState.status === 'saving';
+  const savedOk = uploadState.status === 'saved';
+  const error = uploadState.error;
+
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setError('');
-    setSavedOk(false);
+    setUploadState({ status: 'idle', error: '' });
     try {
       const dataUrl = await resizeImageToDataUrl(file, 256);
       setPreviewUrl(dataUrl);
     } catch (err) {
-      setError(err.message || 'Unable to process image file.');
+      setUploadState({ status: 'idle', error: err.message || 'Unable to process image file.' });
     }
     e.target.value = '';
   };
 
   const handleSave = async () => {
-    setSaving(true);
-    setError('');
+    if (uploadState.status === 'saving') return;
+    setUploadState({ status: 'saving', error: '' });
     try {
       const res = await api.auth.updateProfile({ profileImage: previewUrl });
       if (res && res.success && res.user) {
         updateStoredUser(res.user);
       } else if (res && res.success === false) {
-        setError(res.message || 'Failed to update avatar.');
-        setSaving(false);
+        setUploadState({ status: 'idle', error: res.message || 'Failed to update avatar.' });
         return;
       } else {
         updateStoredUser({ profileImage: previewUrl });
       }
-      setSavedOk(true);
-      setTimeout(() => {
-        setSaving(false);
+      setUploadState({ status: 'saved', error: '' });
+      closeTimerRef.current = setTimeout(() => {
+        setUploadState({ status: 'idle', error: '' });
         onClose();
       }, 650);
     } catch {
-      setError('Could not save avatar. Please try again.');
-      setSaving(false);
+      setUploadState({ status: 'idle', error: 'Could not save avatar. Please try again.' });
     }
   };
 
   const handleRemove = async () => {
-    setSaving(true);
-    setError('');
+    if (uploadState.status === 'saving') return;
+    setUploadState({ status: 'saving', error: '' });
     try {
       const res = await api.auth.updateProfile({ profileImage: '' });
       if (res && res.success && res.user) {
@@ -121,14 +191,13 @@ export function AvatarUploadModal({ open, onClose, user }) {
         updateStoredUser({ profileImage: '' });
       }
       setPreviewUrl('');
-      setSavedOk(true);
-      setTimeout(() => {
-        setSaving(false);
+      setUploadState({ status: 'saved', error: '' });
+      closeTimerRef.current = setTimeout(() => {
+        setUploadState({ status: 'idle', error: '' });
         onClose();
       }, 500);
     } catch {
-      setError('Failed to remove profile photo.');
-      setSaving(false);
+      setUploadState({ status: 'idle', error: 'Failed to remove profile photo.' });
     }
   };
 
@@ -233,81 +302,70 @@ export function AvatarUploadModal({ open, onClose, user }) {
 }
 
 function MfaSettingsModal({ open, onClose, user }) {
-  const [setupData, setSetupData] = useState(null);
+  const [mfaFsm, dispatch] = React.useReducer(mfaModalReducer, MFA_MODAL_INITIAL);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     if (open) {
-      setSetupData(null);
+      dispatch({ type: 'SYNC', enabled: Boolean(user?.mfaEnabled) });
       setCode('');
       setPassword('');
-      setError('');
-      setFeedback('');
     }
   }, [open, user?.mfaEnabled]);
 
   if (!open || !user) return null;
 
+  const loading = ['initializing', 'verifying', 'disabling'].includes(mfaFsm.phase);
+  const showingEnabledView = mfaFsm.phase === 'idle_enabled' || mfaFsm.phase === 'disabling';
+  const showingSetupForm = mfaFsm.phase === 'awaiting_code' || mfaFsm.phase === 'verifying';
+
   const handleStartSetup = async () => {
-    setLoading(true);
-    setError('');
+    dispatch({ type: 'START_INIT' });
     try {
       const res = await api.auth.mfaSetup();
       if (!res || res.success === false || !res.secret) {
-        setError(res?.message || 'Unable to generate authenticator secret.');
+        dispatch({ type: 'FAIL', error: res?.message || 'Unable to generate authenticator secret.' });
       } else {
-        setSetupData(res);
+        dispatch({ type: 'INIT_SUCCESS', secret: res.secret, otpauthUrl: res.otpauthUrl });
       }
     } catch {
-      setError('Unable to reach server to initialize MFA setup.');
-    } finally {
-      setLoading(false);
+      dispatch({ type: 'FAIL', error: 'Unable to reach server to initialize MFA setup.' });
     }
   };
 
   const handleEnableMfa = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
+    dispatch({ type: 'START_VERIFY' });
     try {
       const res = await api.auth.mfaVerifySetup(code.trim());
       if (!res || res.success === false) {
-        setError(res?.message || 'Invalid 6-digit verification code.');
+        dispatch({ type: 'FAIL', error: res?.message || 'Invalid 6-digit verification code.' });
       } else {
         updateStoredUser(res.user || { mfaEnabled: true });
-        setFeedback('Two-factor authentication is now enabled.');
-        setSetupData(null);
+        dispatch({ type: 'ENABLE_SUCCESS' });
         setCode('');
       }
     } catch {
-      setError('Failed to verify authenticator code.');
-    } finally {
-      setLoading(false);
+      dispatch({ type: 'FAIL', error: 'Failed to verify authenticator code.' });
     }
   };
 
   const handleDisableMfa = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
+    dispatch({ type: 'START_DISABLE' });
     try {
       const res = await api.auth.mfaDisable({ code: code.trim(), password });
       if (!res || res.success === false) {
-        setError(res?.message || 'Could not disable MFA.');
+        dispatch({ type: 'FAIL', error: res?.message || 'Could not disable MFA.' });
       } else {
         updateStoredUser(res.user || { mfaEnabled: false });
-        setFeedback('Two-factor authentication disabled.');
+        dispatch({ type: 'DISABLE_SUCCESS' });
         setCode('');
         setPassword('');
       }
     } catch {
-      setError('Failed to disable two-factor authentication.');
-    } finally {
-      setLoading(false);
+      dispatch({ type: 'FAIL', error: 'Failed to disable two-factor authentication.' });
     }
   };
 
@@ -335,20 +393,20 @@ function MfaSettingsModal({ open, onClose, user }) {
           </div>
         </div>
 
-        {error && (
+        {mfaFsm.error && (
           <div className="mt-3 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs">
-            {error}
+            {mfaFsm.error}
           </div>
         )}
 
-        {feedback && (
+        {mfaFsm.feedback && (
           <div className="mt-3 p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
             <IconCheck className="w-4 h-4 shrink-0" />
-            <span>{feedback}</span>
+            <span>{mfaFsm.feedback}</span>
           </div>
         )}
 
-        {user.mfaEnabled ? (
+        {showingEnabledView ? (
           <form onSubmit={handleDisableMfa} className="mt-4 space-y-3">
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-ink-primary flex items-center justify-between">
               <span className="font-semibold">Authenticator 2FA Active</span>
@@ -399,11 +457,11 @@ function MfaSettingsModal({ open, onClose, user }) {
                 disabled={loading || code.length !== 6}
                 className="px-4 py-2 rounded-xl bg-status-danger/20 hover:bg-status-danger/30 text-xs font-semibold text-coral-ink border border-status-danger/30 cursor-pointer disabled:opacity-50"
               >
-                {loading ? 'Disabling...' : 'Disable MFA'}
+                {mfaFsm.phase === 'disabling' ? 'Disabling...' : 'Disable MFA'}
               </button>
             </div>
           </form>
-        ) : !setupData ? (
+        ) : !showingSetupForm ? (
           <div className="mt-4 space-y-4">
             <p className="text-xs text-ink-secondary leading-relaxed">
               Add a 6-digit verification step with Google Authenticator, Authy, or 1Password before
@@ -424,7 +482,7 @@ function MfaSettingsModal({ open, onClose, user }) {
                 className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-xs font-semibold text-on-brand cursor-pointer disabled:opacity-60 inline-flex items-center gap-1.5"
               >
                 <IconKey className="w-3.5 h-3.5" />
-                <span>{loading ? 'Generating...' : 'Generate Authenticator Key'}</span>
+                <span>{mfaFsm.phase === 'initializing' ? 'Generating...' : 'Generate Authenticator Key'}</span>
               </button>
             </div>
           </div>
@@ -435,11 +493,11 @@ function MfaSettingsModal({ open, onClose, user }) {
                 1. Add this Base32 key to your authenticator app:
               </p>
               <p className="font-mono text-xs font-bold text-ink-primary break-all select-all">
-                {setupData.secret}
+                {mfaFsm.secret}
               </p>
-              {setupData.otpauthUrl && (
+              {mfaFsm.otpauthUrl && (
                 <p className="font-mono text-[10px] text-ink-secondary break-all select-all">
-                  {setupData.otpauthUrl}
+                  {mfaFsm.otpauthUrl}
                 </p>
               )}
             </div>
@@ -463,7 +521,7 @@ function MfaSettingsModal({ open, onClose, user }) {
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setSetupData(null)}
+                onClick={() => dispatch({ type: 'CANCEL_SETUP' })}
                 className="px-3.5 py-2 rounded-xl bg-surface text-xs font-medium text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
               >
                 Back
@@ -473,7 +531,7 @@ function MfaSettingsModal({ open, onClose, user }) {
                 disabled={loading || code.length !== 6}
                 className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-xs font-semibold text-on-brand cursor-pointer disabled:opacity-60"
               >
-                {loading ? 'Verifying...' : 'Verify & Enable 2FA'}
+                {mfaFsm.phase === 'verifying' ? 'Verifying...' : 'Verify & Enable 2FA'}
               </button>
             </div>
           </form>
@@ -486,15 +544,14 @@ function MfaSettingsModal({ open, onClose, user }) {
 export default function UserAvatarMenu() {
   const navigate = useNavigate();
   const { user } = useAuthSession();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [uploadModalOpen, setUploadModalOpen] = useState(false);
-  const [mfaModalOpen, setMfaModalOpen] = useState(false);
+  // Mutually exclusive UI overlay FSM: 'none' | 'menu' | 'avatar' | 'mfa'
+  const [activeOverlay, setActiveOverlay] = useState('none');
   const menuRef = useRef(null);
 
   useEffect(() => {
     const handleOutsideClick = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setMenuOpen(false);
+        setActiveOverlay((prev) => (prev === 'menu' ? 'none' : prev));
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -503,6 +560,7 @@ export default function UserAvatarMenu() {
 
   if (!user) return null;
 
+  const menuOpen = activeOverlay === 'menu';
   const roleBadgeLabel =
     user.role === 'admin' ? 'Organizer' : user.role === 'exhibitor' ? 'Exhibitor' : 'Attendee';
 
@@ -511,7 +569,7 @@ export default function UserAvatarMenu() {
       <div className="relative" ref={menuRef}>
         <button
           type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
+          onClick={() => setActiveOverlay((prev) => (prev === 'menu' ? 'none' : 'menu'))}
           aria-expanded={menuOpen}
           aria-label="Open account menu"
           className="inline-flex items-center gap-2 p-1 pr-2.5 rounded-full bg-surface/95 hover:bg-surface-hover border border-subtle hover:border-brand transition-all shadow-sm cursor-pointer select-none"
@@ -529,10 +587,7 @@ export default function UserAvatarMenu() {
                 <UserAvatarBadge user={user} size="lg" />
                 <button
                   type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setUploadModalOpen(true);
-                  }}
+                  onClick={() => setActiveOverlay('avatar')}
                   title="Change profile picture"
                   className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand text-on-brand border border-sidebar flex items-center justify-center cursor-pointer"
                 >
@@ -551,7 +606,7 @@ export default function UserAvatarMenu() {
             <button
               type="button"
               onClick={() => {
-                setMenuOpen(false);
+                setActiveOverlay('none');
                 navigate(getDashboardPathForRole(user.role));
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-primary hover:bg-surface transition-colors cursor-pointer text-left"
@@ -562,10 +617,7 @@ export default function UserAvatarMenu() {
 
             <button
               type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setUploadModalOpen(true);
-              }}
+              onClick={() => setActiveOverlay('avatar')}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-primary hover:bg-surface transition-colors cursor-pointer text-left"
             >
               <IconCamera className="w-4 h-4 text-bronze-ink" />
@@ -574,10 +626,7 @@ export default function UserAvatarMenu() {
 
             <button
               type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setMfaModalOpen(true);
-              }}
+              onClick={() => setActiveOverlay('mfa')}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-ink-primary hover:bg-surface transition-colors cursor-pointer text-left"
             >
               <IconShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -589,7 +638,7 @@ export default function UserAvatarMenu() {
             <button
               type="button"
               onClick={async () => {
-                setMenuOpen(false);
+                setActiveOverlay('none');
                 await clearAuthSession();
                 navigate('/login');
               }}
@@ -603,14 +652,14 @@ export default function UserAvatarMenu() {
       </div>
 
       <AvatarUploadModal
-        open={uploadModalOpen}
-        onClose={() => setUploadModalOpen(false)}
+        open={activeOverlay === 'avatar'}
+        onClose={() => setActiveOverlay('none')}
         user={user}
       />
 
       <MfaSettingsModal
-        open={mfaModalOpen}
-        onClose={() => setMfaModalOpen(false)}
+        open={activeOverlay === 'mfa'}
+        onClose={() => setActiveOverlay('none')}
         user={user}
       />
     </>

@@ -1,6 +1,7 @@
 import Ticket from '../models/Ticket.js';
 import { isDBConnected } from '../config/db.js';
 import { pickAllowedFields } from '../config/security.js';
+import { TICKET_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { memoryStore } from '../store/memoryStore.js';
 
 const TICKET_CREATE_FIELDS = ['target', 'category', 'rating', 'subject', 'priority'];
@@ -103,18 +104,39 @@ export const updateTicket = async (req, res, next) => {
     let updated = null;
 
     if (isDBConnected()) {
+      const existing = await Ticket.findById(id).catch(() => null);
+      if (!existing) {
+        return res.status(404).json({ success: false, message: 'Ticket not found.' });
+      }
+      if (!safePatch.status && safePatch.reply && ['open', 'sent'].includes(existing.status)) {
+        safePatch.status = 'answered';
+      }
+      if (safePatch.status !== undefined) {
+        const check = validateStateTransition(TICKET_TRANSITIONS, existing.status, safePatch.status, 'Ticket');
+        if (!check.valid) {
+          return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+      }
       updated = await Ticket.findByIdAndUpdate(id, safePatch, { new: true, runValidators: true });
     } else {
       const idx = memoryStore.tickets.findIndex((t) => t._id === id);
-      if (idx !== -1) {
-        memoryStore.tickets[idx] = { ...memoryStore.tickets[idx], ...safePatch };
-        updated = memoryStore.tickets[idx];
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Ticket not found.' });
       }
+      const existing = memoryStore.tickets[idx];
+      if (!safePatch.status && safePatch.reply && ['open', 'sent'].includes(existing.status)) {
+        safePatch.status = 'answered';
+      }
+      if (safePatch.status !== undefined) {
+        const check = validateStateTransition(TICKET_TRANSITIONS, existing.status, safePatch.status, 'Ticket');
+        if (!check.valid) {
+          return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+      }
+      memoryStore.tickets[idx] = { ...existing, ...safePatch };
+      updated = memoryStore.tickets[idx];
     }
 
-    if (!updated) {
-      return res.status(404).json({ success: false, message: 'Ticket not found.' });
-    }
     if (req.app.get('io')) {
       req.app.get('io').emit('ticket_updated', updated);
     }

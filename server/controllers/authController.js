@@ -10,6 +10,7 @@ import {
   validateAvatarDataUrl,
   verifyTotpCode,
 } from '../config/security.js';
+import { resolveMfaState } from '../config/stateMachines.js';
 import {
   CSRF_COOKIE_NAME,
   getCookieBaseOptions,
@@ -523,16 +524,31 @@ export const updateProfile = async (req, res, next) => {
 // @access  Private
 export const setupMfa = async (req, res, next) => {
   try {
+    const emailKey = String(req.user.email || '').toLowerCase().trim();
+    const existingUser = isDBConnected()
+      ? await User.findById(req.user._id).select('+mfaSecret +mfaTempSecret')
+      : fallbackUserStore.get(emailKey);
+
+    if (!existingUser) {
+      return res.status(404).json({ success: false, message: 'Account not found.' });
+    }
+    if (resolveMfaState(existingUser) === 'enabled') {
+      return res.status(409).json({
+        success: false,
+        message: 'Two-factor authentication is already active. Disable it before enrolling a new key.',
+      });
+    }
+
     const secret = generateBase32Secret(20);
     const label = encodeURIComponent(`EventSphere:${req.user.email}`);
     const issuer = encodeURIComponent('EventSphere Management OS');
     const otpauthUrl = `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
 
     if (isDBConnected()) {
-      await User.findByIdAndUpdate(req.user._id, { mfaTempSecret: secret });
+      existingUser.mfaTempSecret = secret;
+      await existingUser.save({ validateBeforeSave: false });
     } else {
-      const existing = fallbackUserStore.get(String(req.user.email || '').toLowerCase().trim());
-      if (existing) existing.mfaTempSecret = secret;
+      existingUser.mfaTempSecret = secret;
     }
 
     res.status(200).json({
@@ -555,37 +571,44 @@ export const verifyMfaSetup = async (req, res, next) => {
       return res.status(400).json({ success: false, message: '6-digit verification code is required.' });
     }
 
-    if (isDBConnected()) {
-      const user = await User.findById(req.user._id).select('+mfaTempSecret');
-      if (!user || !user.mfaTempSecret || !verifyTotpCode(user.mfaTempSecret, code)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid verification code. Please check your authenticator clock.',
-        });
-      }
-      user.mfaEnabled = true;
-      user.mfaSecret = user.mfaTempSecret;
-      user.mfaTempSecret = '';
-      await user.save({ validateBeforeSave: false });
-      return res.status(200).json({
-        success: true,
-        message: 'Two-factor authentication enabled successfully.',
-        user: serializeUser(user),
+    const emailKey = String(req.user.email || '').toLowerCase().trim();
+    const user = isDBConnected()
+      ? await User.findById(req.user._id).select('+mfaSecret +mfaTempSecret')
+      : fallbackUserStore.get(emailKey);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Account not found.' });
+    }
+
+    const mfaState = resolveMfaState(user);
+    if (mfaState === 'enabled') {
+      return res.status(409).json({
+        success: false,
+        message: 'Two-factor authentication is already enabled.',
+      });
+    }
+    if (mfaState !== 'setup_pending') {
+      return res.status(409).json({
+        success: false,
+        message: 'No pending MFA setup found. Generate an authenticator secret first.',
       });
     }
 
-    const user = fallbackUserStore.get(String(req.user.email || '').toLowerCase().trim());
-    if (!user || !user.mfaTempSecret || !verifyTotpCode(user.mfaTempSecret, code)) {
+    if (!verifyTotpCode(user.mfaTempSecret, code)) {
       return res.status(400).json({
         success: false,
         message: 'Invalid verification code. Please check your authenticator clock.',
       });
     }
+
     user.mfaEnabled = true;
     user.mfaSecret = user.mfaTempSecret;
     user.mfaTempSecret = '';
+    if (isDBConnected()) {
+      await user.save({ validateBeforeSave: false });
+    }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: 'Two-factor authentication enabled successfully.',
       user: serializeUser(user),
@@ -601,11 +624,18 @@ export const verifyMfaSetup = async (req, res, next) => {
 export const disableMfa = async (req, res, next) => {
   try {
     const { code, password } = req.body;
+    const emailKey = String(req.user.email || '').toLowerCase().trim();
 
     if (isDBConnected()) {
       const user = await User.findById(req.user._id).select('+password +mfaSecret');
       if (!user) {
         return res.status(404).json({ success: false, message: 'Account not found.' });
+      }
+      if (resolveMfaState(user) !== 'enabled') {
+        return res.status(409).json({
+          success: false,
+          message: 'Two-factor authentication is not currently active.',
+        });
       }
       const validCode = typeof code === 'string' && verifyTotpCode(user.mfaSecret, code);
       const validPw = typeof password === 'string' && (await user.matchPassword(password));
@@ -626,9 +656,15 @@ export const disableMfa = async (req, res, next) => {
       });
     }
 
-    const user = fallbackUserStore.get(String(req.user.email || '').toLowerCase().trim());
+    const user = fallbackUserStore.get(emailKey);
     if (!user) {
       return res.status(404).json({ success: false, message: 'Account not found.' });
+    }
+    if (resolveMfaState(user) !== 'enabled') {
+      return res.status(409).json({
+        success: false,
+        message: 'Two-factor authentication is not currently active.',
+      });
     }
     const validCode = typeof code === 'string' && verifyTotpCode(user.mfaSecret, code);
     const validPw = typeof password === 'string' && user.password === password;
