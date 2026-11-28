@@ -7,38 +7,67 @@ const API_BASE =
   import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
 
 let cachedCsrfToken = '';
+let inFlightCsrfPromise = null;
 
 const readCookie = (name) => {
   if (typeof document === 'undefined') return '';
+  const prefix = `${name}=`;
   const match = document.cookie
-    .split('; ')
-    .find((row) => row.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.split('=')[1]) : '';
+    .split(/;\s*/)
+    .find((row) => row.startsWith(prefix));
+  return match ? decodeURIComponent(match.slice(prefix.length)) : '';
 };
 
-const ensureCsrfToken = async () => {
-  const fromCookie = readCookie('eventsphere_csrf');
-  if (fromCookie) {
-    cachedCsrfToken = fromCookie;
-    return fromCookie;
-  }
-  if (cachedCsrfToken) return cachedCsrfToken;
-
-  try {
-    const res = await fetch(`${API_BASE}/auth/csrf-token`, {
-      method: 'GET',
-      credentials: 'include',
+const fetchFreshCsrfToken = async () => {
+  if (!inFlightCsrfPromise) {
+    inFlightCsrfPromise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/csrf-token`, {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+        });
+        const data = await res.json();
+        if (data?.csrfToken) {
+          cachedCsrfToken = data.csrfToken;
+          return data.csrfToken;
+        }
+      } catch {}
+      cachedCsrfToken = '';
+      return '';
+    })().finally(() => {
+      inFlightCsrfPromise = null;
     });
-    const data = await res.json();
-    if (data?.csrfToken) {
-      cachedCsrfToken = data.csrfToken;
-      return data.csrfToken;
-    }
-  } catch {}
-  return '';
+  }
+  return inFlightCsrfPromise;
 };
 
-const requestJson = async (path, options = {}) => {
+const ensureCsrfToken = async ({ forceRefresh = false } = {}) => {
+  if (!forceRefresh) {
+    const fromCookie = readCookie('eventsphere_csrf');
+    if (fromCookie) {
+      cachedCsrfToken = fromCookie;
+      return fromCookie;
+    }
+  }
+  // Never reuse cachedCsrfToken when the CSRF cookie itself is absent or invalidated
+  cachedCsrfToken = '';
+  return fetchFreshCsrfToken();
+};
+
+const parseResponsePayload = async (res) => {
+  const rawText = await res.text();
+  if (!rawText) {
+    return { success: res.ok, message: res.ok ? '' : `Request failed with status ${res.status}` };
+  }
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    throw new Error(`Unexpected server response (${res.status}).`);
+  }
+};
+
+const requestJson = async (path, options = {}, { csrfRetried = false } = {}) => {
   const method = (options.method || 'GET').toUpperCase();
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
 
@@ -48,7 +77,7 @@ const requestJson = async (path, options = {}) => {
   };
 
   if (isMutation) {
-    const csrf = await ensureCsrfToken();
+    const csrf = await ensureCsrfToken({ forceRefresh: csrfRetried });
     if (csrf) {
       headers['X-CSRF-Token'] = csrf;
     }
@@ -61,7 +90,18 @@ const requestJson = async (path, options = {}) => {
     credentials: 'include',
   });
 
-  const data = await res.json();
+  const data = await parseResponsePayload(res);
+  if (
+    isMutation &&
+    !csrfRetried &&
+    res.status === 403 &&
+    typeof data?.message === 'string' &&
+    /csrf/i.test(data.message)
+  ) {
+    cachedCsrfToken = '';
+    return requestJson(path, options, { csrfRetried: true });
+  }
+
   if (data?.csrfToken) {
     cachedCsrfToken = data.csrfToken;
   }
@@ -102,8 +142,11 @@ export const api = {
         body: JSON.stringify(payload),
       }),
     logout: async () => {
-      cachedCsrfToken = '';
-      return requestJson('/auth/logout', { method: 'POST' });
+      try {
+        return await requestJson('/auth/logout', { method: 'POST' });
+      } finally {
+        cachedCsrfToken = '';
+      }
     },
     getMe: async () => requestJson('/auth/me'),
     updateProfile: async (payload) =>

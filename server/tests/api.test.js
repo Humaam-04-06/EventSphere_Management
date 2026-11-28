@@ -777,4 +777,29 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
 
     await adminClient.request(`/api/schedules/${smallSessId}`, { method: 'DELETE' });
   });
+
+  it('supports clean logout followed by fresh non-cached CSRF token and immediate re-login', async () => {
+    const cycleClient = createSessionClient();
+    const csrfRes = await cycleClient.request('/api/auth/csrf-token');
+    assert.equal(csrfRes.status, 200);
+    assert.equal(csrfRes.headers.get('cache-control'), 'no-store');
+    assert.ok(cycleClient.cookies.get('eventsphere_csrf'));
+
+    const firstLogin = await cycleClient.request('/api/auth/demo', {
+      method: 'POST',
+      body: { role: 'exhibitor' },
+    });
+    assert.equal(firstLogin.status, 200);
+    assert.ok(cycleClient.cookies.has('eventsphere_session'));
+
+    const logoutRes = await cycleClient.request('/api/auth/logout', { method: 'POST' });
+    assert.equal(logoutRes.status, 200);
+
+    const secondLogin = await cycleClient.request('/api/auth/demo', {
+      method: 'POST',
+      body: { role: 'attendee' },
+    });
+    assert.equal(secondLogin.status, 200);
+    assert.equal(secondLogin.data.user.role, 'attendee');
+  });
 });

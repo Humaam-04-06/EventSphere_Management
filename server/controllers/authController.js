@@ -159,6 +159,7 @@ const sendRecoveryEmailIfConfigured = async (toEmail, resetCode) => {
 // @route   GET /api/auth/csrf-token
 // @access  Public
 export const getCsrfToken = (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const csrfToken = issueCsrfToken(res);
   res.status(200).json({ success: true, csrfToken });
 };
