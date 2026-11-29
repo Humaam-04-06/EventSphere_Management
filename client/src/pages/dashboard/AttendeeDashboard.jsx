@@ -271,28 +271,43 @@ export default function AttendeeDashboard() {
         }
 
         if (schedRes?.success && Array.isArray(schedRes.data) && schedRes.data.length > 0) {
-          const mapped = schedRes.data.map((s) => ({
-            id: s._id || s.id,
-            day: s.day,
-            time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
-            stage: s.stage,
-            title: s.title,
-            speaker:
-              typeof s.speaker === 'object'
-                ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}`
-                : s.speaker,
-            track: s.track,
-            startsIn: s.day.includes('Day 1') ? 'Today' : s.day.includes('Day 2') ? 'Tomorrow' : 'Day 3',
-            reminder: true,
-            registeredAttendees: s.registeredAttendees || [],
-          }));
           const emailLower = attendeeEmail.toLowerCase();
+          const mapped = schedRes.data.map((s) => {
+            const muted =
+              Array.isArray(s.mutedReminderAttendees) &&
+              s.mutedReminderAttendees.some((e) => String(e).toLowerCase() === emailLower);
+            return {
+              id: s._id || s.id,
+              day: s.day,
+              time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
+              stage: s.stage,
+              title: s.title,
+              speaker:
+                typeof s.speaker === 'object'
+                  ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}`
+                  : s.speaker,
+              track: s.track,
+              startsIn: s.day.includes('Day 1') ? 'Today' : s.day.includes('Day 2') ? 'Tomorrow' : 'Day 3',
+              reminder: !muted,
+              registeredAttendees: s.registeredAttendees || [],
+            };
+          });
           const mine = mapped.filter((s) =>
             s.registeredAttendees.some((e) => String(e).toLowerCase() === emailLower)
           );
           const remaining = mapped.filter(
             (s) => !s.registeredAttendees.some((e) => String(e).toLowerCase() === emailLower)
           );
+          const nextArmed = (mine.length > 0 ? mine : isDemoAttendee ? mapped.slice(0, 3) : []).find(
+            (s) => s.reminder
+          );
+          if (nextArmed) {
+            setLiveAlert((prev) =>
+              prev && prev.startsWith('Welcome ')
+                ? `REMINDER ARMED: "${nextArmed.title}" (${nextArmed.day} • ${nextArmed.time}) at ${nextArmed.stage}.`
+                : prev
+            );
+          }
           if (mine.length > 0) {
             setSessions(mine);
             setWorkshopsCatalog(remaining);
@@ -406,26 +421,49 @@ export default function AttendeeDashboard() {
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
 
   const handleToggleReminder = async (id) => {
+    const lockKey = `rem_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     const target = sessions.find((s) => s.id === id);
     const enabling = target ? !target.reminder : true;
     setSessions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, reminder: !s.reminder } : s))
+      prev.map((s) => (s.id === id ? { ...s, reminder: enabling } : s))
     );
-    if (enabling && typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'default') {
-        await Notification.requestPermission().catch(() => {});
+
+    try {
+      const res = await api.schedules.setReminder(id, enabling);
+      if (res && res.success === false) {
+        setSessions((prev) =>
+          prev.map((s) => (s.id === id ? { ...s, reminder: !enabling } : s))
+        );
+        showToast(res.message || 'Unable to update session reminder.');
+        return;
       }
-      if (Notification.permission === 'granted' && target) {
-        new Notification('EventSphere Session Reminder Active', {
-          body: `${target.title} (${target.day} • ${target.time})`,
-        });
+
+      if (enabling && typeof window !== 'undefined' && 'Notification' in window) {
+        if (Notification.permission === 'default') {
+          await Notification.requestPermission().catch(() => {});
+        }
+        if (Notification.permission === 'granted' && target) {
+          new Notification('EventSphere Session Reminder Active', {
+            body: `${target.title} (${target.day} • ${target.time})`,
+          });
+        }
       }
+      showToast(
+        enabling
+          ? 'Push reminder armed and saved to your account.'
+          : 'Session reminder muted and saved.'
+      );
+    } catch {
+      setSessions((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, reminder: !enabling } : s))
+      );
+      showToast('Unable to reach server to save reminder preference.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
     }
-    showToast(
-      enabling
-        ? 'Push reminder armed for this session.'
-        : 'Session reminder muted.'
-    );
   };
 
   const handleRegisterSession = async (workshop) => {

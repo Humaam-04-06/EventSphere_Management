@@ -39,6 +39,8 @@ export type DockItemProps = {
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
+  ariaLabel?: string;
+  ariaCurrent?: React.AriaAttributes['aria-current'];
 };
 
 export type DockLabelProps = {
@@ -128,8 +130,8 @@ function Dock({
   );
 }
 
-function DockItem({ children, className, onClick }: DockItemProps) {
-  const ref = useRef<HTMLDivElement>(null);
+function DockItem({ children, className, onClick, ariaLabel, ariaCurrent }: DockItemProps) {
+  const ref = useRef<HTMLButtonElement>(null);
 
   const { distance, magnification, mouseX, spring } = useDock();
 
@@ -149,26 +151,26 @@ function DockItem({ children, className, onClick }: DockItemProps) {
   const width = useSpring(widthTransform, spring);
 
   return (
-    <motion.div
+    <motion.button
       ref={ref}
+      type='button'
       style={{ width }}
       onHoverStart={() => isHovered.set(1)}
       onHoverEnd={() => isHovered.set(0)}
       onFocus={() => isHovered.set(1)}
       onBlur={() => isHovered.set(0)}
       className={cn(
-        'relative inline-flex items-center justify-center',
+        'relative inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         className
       )}
-      tabIndex={0}
-      role='button'
-      aria-haspopup='true'
+      aria-label={ariaLabel}
+      aria-current={ariaCurrent}
       onClick={onClick}
     >
       {Children.map(children, (child) =>
         cloneElement(child as React.ReactElement, { width, isHovered })
       )}
-    </motion.div>
+    </motion.button>
   );
 }
 

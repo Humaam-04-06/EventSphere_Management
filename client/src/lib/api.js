@@ -4,7 +4,7 @@
  */
 
 const API_BASE =
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
+  import.meta.env?.VITE_API_URL || (import.meta.env?.DEV ? 'http://localhost:5000/api' : '/api');
 
 let cachedCsrfToken = '';
 let inFlightCsrfPromise = null;
@@ -280,6 +280,11 @@ export const api = {
     unregisterAttendee: async (id) =>
       requestJson(`/schedules/${id}/register`, {
         method: 'DELETE',
+      }),
+    setReminder: async (id, enabled) =>
+      requestJson(`/schedules/${id}/reminder`, {
+        method: 'PATCH',
+        body: JSON.stringify({ enabled }),
       }),
   },
 

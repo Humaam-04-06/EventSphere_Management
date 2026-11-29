@@ -202,6 +202,7 @@ export const registerForSchedule = async (req, res, next) => {
           },
           {
             $addToSet: { registeredAttendees: userKey },
+            $pull: { mutedReminderAttendees: userKey.toLowerCase().trim() },
             $inc: { registeredCount: 1 },
           },
           { new: true }
@@ -233,6 +234,9 @@ export const registerForSchedule = async (req, res, next) => {
             });
           }
           s.registeredAttendees = [...list, userKey];
+          s.mutedReminderAttendees = (s.mutedReminderAttendees || []).filter(
+            (e) => String(e).toLowerCase() !== userKey.toLowerCase().trim()
+          );
           s.registeredCount = (s.registeredCount || 0) + 1;
         }
         session = s;
@@ -310,6 +314,55 @@ export const unregisterFromSchedule = async (req, res, next) => {
       req.app.get('io').emit('schedule_updated', session);
     }
     res.status(200).json({ success: true, data: session });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Persist per-user session reminder preference (enabled / muted)
+// @route   PATCH /api/schedules/:id/reminder
+// @access  Private
+export const setScheduleReminder = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    const { enabled } = req.body || {};
+    if (typeof enabled !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'Reminder state must be a boolean (enabled: true/false).',
+      });
+    }
+
+    const userEmail = String(req.user?.email || '').toLowerCase().trim();
+    if (!userEmail) {
+      return res.status(400).json({ success: false, message: 'User email is required.' });
+    }
+
+    let session = null;
+    if (isDBConnected()) {
+      const updateOp = enabled
+        ? { $pull: { mutedReminderAttendees: userEmail } }
+        : { $addToSet: { mutedReminderAttendees: userEmail } };
+      session = await Schedule.findByIdAndUpdate(id, updateOp, { new: true }).catch(() => null);
+    } else {
+      const idx = memoryStore.schedules.findIndex((s) => s._id === id);
+      if (idx !== -1) {
+        const s = memoryStore.schedules[idx];
+        const mutedList = Array.isArray(s.mutedReminderAttendees) ? s.mutedReminderAttendees : [];
+        s.mutedReminderAttendees = enabled
+          ? mutedList.filter((e) => String(e).toLowerCase() !== userEmail)
+          : mutedList.some((e) => String(e).toLowerCase() === userEmail)
+            ? mutedList
+            : [...mutedList, userEmail];
+        session = s;
+      }
+    }
+
+    if (!session) {
+      return res.status(404).json({ success: false, message: 'Session not found.' });
+    }
+
+    res.status(200).json({ success: true, data: session, reminderEnabled: enabled });
   } catch (err) {
     next(err);
   }

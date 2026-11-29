@@ -48,6 +48,7 @@ const OAUTH_PROVIDERS = [
 
 export default function SocialAuthSection({
   role = 'attendee',
+  inviteCode = '',
   prefillEmail = '',
   prefillName = '',
   prefillCompany = '',
@@ -96,6 +97,7 @@ export default function SocialAuthSection({
         company: oauthCompany.trim(),
         role,
         profileImage: prefillAvatar || '',
+        ...(role === 'admin' && inviteCode ? { inviteCode } : {}),
       });
 
       if (!response || response.success === false || !response.user) {

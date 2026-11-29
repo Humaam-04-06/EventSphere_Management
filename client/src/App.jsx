@@ -51,6 +51,14 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-clip selection:bg-brand selection:text-on-brand">
+        {/* Skip to Main Content (WCAG 2.4.1 Bypass Blocks) */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-brand focus:text-on-brand focus:text-xs focus:font-semibold focus:shadow-xl focus:outline-none"
+        >
+          Skip to main content
+        </a>
+
         {/* Scroll to Top on Route Navigation */}
         <ScrollToTop />
 
@@ -58,7 +66,7 @@ export default function App() {
         {!isDashboard && <TopHeader />}
 
         {/* 2. Multi-Page Client Routing */}
-        <main className="w-full">
+        <main id="main-content" tabIndex={-1} className="w-full focus:outline-none">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/expos" element={<ExposPage />} />

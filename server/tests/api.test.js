@@ -966,4 +966,76 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(adminBroadcast.status, 200);
     assert.equal(adminBroadcast.data.data.event, 'EMERGENCY_BROADCAST');
   });
+
+  it('persists attendee session reminder preferences and enforces organizer invite code on admin signup', async () => {
+    // 1. Schedule reminder persistence (mute / unmute / validation)
+    const sched = await adminClient.request('/api/schedules', {
+      method: 'POST',
+      body: { title: 'Reminder Persistence Keynote', speaker: 'Dr. Remind', capacity: 40 },
+    });
+    assert.equal(sched.status, 201);
+    const sid = sched.data.data._id;
+
+    const badReminder = await attendeeClient.request(`/api/schedules/${sid}/reminder`, {
+      method: 'PATCH',
+      body: { enabled: 'yes' },
+    });
+    assert.equal(badReminder.status, 400);
+
+    const muteRes = await attendeeClient.request(`/api/schedules/${sid}/reminder`, {
+      method: 'PATCH',
+      body: { enabled: false },
+    });
+    assert.equal(muteRes.status, 200);
+    assert.equal(muteRes.data.reminderEnabled, false);
+    assert.ok(muteRes.data.data.mutedReminderAttendees.length >= 1);
+
+    const enableRes = await attendeeClient.request(`/api/schedules/${sid}/reminder`, {
+      method: 'PATCH',
+      body: { enabled: true },
+    });
+    assert.equal(enableRes.status, 200);
+    assert.equal(enableRes.data.reminderEnabled, true);
+    assert.equal(enableRes.data.data.mutedReminderAttendees.length, 0);
+
+    await adminClient.request(`/api/schedules/${sid}`, { method: 'DELETE' });
+
+    // 2. Organizer invite code verification
+    const prevInvite = process.env.ORGANIZER_INVITE_CODE;
+    process.env.ORGANIZER_INVITE_CODE = 'ORG-TEST-2026';
+    try {
+      const inviteBadClient = createSessionClient();
+      const badInviteSignup = await inviteBadClient.request('/api/auth/register', {
+        method: 'POST',
+        body: {
+          name: 'Wrong Invite Org',
+          email: `wrong-org-${Date.now()}@eventsphere.io`,
+          password: 'Password123!',
+          role: 'admin',
+          inviteCode: 'WRONG-CODE',
+        },
+      });
+      assert.equal(badInviteSignup.status, 403);
+
+      const inviteOkClient = createSessionClient();
+      const goodInviteSignup = await inviteOkClient.request('/api/auth/register', {
+        method: 'POST',
+        body: {
+          name: 'Valid Invite Org',
+          email: `valid-org-${Date.now()}@eventsphere.io`,
+          password: 'Password123!',
+          role: 'admin',
+          inviteCode: 'ORG-TEST-2026',
+        },
+      });
+      assert.equal(goodInviteSignup.status, 201);
+      assert.equal(goodInviteSignup.data.user.role, 'admin');
+    } finally {
+      if (prevInvite === undefined) {
+        delete process.env.ORGANIZER_INVITE_CODE;
+      } else {
+        process.env.ORGANIZER_INVITE_CODE = prevInvite;
+      }
+    }
+  });
 });

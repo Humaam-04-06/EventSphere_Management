@@ -102,5 +102,8 @@ npm run build
 
 ---
 
-## Submission Note
-- **Walkthrough Video:** Record a brief screen walkthrough demonstrating Sign Up + Avatar Upload, Organizer Expo/Schedule/Exhibitor Management, Exhibitor Booth Hold + Lead CRM, and Attendee Registration + Schedule Bookmarking for final Aptech submission.
+## Documentation & Submission Deliverables
+
+- **User Guide & Walkthroughs:** [User Guide & Tutorials](docs/USER_GUIDE.md)
+- **Developer Architecture & API Reference:** [Developer Documentation](docs/DEVELOPER_DOCS.md)
+- **Walkthrough Video:** Record a brief screen walkthrough demonstrating Sign Up + Avatar Upload, Organizer Expo/Schedule/Exhibitor Management, Exhibitor Booth Hold + Lead CRM, and Attendee Registration + Schedule Bookmarking & Reminders for final Aptech submission.

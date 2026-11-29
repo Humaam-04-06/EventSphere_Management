@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  EXHIBITOR_UI_TRANSITIONS,
+  canExhibitorTransitionTo,
+  REQUEST_MODAL_INITIAL,
+  requestModalReducer,
+  TURNSTILE_GATE_INITIAL,
+  turnstileGateReducer,
+  PIPELINE_INITIAL,
+  pipelineReducer,
+  SUBMISSION_INITIAL,
+  submissionReducer,
+} from '../src/lib/stateMachines.js';
+import {
+  DARK_THEME_FALLBACKS,
+  getActiveTheme,
+  resolveCssColor,
+  resolveCssRgbTriplet,
+} from '../src/lib/theme.js';
+import {
+  getDashboardPathForRole,
+  getStoredUser,
+  getUserInitials,
+  isAuthenticated,
+  setAuthSession,
+  updateStoredUser,
+} from '../src/lib/auth.js';
+
+describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
+  it('enforces valid exhibitor UI state transitions and blocks rejected -> approved jumps', () => {
+    assert.deepEqual(EXHIBITOR_UI_TRANSITIONS.rejected, ['pending']);
+    assert.equal(canExhibitorTransitionTo('pending', 'approved'), true);
+    assert.equal(canExhibitorTransitionTo('rejected', 'approved'), false);
+    assert.equal(canExhibitorTransitionTo('rejected', 'pending'), true);
+    assert.equal(canExhibitorTransitionTo('approved', 'flagged'), true);
+  });
+
+  it('guards modal request lifecycle transitions through requestModalReducer', () => {
+    let state = REQUEST_MODAL_INITIAL;
+    // Submitting while closed must be a no-op
+    assert.equal(requestModalReducer(state, { type: 'SUBMIT' }), state);
+
+    state = requestModalReducer(state, { type: 'OPEN', target: { id: 'b-01' } });
+    assert.equal(state.status, 'editing');
+    assert.deepEqual(state.target, { id: 'b-01' });
+
+    state = requestModalReducer(state, { type: 'SUBMIT' });
+    assert.equal(state.status, 'submitting');
+
+    state = requestModalReducer(state, { type: 'FAIL', error: 'Conflict' });
+    assert.equal(state.status, 'editing');
+    assert.equal(state.error, 'Conflict');
+
+    state = requestModalReducer(state, { type: 'SUBMIT' });
+    state = requestModalReducer(state, { type: 'SUCCEED', meta: { ok: true } });
+    assert.equal(state.status, 'succeeded');
+    assert.deepEqual(state.meta, { ok: true });
+
+    state = requestModalReducer(state, { type: 'CLOSE' });
+    assert.deepEqual(state, REQUEST_MODAL_INITIAL);
+  });
+
+  it('transitions turnstile, security handshake pipeline, and form submission FSMs deterministically', () => {
+    let gate = TURNSTILE_GATE_INITIAL;
+    gate = turnstileGateReducer(gate, { type: 'START_VERIFY' });
+    assert.equal(gate.status, 'verifying');
+    gate = turnstileGateReducer(gate, { type: 'TRIGGER_PASSBACK_LOCK' });
+    assert.equal(gate.status, 'anti_passback_blocked');
+    gate = turnstileGateReducer(gate, { type: 'GRANT_ACCESS' });
+    assert.equal(gate.status, 'authorized');
+    gate = turnstileGateReducer(gate, { type: 'RESET' });
+    assert.equal(gate.status, 'idle');
+
+    const sampleLatencies = { stage1: 3, stage2: 4, stage3: 5, stage4: 2, total: 14 };
+    let pipe = pipelineReducer(PIPELINE_INITIAL, { type: 'START', latencies: sampleLatencies });
+    assert.equal(pipe.phase, 'nfc_tap');
+    pipe = pipelineReducer(pipe, { type: 'ADVANCE' });
+    assert.equal(pipe.phase, 'crypto_challenge');
+    pipe = pipelineReducer(pipe, { type: 'ADVANCE' });
+    assert.equal(pipe.phase, 'mutex_check');
+    pipe = pipelineReducer(pipe, { type: 'ADVANCE' });
+    assert.equal(pipe.phase, 'turnstile_actuate');
+    pipe = pipelineReducer(pipe, { type: 'ADVANCE' });
+    assert.equal(pipe.phase, 'idle');
+
+    let form = submissionReducer(SUBMISSION_INITIAL, { type: 'SUBMIT' });
+    assert.equal(form.status, 'submitting');
+    form = submissionReducer(form, { type: 'FAIL', error: 'Validation error' });
+    assert.equal(form.status, 'idle');
+    assert.equal(form.error, 'Validation error');
+    form = submissionReducer(form, { type: 'SUBMIT' });
+    form = submissionReducer(form, { type: 'SUCCEED' });
+    assert.equal(form.status, 'succeeded');
+    // Double submit after success stays locked until RESET
+    assert.equal(submissionReducer(form, { type: 'SUBMIT' }), form);
+  });
+
+  it('enforces dark-only theme resolution and CSS variable/RGB fallbacks', () => {
+    assert.equal(getActiveTheme(), 'dark');
+    assert.equal(resolveCssColor('--color-primary'), DARK_THEME_FALLBACKS['--color-primary']);
+    assert.equal(resolveCssColor('var(--bg-app)'), DARK_THEME_FALLBACKS['--bg-app']);
+    assert.equal(resolveCssRgbTriplet('--color-primary'), '210, 255, 0');
+    assert.equal(resolveCssRgbTriplet('#ff6b00'), '255, 107, 0');
+  });
+
+  it('resolves dashboard paths, user initials, and in-memory auth session state', () => {
+    assert.equal(getDashboardPathForRole('admin'), '/dashboard/organizer');
+    assert.equal(getDashboardPathForRole('organizer'), '/dashboard/organizer');
+    assert.equal(getDashboardPathForRole('exhibitor'), '/dashboard/exhibitor');
+    assert.equal(getDashboardPathForRole('attendee'), '/dashboard/attendee');
+
+    assert.equal(getUserInitials('Elena Vance'), 'EV');
+    assert.equal(getUserInitials('EventSphere'), 'EV');
+    assert.equal(getUserInitials(''), 'ES');
+
+    setAuthSession({ id: 'u1', name: 'Elena Vance', role: 'attendee' });
+    assert.equal(isAuthenticated(), true);
+    assert.equal(getStoredUser().name, 'Elena Vance');
+
+    updateStoredUser({ company: 'DeepTech Labs' });
+    assert.equal(getStoredUser().company, 'DeepTech Labs');
+
+    setAuthSession(null);
+    assert.equal(isAuthenticated(), false);
+    assert.equal(getStoredUser(), null);
+  });
+});

@@ -49,7 +49,10 @@ export default function DockNavbar() {
   };
 
   return (
-    <div className="fixed bottom-2.5 sm:bottom-6 left-0 right-0 z-50 flex items-center justify-center pointer-events-none px-2 sm:px-4">
+    <nav
+      aria-label="Quick navigation dock"
+      className="fixed bottom-2.5 sm:bottom-6 left-0 right-0 z-50 flex items-center justify-center pointer-events-none px-2 sm:px-4"
+    >
       <div className="pointer-events-auto max-w-[98vw] overflow-x-auto no-scrollbar">
         <Dock
           className="bg-app/65 backdrop-blur-2xl border border-subtle hover:border-subtle p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-[0_16px_48px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] flex items-center gap-1 sm:gap-1.5 transition-all duration-300"
@@ -68,6 +71,8 @@ export default function DockNavbar() {
               <DockItem
                 key={page.id}
                 onClick={() => handlePageClick(page.path)}
+                ariaLabel={page.label}
+                ariaCurrent={isActive ? 'page' : undefined}
                 className={`group cursor-pointer rounded-lg sm:rounded-xl hover:bg-ink-primary/[0.09] active:bg-ink-primary/[0.09] transition-colors p-1 sm:p-2 ${
                   isActive ? 'bg-ink-primary/[0.09] border border-brand/40' : ''
                 }`}
@@ -80,13 +85,13 @@ export default function DockNavbar() {
                     isActive ? 'text-brand-deep' : 'text-ink-secondary group-hover:text-brand-deep'
                   }`}
                 >
-                  <FontAwesomeIcon icon={page.icon} className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <FontAwesomeIcon icon={page.icon} className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                 </DockIcon>
               </DockItem>
             );
           })}
         </Dock>
       </div>
-    </div>
+    </nav>
   );
 }

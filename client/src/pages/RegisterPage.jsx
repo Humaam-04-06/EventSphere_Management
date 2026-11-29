@@ -56,6 +56,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
   const [gdprConsent, setGdprConsent] = useState(true);
   const [submitState, dispatchSubmit] = useReducer(submissionReducer, SUBMISSION_INITIAL);
   const showSkeleton = usePageSkeleton(true, 320);
@@ -129,6 +130,7 @@ export default function RegisterPage() {
         company,
         phone,
         profileImage,
+        ...(role === 'admin' && inviteCode.trim() ? { inviteCode: inviteCode.trim() } : {}),
       });
 
       if (!response || response.success === false || !response.user) {
@@ -176,7 +178,34 @@ export default function RegisterPage() {
         </p>
 
         <form className="my-6" onSubmit={handleRegister}>
-          <RoleSelectorTabs role={role} onSelect={setRole} />
+          <RoleSelectorTabs
+            role={role}
+            onSelect={(nextRole) => {
+              setRole(nextRole);
+              dispatchSubmit({ type: 'RESET' });
+            }}
+          />
+
+          {role === 'admin' && (
+            <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+              <LabelInputContainer>
+                <Label htmlFor="organizerInviteCode">Organizer Invite Code</Label>
+                <Input
+                  id="organizerInviteCode"
+                  placeholder="Enter admin-issued organizer invite code"
+                  type="password"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                />
+              </LabelInputContainer>
+              <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                Organizer accounts require a server invite code (<code>ORGANIZER_INVITE_CODE</code>). Need quick demo access instead? Use{' '}
+                <Link to="/login" className="underline font-semibold hover:text-white">
+                  Sign In Demo Access
+                </Link>.
+              </p>
+            </div>
+          )}
 
           {/* Optional Profile Avatar Upload */}
           <div className="mb-5 flex items-center gap-3.5 p-3 rounded-xl bg-neutral-50 dark:bg-zinc-900/90 border border-neutral-200 dark:border-zinc-800">
@@ -184,7 +213,7 @@ export default function RegisterPage() {
               {profileImage ? (
                 <img src={profileImage} alt="Avatar preview" className="w-full h-full object-cover" />
               ) : (
-                <span>{getUserInitials(`${firstName} ${lastName}` || email)}</span>
+                <span>{getUserInitials(`${firstName} ${lastName}`.trim() || email)}</span>
               )}
             </div>
             <div className="flex-1 min-w-0">
@@ -373,6 +402,7 @@ export default function RegisterPage() {
           <div className="flex flex-col space-y-3">
             <SocialAuthSection
               role={role}
+              inviteCode={role === 'admin' ? inviteCode.trim() : ''}
               prefillName={`${firstName} ${lastName}`.trim()}
               prefillEmail={email}
               prefillCompany={company}

@@ -66,6 +66,11 @@ const scheduleSchema = new mongoose.Schema(
         type: mongoose.Schema.Types.Mixed,
       },
     ],
+    mutedReminderAttendees: [
+      {
+        type: String,
+      },
+    ],
   },
   { timestamps: true }
 );
