@@ -23,6 +23,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import InteractivePieChart from '../../components/charts/InteractivePieChart';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
 import { updateStoredUser, useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
@@ -872,10 +873,48 @@ export default function ExhibitorDashboard() {
     }
   };
 
+  const [selectedMeetingSlice, setSelectedMeetingSlice] = useState(null);
+
   const filteredLeads =
     filterScore === 'all'
       ? leads
       : leads.filter((l) => l.score.toLowerCase() === filterScore.toLowerCase());
+
+  const leadScorePieData = [
+    {
+      key: 'hot',
+      name: 'Hot Leads',
+      value: leads.filter((l) => String(l.score).toLowerCase() === 'hot').length,
+      color: '#d2ff00',
+    },
+    {
+      key: 'warm',
+      name: 'Warm Leads',
+      value: leads.filter((l) => String(l.score).toLowerCase() === 'warm').length,
+      color: '#ff8a33',
+    },
+    {
+      key: 'cold',
+      name: 'Cold Leads',
+      value: leads.filter((l) => String(l.score).toLowerCase() === 'cold').length,
+      color: '#b9bbad',
+    },
+  ];
+
+  const meetingStatusPieData = [
+    {
+      key: 'confirmed',
+      name: 'Confirmed',
+      value: meetings.filter((m) => m.status === 'confirmed').length,
+      color: '#d2ff00',
+    },
+    {
+      key: 'requested',
+      name: 'Requested',
+      value: meetings.filter((m) => m.status === 'requested').length,
+      color: '#ff6b00',
+    },
+  ];
 
   if (showSkeleton) {
     return <DashboardPageSkeleton activeRole="exhibitor" cardRows={6} />;
@@ -1040,9 +1079,36 @@ export default function ExhibitorDashboard() {
         ))}
       </div>
 
-      {/* 2. Live Lead Scanner & CRM Table */}
+      {/* 2. Live Lead Analytics & CRM Table */}
       {showSection('crm') && (
-        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <InteractivePieChart
+              title="Lead Qualification Breakdown"
+              subtitle="Click any tier slice to filter the Captured Leads CRM table"
+              data={leadScorePieData}
+              activeKey={filterScore === 'all' ? null : filterScore}
+              onSelectSlice={(entry) =>
+                setFilterScore((prev) => (prev === entry.key ? 'all' : entry.key))
+              }
+              unitLabel="leads"
+              emptyMessage="Capture or scan your first booth lead to see qualification distribution."
+            />
+
+            <InteractivePieChart
+              title="B2B Meeting Pipeline"
+              subtitle="Confirmed appointments vs pending attendee inquiries"
+              data={meetingStatusPieData}
+              activeKey={selectedMeetingSlice}
+              onSelectSlice={(entry) =>
+                setSelectedMeetingSlice((prev) => (prev === entry.key ? null : entry.key))
+              }
+              unitLabel="meetings"
+              emptyMessage="No attendee B2B meeting bookings recorded yet."
+            />
+          </div>
+
+          <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-lg font-bold font-display text-ink-primary">
@@ -1149,6 +1215,7 @@ export default function ExhibitorDashboard() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* 3. Booth Selector, Products Showcased & Documents */}

@@ -16,6 +16,13 @@ import {
   resizeImageToDataUrl,
   setAuthSession,
 } from '../lib/auth';
+import {
+  validateCompanyName,
+  validateEmail,
+  validatePersonName,
+  validatePhoneOptional,
+  validateStrongPassword,
+} from '../lib/validators';
 import { SUBMISSION_INITIAL, submissionReducer } from '../lib/stateMachines';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
@@ -89,22 +96,34 @@ export default function RegisterPage() {
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
-    if (!fullName) {
-      dispatchSubmit({ type: 'SET_ERROR', error: 'Please enter your first and last name.' });
+    const firstError = validatePersonName(firstName, 'First name');
+    if (firstError) {
+      dispatchSubmit({ type: 'SET_ERROR', error: firstError });
       return;
     }
-    if (
-      password.length < 8 ||
-      !/[A-Z]/.test(password) ||
-      !/[a-z]/.test(password) ||
-      !/([0-9]|[^A-Za-z0-9])/.test(password)
-    ) {
-      dispatchSubmit({
-        type: 'SET_ERROR',
-        error:
-          'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
-      });
+    const lastError = validatePersonName(lastName, 'Last name');
+    if (lastError) {
+      dispatchSubmit({ type: 'SET_ERROR', error: lastError });
+      return;
+    }
+    const companyError = validateCompanyName(company);
+    if (companyError) {
+      dispatchSubmit({ type: 'SET_ERROR', error: companyError });
+      return;
+    }
+    const phoneError = validatePhoneOptional(phone);
+    if (phoneError) {
+      dispatchSubmit({ type: 'SET_ERROR', error: phoneError });
+      return;
+    }
+    const emailError = validateEmail(email);
+    if (emailError) {
+      dispatchSubmit({ type: 'SET_ERROR', error: emailError });
+      return;
+    }
+    const passwordError = validateStrongPassword(password);
+    if (passwordError) {
+      dispatchSubmit({ type: 'SET_ERROR', error: passwordError });
       return;
     }
     if (password !== confirmPassword) {
@@ -119,16 +138,17 @@ export default function RegisterPage() {
       return;
     }
 
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
     dispatchSubmit({ type: 'SUBMIT' });
 
     try {
       const response = await api.auth.register({
         name: fullName,
-        email,
+        email: email.trim(),
         password,
         role,
-        company,
-        phone,
+        company: company.trim(),
+        phone: phone.trim(),
         profileImage,
         ...(role === 'admin' && inviteCode.trim() ? { inviteCode: inviteCode.trim() } : {}),
       });
@@ -199,9 +219,9 @@ export default function RegisterPage() {
                 />
               </LabelInputContainer>
               <p className="text-[11px] text-amber-300/90 leading-relaxed">
-                Organizer accounts require a server invite code (<code>ORGANIZER_INVITE_CODE</code>). Need quick demo access instead? Use{' '}
+                Organizer accounts require a server invite code (<code>ORGANIZER_INVITE_CODE</code>). Already have an organizer account?{' '}
                 <Link to="/login" className="underline font-semibold hover:text-white">
-                  Sign In Demo Access
+                  Sign In
                 </Link>.
               </p>
             </div>

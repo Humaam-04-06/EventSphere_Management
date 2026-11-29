@@ -23,6 +23,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import InteractivePieChart from '../../components/charts/InteractivePieChart';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { canExhibitorTransitionTo } from '../../lib/stateMachines';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
@@ -268,6 +269,9 @@ export default function OrganizerDashboard() {
   const [analytics, setAnalytics] = useState(null);
 
   const [filterStatus, setFilterStatus] = useState('all');
+  const [chartViewMode, setChartViewMode] = useState('contracts');
+  const [selectedBoothSlice, setSelectedBoothSlice] = useState(null);
+  const [selectedTrackSlice, setSelectedTrackSlice] = useState(null);
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [broadcastStatus, setBroadcastStatus] = useState('idle'); // 'idle' | 'sent'
   const broadcastSent = broadcastStatus === 'sent';
@@ -931,6 +935,44 @@ export default function OrganizerDashboard() {
   const liveOpenTickets = tickets.filter((t) => t.status === 'open').length;
   const liveResolvedTickets = tickets.filter((t) => t.status === 'resolved').length;
 
+  const boothPieData = [
+    { key: 'booked', name: 'Booked', value: liveBookedBooths, color: '#d2ff00' },
+    { key: 'held', name: 'Held (Mutex)', value: liveHeldBooths, color: '#ff6b00' },
+    { key: 'available', name: 'Available', value: liveAvailableBooths, color: '#b2c73a' },
+  ];
+  const boothOccupiedPct =
+    liveTotalBooths > 0 ? `${Math.round((liveBookedBooths / liveTotalBooths) * 100)}%` : '0%';
+
+  const exhibitorStatusPieData = [
+    { key: 'approved', name: 'Approved', value: liveApprovedApps, color: '#d2ff00' },
+    { key: 'pending', name: 'Pending', value: livePendingApps, color: '#ff8a33' },
+    {
+      key: 'flagged',
+      name: 'Flagged',
+      value: applications.filter((a) => a.status === 'flagged').length,
+      color: '#ff6b00',
+    },
+    {
+      key: 'rejected',
+      name: 'Rejected',
+      value: applications.filter((a) => a.status === 'rejected').length,
+      color: '#ff6b4a',
+    },
+  ];
+
+  const TRACK_COLORS = ['#d2ff00', '#b2c73a', '#ff8a33', '#ff6b00', '#dde1d2'];
+  const trackCounts = sessions.reduce((acc, s) => {
+    const key = s.track || 'General';
+    acc[key] = (acc[key] || 0) + Math.max(1, Number(s.registered) || 0);
+    return acc;
+  }, {});
+  const sessionTrackPieData = Object.entries(trackCounts).map(([trackName, value], idx) => ({
+    key: trackName,
+    name: trackName,
+    value,
+    color: TRACK_COLORS[idx % TRACK_COLORS.length],
+  }));
+
   // Analytics CSV Export
   const handleExportAnalyticsReport = () => {
     const csvRows = [
@@ -1506,6 +1548,89 @@ export default function OrganizerDashboard() {
       {/* 5. Analytics, Turnstiles, Emergency Broadcast & Support Queue */}
       {showSection('analytics') && (
         <div className="space-y-6">
+          {/* Interactive Recharts Analytics Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <InteractivePieChart
+              title="Floor Booth Distribution"
+              subtitle="Click any slice or legend item to highlight live booth inventory"
+              data={boothPieData}
+              activeKey={selectedBoothSlice}
+              onSelectSlice={(entry) =>
+                setSelectedBoothSlice((prev) => (prev === entry.key ? null : entry.key))
+              }
+              centerValue={boothOccupiedPct}
+              centerLabel="Booked"
+              unitLabel="booths"
+              emptyMessage="No booth allocation data available yet."
+            />
+
+            <InteractivePieChart
+              title={
+                chartViewMode === 'contracts'
+                  ? 'Exhibitor Pipeline Status'
+                  : 'Session Demand by Track'
+              }
+              subtitle={
+                chartViewMode === 'contracts'
+                  ? 'Click a status slice to filter the Exhibitor Contracts table'
+                  : 'Registered attendee share grouped across summit tracks'
+              }
+              data={chartViewMode === 'contracts' ? exhibitorStatusPieData : sessionTrackPieData}
+              activeKey={
+                chartViewMode === 'contracts'
+                  ? filterStatus === 'all'
+                    ? null
+                    : filterStatus
+                  : selectedTrackSlice
+              }
+              onSelectSlice={(entry) => {
+                if (chartViewMode === 'contracts') {
+                  const next = filterStatus === entry.key ? 'all' : entry.key;
+                  setFilterStatus(next);
+                  showToast(
+                    next === 'all'
+                      ? 'Showing all exhibitor contracts.'
+                      : `Filtered exhibitor table by "${entry.name}".`
+                  );
+                } else {
+                  setSelectedTrackSlice((prev) => (prev === entry.key ? null : entry.key));
+                }
+              }}
+              unitLabel={chartViewMode === 'contracts' ? 'apps' : 'seats'}
+              emptyMessage={
+                chartViewMode === 'contracts'
+                  ? 'No exhibitor applications submitted yet.'
+                  : 'No active sessions scheduled yet.'
+              }
+              headerRight={
+                <div className="flex items-center gap-1 bg-app p-1 rounded-xl border border-subtle text-[11px] font-sans">
+                  <button
+                    type="button"
+                    onClick={() => setChartViewMode('contracts')}
+                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                      chartViewMode === 'contracts'
+                        ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    Contracts
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartViewMode('tracks')}
+                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                      chartViewMode === 'tracks'
+                        ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    Tracks
+                  </button>
+                </div>
+              }
+            />
+          </div>
+
           {/* Engagement & Traffic Analytics Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">

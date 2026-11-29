@@ -6,12 +6,16 @@ import {
   IconEye,
   IconEyeOff,
   IconKey,
-  IconSparkles,
   IconUserPlus,
   IconX,
 } from '@tabler/icons-react';
 import api from '../lib/api';
 import { getDashboardPathForRole, setAuthSession } from '../lib/auth';
+import {
+  validateEmail,
+  validateSixDigitCode,
+  validateStrongPassword,
+} from '../lib/validators';
 import { usePageSkeleton } from '../lib/skeleton';
 import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { Label } from '@/components/ui/label';
@@ -207,12 +211,27 @@ export default function LoginPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    await performLogin({ targetRole: role, loginEmail: email, loginPassword: password });
+    const emailError = validateEmail(email);
+    if (emailError) {
+      dispatchAuth({ type: 'FAIL', error: emailError });
+      return;
+    }
+    const passwordError = validateStrongPassword(password);
+    if (passwordError) {
+      dispatchAuth({ type: 'FAIL', error: passwordError });
+      return;
+    }
+    await performLogin({ targetRole: role, loginEmail: email.trim(), loginPassword: password });
   };
 
   const handleVerifyMfa = async (e) => {
     e.preventDefault();
     if (!authFsm.mfaToken) return;
+    const mfaError = validateSixDigitCode(mfaCode, 'Authenticator code');
+    if (mfaError) {
+      dispatchAuth({ type: 'FAIL', error: mfaError });
+      return;
+    }
     dispatchAuth({ type: 'SUBMIT_MFA' });
     try {
       const response = await api.auth.mfaVerifyLogin({
@@ -235,26 +254,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleQuickDemoSignIn = async () => {
-    dispatchAuth({ type: 'SUBMIT_CREDENTIALS' });
-    try {
-      const response = await api.auth.demoLogin(role);
-      if (!response || response.success === false || !response.user) {
-        dispatchAuth({
-          type: 'FAIL',
-          error: response?.message || 'Demo access is unavailable.',
-        });
-        return;
-      }
-      finishLogin(response.user, role);
-    } catch {
-      dispatchAuth({
-        type: 'FAIL',
-        error: 'Unable to reach authentication server. Please verify the API is running.',
-      });
-    }
-  };
-
   const openForgotModal = (e) => {
     e.preventDefault();
     setResetEmail(email || '');
@@ -267,7 +266,11 @@ export default function LoginPage() {
 
   const handleRequestResetCode = async (e) => {
     e.preventDefault();
-    if (!resetEmail.trim()) return;
+    const emailError = validateEmail(resetEmail);
+    if (emailError) {
+      dispatchRecovery({ type: 'SET_ERROR', error: emailError });
+      return;
+    }
     dispatchRecovery({ type: 'SEND_CODE' });
 
     try {
@@ -294,17 +297,14 @@ export default function LoginPage() {
   const handleConfirmResetPassword = async (e) => {
     e.preventDefault();
 
-    if (
-      newPassword.length < 8 ||
-      !/[A-Z]/.test(newPassword) ||
-      !/[a-z]/.test(newPassword) ||
-      !/([0-9]|[^A-Za-z0-9])/.test(newPassword)
-    ) {
-      dispatchRecovery({
-        type: 'SET_ERROR',
-        error:
-          'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
-      });
+    const codeError = validateSixDigitCode(resetCode, 'Reset code');
+    if (codeError) {
+      dispatchRecovery({ type: 'SET_ERROR', error: codeError });
+      return;
+    }
+    const passwordError = validateStrongPassword(newPassword);
+    if (passwordError) {
+      dispatchRecovery({ type: 'SET_ERROR', error: passwordError });
       return;
     }
     if (newPassword !== confirmNewPassword) {
@@ -627,19 +627,6 @@ export default function LoginPage() {
                 prefillEmail={email}
                 disabled={isLoading || loginSuccess}
               />
-
-              <button
-                className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626] cursor-pointer disabled:opacity-60"
-                type="button"
-                disabled={isLoading || loginSuccess}
-                onClick={handleQuickDemoSignIn}
-              >
-                <IconSparkles className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-                <span className="text-sm text-neutral-700 dark:text-neutral-300">
-                  1-Tap {roleLabel} Demo Access
-                </span>
-                <BottomGradient />
-              </button>
 
               <Link
                 to="/register"

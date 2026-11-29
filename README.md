@@ -72,10 +72,10 @@ npm run dev
 - **Frontend:** `http://localhost:5173`
 - **Backend API:** `http://localhost:5000/api/health`
 
-Demo accounts available on `/login`:
-- **Organizer (`admin`):** `admin@eventsphere.io` / `adminPassword123!`
-- **Exhibitor (`exhibitor`):** `marcus@nvidia-robotics.com` / `exhibitorPassword123!`
-- **Attendee (`attendee`):** `elena.vance@deeptech.io` / `attendeePassword123!`
+Demo / seeded accounts (configured via `SEED_*_PASSWORD` env vars or default seeds below):
+- **Organizer (`admin`):** `admin@eventsphere.io` / `EsAdm!2026#Vault9xQ`
+- **Exhibitor (`exhibitor`):** `marcus@nvidia-robotics.com` / `EsExh!2026#Vault4kP`
+- **Attendee (`attendee`):** `elena.vance@deeptech.io` / `EsAtt!2026#Vault7mN`
 
 ---
 

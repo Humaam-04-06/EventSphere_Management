@@ -27,6 +27,14 @@ import {
   setAuthSession,
   updateStoredUser,
 } from '../src/lib/auth.js';
+import {
+  validateCompanyName,
+  validateEmail,
+  validatePersonName,
+  validatePhoneOptional,
+  validateSixDigitCode,
+  validateStrongPassword,
+} from '../src/lib/validators.js';
 
 describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
   it('enforces valid exhibitor UI state transitions and blocks rejected -> approved jumps', () => {
@@ -128,5 +136,32 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
     setAuthSession(null);
     assert.equal(isAuthenticated(), false);
     assert.equal(getStoredUser(), null);
+  });
+
+  it('validates login and signup inputs strictly via regex rules', () => {
+    assert.equal(validateEmail('elena.vance@deeptech.io'), '');
+    assert.notEqual(validateEmail('invalid-email'), '');
+    assert.notEqual(validateEmail('user@localhost'), '');
+
+    assert.equal(validateStrongPassword('EsAdm!2026#Vault9xQ'), '');
+    assert.notEqual(validateStrongPassword('weakpass'), '');
+    assert.notEqual(validateStrongPassword('alllowercase1!'), '');
+    assert.notEqual(validateStrongPassword('NoDigitsOrSymbols'), '');
+
+    assert.equal(validatePersonName('Dr.', 'First name'), '');
+    assert.equal(validatePersonName("O'Connor", 'Last name'), '');
+    assert.notEqual(validatePersonName('1234', 'First name'), '');
+
+    assert.equal(validateCompanyName('NVIDIA Robotics Labs'), '');
+    assert.notEqual(validateCompanyName('A'), '');
+
+    assert.equal(validatePhoneOptional(''), '');
+    assert.equal(validatePhoneOptional('+1 (415) 555-0192'), '');
+    assert.notEqual(validatePhoneOptional('123'), '');
+    assert.notEqual(validatePhoneOptional('abc-defg'), '');
+
+    assert.equal(validateSixDigitCode('123456'), '');
+    assert.notEqual(validateSixDigitCode('12ab56'), '');
+    assert.notEqual(validateSixDigitCode('12345'), '');
   });
 });
