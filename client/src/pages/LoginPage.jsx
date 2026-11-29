@@ -23,7 +23,6 @@ import { Input } from '@/components/ui/input';
 import AuthShell, {
   BottomGradient,
   LabelInputContainer,
-  RoleSelectorTabs,
 } from '@/components/auth/AuthShell';
 import SocialAuthSection from '@/components/auth/SocialAuthSection';
 
@@ -96,27 +95,12 @@ const recoveryFsmReducer = (state, action) => {
   }
 };
 
-const DEMO_ACCOUNTS = {
-  attendee: {
-    email: 'elena.vance@deeptech.io',
-    name: 'Dr. Elena Vance',
-  },
-  exhibitor: {
-    email: 'marcus@nvidia-robotics.com',
-    name: 'Marcus Sterling',
-  },
-  admin: {
-    email: 'admin@eventsphere.io',
-    name: 'EventSphere Organizer',
-  },
-};
-
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const navTimerRef = useRef(null);
-  const [role, setRole] = useState('attendee');
-  const [email, setEmail] = useState(DEMO_ACCOUNTS.attendee.email);
+  const [resolvedRole, setResolvedRole] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
@@ -153,21 +137,11 @@ export default function LoginPage() {
     recoveryFsm.phase === 'sending_code' || recoveryFsm.phase === 'updating_password';
   const resetError = recoveryFsm.error;
 
-  const fillDemoAccount = (selectedRole) => {
-    setRole(selectedRole);
-    dispatchAuth({ type: 'RESET' });
-    setMfaCode('');
-    const demo = DEMO_ACCOUNTS[selectedRole];
-    if (demo) {
-      setEmail(demo.email);
-      setPassword('');
-    }
-  };
-
-  const finishLogin = (signedInUser, targetRole) => {
+  const finishLogin = (signedInUser) => {
     setAuthSession(signedInUser);
+    setResolvedRole(signedInUser?.role || 'attendee');
 
-    const actualDashboard = getDashboardPathForRole(signedInUser.role || targetRole);
+    const actualDashboard = getDashboardPathForRole(signedInUser.role);
     const requestedFrom = location.state?.from;
     const destination =
       requestedFrom && !requestedFrom.startsWith('/dashboard')
@@ -180,7 +154,7 @@ export default function LoginPage() {
     }, 750);
   };
 
-  const performLogin = async ({ targetRole = role, loginEmail = email, loginPassword = password }) => {
+  const performLogin = async ({ loginEmail = email, loginPassword = password }) => {
     dispatchAuth({ type: 'SUBMIT_CREDENTIALS' });
 
     try {
@@ -200,7 +174,7 @@ export default function LoginPage() {
         return;
       }
 
-      finishLogin(response.user, targetRole);
+      finishLogin(response.user);
     } catch {
       dispatchAuth({
         type: 'FAIL',
@@ -221,7 +195,7 @@ export default function LoginPage() {
       dispatchAuth({ type: 'FAIL', error: passwordError });
       return;
     }
-    await performLogin({ targetRole: role, loginEmail: email.trim(), loginPassword: password });
+    await performLogin({ loginEmail: email.trim(), loginPassword: password });
   };
 
   const handleVerifyMfa = async (e) => {
@@ -245,7 +219,7 @@ export default function LoginPage() {
         });
         return;
       }
-      finishLogin(response.user, role);
+      finishLogin(response.user);
     } catch {
       dispatchAuth({
         type: 'FAIL',
@@ -341,7 +315,12 @@ export default function LoginPage() {
     return <AuthPageSkeleton />;
   }
 
-  const roleLabel = role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1);
+  const roleLabel =
+    resolvedRole === 'admin'
+      ? 'Organizer'
+      : resolvedRole
+      ? resolvedRole.charAt(0).toUpperCase() + resolvedRole.slice(1)
+      : 'your';
 
   const forgotPasswordModal = showForgotModal ? (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
@@ -550,8 +529,6 @@ export default function LoginPage() {
           </form>
         ) : (
           <form className="my-6" onSubmit={handleLogin}>
-            <RoleSelectorTabs role={role} onSelect={fillDemoAccount} />
-
             {errorMessage && (
               <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
                 <IconAlertTriangle className="w-4 h-4 shrink-0" />
@@ -565,7 +542,7 @@ export default function LoginPage() {
                 id="login-email"
                 type="email"
                 required
-                placeholder="elena.vance@deeptech.io"
+                placeholder="you@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -615,7 +592,7 @@ export default function LoginPage() {
               type="submit"
               disabled={isLoading || loginSuccess}
             >
-              {isLoading ? 'Signing in...' : `Sign in as ${roleLabel} →`}
+              {isLoading ? 'Signing in...' : 'Sign In →'}
               <BottomGradient />
             </button>
 
@@ -623,7 +600,7 @@ export default function LoginPage() {
 
             <div className="flex flex-col space-y-3">
               <SocialAuthSection
-                role={role}
+                autoDetectRole
                 prefillEmail={email}
                 disabled={isLoading || loginSuccess}
               />

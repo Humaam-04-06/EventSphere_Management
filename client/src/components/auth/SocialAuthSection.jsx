@@ -48,6 +48,7 @@ const OAUTH_PROVIDERS = [
 
 export default function SocialAuthSection({
   role = 'attendee',
+  autoDetectRole = false,
   inviteCode = '',
   prefillEmail = '',
   prefillName = '',
@@ -154,7 +155,13 @@ export default function SocialAuthSection({
                 {activeProvider.buttonLabel}
               </h3>
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                Connecting account as <strong className="font-semibold">{roleLabel}</strong>
+                {autoDetectRole ? (
+                  'Signing in with your existing account role'
+                ) : (
+                  <>
+                    Connecting account as <strong className="font-semibold">{roleLabel}</strong>
+                  </>
+                )}
               </p>
             </div>
           </div>
