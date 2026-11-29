@@ -1,19 +1,15 @@
 import React, { useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Carousel, AppleCard } from '@/components/ui/apple-cards-carousel';
 import { WobbleCard } from '@/components/ui/wobble-card';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faStore,
   faBolt,
-  faWifi,
   faTruckRampBox,
   faCircleCheck,
   faArrowRight,
   faQrcode,
-  faUsers,
-  faShieldHalved,
-  faLayerGroup,
-  faBoxesPacking,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -42,7 +38,7 @@ const BOOTH_PACKAGES = [
       passes: '2 Staff Passes',
       freight: 'Loading Dock 01 Access',
     },
-    content: (
+    content: (closeModal) => (
       <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           Designed specifically for seed-stage startups and emerging deep-tech teams. Includes pre-assembled modular furniture, high-resolution graphic banner print, and enterprise-grade Wi-Fi 6E connectivity.
@@ -86,13 +82,14 @@ const BOOTH_PACKAGES = [
             <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
             <div className="text-sm font-bold font-display text-ink-primary">Hall C • Startup Launchpad Row 01</div>
           </div>
-          <a
-            href="#floorplan"
+          <Link
+            to="/floor-plan"
+            onClick={closeModal}
             className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
-          </a>
+          </Link>
         </div>
       </div>
     ),
@@ -117,7 +114,7 @@ const BOOTH_PACKAGES = [
       passes: '5 Staff Passes',
       freight: 'Loading Dock 02 Priority',
     },
-    content: (
+    content: (closeModal) => (
       <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           The benchmark footprint for high-throughput product demos, enterprise software kiosks, and media interview lounges. Features 16ft overhead hanging sign rigging allowance and 3-phase high amperage wiring.
@@ -161,13 +158,14 @@ const BOOTH_PACKAGES = [
             <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
             <div className="text-sm font-bold font-display text-ink-primary">Hall B • Cloud & FinTech Corner B-04</div>
           </div>
-          <a
-            href="#floorplan"
+          <Link
+            to="/floor-plan"
+            onClick={closeModal}
             className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
-          </a>
+          </Link>
         </div>
       </div>
     ),
@@ -192,7 +190,7 @@ const BOOTH_PACKAGES = [
       passes: '10 Executive Passes',
       freight: 'Dedicated Bay 02 Freight',
     },
-    content: (
+    content: (closeModal) => (
       <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           The crown jewel of Hall A. Designed for global technology leaders requiring high-clearance physical robotics demonstrations, live media broadcasts, and second-story executive meeting suites.
@@ -236,13 +234,14 @@ const BOOTH_PACKAGES = [
             <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
             <div className="text-sm font-bold font-display text-ink-primary">Hall A • Centerpiece Rig A-02</div>
           </div>
-          <a
-            href="#floorplan"
+          <Link
+            to="/floor-plan"
+            onClick={closeModal}
             className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
-          </a>
+          </Link>
         </div>
       </div>
     ),
@@ -267,7 +266,7 @@ const BOOTH_PACKAGES = [
       passes: '15 VIP Passes',
       freight: 'Dedicated Loading Bay 01',
     },
-    content: (
+    content: (closeModal) => (
       <div className="space-y-6 text-ink-primary font-sans">
         <p className="text-base leading-relaxed">
           The primary landmark pavilion located immediately past the North Atrium turnstiles. Every one of the 50,000+ registered expo attendees walks directly through this pavilion upon venue entry.
@@ -291,13 +290,14 @@ const BOOTH_PACKAGES = [
             <div className="text-xs font-mono text-ink-secondary">Floor Plan Location:</div>
             <div className="text-sm font-bold font-display text-ink-primary">North Atrium Concourse Main Centerpiece</div>
           </div>
-          <a
-            href="#floorplan"
+          <Link
+            to="/floor-plan"
+            onClick={closeModal}
             className="w-full sm:w-auto px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-on-brand text-xs font-mono font-semibold transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
           >
             <span>Select on 2D Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} />
-          </a>
+          </Link>
         </div>
       </div>
     ),

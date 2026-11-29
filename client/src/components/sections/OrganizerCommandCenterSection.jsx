@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Highlight } from '@/components/ui/hero-highlight';
 import { useRequestModalMachine } from '@/lib/stateMachines';
+import { useAuthSession } from '@/lib/auth';
+import api from '@/lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faTowerBroadcast,
@@ -11,6 +13,8 @@ import {
   faGaugeHigh,
   faDownload,
   faBell,
+  faCircleCheck,
+  faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -20,23 +24,45 @@ gsap.registerPlugin(ScrollTrigger);
 export default function OrganizerCommandCenterSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
+  const { user } = useAuthSession();
 
   const [liveSocketCount, setLiveSocketCount] = useState(48219);
   const [checkedInCount, setCheckedInCount] = useState(14820);
   const [broadcastMessage, setBroadcastMessage] = useState(
     'Attention all attendees: Hall A Keynote starting in 15 minutes.'
   );
+  const [broadcastFeedback, setBroadcastFeedback] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
+  const [exportingAudit, setExportingAudit] = useState(false);
   const broadcastModal = useRequestModalMachine();
   const broadcastTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   const isEmergencyBroadcastOpen = broadcastModal.state.status !== 'closed';
+  const broadcastSubmitting = broadcastModal.state.status === 'submitting';
   const broadcastSent = broadcastModal.state.status === 'succeeded';
+
+  const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToastMessage(msg);
+    toastTimerRef.current = setTimeout(() => setToastMessage(''), 3200);
+  };
 
   useEffect(() => {
     return () => {
       if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isEmergencyBroadcastOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') broadcastModal.close();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isEmergencyBroadcastOpen, broadcastModal]);
 
   // Live Telemetry Simulation: Periodic live ticker pulses
   useEffect(() => {
@@ -74,13 +100,84 @@ export default function OrganizerCommandCenterSection() {
     return () => ctx.revert();
   }, []);
 
-  const handleSendBroadcast = () => {
-    if (broadcastModal.state.status !== 'editing') return;
+  const handleSendBroadcast = async () => {
+    if (broadcastModal.state.status !== 'editing' || !broadcastMessage.trim()) return;
     broadcastModal.submit();
+    setBroadcastFeedback('');
+
+    if (user?.role === 'admin') {
+      try {
+        const res = await api.registrations.broadcastAlert(broadcastMessage.trim());
+        if (!res || res.success === false) {
+          broadcastModal.fail(res?.message || 'Unable to dispatch organizer broadcast.');
+          return;
+        }
+        setBroadcastFeedback('Dispatched live across venue gates & portals.');
+        showToast('Live Organizer alert broadcasted to venue telemetry.');
+      } catch {
+        broadcastModal.fail('Unable to reach server for live broadcast.');
+        return;
+      }
+    } else {
+      setBroadcastFeedback('Preview alert simulated (sign in as Organizer for live dispatch).');
+      showToast('Preview alert simulated. Sign in as Organizer to send live alerts.');
+    }
+
     broadcastModal.succeed();
+    if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
     broadcastTimerRef.current = setTimeout(() => {
       broadcastModal.close();
-    }, 2000);
+      setBroadcastFeedback('');
+    }, 1800);
+  };
+
+  const handleExportAuditJson = async () => {
+    if (exportingAudit) return;
+    setExportingAudit(true);
+    try {
+      const telemetryRes = await api.registrations.getTelemetry().catch(() => null);
+      const logs =
+        telemetryRes?.success && Array.isArray(telemetryRes.data)
+          ? telemetryRes.data
+          : [
+              {
+                time: new Date().toISOString(),
+                event: 'MUTEX_HEALTH_SNAPSHOT',
+                gate: 'Gate-01..Gate-08',
+                status: 'AUTHORIZED',
+                ms: 13.8,
+              },
+            ];
+
+      const payload = {
+        service: 'EventSphere Management OS',
+        exportedAt: new Date().toISOString(),
+        metrics: {
+          checkedInCount,
+          gateLatencyMs: 13.8,
+          activeSocketCount: liveSocketCount,
+          conflictRate: '0.00%',
+        },
+        auditLogs: logs,
+      };
+
+      const dateTag = new Date().toISOString().split('T')[0];
+      const fileName = `eventsphere-audit-log-${dateTag}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${fileName} (${logs.length} audit entries).`);
+    } finally {
+      setExportingAudit(false);
+    }
   };
 
   return (
@@ -193,6 +290,7 @@ export default function OrganizerCommandCenterSection() {
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <button
+              type="button"
               onClick={() => broadcastModal.open()}
               className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95 w-full sm:w-auto"
             >
@@ -201,28 +299,62 @@ export default function OrganizerCommandCenterSection() {
             </button>
 
             <button
-              onClick={() => alert("Audit Log exported to JSON: 14,820 ingress events, 0 mutex conflicts.")}
-              className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary text-xs font-sans font-medium transition-all border border-subtle flex items-center justify-center gap-2 cursor-pointer active:scale-95 w-full sm:w-auto"
+              type="button"
+              onClick={handleExportAuditJson}
+              disabled={exportingAudit}
+              className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] hover:bg-ink-primary/[0.09] text-ink-primary text-xs font-sans font-medium transition-all border border-subtle flex items-center justify-center gap-2 cursor-pointer active:scale-95 w-full sm:w-auto disabled:opacity-60"
             >
               <FontAwesomeIcon icon={faDownload} />
-              <span>Export Audit (.JSON)</span>
+              <span>{exportingAudit ? 'Exporting...' : 'Export Audit (.JSON)'}</span>
             </button>
           </div>
         </div>
 
       </div>
 
+      {/* Inline Feedback Toast */}
+      {toastMessage && (
+        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl backdrop-blur-xl">
+          <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-4 h-4 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* Emergency Broadcast Modal */}
       {isEmergencyBroadcastOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={broadcastModal.close}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Venue-Wide Alert"
+        >
+          <div
+            className="relative w-full max-w-lg bg-sidebar border border-subtle rounded-3xl p-6 sm:p-8 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={broadcastModal.close}
+              aria-label="Close modal"
+              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-surface hover:bg-surface-hover border border-subtle flex items-center justify-center text-ink-secondary hover:text-ink-primary cursor-pointer"
+            >
+              <FontAwesomeIcon icon={faXmark} className="w-3.5 h-3.5" />
+            </button>
+
             <h3 className="text-xl font-bold font-display text-ink-primary mb-2 flex items-center gap-2.5">
               <FontAwesomeIcon icon={faBell} className="text-brand-deep" />
               <span>Venue-Wide Alert</span>
             </h3>
             <p className="text-sm text-ink-secondary font-sans mb-4 leading-relaxed">
-              Send an instant push notification to all checked-in badges and gate screens.
+              Send an instant push notification to checked-in badges and gate screens.
             </p>
+
+            {broadcastModal.state.error && (
+              <p className="mb-3 text-xs font-sans text-coral-ink bg-status-danger/10 border border-status-danger/30 rounded-xl px-3 py-2">
+                {broadcastModal.state.error}
+              </p>
+            )}
 
             <textarea
               rows={3}
@@ -233,17 +365,23 @@ export default function OrganizerCommandCenterSection() {
 
             <div className="flex items-center justify-end gap-3">
               <button
+                type="button"
                 onClick={broadcastModal.close}
                 className="px-4 py-2 rounded-xl bg-ink-primary/[0.05] text-ink-secondary hover:text-ink-primary text-xs font-sans font-medium transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleSendBroadcast}
-                disabled={broadcastSent}
+                disabled={broadcastSubmitting || broadcastSent || !broadcastMessage.trim()}
                 className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-70"
               >
-                {broadcastSent ? "Sent to 14,820 Badges!" : "Send Broadcast"}
+                {broadcastSubmitting
+                  ? 'Dispatching...'
+                  : broadcastSent
+                  ? broadcastFeedback || 'Alert Dispatched!'
+                  : 'Send Broadcast'}
               </button>
             </div>
           </div>

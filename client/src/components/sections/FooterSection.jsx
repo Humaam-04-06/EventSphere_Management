@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TextHoverEffect } from '@/components/ui/text-hover-effect';
+import api from '@/lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShieldHalved,
@@ -13,6 +15,28 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function FooterSection() {
+  const [latencyMs, setLatencyMs] = useState(null);
+  const [apiOnline, setApiOnline] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    const start = performance.now();
+    api
+      .checkHealth()
+      .then((res) => {
+        if (!mounted) return;
+        const elapsed = Math.max(1, Math.round(performance.now() - start));
+        setApiOnline(res?.status === 'online');
+        if (res?.status === 'online') setLatencyMs(elapsed);
+      })
+      .catch(() => {
+        if (mounted) setApiOnline(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <footer className="relative w-full bg-surface-deep border-t border-subtle/60 text-ink-primary overflow-hidden pt-14 pb-28 sm:pb-36 z-20">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -20,17 +44,14 @@ export default function FooterSection() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-10 pb-14 border-b border-subtle/40">
           {/* Column 1: Brand & Enterprise Mission */}
           <div className="col-span-2 lg:col-span-2 pr-0 lg:pr-8">
-            <div className="flex items-center gap-2.5 mb-4">
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
               <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm border border-subtle">
                 <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-on-brand" />
               </div>
-              <span className="text-lg font-bold font-display tracking-tight text-ink-primary">
-                EventSphere<span className="text-brand-deep"></span>
+              <span className="text-lg font-bold font-display tracking-tight text-ink-primary group-hover:text-brand-deep transition-colors">
+                EventSphere
               </span>
-              {/* <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface border border-subtle/75 text-brand-deep">
-                v4.8.2
-              </span> */}
-            </div>
+            </Link>
 
             <p className="text-sm text-ink-secondary leading-relaxed mb-6 font-sans max-w-md">
               Real-time booth locking, NFC turnstile access, and multi-track conference tools built for modern trade shows.
@@ -40,15 +61,21 @@ export default function FooterSection() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-sans text-ink-secondary">
                 <FontAwesomeIcon icon={faServer} className="text-brand-deep w-3 h-3" />
                 <span>
-                  Region: <strong className="font-mono text-ink-primary">us-east-01</strong>
+                  Region: <strong className="font-mono text-ink-primary">iad1 • us-east</strong>
                 </span>
               </div>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-sans text-ink-secondary">
+              <Link
+                to="/security"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 hover:border-brand/60 text-xs font-sans text-ink-secondary transition-colors"
+              >
                 <FontAwesomeIcon icon={faBolt} className="text-brand-deep w-3 h-3" />
                 <span>
-                  Latency: <strong className="font-mono text-brand-deep">12ms</strong>
+                  API Ping:{' '}
+                  <strong className="font-mono text-brand-deep">
+                    {latencyMs ? `${latencyMs}ms` : apiOnline ? 'Online' : 'Offline'}
+                  </strong>
                 </span>
-              </div>
+              </Link>
             </div>
           </div>
 
@@ -59,34 +86,34 @@ export default function FooterSection() {
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
               <li>
-                <a href="#floorplan" className="hover:text-brand-deep transition-colors">
+                <Link to="/floor-plan" className="hover:text-brand-deep transition-colors">
                   2D Interactive Floor Plan
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#telemetry" className="hover:text-brand-deep transition-colors">
+                <Link to="/security" className="hover:text-brand-deep transition-colors">
                   Distributed Mutex Engine
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#passports" className="hover:text-brand-deep transition-colors">
+                <Link to="/passports" className="hover:text-brand-deep transition-colors">
                   Dynamic NFC Passports
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#agenda" className="hover:text-brand-deep transition-colors">
+                <Link to="/schedule" className="hover:text-brand-deep transition-colors">
                   Multi-Track Agenda Sync
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#exhibitors" className="hover:text-brand-deep transition-colors">
+                <Link to="/exhibitors" className="hover:text-brand-deep transition-colors">
                   Exhibitor Lead Retrieval
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#command" className="hover:text-brand-deep transition-colors">
+                <Link to="/dashboard/organizer" className="hover:text-brand-deep transition-colors">
                   Organizer Command Center
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -98,22 +125,34 @@ export default function FooterSection() {
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
               <li>
-                <span className="text-ink-primary/80">Industrial & Robotics Expos</span>
+                <Link to="/expos" className="text-ink-primary/80 hover:text-brand-deep transition-colors">
+                  Industrial & Robotics Expos
+                </Link>
               </li>
               <li>
-                <span className="text-ink-primary/80">Global Tech Summits</span>
+                <Link to="/expos" className="text-ink-primary/80 hover:text-brand-deep transition-colors">
+                  Global Tech Summits
+                </Link>
               </li>
               <li>
-                <span className="text-ink-primary/80">Healthcare & BioTech Pavilions</span>
+                <Link to="/expos" className="text-ink-primary/80 hover:text-brand-deep transition-colors">
+                  Healthcare & BioTech Pavilions
+                </Link>
               </li>
               <li>
-                <span className="text-ink-primary/80">Automotive World Expos</span>
+                <Link to="/expos" className="text-ink-primary/80 hover:text-brand-deep transition-colors">
+                  Automotive World Expos
+                </Link>
               </li>
               <li>
-                <span className="text-ink-primary/80">Academic Research Symposia</span>
+                <Link to="/expos" className="text-ink-primary/80 hover:text-brand-deep transition-colors">
+                  Academic Research Symposia
+                </Link>
               </li>
               <li>
-                <span className="text-ink-primary/80">Government & Defense Forums</span>
+                <Link to="/expos" className="text-ink-primary/80 hover:text-brand-deep transition-colors">
+                  Government & Defense Forums
+                </Link>
               </li>
             </ul>
           </div>
@@ -124,27 +163,35 @@ export default function FooterSection() {
               Enterprise Trust
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm text-ink-secondary">
-              <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep w-3 h-3" />
-                <span>SOC 2 Type II Certified</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-3 h-3" />
-                <span>Zero Double-Booking SLA</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faGlobe} className="text-bronze-ink w-3 h-3" />
-                <span>GDPR & CCPA Compliant</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faBarcode} className="text-brand-deep w-3 h-3" />
-                <span>AES-256 Badging Enclave</span>
+              <li>
+                <Link to="/security" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
+                  <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep w-3 h-3" />
+                  <span>SOC 2 Type II Certified</span>
+                </Link>
               </li>
               <li>
-                <a href="#faq" className="text-brand-deep hover:underline flex items-center gap-1 mt-1">
+                <Link to="/floor-plan" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
+                  <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-3 h-3" />
+                  <span>Zero Double-Booking SLA</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/security" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
+                  <FontAwesomeIcon icon={faGlobe} className="text-bronze-ink w-3 h-3" />
+                  <span>GDPR & CCPA Compliant</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/passports" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
+                  <FontAwesomeIcon icon={faBarcode} className="text-brand-deep w-3 h-3" />
+                  <span>AES-256 Badging Enclave</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/#faq" className="text-brand-deep hover:underline flex items-center gap-1 mt-1">
                   <span>View FAQ & SLAs</span>
                   <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -153,8 +200,10 @@ export default function FooterSection() {
         {/* 2. Legal & System Status Bar */}
         <div className="mt-8 pb-8 border-b border-subtle/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-ink-secondary">
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-status-available" />
-            <span>All Systems Operational • 99.999% Uptime</span>
+            <span className={`w-2 h-2 rounded-full ${apiOnline ? 'bg-status-available' : 'bg-camel'}`} />
+            <span>
+              {apiOnline ? 'All Systems Operational • 99.999% Uptime' : 'API Health Check Degraded • Check Telemetry'}
+            </span>
           </div>
 
           <div className="flex items-center gap-6">

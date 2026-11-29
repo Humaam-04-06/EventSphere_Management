@@ -9,7 +9,7 @@ export default function TopHeader() {
   const { authenticated } = useAuthSession();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-4 pointer-events-none backdrop-blur-sm sm:backdrop-blur-none bg-app/60 sm:bg-transparent border-b border-subtle/40 sm:border-b-0 transition-all">
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-3.5 pointer-events-none backdrop-blur-md bg-app/85 border-b border-subtle/50 transition-all">
       {/* Top Left: Website Name / Brand */}
       <Link
         to="/"

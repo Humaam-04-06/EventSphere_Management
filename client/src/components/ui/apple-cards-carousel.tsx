@@ -34,7 +34,7 @@ export type CarouselCardData = {
   dimensions: string;
   features: string[];
   specs: { fiber: string; power: string; passes: string; freight: string };
-  content: React.ReactNode;
+  content: React.ReactNode | ((close: () => void) => React.ReactNode);
 };
 
 export const CarouselContext = createContext<{
@@ -182,7 +182,10 @@ export const AppleCard = ({
     }
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "auto";
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   const handleOpen = () => {
@@ -190,6 +193,7 @@ export const AppleCard = ({
   };
 
   const handleClose = () => {
+    document.body.style.overflow = "auto";
     setOpen(false);
     onCardClose(index);
   };
@@ -233,7 +237,7 @@ export const AppleCard = ({
                 {card.title}
               </h2>
 
-              {card.content}
+              {typeof card.content === "function" ? card.content(handleClose) : card.content}
             </motion.div>
           </div>
         )}

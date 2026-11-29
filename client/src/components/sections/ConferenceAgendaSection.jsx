@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Timeline } from '@/components/ui/timeline';
 import EntityModalCard from '@/components/common/EntityModalCard';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -8,6 +9,7 @@ import {
   faTowerBroadcast,
   faUsers,
   faSearch,
+  faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from '@/lib/utils';
 
@@ -228,8 +230,23 @@ const TIMELINE_DATA = [
 ];
 
 export default function ConferenceAgendaSection() {
-  const [bookmarkedSessionIds, setBookmarkedSessionIds] = useState(['entry-1', 'entry-3']);
+  const [bookmarkedSessionIds, setBookmarkedSessionIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('eventsphere_agenda_preview_bookmarks');
+      return saved ? JSON.parse(saved) : ['entry-1', 'entry-3'];
+    } catch {
+      return ['entry-1', 'entry-3'];
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [showLiveOnly, setShowLiveOnly] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('eventsphere_agenda_preview_bookmarks', JSON.stringify(bookmarkedSessionIds));
+    } catch {}
+  }, [bookmarkedSessionIds]);
 
   // Toggle Bookmark
   const toggleBookmark = (sessionId) => {
@@ -243,6 +260,8 @@ export default function ConferenceAgendaSection() {
   // Filtered timeline data matching Aceternity TimelineDemo
   const timelineData = useMemo(() => {
     return TIMELINE_DATA.filter((item) => {
+      if (showSavedOnly && !bookmarkedSessionIds.includes(item.id)) return false;
+      if (showLiveOnly && !item.session.status.includes('LIVE')) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -411,7 +430,7 @@ export default function ConferenceAgendaSection() {
         ),
       };
     });
-  }, [searchQuery, bookmarkedSessionIds]);
+  }, [searchQuery, bookmarkedSessionIds, showSavedOnly, showLiveOnly]);
 
   return (
     <section id="schedule" className="relative w-full bg-app text-ink-primary overflow-hidden border-t border-subtle/40">
@@ -434,27 +453,77 @@ export default function ConferenceAgendaSection() {
           />
         </div>
 
-        {/* Live Stage Stream pill & Saved Bookmarks */}
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-status-available/10 border border-status-available/30 text-xs font-sans font-medium text-brand-deep">
+        {/* Live Stage Stream filter, Saved Bookmarks filter & Full Schedule route */}
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
+          <button
+            type="button"
+            onClick={() => setShowLiveOnly((prev) => !prev)}
+            className={cn(
+              'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-sans font-medium transition-colors cursor-pointer',
+              showLiveOnly
+                ? 'bg-status-available text-on-status border-status-available'
+                : 'bg-status-available/10 border-status-available/30 text-brand-deep hover:bg-status-available/20'
+            )}
+          >
             <FontAwesomeIcon icon={faTowerBroadcast} className="animate-pulse text-[11px]" />
-            <span>Hall A Stream Live</span>
-          </div>
+            <span>{showLiveOnly ? 'Showing Live Only' : 'Hall A Stream Live'}</span>
+          </button>
 
-          <div className="px-3 py-1.5 rounded-xl bg-surface border border-subtle/75 text-xs font-sans font-medium text-brand-deep flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowSavedOnly((prev) => !prev)}
+            className={cn(
+              'px-3 py-1.5 rounded-xl border text-xs font-sans font-medium flex items-center gap-1.5 transition-colors cursor-pointer',
+              showSavedOnly
+                ? 'bg-brand text-on-brand border-brand'
+                : 'bg-surface border-subtle/75 text-brand-deep hover:border-brand/60'
+            )}
+          >
             <FontAwesomeIcon icon={faBookmark} />
-            <span><span className="font-mono">{bookmarkedSessionIds.length}</span> Saved</span>
-          </div>
+            <span>
+              <span className="font-mono">{bookmarkedSessionIds.length}</span> Saved
+            </span>
+          </button>
+
+          <Link
+            to="/schedule"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-subtle/75 hover:border-brand/60 text-xs font-sans font-semibold text-ink-primary hover:text-brand-deep transition-colors"
+          >
+            <span>Full Schedule</span>
+            <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
+          </Link>
         </div>
 
       </div>
 
-      {/* Aceternity Timeline Component */}
-      <Timeline
-        data={timelineData}
-        title="Keynotes & Technical Agendas"
-        description="Synchronized multi-stage schedule with live availability."
-      />
+      {/* Aceternity Timeline Component or Empty Search Fallback */}
+      {timelineData.length > 0 ? (
+        <Timeline
+          data={timelineData}
+          title="Keynotes & Technical Agendas"
+          description="Synchronized multi-stage schedule with live availability."
+        />
+      ) : (
+        <div className="max-w-3xl mx-auto py-16 px-4 text-center">
+          <p className="text-base font-display font-semibold text-ink-primary mb-2">
+            No matching sessions in this view.
+          </p>
+          <p className="text-xs font-sans text-ink-secondary mb-5">
+            Try clearing your search or filter pills to view the full conference timeline.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setShowSavedOnly(false);
+              setShowLiveOnly(false);
+            }}
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-colors cursor-pointer"
+          >
+            Reset Agenda Filters
+          </button>
+        </div>
+      )}
     </section>
   );
 }
