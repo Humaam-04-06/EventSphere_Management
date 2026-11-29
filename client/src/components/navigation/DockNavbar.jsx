@@ -16,16 +16,12 @@ import {
   faClock,
   faShieldHalved,
   faGaugeHigh,
-  faSun,
-  faMoon,
 } from '@fortawesome/free-solid-svg-icons';
-import { useTheme } from '@/lib/theme';
 import { getDashboardPathForRole, useAuthSession } from '@/lib/auth';
 
 export default function DockNavbar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isDark, toggle } = useTheme();
   const { authenticated, user } = useAuthSession();
 
   const portalTarget = authenticated && user ? getDashboardPathForRole(user.role) : '/login';
@@ -89,24 +85,6 @@ export default function DockNavbar() {
               </DockItem>
             );
           })}
-
-          <div className="w-px h-6 bg-subtle mx-0.5 shrink-0" />
-
-          <DockItem
-            onClick={toggle}
-            className="group cursor-pointer rounded-lg sm:rounded-xl hover:bg-ink-primary/[0.09] active:bg-ink-primary/[0.09] transition-colors p-1 sm:p-2"
-          >
-            <DockLabel className="hidden sm:block bg-sidebar/90 backdrop-blur-2xl text-ink-primary border border-subtle text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xl font-sans whitespace-nowrap">
-              {isDark ? 'Light Mode' : 'Dark Mode'}
-            </DockLabel>
-            <DockIcon
-              className={`flex items-center justify-center transition-colors ${
-                isDark ? 'text-camel group-hover:text-brand-deep' : 'text-brand-deep group-hover:text-bronze-ink'
-              }`}
-            >
-              <FontAwesomeIcon icon={isDark ? faSun : faMoon} className="w-4 h-4 sm:w-5 sm:h-5" />
-            </DockIcon>
-          </DockItem>
         </Dock>
       </div>
     </div>

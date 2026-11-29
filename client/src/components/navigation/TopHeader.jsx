@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import VenomButton from '../originkit/ui/venom-button';
-import ThemeToggle from '../common/ThemeToggle';
 import UserAvatarMenu from '../common/UserAvatarMenu';
 import { useAuthSession } from '../../lib/auth';
 
@@ -30,10 +29,8 @@ export default function TopHeader() {
         </div>
       </Link>
 
-      {/* Top Right: Theme Toggle + Sign In / User Avatar + Book a Booth Venom Button */}
+      {/* Top Right: Sign In / User Avatar + Book a Booth Venom Button */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 pointer-events-auto">
-        <ThemeToggle />
-
         {authenticated ? (
           <UserAvatarMenu />
         ) : (

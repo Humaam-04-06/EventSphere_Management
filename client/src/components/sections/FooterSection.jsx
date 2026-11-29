@@ -1,5 +1,5 @@
 import React from 'react';
-import MorphingGlyphCloud from '@/components/originkit/ui/morphing-glyph-cloud';
+import { TextHoverEffect } from '@/components/ui/text-hover-effect';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShieldHalved,
@@ -162,31 +162,10 @@ export default function FooterSection() {
           </div>
         </div>
 
-        {/* 3. Originkit Morphing Glyph Cloud Component with Website Name "EventSphere" */}
+        {/* 3. Aceternity Text Hover Effect with Website Name "EventSphere" */}
         <div className="mt-6 w-full flex flex-col items-center justify-center overflow-hidden">
-          <div className="w-full h-40 sm:h-48 flex items-center justify-center overflow-hidden relative">
-            <MorphingGlyphCloud
-              background="transparent"
-              baseColor="var(--color-primary-deep)"
-              glyphSize={92}
-              cloud={{
-                breath: 35,
-                spacing: 88,
-                markSize: 100,
-              }}
-              style={{
-                minWidth: 0,
-                minHeight: 380,
-                height: 380,
-                width: '100%',
-                background: 'transparent',
-              }}
-              mark={{
-                source: 'text',
-                textA: 'EventSphere',
-                textB: 'EventSphere OS',
-              }}
-            />
+          <div className="w-full h-36 sm:h-48 md:h-56 flex items-center justify-center overflow-hidden relative">
+            <TextHoverEffect text="EventSphere" viewBox="0 0 560 110" />
           </div>
         </div>
       </div>

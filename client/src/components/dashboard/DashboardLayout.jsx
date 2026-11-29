@@ -15,7 +15,6 @@ import {
 import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import api from '../../lib/api';
-import ThemeToggle from '../common/ThemeToggle';
 import { AvatarUploadModal, UserAvatarBadge } from '../common/UserAvatarMenu';
 import { clearAuthSession, useAuthSession } from '../../lib/auth';
 
@@ -371,8 +370,6 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   <IconCompass className="w-3.5 h-3.5" />
                   <span>Public View</span>
                 </Link>
-
-                <ThemeToggle compact />
 
                 <button
                   type="button"

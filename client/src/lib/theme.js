@@ -1,53 +1,6 @@
-import { useState, useEffect } from "react";
-
-export const THEME_STORAGE_KEY = "eventsphere_theme";
-
-export const THEME_FALLBACKS = {
-  "--bg-app": "#f4f4ed",
-  "--bg-sidebar": "#ebeee0",
-  "--bg-surface": "#fafaf6",
-  "--bg-surface-hover": "#e2e6d5",
-  "--bg-surface-deep": "#dde1d2",
-  "--bg-input": "#f8f8f2",
-  "--border-subtle": "#c8cbbd",
-  "--border-focus": "#282c20",
-  "--text-primary": "#282c20",
-  "--text-secondary": "#3b3c38",
-  "--text-muted": "#535450",
-  "--text-on-brand": "#282c20",
-  "--text-on-status": "#282c20",
-  "--text-on-sage": "#282c20",
-  "--text-on-camel": "#111112",
-  "--color-primary": "#d2ff00",
-  "--color-primary-hover": "#c4ed00",
-  "--color-primary-deep": "#536600",
-  "--color-accent": "#d2ff00",
-  "--color-sage": "#b2c73a",
-  "--color-sage-hover": "#9db229",
-  "--color-camel": "#ff6b00",
-  "--color-salmon": "#d2ff00",
-  "--color-bronze-ink": "#b84a00",
-  "--color-coral-ink": "#b83227",
-  "--status-available": "#b2c73a",
-  "--status-available-hover": "#9db229",
-  "--status-pending": "#ff6b00",
-  "--status-occupied": "#c8cbbd",
-  "--status-danger": "#c93b2b",
-  "--rgb-bg-app": "244 244 237",
-  "--rgb-bg-sidebar": "235 238 224",
-  "--rgb-bg-surface": "250 250 246",
-  "--rgb-bg-surface-hover": "226 230 213",
-  "--rgb-bg-surface-deep": "221 225 210",
-  "--rgb-color-primary": "210 255 0",
-  "--rgb-color-primary-deep": "83 102 0",
-  "--rgb-color-sage": "178 199 58",
-  "--rgb-color-camel": "255 107 0",
-  "--rgb-color-salmon": "210 255 0",
-  "--rgb-text-primary": "40 44 32",
-};
+  import { useEffect } from "react";
 
 export const DARK_THEME_FALLBACKS = {
-  ...THEME_FALLBACKS,
   "--bg-app": "#282c20",
   "--bg-sidebar": "#1f2319",
   "--bg-surface": "#343a26",
@@ -66,12 +19,16 @@ export const DARK_THEME_FALLBACKS = {
   "--color-primary": "#d2ff00",
   "--color-primary-hover": "#e0ff4d",
   "--color-primary-deep": "#d2ff00",
+  "--color-accent": "#d2ff00",
   "--color-sage": "#b2c73a",
   "--color-sage-hover": "#c3da44",
+  "--color-camel": "#ff6b00",
+  "--color-salmon": "#d2ff00",
   "--color-bronze-ink": "#ff8a33",
   "--color-coral-ink": "#ff7a66",
   "--status-available": "#d2ff00",
   "--status-available-hover": "#b2c73a",
+  "--status-pending": "#ff6b00",
   "--status-occupied": "#3b3c38",
   "--status-danger": "#ff6b4a",
   "--rgb-bg-app": "40 44 32",
@@ -81,63 +38,44 @@ export const DARK_THEME_FALLBACKS = {
   "--rgb-bg-surface-deep": "17 17 18",
   "--rgb-color-primary": "210 255 0",
   "--rgb-color-primary-deep": "210 255 0",
+  "--rgb-color-sage": "178 199 58",
+  "--rgb-color-camel": "255 107 0",
+  "--rgb-color-salmon": "210 255 0",
   "--rgb-text-primary": "244 244 237",
 };
 
+export const THEME_FALLBACKS = DARK_THEME_FALLBACKS;
+
 export function getActiveTheme() {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+  return "dark";
 }
 
-export function applyTheme(mode) {
+export function applyTheme() {
   if (typeof document === "undefined") return;
-  const next = mode === "dark" ? "dark" : "light";
-  document.documentElement.classList.toggle("dark", next === "dark");
+  document.documentElement.classList.add("dark");
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, next);
+    localStorage.removeItem("eventsphere_theme");
   } catch {}
-  window.dispatchEvent(new CustomEvent("eventsphere:themechange", { detail: next }));
-}
-
-export function toggleTheme() {
-  applyTheme(getActiveTheme() === "dark" ? "light" : "dark");
 }
 
 /**
- * React hook returning `{ theme, isDark, setTheme, toggle }` synchronized
- * across `<html class="dark">` and multi-component theme switches.
+ * React hook enforcing dark theme across `<html class="dark">` and returning
+ * `{ theme: "dark", isDark: true }` for Canvas/WebGL/theme-aware components.
  */
 export function useTheme() {
-  const [theme, setThemeState] = useState(getActiveTheme);
-
   useEffect(() => {
-    const sync = () => setThemeState(getActiveTheme());
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    window.addEventListener("eventsphere:themechange", sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("eventsphere:themechange", sync);
-      window.removeEventListener("storage", sync);
-    };
+    applyTheme();
   }, []);
 
   return {
-    theme,
-    isDark: theme === "dark",
-    setTheme: applyTheme,
-    toggle: toggleTheme,
+    theme: "dark",
+    isDark: true,
   };
 }
 
 /**
  * Resolves a CSS custom property name (`--color-primary`), `var(--color-primary)`,
- * or raw color literal against `:root` / `html.dark` computed styles so Canvas,
- * WebGL, and SVG renderers stay reactive to global theme changes and dark toggle.
+ * or raw color literal against dark-theme computed styles for Canvas/WebGL/SVG renderers.
  */
 export function resolveCssColor(input, fallback = "#282c20") {
   if (!input || typeof input !== "string") return fallback;
@@ -160,8 +98,7 @@ export function resolveCssColor(input, fallback = "#282c20") {
     if (computed) return computed;
   }
 
-  const map = getActiveTheme() === "dark" ? DARK_THEME_FALLBACKS : THEME_FALLBACKS;
-  return map[varName] || fallback;
+  return DARK_THEME_FALLBACKS[varName] || fallback;
 }
 
 /**
