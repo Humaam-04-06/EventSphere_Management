@@ -189,11 +189,11 @@ export default function RegisterPage() {
       revealBase="Join EventSphere"
       revealHidden="Launch Live Expos"
     >
-      <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white/95 p-6 md:p-8 dark:bg-black/95 border border-neutral-200/80 dark:border-zinc-800 backdrop-blur-xl">
-        <h1 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+      <div className="mx-auto w-full max-w-md rounded-2xl bg-sidebar/95 p-6 md:p-8 border border-subtle shadow-2xl backdrop-blur-xl font-sans">
+        <h1 className="text-xl font-bold font-display text-ink-primary">
           Create your EventSphere Account
         </h1>
-        <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="mt-2 max-w-sm text-sm text-ink-secondary">
           Join attendees, exhibitors, and event directors across global conventions.
         </p>
 
@@ -207,7 +207,7 @@ export default function RegisterPage() {
           />
 
           {role === 'admin' && (
-            <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <div className="mb-4 p-3 rounded-xl bg-camel/10 border border-camel/35 space-y-2">
               <LabelInputContainer>
                 <Label htmlFor="organizerInviteCode">Organizer Invite Code</Label>
                 <Input
@@ -218,9 +218,9 @@ export default function RegisterPage() {
                   onChange={(e) => setInviteCode(e.target.value)}
                 />
               </LabelInputContainer>
-              <p className="text-[11px] text-amber-300/90 leading-relaxed">
+              <p className="text-[11px] text-bronze-ink leading-relaxed">
                 Organizer accounts require a server invite code (<code>ORGANIZER_INVITE_CODE</code>). Already have an organizer account?{' '}
-                <Link to="/login" className="underline font-semibold hover:text-white">
+                <Link to="/login" className="underline font-semibold text-brand-deep hover:text-ink-primary">
                   Sign In
                 </Link>.
               </p>
@@ -228,8 +228,8 @@ export default function RegisterPage() {
           )}
 
           {/* Optional Profile Avatar Upload */}
-          <div className="mb-5 flex items-center gap-3.5 p-3 rounded-xl bg-neutral-50 dark:bg-zinc-900/90 border border-neutral-200 dark:border-zinc-800">
-            <div className="relative w-12 h-12 rounded-full overflow-hidden bg-neutral-900 dark:bg-zinc-800 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0 border border-neutral-300 dark:border-zinc-700">
+          <div className="mb-5 flex items-center gap-3.5 p-3 rounded-xl bg-app border border-subtle">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden bg-surface text-brand-deep font-mono font-bold text-sm flex items-center justify-center shrink-0 border border-subtle">
               {profileImage ? (
                 <img src={profileImage} alt="Avatar preview" className="w-full h-full object-cover" />
               ) : (
@@ -237,10 +237,10 @@ export default function RegisterPage() {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+              <p className="text-xs font-semibold text-ink-primary">
                 Profile Avatar (Optional)
               </p>
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+              <p className="text-[11px] text-ink-secondary">
                 Upload a photo from your device or change it later.
               </p>
             </div>
@@ -255,16 +255,16 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-neutral-300 dark:border-zinc-700 text-[11px] font-semibold text-neutral-800 dark:text-neutral-200 hover:border-neutral-500 cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1.5 rounded-lg bg-surface border border-subtle hover:border-brand text-[11px] font-semibold text-ink-primary cursor-pointer flex items-center gap-1 transition-colors"
               >
-                <IconCamera className="w-3.5 h-3.5" />
+                <IconCamera className="w-3.5 h-3.5 text-brand-deep" />
                 <span>{profileImage ? 'Change' : 'Upload'}</span>
               </button>
               {profileImage && (
                 <button
                   type="button"
                   onClick={() => setProfileImage('')}
-                  className="p-1.5 rounded-lg text-neutral-500 hover:text-red-500 cursor-pointer"
+                  className="p-1.5 rounded-lg text-ink-secondary hover:text-coral-ink cursor-pointer"
                   aria-label="Remove uploaded avatar"
                 >
                   <IconTrash className="w-3.5 h-3.5" />
@@ -274,7 +274,7 @@ export default function RegisterPage() {
           </div>
 
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs flex items-center gap-2">
               <IconAlertTriangle className="w-4 h-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -389,12 +389,12 @@ export default function RegisterPage() {
             />
           </LabelInputContainer>
 
-          <label className="mb-6 flex items-start gap-2.5 p-2.5 rounded-lg bg-neutral-50 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 text-xs text-neutral-600 dark:text-neutral-300 cursor-pointer">
+          <label className="mb-6 flex items-start gap-2.5 p-2.5 rounded-xl bg-app border border-subtle text-xs text-ink-secondary cursor-pointer">
             <input
               type="checkbox"
               checked={gdprConsent}
               onChange={(e) => setGdprConsent(e.target.checked)}
-              className="mt-0.5 accent-neutral-900 dark:accent-white"
+              className="mt-0.5 accent-[#d2ff00]"
             />
             <span>
               I agree to encrypted credential storage and digital badge creation.
@@ -402,22 +402,21 @@ export default function RegisterPage() {
           </label>
 
           {registered && (
-            <div className="mb-4 p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-xl bg-brand/15 border border-brand/40 text-brand-deep text-xs flex items-center gap-2">
               <IconCheck className="w-4 h-4 shrink-0" />
               <span>Account created! Opening {roleLabel} portal...</span>
             </div>
           )}
 
           <button
-            className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
+            className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand shadow-[0_6px_24px_rgba(210,255,0,0.2)] transition-colors cursor-pointer disabled:opacity-60"
             type="submit"
             disabled={isLoading || registered}
           >
             {isLoading ? 'Creating account...' : `Sign up as ${roleLabel} →`}
-            <BottomGradient />
           </button>
 
-          <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+          <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-subtle to-transparent" />
 
           <div className="flex flex-col space-y-3">
             <SocialAuthSection
@@ -432,10 +431,10 @@ export default function RegisterPage() {
 
             <Link
               to="/login"
-              className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+              className="group/btn relative flex h-10 w-full items-center justify-start space-x-2 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand/50 px-4 font-medium text-ink-primary transition-colors"
             >
-              <IconLogin className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-              <span className="text-sm text-neutral-700 dark:text-neutral-300">
+              <IconLogin className="h-4 w-4 text-brand-deep" />
+              <span className="text-sm text-ink-secondary group-hover/btn:text-ink-primary">
                 Already have an account? Sign in
               </span>
               <BottomGradient />

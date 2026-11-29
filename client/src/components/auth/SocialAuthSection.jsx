@@ -131,35 +131,35 @@ export default function SocialAuthSection({
     typeof document !== 'undefined' &&
     createPortal(
       <div
-        className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+        className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#111112]/75 backdrop-blur-md"
         role="dialog"
         aria-modal="true"
         aria-label={`Continue with ${activeProvider.name}`}
       >
-        <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-black border border-neutral-200 dark:border-zinc-800 p-6 sm:p-8 shadow-2xl font-sans">
+        <div className="relative w-full max-w-md rounded-2xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
           <button
             type="button"
             onClick={modal.close}
-            className="absolute top-5 right-5 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
+            className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
             aria-label="Close social sign in dialog"
           >
             <IconX className="w-4 h-4" />
           </button>
 
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-xl bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 flex items-center justify-center text-neutral-900 dark:text-white shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-surface border border-subtle flex items-center justify-center text-brand-deep shrink-0">
               <activeProvider.Icon className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+              <h3 className="text-base font-bold font-display text-ink-primary">
                 {activeProvider.buttonLabel}
               </h3>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400">
+              <p className="text-xs text-ink-secondary">
                 {autoDetectRole ? (
                   'Signing in with your existing account role'
                 ) : (
                   <>
-                    Connecting account as <strong className="font-semibold">{roleLabel}</strong>
+                    Connecting account as <strong className="font-semibold text-brand-deep">{roleLabel}</strong>
                   </>
                 )}
               </p>
@@ -167,14 +167,14 @@ export default function SocialAuthSection({
           </div>
 
           {modal.state.error && (
-            <div className="mb-4 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+            <div className="mb-4 p-2.5 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs flex items-center gap-2">
               <IconAlertTriangle className="w-4 h-4 shrink-0" />
               <span>{modal.state.error}</span>
             </div>
           )}
 
           {isConnected && (
-            <div className="mb-4 p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+            <div className="mb-4 p-2.5 rounded-xl bg-brand/15 border border-brand/40 text-brand-deep text-xs flex items-center gap-2">
               <IconCheck className="w-4 h-4 shrink-0" />
               <span>Authenticated via {activeProvider.name}! Opening dashboard...</span>
             </div>
@@ -216,10 +216,9 @@ export default function SocialAuthSection({
             <button
               type="submit"
               disabled={isSubmitting || isConnected}
-              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-sm cursor-pointer disabled:opacity-60"
+              className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand text-sm cursor-pointer disabled:opacity-60 transition-colors"
             >
               {isSubmitting ? 'Connecting...' : `${activeProvider.buttonLabel} →`}
-              <BottomGradient />
             </button>
           </form>
         </div>
@@ -238,10 +237,10 @@ export default function SocialAuthSection({
               type="button"
               disabled={disabled}
               onClick={() => openProviderModal(provider)}
-              className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626] cursor-pointer disabled:opacity-60"
+              className="group/btn relative flex h-10 w-full items-center justify-start space-x-2 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand/50 px-4 font-medium text-ink-primary cursor-pointer disabled:opacity-60 transition-colors"
             >
-              <Icon className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-              <span className="text-sm text-neutral-700 dark:text-neutral-300">
+              <Icon className="h-4 w-4 text-brand-deep" />
+              <span className="text-sm text-ink-secondary group-hover/btn:text-ink-primary">
                 {provider.buttonLabel}
               </span>
               <BottomGradient />

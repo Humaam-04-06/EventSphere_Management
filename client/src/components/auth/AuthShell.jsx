@@ -23,8 +23,8 @@ const ROLE_OPTIONS = [
 export function BottomGradient() {
   return (
     <>
-      <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
-      <span className="absolute inset-x-10 -bottom-px mx-auto block h-px w-1/2 bg-gradient-to-r from-transparent via-indigo-500 to-transparent opacity-0 blur-sm transition duration-500 group-hover/btn:opacity-100" />
+      <span className="absolute inset-x-0 -bottom-px block h-px w-full bg-gradient-to-r from-transparent via-brand to-transparent opacity-0 transition duration-500 group-hover/btn:opacity-100" />
+      <span className="absolute inset-x-10 -bottom-px mx-auto block h-px w-1/2 bg-gradient-to-r from-transparent via-camel to-transparent opacity-0 blur-sm transition duration-500 group-hover/btn:opacity-100" />
     </>
   );
 }
@@ -42,7 +42,7 @@ export function RoleSelectorTabs({ role, onSelect }) {
     <div
       role="tablist"
       aria-label="Account role"
-      className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-neutral-100 dark:bg-zinc-900 border border-neutral-200/80 dark:border-zinc-800 mb-6 select-none"
+      className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-app border border-subtle mb-6 select-none"
     >
       {ROLE_OPTIONS.map(({ id, label, Icon }) => {
         const active = role === id;
@@ -56,8 +56,8 @@ export function RoleSelectorTabs({ role, onSelect }) {
             className={cn(
               'py-2 px-2 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5',
               active
-                ? 'bg-white dark:bg-zinc-800 text-neutral-900 dark:text-white shadow-sm border border-neutral-200 dark:border-zinc-700 font-semibold'
-                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200'
+                ? 'bg-surface text-brand-deep shadow-sm border border-brand/50 font-semibold'
+                : 'text-ink-secondary hover:text-ink-primary'
             )}
           >
             <Icon className="w-3.5 h-3.5 shrink-0" />

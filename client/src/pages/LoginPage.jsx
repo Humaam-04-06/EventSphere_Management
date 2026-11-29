@@ -323,31 +323,31 @@ export default function LoginPage() {
       : 'your';
 
   const forgotPasswordModal = showForgotModal ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-      <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-black border border-neutral-200 dark:border-zinc-800 p-6 sm:p-8 shadow-2xl font-sans">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111112]/75 backdrop-blur-md">
+      <div className="relative w-full max-w-md rounded-2xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
         <button
           type="button"
           onClick={() => dispatchRecovery({ type: 'CLOSE' })}
-          className="absolute top-5 right-5 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
+          className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
           aria-label="Close password recovery"
         >
           <IconX className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-2.5 mb-5">
-          <div className="w-9 h-9 rounded-xl bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 flex items-center justify-center text-neutral-800 dark:text-neutral-200">
+          <div className="w-9 h-9 rounded-xl bg-surface border border-subtle flex items-center justify-center text-brand-deep">
             <IconKey className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Reset Password</h3>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+            <h3 className="text-lg font-bold font-display text-ink-primary">Reset Password</h3>
+            <p className="text-xs text-ink-secondary">
               15-minute verification code
             </p>
           </div>
         </div>
 
         {resetError && (
-          <div className="mb-4 p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs">
+          <div className="mb-4 p-2.5 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs">
             {resetError}
           </div>
         )}
@@ -368,19 +368,18 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={resetLoading}
-              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-sm cursor-pointer"
+              className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand shadow-[0_6px_24px_rgba(210,255,0,0.2)] transition-colors text-sm cursor-pointer disabled:opacity-60"
             >
               {resetLoading ? 'Sending...' : 'Send Reset Code →'}
-              <BottomGradient />
             </button>
           </form>
         )}
 
         {resetStep === 2 && (
           <form onSubmit={handleConfirmResetPassword} className="space-y-4">
-            <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-zinc-900 border border-neutral-200 dark:border-zinc-800 text-neutral-700 dark:text-neutral-300 text-xs">
+            <div className="p-2.5 rounded-xl bg-app border border-subtle text-ink-secondary text-xs">
               Code sent to {resetEmail}:{' '}
-              <strong className="font-mono text-neutral-900 dark:text-white select-all">
+              <strong className="font-mono text-brand-deep select-all">
                 {issuedCodePreview}
               </strong>
             </div>
@@ -425,32 +424,30 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={resetLoading}
-              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-sm cursor-pointer"
+              className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand shadow-[0_6px_24px_rgba(210,255,0,0.2)] transition-colors text-sm cursor-pointer disabled:opacity-60"
             >
               {resetLoading ? 'Updating...' : 'Update Password →'}
-              <BottomGradient />
             </button>
           </form>
         )}
 
         {resetStep === 3 && (
           <div className="py-4 text-center space-y-3">
-            <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto">
+            <div className="w-11 h-11 rounded-full bg-brand/15 border border-brand/40 flex items-center justify-center text-brand-deep mx-auto">
               <IconCheck className="w-5 h-5" />
             </div>
-            <h4 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+            <h4 className="text-base font-bold font-display text-ink-primary">
               Password Updated!
             </h4>
-            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+            <p className="text-xs text-ink-secondary">
               Your new credentials are filled in on the sign-in form.
             </p>
             <button
               type="button"
               onClick={() => dispatchRecovery({ type: 'CLOSE' })}
-              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] text-xs cursor-pointer"
+              className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand text-xs cursor-pointer transition-colors"
             >
               Back to Sign In
-              <BottomGradient />
             </button>
           </div>
         )}
@@ -466,11 +463,11 @@ export default function LoginPage() {
       revealHidden="Unlock Expo Floor"
       modal={forgotPasswordModal}
     >
-      <div className="shadow-input mx-auto w-full max-w-md rounded-2xl bg-white/95 p-6 md:p-8 dark:bg-black/95 border border-neutral-200/80 dark:border-zinc-800 backdrop-blur-xl">
-        <h1 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+      <div className="mx-auto w-full max-w-md rounded-2xl bg-sidebar/95 p-6 md:p-8 border border-subtle shadow-2xl backdrop-blur-xl font-sans">
+        <h1 className="text-xl font-bold font-display text-ink-primary">
           {mfaRequired ? 'Two-Factor Verification' : 'Welcome to EventSphere'}
         </h1>
-        <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="mt-2 max-w-sm text-sm text-ink-secondary">
           {mfaRequired
             ? `Enter the 6-digit authenticator code for ${email}.`
             : 'Sign in to manage digital badges, exhibitor booths, and live schedules.'}
@@ -479,7 +476,7 @@ export default function LoginPage() {
         {mfaRequired ? (
           <form className="my-6 space-y-4" onSubmit={handleVerifyMfa}>
             {errorMessage && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs flex items-center gap-2">
                 <IconAlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -501,19 +498,18 @@ export default function LoginPage() {
             </LabelInputContainer>
 
             {loginSuccess && (
-              <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-brand/15 border border-brand/40 text-brand-deep text-xs flex items-center gap-2">
                 <IconCheck className="w-4 h-4 shrink-0" />
                 <span>Verified! Redirecting to {roleLabel} dashboard...</span>
               </div>
             )}
 
             <button
-              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
+              className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand shadow-[0_6px_24px_rgba(210,255,0,0.2)] transition-colors cursor-pointer disabled:opacity-60"
               type="submit"
               disabled={isLoading || loginSuccess || mfaCode.trim().length !== 6}
             >
               {isLoading ? 'Verifying...' : 'Verify & Sign in →'}
-              <BottomGradient />
             </button>
 
             <button
@@ -522,7 +518,7 @@ export default function LoginPage() {
                 dispatchAuth({ type: 'RESET' });
                 setMfaCode('');
               }}
-              className="w-full h-9 rounded-md border border-neutral-200 dark:border-zinc-800 text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer"
+              className="w-full h-9 rounded-xl border border-subtle bg-app text-xs font-medium text-ink-secondary hover:bg-surface hover:text-ink-primary cursor-pointer transition-colors"
             >
               Back to password sign in
             </button>
@@ -530,7 +526,7 @@ export default function LoginPage() {
         ) : (
           <form className="my-6" onSubmit={handleLogin}>
             {errorMessage && (
-              <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+              <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs flex items-center gap-2">
                 <IconAlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -554,7 +550,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={openForgotModal}
-                  className="text-xs font-medium text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:underline cursor-pointer"
+                  className="text-xs font-medium text-brand-deep hover:underline cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -572,7 +568,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer z-10"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-brand-deep cursor-pointer z-10 transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
@@ -581,22 +577,21 @@ export default function LoginPage() {
             </LabelInputContainer>
 
             {loginSuccess && (
-              <div className="mb-4 p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
+              <div className="mb-4 p-3 rounded-xl bg-brand/15 border border-brand/40 text-brand-deep text-xs flex items-center gap-2">
                 <IconCheck className="w-4 h-4 shrink-0" />
                 <span>Signed in! Redirecting to {roleLabel} dashboard...</span>
               </div>
             )}
 
             <button
-              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] cursor-pointer disabled:opacity-60"
+              className="relative block h-10 w-full rounded-xl bg-brand hover:bg-brand-hover font-semibold text-on-brand shadow-[0_6px_24px_rgba(210,255,0,0.2)] transition-colors cursor-pointer disabled:opacity-60"
               type="submit"
               disabled={isLoading || loginSuccess}
             >
               {isLoading ? 'Signing in...' : 'Sign In →'}
-              <BottomGradient />
             </button>
 
-            <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
+            <div className="my-6 h-[1px] w-full bg-gradient-to-r from-transparent via-subtle to-transparent" />
 
             <div className="flex flex-col space-y-3">
               <SocialAuthSection
@@ -607,10 +602,10 @@ export default function LoginPage() {
 
               <Link
                 to="/register"
-                className="group/btn shadow-input relative flex h-10 w-full items-center justify-start space-x-2 rounded-md bg-gray-50 px-4 font-medium text-black dark:bg-zinc-900 dark:shadow-[0px_0px_1px_1px_#262626]"
+                className="group/btn relative flex h-10 w-full items-center justify-start space-x-2 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand/50 px-4 font-medium text-ink-primary transition-colors"
               >
-                <IconUserPlus className="h-4 w-4 text-neutral-800 dark:text-neutral-300" />
-                <span className="text-sm text-neutral-700 dark:text-neutral-300">
+                <IconUserPlus className="h-4 w-4 text-brand-deep" />
+                <span className="text-sm text-ink-secondary group-hover/btn:text-ink-primary">
                   Create New Account
                 </span>
                 <BottomGradient />
