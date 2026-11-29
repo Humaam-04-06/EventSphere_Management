@@ -9,7 +9,7 @@ export default function TopHeader() {
   const { authenticated } = useAuthSession();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-3.5 pointer-events-none backdrop-blur-md bg-app/85 border-b border-subtle/50 transition-all">
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-3.5 pointer-events-none bg-transparent transition-all">
       {/* Top Left: Website Name / Brand */}
       <Link
         to="/"
@@ -18,7 +18,7 @@ export default function TopHeader() {
         <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-surface border border-subtle flex items-center justify-center font-bold text-ink-primary shadow-md shadow-ink-primary/10 group-hover:border-brand transition-colors shrink-0">
           <span className="text-brand-deep font-mono text-base sm:text-xl font-bold">E</span>
         </div>
-        <div className="flex flex-col">
+        <div className="flex flex-col [text-shadow:0_1px_8px_rgba(17,17,18,0.85)]">
           <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-ink-primary flex items-center gap-1 font-display leading-tight">
             EventSphere
             <span className="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-brand animate-pulse"></span>
@@ -36,7 +36,7 @@ export default function TopHeader() {
         ) : (
           <Link
             to="/login"
-            className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap [text-shadow:0_1px_8px_rgba(17,17,18,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Sign In
           </Link>

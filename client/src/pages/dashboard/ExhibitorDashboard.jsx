@@ -24,13 +24,13 @@ import {
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
-import { useAuthSession } from '../../lib/auth';
+import { updateStoredUser, useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import {
-  getSocket,
   onBoothBooked,
   onBoothLocked,
+  onBoothReleased,
   onExhibitorChanged,
   onTicketChanged,
 } from '../../lib/socket';
@@ -235,14 +235,15 @@ export default function ExhibitorDashboard() {
       : [],
   });
 
-  useEffect(() => {
+  const openApplyModal = () => {
     setApplyForm((prev) => ({
       ...prev,
       company: prev.company || userCompany,
       contact: prev.contact || userName,
       email: prev.email || userEmail,
     }));
-  }, [userCompany, userName, userEmail]);
+    setActiveModal('apply');
+  };
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
@@ -255,7 +256,7 @@ export default function ExhibitorDashboard() {
           api.exhibitors.getAll(),
           api.expos.getAll(),
           api.leads.getAll(),
-          api.booths.getAll({ hall: 'Hall A (Robotics)' }),
+          api.booths.getAll(),
           api.meetings.getAll(),
           api.tickets.getAll(),
         ]);
@@ -287,6 +288,7 @@ export default function ExhibitorDashboard() {
               company: mine.company || prev.company,
               tagline: mine.tagline || mine.description || prev.tagline,
               hall: mine.booth ? `${mine.hall || 'Assigned Hall'} • ${mine.booth}` : prev.hall,
+              assignedFloorId: mine.floorPlanId && mine.floorPlanId !== 'TBD' ? mine.floorPlanId : '',
               email: mine.email || prev.email,
               logoText: mine.logoText || (mine.company || prev.company).slice(0, 2).toUpperCase(),
               products: Array.isArray(mine.products) ? mine.products : prev.products,
@@ -313,22 +315,28 @@ export default function ExhibitorDashboard() {
         }
 
         if (boothRes?.success && Array.isArray(boothRes.data) && boothRes.data.length > 0) {
-          const subset = boothRes.data.slice(0, 6).map((b) => ({
-            id: b.boothNumber,
-            backendId: b._id,
-            size: (b.dimensions || '').split(' (')[0] || 'Standard',
-            hall: (b.hall || 'Hall A').split(' (')[0],
-            price: `$${Number(b.price || 4200).toLocaleString()}`,
-            power: (b.power || '30A').split(' +')[0],
-            status:
-              b.bookedCompany && userCompany && b.bookedCompany.toLowerCase() === userCompany.toLowerCase()
-                ? 'mine'
-                : isDemoExhibitor && b.boothNumber === 'A-14' && !b.bookedCompany
-                ? 'mine'
-                : b.status === 'booked'
-                ? 'occupied'
-                : 'available',
-          }));
+          const mappedBooths = boothRes.data.map((b) => {
+            const isMine =
+              (b.bookedCompany && userCompany && b.bookedCompany.toLowerCase() === userCompany.toLowerCase()) ||
+              (isDemoExhibitor && b.boothNumber === 'A-14' && !b.bookedCompany);
+            let mappedStatus = 'available';
+            if (isMine) mappedStatus = 'mine';
+            else if (b.status === 'booked') mappedStatus = 'occupied';
+            else if (b.status === 'held') mappedStatus = 'held';
+            return {
+              id: b.boothNumber,
+              backendId: b._id,
+              rawHall: b.hall || '',
+              size: (b.dimensions || '').split(' (')[0] || 'Standard',
+              hall: (b.hall || 'Hall A').split(' (')[0],
+              price: `$${Number(b.price || 4200).toLocaleString()}`,
+              power: (b.power || '30A').split(' +')[0],
+              status: mappedStatus,
+            };
+          });
+          const statusPriority = { mine: 0, available: 1, held: 2, occupied: 3 };
+          mappedBooths.sort((a, b) => statusPriority[a.status] - statusPriority[b.status]);
+          const subset = mappedBooths.slice(0, 8);
           if (subset.length > 0) setBooths(subset);
         }
 
@@ -352,10 +360,22 @@ export default function ExhibitorDashboard() {
               target: t.target || t.sender,
               subject: t.subject,
               time: t.time || 'Recent',
-              reply: t.reply || `Status: ${t.status}`,
+              reply: t.reply || `Status: ${t.status || 'open'}`,
               status: t.status,
             }))
           );
+          const sharedTargets = new Set(
+            tktRes.data
+              .filter((t) => t.category === 'Contact Exchange' && t.target)
+              .map((t) => String(t.target).replace(/^Neighbor\s*•\s*/i, '').toLowerCase())
+          );
+          if (sharedTargets.size > 0) {
+            setNeighbors((prev) =>
+              prev.map((nb) =>
+                sharedTargets.has(nb.company.toLowerCase()) ? { ...nb, shared: true } : nb
+              )
+            );
+          }
         }
       } catch {
       } finally {
@@ -369,6 +389,7 @@ export default function ExhibitorDashboard() {
       onTicketChanged(() => loadExhibitorPortalData()),
       onBoothBooked(() => loadExhibitorPortalData()),
       onBoothLocked(() => loadExhibitorPortalData()),
+      onBoothReleased(() => loadExhibitorPortalData()),
     ];
     return () => {
       mounted = false;
@@ -408,7 +429,14 @@ export default function ExhibitorDashboard() {
 
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
 
-  const activeBooth = booths.find((b) => b.status === 'mine') || booths[0];
+  const assignedBooth = booths.find((b) => b.status === 'mine') || null;
+  const activeBooth = assignedBooth || {
+    id: profile.assignedFloorId || 'TBD',
+    hall: profile.hall || 'Pending Booth Assignment',
+    size: 'TBD',
+    power: '30A',
+    status: 'unassigned',
+  };
 
   // Lead CRM handlers
   const handleAddLeadSubmit = async (e) => {
@@ -583,6 +611,12 @@ export default function ExhibitorDashboard() {
         showToast(sync.message);
         return;
       }
+      if (profile.company && profile.company.trim() && profile.company.trim() !== userCompany) {
+        const authRes = await api.auth.updateProfile({ company: profile.company.trim() });
+        if (authRes?.success && authRes.user) {
+          updateStoredUser(authRes.user);
+        }
+      }
       closeModal();
       showToast(`Updated public showcase profile for ${profile.company}.`);
     } finally {
@@ -591,50 +625,73 @@ export default function ExhibitorDashboard() {
   };
 
   const handleAddProduct = async () => {
-    if (!newProductText.trim()) return;
-    const nextProducts = [...profile.products, newProductText.trim()];
-    const sync = await syncExhibitorPatch({ products: nextProducts });
-    if (!sync.ok) {
-      showToast(sync.message);
-      return;
+    if (!newProductText.trim() || submittingActionsRef.current.has('products')) return;
+    submittingActionsRef.current.add('products');
+    try {
+      const nextProducts = [...profile.products, newProductText.trim()];
+      const sync = await syncExhibitorPatch({ products: nextProducts });
+      if (!sync.ok) {
+        showToast(sync.message);
+        return;
+      }
+      setProfile((prev) => ({
+        ...prev,
+        products: nextProducts,
+      }));
+      setNewProductText('');
+      showToast('Added product rig to exhibitor floor showcase.');
+    } finally {
+      submittingActionsRef.current.delete('products');
     }
-    setProfile((prev) => ({
-      ...prev,
-      products: nextProducts,
-    }));
-    setNewProductText('');
-    showToast('Added product rig to exhibitor floor showcase.');
   };
 
   const handleRemoveProduct = async (idx) => {
-    const nextProducts = profile.products.filter((_, i) => i !== idx);
-    const sync = await syncExhibitorPatch({ products: nextProducts });
-    if (!sync.ok) {
-      showToast(sync.message);
-      return;
+    if (submittingActionsRef.current.has('products')) return;
+    submittingActionsRef.current.add('products');
+    try {
+      const nextProducts = profile.products.filter((_, i) => i !== idx);
+      const sync = await syncExhibitorPatch({ products: nextProducts });
+      if (!sync.ok) {
+        showToast(sync.message);
+        return;
+      }
+      setProfile((prev) => ({
+        ...prev,
+        products: nextProducts,
+      }));
+    } finally {
+      submittingActionsRef.current.delete('products');
     }
-    setProfile((prev) => ({
-      ...prev,
-      products: nextProducts,
-    }));
   };
 
   const handleUploadDocument = async (id) => {
-    const nextDocs = documents.map((d) =>
-      d.id === id ? { ...d, status: 'verified', updated: 'Uploaded Just Now' } : d
-    );
-    const sync = await syncExhibitorPatch({ documents: nextDocs });
-    if (!sync.ok) {
-      showToast(sync.message);
-      return;
+    const lockKey = `doc_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+    try {
+      const nextDocs = documents.map((d) =>
+        d.id === id ? { ...d, status: 'verified', updated: 'Uploaded Just Now' } : d
+      );
+      const sync = await syncExhibitorPatch({ documents: nextDocs });
+      if (!sync.ok) {
+        showToast(sync.message);
+        return;
+      }
+      setDocuments(nextDocs);
+      showToast('Compliance document uploaded and verified by Organizer Enclave.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
     }
-    setDocuments(nextDocs);
-    showToast('Compliance document uploaded and verified by Organizer Enclave.');
   };
 
   // Floor Plan Booth Reservation
   const handleSelectBooth = async (targetBooth) => {
-    if (targetBooth.status === 'occupied' || targetBooth.status === 'mine') return;
+    if (targetBooth.status === 'occupied' || targetBooth.status === 'mine' || targetBooth.status === 'held') {
+      if (targetBooth.status === 'held') {
+        showToast(`Booth ${targetBooth.id} currently has an active hold by another exhibitor.`);
+      }
+      return;
+    }
     if (submittingActionsRef.current.has('select_booth')) return;
     submittingActionsRef.current.add('select_booth');
 
@@ -643,11 +700,27 @@ export default function ExhibitorDashboard() {
       const res = await api.booths.assign(targetBooth.backendId || targetBooth.id, {
         companyName: profile.company,
         releasePreviousBoothNumber: currentMine?.id,
+        ...(targetBooth.rawHall ? { hall: targetBooth.rawHall } : {}),
       });
       if (!res || res.success === false) {
         showToast(res?.message || 'Unable to assign selected booth.');
         return;
       }
+
+      if (exhibitorRecordId) {
+        await api.exhibitors
+          .update(exhibitorRecordId, {
+            floorPlanId: targetBooth.id,
+            booth: `${targetBooth.hall} • Booth ${targetBooth.id}`,
+          })
+          .catch(() => {});
+      }
+
+      setProfile((prev) => ({
+        ...prev,
+        hall: `${targetBooth.hall} • Booth ${targetBooth.id}`,
+        assignedFloorId: targetBooth.id,
+      }));
       setBooths((prev) =>
         prev.map((b) => {
           if (b.id === targetBooth.id) return { ...b, status: 'mine' };
@@ -698,15 +771,22 @@ export default function ExhibitorDashboard() {
   };
 
   const handleToggleStaffStatus = async (id) => {
-    const nextStaff = staff.map((s) =>
-      s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
-    );
-    const sync = await syncExhibitorPatch({ staff: nextStaff });
-    if (!sync.ok) {
-      showToast(sync.message);
-      return;
+    const lockKey = `staff_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+    try {
+      const nextStaff = staff.map((s) =>
+        s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
+      );
+      const sync = await syncExhibitorPatch({ staff: nextStaff });
+      if (!sync.ok) {
+        showToast(sync.message);
+        return;
+      }
+      setStaff(nextStaff);
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
     }
-    setStaff(nextStaff);
   };
 
   const handleConfirmMeeting = async (id) => {
@@ -772,14 +852,16 @@ export default function ExhibitorDashboard() {
         target: commTarget,
         category: 'Exhibitor Communication',
         subject: commMessage.trim(),
-        reply: 'Dispatched & stored on EventSphere Gateway',
-        status: 'sent',
       });
       if (!res || res.success === false || !res.data) {
         showToast(res?.message || 'Unable to send communication.');
         return;
       }
-      const newInq = { ...res.data, id: res.data._id || res.data.id || `inq-${Date.now()}` };
+      const newInq = {
+        ...res.data,
+        id: res.data._id || res.data.id || `inq-${Date.now()}`,
+        reply: res.data.reply || `Status: ${res.data.status || 'open'}`,
+      };
       setInquiries((prev) => [newInq, ...prev]);
       setCommMessage('');
       showToast(`Dispatched message to ${commTarget}.`);
@@ -822,7 +904,7 @@ export default function ExhibitorDashboard() {
           </div>
           <button
             type="button"
-            onClick={() => setActiveModal('apply')}
+            onClick={openApplyModal}
             className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-semibold cursor-pointer shrink-0 shadow-sm"
           >
             Apply to Expo →
@@ -847,8 +929,13 @@ export default function ExhibitorDashboard() {
                   • Booth <span className="font-mono">{exhibitorRecordId ? activeBooth.id : 'TBD'}</span>
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
-                {profile.company}
+              <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary flex items-center gap-2.5 flex-wrap">
+                <span>{profile.company}</span>
+                {profile.logoText && (
+                  <span className="px-2 py-0.5 rounded-lg bg-surface border border-subtle font-mono text-xs text-brand-deep">
+                    {profile.logoText}
+                  </span>
+                )}
               </h1>
               <p className="text-sm text-ink-secondary font-sans mt-1">
                 {activeBooth.hall} • <span className="font-mono">{activeBooth.size}</span>
@@ -869,7 +956,7 @@ export default function ExhibitorDashboard() {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveModal('apply')}
+                onClick={openApplyModal}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand hover:bg-brand-hover text-xs text-on-brand font-semibold transition-colors cursor-pointer"
               >
                 <FontAwesomeIcon icon={faFileArrowUp} />
@@ -896,7 +983,9 @@ export default function ExhibitorDashboard() {
             <FontAwesomeIcon icon={faUsers} className="text-brand-deep" />
           </div>
           <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{leads.length}</span>
-          <span className="block text-xs font-sans text-brand-deep mt-2">+12 this hour</span>
+          <span className="block text-xs font-sans text-brand-deep mt-2">
+            {leads.filter((l) => l.score !== 'Cold').length} qualified
+          </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
@@ -1015,7 +1104,16 @@ export default function ExhibitorDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-subtle/50">
-                {filteredLeads.map((lead) => (
+                {filteredLeads.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 px-4 text-center text-xs text-ink-secondary">
+                      {leads.length === 0
+                        ? 'No captured leads yet. Click "Add Lead" above to record booth visitors.'
+                        : `No leads match the "${filterScore}" filter.`}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredLeads.map((lead) => (
                   <tr key={lead.id} className="hover:bg-surface/40 transition-colors">
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-sm text-ink-primary block">{lead.name}</span>
@@ -1045,7 +1143,8 @@ export default function ExhibitorDashboard() {
                     <td className="py-3.5 px-4 text-ink-secondary max-w-xs truncate">{lead.notes}</td>
                     <td className="py-3.5 px-4 text-right font-mono text-ink-secondary">{lead.scannedAt}</td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -1093,10 +1192,12 @@ export default function ExhibitorDashboard() {
                               ? 'bg-status-available text-on-status'
                               : b.status === 'available'
                               ? 'bg-brand/20 text-brand-deep'
+                              : b.status === 'held'
+                              ? 'bg-camel/20 text-coral-ink'
                               : 'bg-subtle text-ink-secondary'
                           }`}
                         >
-                          {b.status === 'mine' ? 'Assigned to You' : b.status}
+                          {b.status === 'mine' ? 'Assigned to You' : b.status === 'held' ? 'Hold Active' : b.status}
                         </span>
                       </div>
 
@@ -1159,7 +1260,12 @@ export default function ExhibitorDashboard() {
               </p>
 
               <div className="flex flex-wrap gap-2 mb-3">
-                {profile.products.map((prod, idx) => (
+                {profile.products.length === 0 ? (
+                  <p className="text-xs text-ink-muted font-sans">
+                    No showcased products added yet.
+                  </p>
+                ) : (
+                  profile.products.map((prod, idx) => (
                   <span
                     key={idx}
                     className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-app border border-subtle text-xs font-sans font-medium text-ink-primary"
@@ -1174,7 +1280,8 @@ export default function ExhibitorDashboard() {
                       <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
                     </button>
                   </span>
-                ))}
+                  ))
+                )}
               </div>
 
               <div className="flex gap-2">
@@ -1253,7 +1360,12 @@ export default function ExhibitorDashboard() {
             </div>
 
             <div className="space-y-3">
-              {staff.map((st) => (
+              {staff.length === 0 ? (
+                <div className="p-4 rounded-2xl bg-app border border-subtle text-xs text-ink-secondary font-sans text-center">
+                  No staff badges issued yet. Click &ldquo;+ Issue Pass&rdquo; above to add booth personnel.
+                </div>
+              ) : (
+                staff.map((st) => (
                 <div
                   key={st.id}
                   className="p-3.5 rounded-2xl bg-app border border-subtle flex items-center justify-between"
@@ -1283,7 +1395,8 @@ export default function ExhibitorDashboard() {
                     </button>
                   </div>
                 </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 
@@ -1300,7 +1413,12 @@ export default function ExhibitorDashboard() {
             </div>
 
             <div className="space-y-2.5">
-              {meetings.map((m) => (
+              {meetings.length === 0 ? (
+                <div className="p-4 rounded-2xl bg-app border border-subtle text-xs text-ink-secondary font-sans text-center">
+                  No B2B appointment requests yet. Incoming attendee bookings appear here in real time.
+                </div>
+              ) : (
+                meetings.map((m) => (
                 <EntityModalCard
                   key={m.id}
                   title={m.attendee}
@@ -1354,7 +1472,8 @@ export default function ExhibitorDashboard() {
                     </>
                   )}
                 />
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -1493,19 +1612,25 @@ export default function ExhibitorDashboard() {
               </form>
 
               <div className="space-y-2 max-h-48 overflow-y-auto no-scrollbar font-sans">
-                {inquiries.map((inq) => (
-                  <div
-                    key={inq.id}
-                    className="p-3 rounded-xl bg-app border border-subtle text-xs"
-                  >
-                    <div className="flex items-center justify-between text-[11px] text-ink-secondary mb-1">
-                      <span className="text-bronze-ink font-semibold">{inq.target}</span>
-                      <span className="font-mono">{inq.time}</span>
-                    </div>
-                    <p className="text-ink-primary">{inq.subject}</p>
-                    <p className="text-xs text-brand-deep mt-1">↳ {inq.reply}</p>
+                {inquiries.length === 0 ? (
+                  <div className="p-4 rounded-xl bg-app border border-subtle text-xs text-ink-secondary text-center">
+                    No messages or support tickets sent yet.
                   </div>
-                ))}
+                ) : (
+                  inquiries.map((inq) => (
+                    <div
+                      key={inq.id}
+                      className="p-3 rounded-xl bg-app border border-subtle text-xs"
+                    >
+                      <div className="flex items-center justify-between text-[11px] text-ink-secondary mb-1">
+                        <span className="text-bronze-ink font-semibold">{inq.target}</span>
+                        <span className="font-mono">{inq.time}</span>
+                      </div>
+                      <p className="text-ink-primary">{inq.subject}</p>
+                      <p className="text-xs text-brand-deep mt-1">↳ {inq.reply}</p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

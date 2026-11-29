@@ -15,7 +15,7 @@ import {
 import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import api from '../../lib/api';
-import { AvatarUploadModal, UserAvatarBadge } from '../common/UserAvatarMenu';
+import UserAvatarMenu, { AvatarUploadModal, UserAvatarBadge } from '../common/UserAvatarMenu';
 import { clearAuthSession, useAuthSession } from '../../lib/auth';
 
 const ROLE_META = {
@@ -335,7 +335,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
             className="relative flex h-full w-full flex-1 flex-col overflow-y-auto overflow-x-hidden no-scrollbar rounded-tl-2xl border border-subtle bg-app"
           >
             {/* Workspace Status Bar */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 pb-3 border-b border-subtle/70">
+            <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 pb-3 border-b border-subtle/70">
               <div className="flex items-center gap-2.5 text-xs font-sans">
                 <span className="text-ink-secondary font-medium">Dashboard</span>
                 <span className="text-ink-muted">/</span>
@@ -371,24 +371,14 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                   <span>Public View</span>
                 </Link>
 
-                <button
-                  type="button"
-                  onClick={() => setAvatarModalOpen(true)}
-                  title="Update avatar photo"
-                  className="inline-flex items-center gap-1.5 p-0.5 pr-2 rounded-full bg-surface hover:border-brand border border-subtle text-xs font-sans font-medium text-ink-primary transition-colors cursor-pointer"
-                >
-                  <UserAvatarBadge user={user} size="sm" className="w-6 h-6 text-[10px]" />
-                  <span className="hidden sm:inline truncate max-w-[90px]">
-                    {user?.name?.split(' ')[0] || 'Avatar'}
-                  </span>
-                </button>
+                <UserAvatarMenu />
               </div>
             </div>
 
-            {/* Scrollable Dashboard Content (Bottom padded for Floating Dock) */}
-            <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32">
+            {/* Scrollable Dashboard Content */}
+            <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
               {children}
-            </main>
+            </div>
           </div>
         </div>
       </div>

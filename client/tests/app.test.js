@@ -20,6 +20,7 @@ import {
 } from '../src/lib/theme.js';
 import {
   getDashboardPathForRole,
+  getShortDisplayName,
   getStoredUser,
   getUserInitials,
   isAuthenticated,
@@ -113,6 +114,9 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
     assert.equal(getUserInitials('Elena Vance'), 'EV');
     assert.equal(getUserInitials('EventSphere'), 'EV');
     assert.equal(getUserInitials(''), 'ES');
+    assert.equal(getShortDisplayName('Dr. Elena Vance'), 'Elena');
+    assert.equal(getShortDisplayName('Marcus Sterling'), 'Marcus');
+    assert.equal(getShortDisplayName('', 'Account'), 'Account');
 
     setAuthSession({ id: 'u1', name: 'Elena Vance', role: 'attendee' });
     assert.equal(isAuthenticated(), true);

@@ -29,9 +29,9 @@ import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
 import {
-  getSocket,
   onExhibitorChanged,
   onScheduleChanged,
+  onTicketChanged,
   onTurnstileIngress,
 } from '../../lib/socket';
 
@@ -222,6 +222,7 @@ export default function AttendeeDashboard() {
   const [feedbackRating, setFeedbackRating] = useState(5);
   const [feedbackCategory, setFeedbackCategory] = useState('General Experience');
   const [feedbackNotes, setFeedbackNotes] = useState('');
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
   const [submittedTickets, setSubmittedTickets] = useState(
     isDemoAttendee
       ? [
@@ -303,8 +304,14 @@ export default function AttendeeDashboard() {
           );
           if (nextArmed) {
             setLiveAlert((prev) =>
-              prev && prev.startsWith('Welcome ')
+              !prev || prev.startsWith('Welcome ') || prev.includes('starts in 2h 14m')
                 ? `REMINDER ARMED: "${nextArmed.title}" (${nextArmed.day} • ${nextArmed.time}) at ${nextArmed.stage}.`
+                : prev
+            );
+          } else {
+            setLiveAlert((prev) =>
+              prev && prev.includes('starts in 2h 14m')
+                ? `Welcome ${attendeeName}! Browse sessions or search exhibitors below to customize your expo agenda.`
                 : prev
             );
           }
@@ -350,20 +357,15 @@ export default function AttendeeDashboard() {
         }
 
         if (tktRes?.success && Array.isArray(tktRes.data)) {
-          const feedbackRows = tktRes.data
-            .filter(
-              (t) =>
-                t.rating ||
-                (t.category || '').toLowerCase().includes('feedback') ||
-                (t.category || '').toLowerCase().includes('experience')
-            )
-            .map((t) => ({
-              id: t._id || t.id,
-              category: t.category,
-              rating: t.rating || 5,
-              message: t.subject,
-              time: t.time || 'Recent',
-            }));
+          const feedbackRows = tktRes.data.map((t) => ({
+            id: t._id || t.id,
+            category: t.category || 'Support Ticket',
+            rating: t.rating || null,
+            message: t.subject,
+            reply: t.reply || '',
+            status: t.status || 'open',
+            time: t.time || 'Recent',
+          }));
           setSubmittedTickets(feedbackRows);
         }
       } catch {
@@ -385,14 +387,16 @@ export default function AttendeeDashboard() {
     });
     const unsubSchedule = onScheduleChanged(() => loadAttendeePortalData());
     const unsubExhibitor = onExhibitorChanged(() => loadAttendeePortalData());
+    const unsubTicket = onTicketChanged(() => loadAttendeePortalData());
 
     return () => {
       mounted = false;
       unsubIngress();
       unsubSchedule();
       unsubExhibitor();
+      unsubTicket();
     };
-  }, [attendeeEmail, isDemoAttendee]);
+  }, [attendeeEmail, attendeeName, isDemoAttendee]);
 
   // Revolving TOTP Cryptography Timer
   useEffect(() => {
@@ -521,19 +525,21 @@ export default function AttendeeDashboard() {
     if (nfcTimerRef.current) clearTimeout(nfcTimerRef.current);
     setNfcTapped(true);
     try {
-      await api.registrations.verifyTurnstile({
+      const res = await api.registrations.verifyTurnstile({
         passId: qrToken,
         gate: 'Gate-02 (VIP FastTrack)',
       });
-    } catch {}
-    const socket = getSocket();
-    socket.emit('turnstile_scan', {
-      gate: 'Gate-02 (VIP FastTrack)',
-      passId: qrToken,
-      latencyMs: 14,
-    });
-    showToast('Turnstile Access Granted! Ingress latency: 14.2ms (Anti-Passback OK)');
-    nfcTimerRef.current = setTimeout(() => setNfcTapped(false), 2500);
+      if (!res || res.success === false) {
+        setNfcTapped(false);
+        showToast(res?.message || 'Gate verification rejected. Please try again.');
+        return;
+      }
+      showToast(res.message || 'Turnstile Access Granted! Ingress verified (Anti-Passback OK)');
+      nfcTimerRef.current = setTimeout(() => setNfcTapped(false), 2500);
+    } catch {
+      setNfcTapped(false);
+      showToast('Unable to reach turnstile gateway. Please verify connection.');
+    }
   };
 
   const handleDownloadFile = (fileName, summaryText) => {
@@ -609,9 +615,10 @@ GENERATED: ${new Date().toISOString()}
 
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
-    if (!feedbackNotes.trim()) return;
+    if (!feedbackNotes.trim() || feedbackSubmitting) return;
     if (submittingActionsRef.current.has('feedback')) return;
     submittingActionsRef.current.add('feedback');
+    setFeedbackSubmitting(true);
 
     try {
       const res = await api.tickets.create({
@@ -628,9 +635,11 @@ GENERATED: ${new Date().toISOString()}
       }
       const newFeedback = {
         id: res.data._id || res.data.id || `fb-${Date.now()}`,
-        category: feedbackCategory,
-        rating: feedbackRating,
-        message: feedbackNotes.trim(),
+        category: res.data.category || feedbackCategory,
+        rating: res.data.rating || feedbackRating,
+        message: res.data.subject || feedbackNotes.trim(),
+        reply: res.data.reply || '',
+        status: res.data.status || 'open',
         time: res.data.time || 'Just Now',
       };
       setSubmittedTickets((prev) => [newFeedback, ...prev]);
@@ -639,6 +648,7 @@ GENERATED: ${new Date().toISOString()}
     } catch {
       showToast('Unable to reach server to submit feedback.');
     } finally {
+      setFeedbackSubmitting(false);
       submittingActionsRef.current.delete('feedback');
     }
   };
@@ -777,8 +787,12 @@ GENERATED: ${new Date().toISOString()}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
                 <span className="text-xs font-sans font-medium text-ink-secondary block mb-1">Access Level</span>
-                <span className="text-lg font-bold font-display text-ink-primary block">All Halls & VIP</span>
-                <span className="text-xs font-sans text-brand-deep">Priority Seating</span>
+                <span className="text-lg font-bold font-display text-ink-primary block">
+                  {/vip|platinum|executive/i.test(activePassTier) ? 'All Halls & VIP' : 'Main Expo & Stages'}
+                </span>
+                <span className="text-xs font-sans text-brand-deep">
+                  {/vip|platinum|executive/i.test(activePassTier) ? 'Priority Seating' : activePassTier}
+                </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-sidebar border border-subtle">
@@ -864,8 +878,20 @@ GENERATED: ${new Date().toISOString()}
               <h3 className="text-sm font-bold font-display text-ink-primary mb-3">
                 Exhibitor Appointments
               </h3>
-              <div className="space-y-2.5 max-h-56 overflow-y-auto no-scrollbar font-sans">
-                {meetings.map((m) => (
+              {meetings.length === 0 ? (
+                <div className="p-4 rounded-xl bg-app border border-subtle/80 text-xs font-sans text-ink-secondary flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span>No B2B exhibitor meetings scheduled yet.</span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('exhibitors')}
+                    className="text-brand-deep font-semibold hover:underline cursor-pointer text-left"
+                  >
+                    Browse Exhibitors →
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5 max-h-56 overflow-y-auto no-scrollbar font-sans">
+                  {meetings.map((m) => (
                   <EntityModalCard
                     key={m.id}
                     title={m.company}
@@ -903,7 +929,8 @@ GENERATED: ${new Date().toISOString()}
                     )}
                   />
                 ))}
-              </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1017,8 +1044,13 @@ GENERATED: ${new Date().toISOString()}
               </Link>
             </div>
 
-            <div className="space-y-2.5">
-              {workshopsCatalog.map((workshop) => {
+            {workshopsCatalog.length === 0 ? (
+              <div className="text-center py-8 text-ink-secondary font-sans text-sm">
+                All listed workshops and keynotes are already saved to your agenda.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {workshopsCatalog.map((workshop) => {
                 const isRegistered = sessions.some((s) => s.id === workshop.id);
                 return (
                   <EntityModalCard
@@ -1076,7 +1108,8 @@ GENERATED: ${new Date().toISOString()}
                   />
                 );
               })}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1124,8 +1157,25 @@ GENERATED: ${new Date().toISOString()}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {filteredExhibitors.map((ex) => (
+          {filteredExhibitors.length === 0 ? (
+            <div className="rounded-2xl bg-app border border-subtle p-8 text-center font-sans">
+              <p className="text-sm text-ink-secondary mb-3">
+                No exhibitors match &ldquo;{exhibitorQuery || exhibitorCategory}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setExhibitorQuery('');
+                  setExhibitorCategory('All');
+                }}
+                className="px-4 py-1.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-semibold text-ink-primary cursor-pointer"
+              >
+                Reset Exhibitor Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {filteredExhibitors.map((ex) => (
               <EntityModalCard
                 key={ex.id}
                 title={ex.name}
@@ -1179,8 +1229,9 @@ GENERATED: ${new Date().toISOString()}
                   </>
                 )}
               />
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -1246,10 +1297,11 @@ GENERATED: ${new Date().toISOString()}
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold transition-colors cursor-pointer flex items-center gap-2"
+                disabled={feedbackSubmitting}
+                className="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold transition-colors cursor-pointer flex items-center gap-2 disabled:opacity-60"
               >
                 <FontAwesomeIcon icon={faPaperPlane} />
-                <span>Submit Feedback</span>
+                <span>{feedbackSubmitting ? 'Sending...' : 'Submit Feedback'}</span>
               </button>
             </form>
           </div>
@@ -1257,23 +1309,50 @@ GENERATED: ${new Date().toISOString()}
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
             <h3 className="text-base font-bold font-display text-ink-primary mb-1">My Feedback</h3>
             <p className="text-xs text-ink-secondary font-sans mb-4">
-              Recent submissions sent to organizers
+              Recent submissions and organizer replies
             </p>
 
-            <div className="space-y-3 font-sans">
-              {submittedTickets.map((t) => (
-                <div
-                  key={t.id}
-                  className="p-3.5 rounded-2xl bg-app border border-subtle text-xs"
-                >
-                  <div className="flex items-center justify-between text-[11px] mb-1">
-                    <span className="text-bronze-ink font-semibold">{t.category}</span>
-                    <span className="text-coral-ink font-mono">★ {t.rating}/5 • {t.time}</span>
+            {submittedTickets.length === 0 ? (
+              <div className="p-6 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
+                No feedback or support tickets submitted yet. Use the form on the left to reach organizers.
+              </div>
+            ) : (
+              <div className="space-y-3 font-sans max-h-72 overflow-y-auto no-scrollbar">
+                {submittedTickets.map((t) => (
+                  <div
+                    key={t.id}
+                    className="p-3.5 rounded-2xl bg-app border border-subtle text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
+                      <span className="text-bronze-ink font-semibold">{t.category}</span>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                            t.status === 'resolved'
+                              ? 'bg-status-available/15 text-brand-deep'
+                              : t.status === 'answered'
+                              ? 'bg-sage/20 text-bronze-ink'
+                              : 'bg-camel/15 text-coral-ink'
+                          }`}
+                        >
+                          {t.status || 'open'}
+                        </span>
+                        {t.rating && (
+                          <span className="text-coral-ink font-mono">★ {t.rating}/5</span>
+                        )}
+                        <span className="text-ink-muted font-mono">{t.time}</span>
+                      </div>
+                    </div>
+                    <p className="text-ink-primary">{t.message}</p>
+                    {t.reply && (
+                      <p className="text-[11px] text-brand-deep mt-2 pt-2 border-t border-subtle/60">
+                        ↳ Organizer Reply: {t.reply}
+                      </p>
+                    )}
                   </div>
-                  <p className="text-ink-primary">{t.message}</p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

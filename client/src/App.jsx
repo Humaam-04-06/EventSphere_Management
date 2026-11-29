@@ -112,8 +112,8 @@ export default function App() {
         {/* Global Footer (Rendered across all public pages, omitted on dedicated dashboard layout) */}
         {!isDashboard && <FooterSection />}
 
-        {/* 3. Floating Apple-Style Magnification Dock (Navigation Links, Mobile-Optimized) */}
-        <DockNavbar />
+        {/* 3. Floating Apple-Style Magnification Dock (Shown on public pages; dashboards use the left sidebar) */}
+        {!isDashboard && <DockNavbar />}
       </div>
     </MotionConfig>
   );

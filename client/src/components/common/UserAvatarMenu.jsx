@@ -15,6 +15,7 @@ import api from '../../lib/api';
 import {
   clearAuthSession,
   getDashboardPathForRole,
+  getShortDisplayName,
   getUserInitials,
   resizeImageToDataUrl,
   updateStoredUser,
@@ -582,7 +583,7 @@ export default function UserAvatarMenu() {
         >
           <UserAvatarBadge user={user} size="sm" />
           <span className="hidden md:inline-block max-w-[110px] truncate text-xs font-semibold text-ink-primary font-sans">
-            {user.name?.split(' ')[0] || 'Account'}
+            {getShortDisplayName(user.name, 'Account')}
           </span>
         </button>
 

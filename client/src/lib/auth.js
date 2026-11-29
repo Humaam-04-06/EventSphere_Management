@@ -88,6 +88,19 @@ export const getUserInitials = (name) => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
+export const getShortDisplayName = (name, fallback = 'Account') => {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return fallback;
+  const first = parts[0];
+  if (/^(dr|mr|mrs|ms|mx|prof|sir)\.?$/i.test(first) && parts.length > 1) {
+    return parts[1];
+  }
+  return first;
+};
+
 /**
  * Center-crops and compresses an uploaded image file cleanly to a square Data URL.
  */

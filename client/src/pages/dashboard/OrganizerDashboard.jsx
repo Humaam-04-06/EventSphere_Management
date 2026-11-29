@@ -28,13 +28,14 @@ import { canExhibitorTransitionTo } from '../../lib/stateMachines';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
 import {
-  getSocket,
   onBoothBooked,
   onBoothLocked,
+  onBoothReleased,
   onExhibitorChanged,
   onExpoChanged,
   onScheduleChanged,
   onTicketChanged,
+  onTurnstileIngress,
 } from '../../lib/socket';
 
 const INITIAL_EXPOS = [
@@ -261,6 +262,9 @@ export default function OrganizerDashboard() {
   const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
   const [sessions, setSessions] = useState(INITIAL_SESSIONS);
   const [tickets, setTickets] = useState(INITIAL_TICKETS);
+  const [boothsCatalog, setBoothsCatalog] = useState([]);
+  const [gateMetrics, setGateMetrics] = useState(GATES_DATA);
+  const [replyDrafts, setReplyDrafts] = useState({});
   const [analytics, setAnalytics] = useState(null);
 
   const [filterStatus, setFilterStatus] = useState('all');
@@ -322,11 +326,12 @@ export default function OrganizerDashboard() {
     let mounted = true;
     const loadAllDashboardData = async () => {
       try {
-        const [expoRes, exhRes, schedRes, tktRes, analyticsRes] = await Promise.all([
+        const [expoRes, exhRes, schedRes, tktRes, boothRes, analyticsRes] = await Promise.all([
           api.expos.getAll(),
           api.exhibitors.getAll(),
           api.schedules.getAll(),
           api.tickets.getAll(),
+          api.booths.getAll(),
           api.expos.getAnalytics().catch(() => null),
         ]);
 
@@ -334,6 +339,10 @@ export default function OrganizerDashboard() {
 
         if (analyticsRes?.success && analyticsRes.data) {
           setAnalytics(analyticsRes.data);
+        }
+
+        if (boothRes?.success && Array.isArray(boothRes.data)) {
+          setBoothsCatalog(boothRes.data);
         }
 
         if (expoRes?.success && Array.isArray(expoRes.data)) {
@@ -367,6 +376,7 @@ export default function OrganizerDashboard() {
               time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
               title: s.title,
               speaker: typeof s.speaker === 'object' ? `${s.speaker.name}${s.speaker.company ? ` (${s.speaker.company})` : ''}` : s.speaker,
+              speakerMeta: typeof s.speaker === 'object' ? s.speaker : null,
               location: s.stage || s.location,
               track: s.track,
               registered: s.registeredCount ?? s.registered ?? 0,
@@ -398,6 +408,27 @@ export default function OrganizerDashboard() {
       onTicketChanged(() => loadAllDashboardData()),
       onBoothBooked(() => loadAllDashboardData()),
       onBoothLocked(() => loadAllDashboardData()),
+      onBoothReleased(() => loadAllDashboardData()),
+      onTurnstileIngress((data) => {
+        if (!data || data.gate === 'EMERGENCY_BROADCAST') return;
+        const gateText = String(data.gate || '').toLowerCase();
+        const ms = Number(data.latencyMs);
+        setGateMetrics((prev) =>
+          prev.map((g, idx) => {
+            const matches =
+              (idx === 0 && gateText.includes('01')) ||
+              (idx === 1 && gateText.includes('02')) ||
+              (idx === 2 && gateText.includes('03')) ||
+              (idx === 3 && gateText.includes('04'));
+            if (!matches && !(idx === 0 && !/0[1-4]/.test(gateText))) return g;
+            return {
+              ...g,
+              scansPerHour: g.scansPerHour + 1,
+              latencyMs: Number.isFinite(ms) && ms > 0 ? Math.round(ms) : g.latencyMs,
+            };
+          })
+        );
+      }),
     ];
 
     return () => {
@@ -446,6 +477,10 @@ export default function OrganizerDashboard() {
   const handleExpoFormSubmit = async (e) => {
     e.preventDefault();
     if (!expoForm.title.trim() || !expoForm.venue.trim()) return;
+    if (expoForm.startDate && expoForm.endDate && expoForm.endDate < expoForm.startDate) {
+      showToast('End date cannot be earlier than start date.');
+      return;
+    }
     if (submittingActionsRef.current.has('expo_submit')) return;
     submittingActionsRef.current.add('expo_submit');
 
@@ -559,8 +594,32 @@ export default function OrganizerDashboard() {
       'Application reopened to Pending Review. Ready for approval decision.'
     );
 
+  const liveAssignableBooths =
+    boothsCatalog.length > 0
+      ? boothsCatalog.filter(
+          (b) =>
+            b.status === 'available' ||
+            (assignBoothApp &&
+              b.bookedCompany &&
+              b.bookedCompany.toLowerCase() === assignBoothApp.company?.toLowerCase())
+        )
+      : [];
+
   const openBoothAssignment = (app) => {
-    setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
+    const assignable =
+      boothsCatalog.length > 0
+        ? boothsCatalog.filter(
+            (b) =>
+              b.status === 'available' ||
+              (b.bookedCompany && b.bookedCompany.toLowerCase() === app.company?.toLowerCase())
+          )
+        : [];
+    if (assignable.length > 0) {
+      const first = assignable[0];
+      setSelectedNewBooth(`${first.boothNumber} (${first.tier || 'Standard Pavilion'})`);
+    } else {
+      setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
+    }
     setActiveModal({ type: 'assign_booth', app });
   };
 
@@ -571,30 +630,61 @@ export default function OrganizerDashboard() {
     submittingActionsRef.current.add('assign_booth');
 
     const [boothCode, tierLabel] = selectedNewBooth.split(' (');
-    const cleanedTier = tierLabel ? tierLabel.replace(')', '') : assignBoothApp.tier;
+    const matchedBooth = boothsCatalog.find((b) => b.boothNumber === boothCode);
+    const cleanedTier = tierLabel ? tierLabel.replace(')', '') : matchedBooth?.tier || assignBoothApp.tier;
     const nextStatus = canExhibitorTransitionTo(assignBoothApp.status, 'approved')
       ? 'approved'
       : assignBoothApp.status;
+    const prevBoothCode =
+      assignBoothApp.booth && assignBoothApp.booth !== 'TBD' && assignBoothApp.booth !== boothCode
+        ? assignBoothApp.booth
+        : undefined;
 
     try {
-      const [exRes, boothRes] = await Promise.all([
-        api.exhibitors.update(assignBoothApp.id, {
-          booth: `Hall A • Booth ${boothCode} (${cleanedTier})`,
-          floorPlanId: boothCode,
-          tier: cleanedTier,
-          ...(nextStatus !== assignBoothApp.status ? { status: nextStatus } : {}),
-        }),
-        api.booths.assign(boothCode, { companyName: assignBoothApp.company }),
-      ]);
-      if (!exRes || exRes.success === false || !boothRes || boothRes.success === false) {
-        showToast(exRes?.message || boothRes?.message || 'Unable to assign booth.');
+      // 1. Lock/assign the floor booth sequentially first so Exhibitor state never diverges on 404/409
+      const boothRes = await api.booths.assign(matchedBooth?._id || boothCode, {
+        companyName: assignBoothApp.company,
+        ...(prevBoothCode ? { releasePreviousBoothNumber: prevBoothCode } : {}),
+        ...(matchedBooth?.hall ? { hall: matchedBooth.hall } : {}),
+      });
+      if (!boothRes || boothRes.success === false) {
+        showToast(boothRes?.message || 'Unable to assign booth on floor plan.');
         return;
       }
 
+      // 2. Sync the Exhibitor contract & floor reference only after booth lock commits
+      const exRes = await api.exhibitors.update(assignBoothApp.id, {
+        booth: `${matchedBooth?.hall || 'Hall A'} • Booth ${boothCode} (${cleanedTier})`,
+        floorPlanId: boothCode,
+        tier: cleanedTier,
+        ...(nextStatus !== assignBoothApp.status ? { status: nextStatus } : {}),
+      });
+      if (!exRes || exRes.success === false) {
+        showToast(exRes?.message || 'Booth locked, but unable to update exhibitor record.');
+        return;
+      }
+
+      setBoothsCatalog((prev) =>
+        prev.map((b) => {
+          if (b.boothNumber === boothCode) {
+            return { ...b, status: 'booked', bookedCompany: assignBoothApp.company };
+          }
+          if (prevBoothCode && b.boothNumber === prevBoothCode) {
+            return { ...b, status: 'available', bookedCompany: null };
+          }
+          return b;
+        })
+      );
       setApplications((prev) =>
         prev.map((a) =>
           a.id === assignBoothApp.id
-            ? { ...a, booth: boothCode, tier: cleanedTier, status: nextStatus }
+            ? {
+                ...a,
+                booth: boothCode,
+                hall: matchedBooth?.hall || a.hall,
+                tier: cleanedTier,
+                status: nextStatus,
+              }
             : a
         )
       );
@@ -626,7 +716,8 @@ export default function OrganizerDashboard() {
       day: session.day,
       time: session.time,
       title: session.title,
-      speaker: session.speaker,
+      speaker: session.speakerMeta?.name || session.speaker,
+      speakerMeta: session.speakerMeta || null,
       location: session.location,
       track: session.track,
       capacity: session.capacity,
@@ -640,19 +731,47 @@ export default function OrganizerDashboard() {
     if (submittingActionsRef.current.has('session_submit')) return;
     submittingActionsRef.current.add('session_submit');
 
+    const speakerPayload = sessionForm.speakerMeta
+      ? {
+          ...sessionForm.speakerMeta,
+          name: sessionForm.speaker.trim(),
+        }
+      : sessionForm.speaker.trim();
+    const requestPayload = {
+      day: sessionForm.day,
+      time: sessionForm.time,
+      title: sessionForm.title,
+      speaker: speakerPayload,
+      location: sessionForm.location,
+      track: sessionForm.track,
+      capacity: sessionForm.capacity,
+    };
+
     try {
       if (editingSessionId) {
-        const res = await api.schedules.update(editingSessionId, sessionForm);
+        const res = await api.schedules.update(editingSessionId, requestPayload);
         if (!res || res.success === false) {
           showToast(res?.message || 'Unable to update session.');
           return;
         }
+        const displaySpeaker = sessionForm.speakerMeta?.company
+          ? `${sessionForm.speaker.trim()} (${sessionForm.speakerMeta.company})`
+          : sessionForm.speaker.trim();
         setSessions((prev) =>
-          prev.map((s) => (s.id === editingSessionId ? { ...s, ...sessionForm } : s))
+          prev.map((s) =>
+            s.id === editingSessionId
+              ? {
+                  ...s,
+                  ...sessionForm,
+                  speaker: displaySpeaker,
+                  speakerMeta: typeof speakerPayload === 'object' ? speakerPayload : null,
+                }
+              : s
+          )
         );
         showToast(`Updated schedule slot for "${sessionForm.title}".`);
       } else {
-        const res = await api.schedules.create(sessionForm);
+        const res = await api.schedules.create(requestPayload);
         if (!res || res.success === false || !res.data) {
           showToast(res?.message || 'Unable to publish session.');
           return;
@@ -720,20 +839,55 @@ export default function OrganizerDashboard() {
     }
   };
 
+  const handleReplyTicket = async (id) => {
+    const draft = (replyDrafts[id] || '').trim();
+    if (!draft) {
+      showToast('Enter a reply message before sending.');
+      return;
+    }
+    const lockKey = `reply_tkt_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    try {
+      const res = await api.tickets.update(id, { reply: draft, status: 'answered' });
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to post ticket reply.');
+        return;
+      }
+      setTickets((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, reply: draft, status: 'answered' } : t))
+      );
+      setReplyDrafts((prev) => ({ ...prev, [id]: '' }));
+      showToast('Reply sent and saved to ticket thread.');
+    } catch {
+      showToast('Unable to reach server to post reply.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
   const handleResolveTicket = async (id) => {
     const lockKey = `resolve_tkt_${id}`;
     if (submittingActionsRef.current.has(lockKey)) return;
     submittingActionsRef.current.add(lockKey);
 
+    const draft = (replyDrafts[id] || '').trim();
     try {
-      const res = await api.tickets.update(id, { status: 'resolved' });
+      const res = await api.tickets.update(id, {
+        status: 'resolved',
+        ...(draft ? { reply: draft } : {}),
+      });
       if (!res || res.success === false) {
         showToast(res?.message || 'Unable to resolve ticket.');
         return;
       }
       setTickets((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, status: 'resolved' } : t))
+        prev.map((t) =>
+          t.id === id ? { ...t, status: 'resolved', ...(draft ? { reply: draft } : {}) } : t
+        )
       );
+      if (draft) setReplyDrafts((prev) => ({ ...prev, [id]: '' }));
       showToast('Support ticket marked resolved and persisted.');
     } catch {
       showToast('Unable to reach server to resolve ticket.');
@@ -993,8 +1147,13 @@ export default function OrganizerDashboard() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {expos.map((expo) => {
+          {expos.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
+              No expos configured yet. Click &ldquo;Add Expo&rdquo; above to launch your first summit.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              {expos.map((expo) => {
               const fillPct = expo.totalBooths
                 ? Math.min(100, Math.round((expo.allocatedBooths / expo.totalBooths) * 100))
                 : 0;
@@ -1094,8 +1253,9 @@ export default function OrganizerDashboard() {
                   )}
                 />
               );
-            })}
-          </div>
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -1144,7 +1304,14 @@ export default function OrganizerDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-subtle/50">
-                {filteredApps.map((app) => (
+                {filteredApps.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 px-4 text-center text-xs text-ink-secondary">
+                      No exhibitor applications match the &ldquo;{filterStatus}&rdquo; filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredApps.map((app) => (
                   <tr key={app.id} className="hover:bg-surface/40 transition-colors">
                     <td className="py-3.5 px-4">
                       <span className="font-semibold text-ink-primary block">{app.company}</span>
@@ -1211,7 +1378,8 @@ export default function OrganizerDashboard() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -1240,8 +1408,13 @@ export default function OrganizerDashboard() {
             </button>
           </div>
 
-          <div className="space-y-2.5">
-            {sessions.map((session) => {
+          {sessions.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
+              No conference sessions scheduled yet. Click &ldquo;Add Session&rdquo; to publish a talk.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {sessions.map((session) => {
               const fillPct = session.capacity
                 ? Math.min(100, Math.round((session.registered / session.capacity) * 100))
                 : 0;
@@ -1324,8 +1497,9 @@ export default function OrganizerDashboard() {
                   )}
                 />
               );
-            })}
-          </div>
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -1393,59 +1567,115 @@ export default function OrganizerDashboard() {
                 </span>
               </div>
 
-              <div className="space-y-2.5">
-                {tickets.map((tkt) => (
-                  <EntityModalCard
-                    key={tkt.id}
-                    title={tkt.sender}
-                    indicatorClassName={tkt.status === 'resolved' ? 'bg-status-available' : 'bg-brand animate-pulse'}
-                    cardClassName="p-3.5"
-                    renderContent={() => (
-                      <div>
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs font-mono text-ink-muted">{tkt.time}</span>
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase ${
-                              tkt.status === 'resolved'
-                                ? 'bg-status-available/15 text-brand-deep'
-                                : 'bg-brand/15 text-coral-ink'
-                            }`}
-                          >
-                            {tkt.status}
-                          </span>
+              {tickets.length === 0 ? (
+                <div className="p-6 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
+                  No open support or feedback tickets in the queue.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {tickets.map((tkt) => (
+                    <EntityModalCard
+                      key={tkt.id}
+                      title={tkt.sender}
+                      indicatorClassName={
+                        tkt.status === 'resolved'
+                          ? 'bg-status-available'
+                          : tkt.status === 'answered'
+                          ? 'bg-sage'
+                          : 'bg-brand animate-pulse'
+                      }
+                      cardClassName="p-3.5"
+                      renderContent={() => (
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="text-xs font-mono text-ink-muted">{tkt.time}</span>
+                            <div className="flex items-center gap-2">
+                              {tkt.category && (
+                                <span className="text-[11px] font-sans text-bronze-ink font-semibold">
+                                  {tkt.category}
+                                </span>
+                              )}
+                              {tkt.rating && (
+                                <span className="text-[11px] font-mono text-coral-ink">
+                                  ★ {tkt.rating}/5
+                                </span>
+                              )}
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase ${
+                                  tkt.status === 'resolved'
+                                    ? 'bg-status-available/15 text-brand-deep'
+                                    : tkt.status === 'answered'
+                                    ? 'bg-sage/20 text-bronze-ink'
+                                    : 'bg-brand/15 text-coral-ink'
+                                }`}
+                              >
+                                {tkt.status}
+                              </span>
+                            </div>
+                          </div>
+                          <h3 className="text-lg font-bold font-display text-ink-primary mb-3">{tkt.sender}</h3>
+                          <p className="p-4 rounded-2xl bg-app border border-subtle text-sm font-sans text-ink-primary leading-relaxed">
+                            {tkt.subject}
+                          </p>
+                          {tkt.reply && (
+                            <p className="mt-3 p-3 rounded-xl bg-sage/10 border border-sage/30 text-xs font-sans text-brand-deep">
+                              ↳ Organizer Reply: {tkt.reply}
+                            </p>
+                          )}
+                          {tkt.status !== 'resolved' && (
+                            <div className="mt-4">
+                              <label className="block text-[11px] font-sans font-semibold text-ink-secondary mb-1.5">
+                                Reply to Sender
+                              </label>
+                              <textarea
+                                rows={2}
+                                placeholder="Write operational guidance or reply..."
+                                value={replyDrafts[tkt.id] || ''}
+                                onChange={(e) =>
+                                  setReplyDrafts((prev) => ({ ...prev, [tkt.id]: e.target.value }))
+                                }
+                                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-xs font-sans text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none resize-none"
+                              />
+                            </div>
+                          )}
                         </div>
-                        <h3 className="text-lg font-bold font-display text-ink-primary mb-3">{tkt.sender}</h3>
-                        <p className="p-4 rounded-2xl bg-app border border-subtle text-sm font-sans text-ink-primary leading-relaxed">
-                          {tkt.subject}
-                        </p>
-                      </div>
-                    )}
-                    renderFooter={(close) => (
-                      <>
-                        {tkt.status !== 'resolved' && (
+                      )}
+                      renderFooter={(close) => (
+                        <>
+                          {tkt.status !== 'resolved' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleReplyTicket(tkt.id)}
+                                className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage text-xs font-sans font-semibold transition-colors cursor-pointer"
+                              >
+                                Send Reply
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  handleResolveTicket(tkt.id);
+                                  close();
+                                }}
+                                className="px-4 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-sans font-semibold transition-colors cursor-pointer"
+                              >
+                                Mark Resolved
+                              </button>
+                            </>
+                          )}
                           <button
                             type="button"
-                            onClick={() => {
-                              handleResolveTicket(tkt.id);
-                              close();
-                            }}
-                            className="px-4 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-sans font-semibold transition-colors cursor-pointer"
+                            onClick={close}
+                            className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
                           >
-                            Mark Resolved
+                            Close
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={close}
-                          className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-sans font-medium cursor-pointer"
-                        >
-                          Close
-                        </button>
-                      </>
-                    )}
-                  />
-                ))}
-              </div>
+                        </>
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -1468,7 +1698,7 @@ export default function OrganizerDashboard() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {GATES_DATA.map((gate, i) => (
+                {gateMetrics.map((gate, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-app border border-subtle">
                     <div className="flex items-center justify-between text-xs font-sans text-ink-secondary mb-1.5">
                       <span className="font-semibold text-ink-primary">{gate.name}</span>
@@ -1836,13 +2066,18 @@ export default function OrganizerDashboard() {
 
             <form onSubmit={handleConfirmBoothAssignment} className="space-y-4 text-xs font-sans">
               <div>
-                <label className="block text-ink-secondary font-medium mb-1.5">Floor Booth Slot</label>
+                <label className="block text-ink-secondary font-medium mb-1.5">
+                  Floor Booth Slot ({liveAssignableBooths.length > 0 ? `${liveAssignableBooths.length} open/current` : 'fallback catalog'})
+                </label>
                 <select
                   value={selectedNewBooth}
                   onChange={(e) => setSelectedNewBooth(e.target.value)}
                   className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-sage focus:outline-none"
                 >
-                  {AVAILABLE_BOOTH_SLOTS.map((slot) => (
+                  {(liveAssignableBooths.length > 0
+                    ? liveAssignableBooths.map((b) => `${b.boothNumber} (${b.tier || 'Standard Pavilion'})`)
+                    : AVAILABLE_BOOTH_SLOTS
+                  ).map((slot) => (
                     <option key={slot} value={slot}>
                       {slot}
                     </option>
