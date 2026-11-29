@@ -165,7 +165,7 @@ export default function FooterSection() {
         {/* 3. Aceternity Text Hover Effect with Website Name "EventSphere" */}
         <div className="mt-6 w-full flex flex-col items-center justify-center overflow-hidden">
           <div className="w-full h-36 sm:h-48 md:h-56 flex items-center justify-center overflow-hidden relative">
-            <TextHoverEffect text="EventSphere" viewBox="0 0 560 110" />
+            <TextHoverEffect text="EventSphere" viewBox="0 0 600 110" />
           </div>
         </div>
       </div>
