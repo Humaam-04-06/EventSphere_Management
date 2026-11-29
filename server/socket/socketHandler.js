@@ -1,3 +1,4 @@
+import { stripHtmlTags } from '../config/security.js';
 import { verifySessionToken } from '../middleware/authMiddleware.js';
 import { SESSION_COOKIE_NAME } from '../middleware/securityMiddleware.js';
 
@@ -50,45 +51,53 @@ export const initSocket = (io) => {
       socket.leave(room);
     });
 
-    // Mutating broadcasts require verified authenticated roles server-side
+    // Direct booth state broadcasts via socket are restricted to admin emergency/ops overrides;
+    // normal holds/bookings/releases broadcast from verified REST controllers after DB commits.
     socket.on('request_booth_hold', ({ boothNumber, holdDurationSeconds = 600 } = {}) => {
-      if (!socket.user || !['exhibitor', 'admin'].includes(role)) return;
+      if (!socket.user || role !== 'admin') return;
+      const safeBooth = stripHtmlTags(String(boothNumber || '')).slice(0, 24);
+      if (!safeBooth) return;
       const expiresAt = new Date(Date.now() + Math.min(600, Number(holdDurationSeconds) || 600) * 1000);
-      const actor = socket.user.company || socket.user.name || 'Exhibitor';
+      const actor = socket.user.company || socket.user.name || 'Organizer';
       io.emit('booth_locked', {
-        boothNumber,
+        boothNumber: safeBooth,
         heldBy: actor,
         expiresAt,
-        message: `Booth ${boothNumber} locked by ${actor}. Mutex active.`,
+        message: `Booth ${safeBooth} locked by ${actor}. Mutex active.`,
       });
     });
 
     socket.on('release_booth_hold', ({ boothNumber } = {}) => {
-      if (!socket.user || !['exhibitor', 'admin'].includes(role)) return;
+      if (!socket.user || role !== 'admin') return;
+      const safeBooth = stripHtmlTags(String(boothNumber || '')).slice(0, 24);
+      if (!safeBooth) return;
       io.emit('booth_released', {
-        boothNumber,
-        message: `Booth ${boothNumber} released and returned to available inventory.`,
+        boothNumber: safeBooth,
+        message: `Booth ${safeBooth} released and returned to available inventory.`,
       });
     });
 
     socket.on('confirm_booth_booking', ({ boothNumber } = {}) => {
-      if (!socket.user || !['exhibitor', 'admin'].includes(role)) return;
-      const actor = socket.user.company || socket.user.name || 'Exhibitor';
+      if (!socket.user || role !== 'admin') return;
+      const safeBooth = stripHtmlTags(String(boothNumber || '')).slice(0, 24);
+      if (!safeBooth) return;
+      const actor = socket.user.company || socket.user.name || 'Organizer';
       io.emit('booth_booked', {
-        boothNumber,
+        boothNumber: safeBooth,
         bookedCompany: actor,
-        message: `Booth ${boothNumber} confirmed for ${actor}.`,
+        message: `Booth ${safeBooth} confirmed for ${actor}.`,
       });
     });
 
     socket.on('turnstile_scan', ({ gate, passId, latencyMs } = {}) => {
       if (!socket.user) return;
+      const safeGate = stripHtmlTags(String(gate || 'Gate-04')).slice(0, 48);
       // Restrict venue-wide EMERGENCY_BROADCAST strictly to Organizer admins
-      if (gate === 'EMERGENCY_BROADCAST' && role !== 'admin') return;
+      if (safeGate === 'EMERGENCY_BROADCAST' && role !== 'admin') return;
       io.emit('turnstile_ingress', {
-        gate: gate || 'Gate-04',
-        passId: passId || '0x9E7F4A2B',
-        latencyMs: latencyMs || 14,
+        gate: safeGate,
+        passId: stripHtmlTags(String(passId || '0x9E7F4A2B')).slice(0, 24),
+        latencyMs: Math.min(500, Math.max(1, Number(latencyMs) || 14)),
         time: new Date().toLocaleTimeString(),
       });
     });

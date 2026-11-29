@@ -100,3 +100,16 @@ export const resolveMfaState = (user) => {
   if (user?.mfaTempSecret) return 'setup_pending';
   return 'unconfigured';
 };
+
+/**
+ * Derives explicit password-reset token state ('none' | 'expired' | 'invalid' | 'valid').
+ */
+export const resolveResetTokenState = (record, hashedToken, nowMs = Date.now()) => {
+  if (!record?.resetPasswordToken && !record?.hashedToken) return 'none';
+  const storedHash = record.resetPasswordToken || record.hashedToken;
+  const expireVal = record.resetPasswordExpire ?? record.expireAt;
+  const expireMs = expireVal instanceof Date ? expireVal.getTime() : Number(expireVal);
+  if (!Number.isFinite(expireMs) || expireMs <= nowMs) return 'expired';
+  if (typeof hashedToken !== 'string' || storedHash.length !== hashedToken.length) return 'invalid';
+  return storedHash === hashedToken ? 'valid' : 'invalid';
+};

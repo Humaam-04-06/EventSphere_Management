@@ -174,7 +174,7 @@ export const deleteSchedule = async (req, res, next) => {
   }
 };
 
-// @desc    Register / bookmark attendee for a session
+// @desc    Register / bookmark attendee for a session (atomic capacity increment)
 // @route   POST /api/schedules/:id/register
 // @access  Private
 export const registerForSchedule = async (req, res, next) => {
@@ -187,19 +187,37 @@ export const registerForSchedule = async (req, res, next) => {
 
     let session = null;
     if (isDBConnected()) {
-      session = await Schedule.findById(id).catch(() => null);
-      if (session) {
-        const exists = (session.registeredAttendees || []).includes(userKey);
-        if (!exists) {
-          if ((session.registeredCount || 0) >= (session.capacity || 0)) {
+      const existing = await Schedule.findById(id).catch(() => null);
+      if (!existing) {
+        return res.status(404).json({ success: false, message: 'Session not found.' });
+      }
+      if ((existing.registeredAttendees || []).includes(userKey)) {
+        session = existing;
+      } else {
+        const atomicUpdated = await Schedule.findOneAndUpdate(
+          {
+            _id: id,
+            registeredAttendees: { $ne: userKey },
+            $expr: { $lt: ['$registeredCount', '$capacity'] },
+          },
+          {
+            $addToSet: { registeredAttendees: userKey },
+            $inc: { registeredCount: 1 },
+          },
+          { new: true }
+        );
+        if (!atomicUpdated) {
+          const refreshed = await Schedule.findById(id).catch(() => null);
+          if (refreshed && (refreshed.registeredAttendees || []).includes(userKey)) {
+            session = refreshed;
+          } else {
             return res.status(409).json({
               success: false,
-              message: `Session "${session.title}" has reached full seat capacity.`,
+              message: `Session "${existing.title}" has reached full seat capacity.`,
             });
           }
-          session.registeredAttendees.push(userKey);
-          session.registeredCount = (session.registeredCount || 0) + 1;
-          await session.save();
+        } else {
+          session = atomicUpdated;
         }
       }
     } else {
@@ -224,6 +242,70 @@ export const registerForSchedule = async (req, res, next) => {
     if (!session) {
       return res.status(404).json({ success: false, message: 'Session not found.' });
     }
+    if (req.app.get('io')) {
+      req.app.get('io').emit('schedule_updated', session);
+    }
+    res.status(200).json({ success: true, data: session });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Unregister / remove attendee from a session
+// @route   DELETE /api/schedules/:id/register
+// @access  Private
+export const unregisterFromSchedule = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    const userKey = req.user.email;
+    if (!userKey) {
+      return res.status(400).json({ success: false, message: 'User email is required.' });
+    }
+
+    let session = null;
+    if (isDBConnected()) {
+      const existing = await Schedule.findById(id).catch(() => null);
+      if (!existing) {
+        return res.status(404).json({ success: false, message: 'Session not found.' });
+      }
+      if ((existing.registeredAttendees || []).includes(userKey)) {
+        session = await Schedule.findOneAndUpdate(
+          { _id: id, registeredAttendees: userKey },
+          [
+            {
+              $set: {
+                registeredAttendees: {
+                  $filter: {
+                    input: '$registeredAttendees',
+                    as: 'email',
+                    cond: { $ne: ['$$email', userKey] },
+                  },
+                },
+                registeredCount: {
+                  $max: [0, { $subtract: ['$registeredCount', 1] }],
+                },
+              },
+            },
+          ],
+          { new: true }
+        );
+      } else {
+        session = existing;
+      }
+    } else {
+      const idx = memoryStore.schedules.findIndex((s) => s._id === id);
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Session not found.' });
+      }
+      const s = memoryStore.schedules[idx];
+      const list = s.registeredAttendees || [];
+      if (list.includes(userKey)) {
+        s.registeredAttendees = list.filter((e) => e !== userKey);
+        s.registeredCount = Math.max(0, (s.registeredCount || 0) - 1);
+      }
+      session = s;
+    }
+
     if (req.app.get('io')) {
       req.app.get('io').emit('schedule_updated', session);
     }

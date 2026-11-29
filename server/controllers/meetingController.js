@@ -1,6 +1,7 @@
 import Meeting from '../models/Meeting.js';
+import Exhibitor from '../models/Exhibitor.js';
 import { isDBConnected } from '../config/db.js';
-import { pickAllowedFields } from '../config/security.js';
+import { escapeRegex, ownsTenantResource, pickAllowedFields } from '../config/security.js';
 import { MEETING_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { memoryStore } from '../store/memoryStore.js';
 
@@ -17,16 +18,31 @@ const MEETING_CREATE_FIELDS = [
 
 const MEETING_UPDATE_FIELDS = ['status', 'time', 'topic', 'host'];
 
-const ownsOrParticipatesInMeeting = (m, user) => {
+const resolveOwnedExhibitorNames = async (user) => {
+  if (!user || user.role !== 'exhibitor') return new Set();
+  const list = isDBConnected()
+    ? await Exhibitor.find({}).select('company userId email').lean()
+    : memoryStore.exhibitors;
+
+  const owned = new Set();
+  for (const ex of list) {
+    if (ownsTenantResource({ ownerId: ex.userId, ownerEmail: ex.email, companyName: ex.company }, user)) {
+      owned.add(String(ex.company || '').toLowerCase());
+    }
+  }
+  return owned;
+};
+
+const ownsOrParticipatesInMeeting = (m, user, ownedCompanies = new Set()) => {
   if (!m || !user) return false;
   if (user.role === 'admin') return true;
-  if (m.userId && user._id && String(m.userId) === String(user._id)) return true;
-  if (user.role === 'exhibitor' && user.company) {
-    return (m.exhibitorName || '').toLowerCase() === user.company.toLowerCase();
+  if (ownsTenantResource({ ownerId: m.userId, ownerEmail: m.email }, user)) return true;
+  if (user.role === 'exhibitor') {
+    const targetCompany = String(m.exhibitorName || '').toLowerCase().trim();
+    if (ownedCompanies.has(targetCompany)) return true;
+    return ownsTenantResource({ companyName: m.exhibitorName }, user);
   }
-  return Boolean(
-    user.email && (m.email || '').toLowerCase() === user.email.toLowerCase()
-  );
+  return false;
 };
 
 // @desc    Get B2B meetings / RFPs / exhibitor inquiries (tenant scoped)
@@ -41,7 +57,8 @@ export const getMeetings = async (req, res, next) => {
       allMeetings = memoryStore.meetings;
     }
 
-    const filtered = allMeetings.filter((m) => ownsOrParticipatesInMeeting(m, req.user));
+    const ownedCompanies = await resolveOwnedExhibitorNames(req.user);
+    const filtered = allMeetings.filter((m) => ownsOrParticipatesInMeeting(m, req.user, ownedCompanies));
     res.status(200).json({ success: true, count: filtered.length, data: filtered });
   } catch (err) {
     next(err);
@@ -89,13 +106,18 @@ export const createMeeting = async (req, res, next) => {
   }
 };
 
-const canConfirmMeeting = (meeting, user) => {
+const canConfirmMeeting = async (meeting, user) => {
   if (!meeting || !user) return false;
   if (user.role === 'admin') return true;
-  if (user.role === 'exhibitor' && user.company) {
-    return (meeting.exhibitorName || '').toLowerCase() === user.company.toLowerCase();
+  if (user.role !== 'exhibitor') return false;
+  const targetCompany = String(meeting.exhibitorName || '').trim();
+  const exh = isDBConnected()
+    ? await Exhibitor.findOne({ company: new RegExp(`^${escapeRegex(targetCompany)}$`, 'i') })
+    : memoryStore.exhibitors.find((e) => e.company.toLowerCase() === targetCompany.toLowerCase());
+  if (exh) {
+    return ownsTenantResource({ ownerId: exh.userId, ownerEmail: exh.email, companyName: exh.company }, user);
   }
-  return false;
+  return ownsTenantResource({ companyName: targetCompany }, user);
 };
 
 // @desc    Update B2B meeting status (confirm/reschedule/cancel with FSM guard)
@@ -118,7 +140,8 @@ export const updateMeeting = async (req, res, next) => {
     if (!existing) {
       return res.status(404).json({ success: false, message: 'Meeting not found.' });
     }
-    if (!ownsOrParticipatesInMeeting(existing, req.user)) {
+    const ownedCompanies = await resolveOwnedExhibitorNames(req.user);
+    if (!ownsOrParticipatesInMeeting(existing, req.user, ownedCompanies)) {
       return res.status(403).json({ success: false, message: 'Not authorized to modify this meeting.' });
     }
 
@@ -130,7 +153,7 @@ export const updateMeeting = async (req, res, next) => {
       if (
         ['confirmed', 'pending'].includes(safePatch.status) &&
         safePatch.status !== existing.status &&
-        !canConfirmMeeting(existing, req.user)
+        !(await canConfirmMeeting(existing, req.user))
       ) {
         return res.status(403).json({
           success: false,

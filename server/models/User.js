@@ -26,6 +26,11 @@ const userSchema = new mongoose.Schema(
       enum: ['attendee', 'exhibitor', 'admin'],
       default: 'attendee',
     },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google', 'github', 'onlyfans'],
+      default: 'local',
+    },
     company: {
       type: String,
       trim: true,

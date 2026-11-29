@@ -162,13 +162,15 @@ export function AvatarUploadModal({ open, onClose, user }) {
     setUploadState({ status: 'saving', error: '' });
     try {
       const res = await api.auth.updateProfile({ profileImage: previewUrl });
-      if (res && res.success && res.user) {
-        updateStoredUser(res.user);
-      } else if (res && res.success === false) {
+      if (res && res.success === false) {
         setUploadState({ status: 'idle', error: res.message || 'Failed to update avatar.' });
         return;
+      }
+      if (res && res.success && res.user) {
+        updateStoredUser(res.user);
       } else {
-        updateStoredUser({ profileImage: previewUrl });
+        setUploadState({ status: 'idle', error: 'Unexpected server response updating avatar.' });
+        return;
       }
       setUploadState({ status: 'saved', error: '' });
       closeTimerRef.current = setTimeout(() => {
@@ -185,6 +187,10 @@ export function AvatarUploadModal({ open, onClose, user }) {
     setUploadState({ status: 'saving', error: '' });
     try {
       const res = await api.auth.updateProfile({ profileImage: '' });
+      if (res && res.success === false) {
+        setUploadState({ status: 'idle', error: res.message || 'Failed to remove profile photo.' });
+        return;
+      }
       if (res && res.success && res.user) {
         updateStoredUser(res.user);
       } else {

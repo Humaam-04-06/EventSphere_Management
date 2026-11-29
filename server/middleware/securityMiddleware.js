@@ -153,3 +153,15 @@ export const authRateLimiter = rateLimit({
     message: 'Too many authentication attempts. Please wait 15 minutes before retrying.',
   },
 });
+
+export const telemetrySimLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test' && process.env.ENABLE_RATE_LIMIT_TEST !== 'true',
+  message: {
+    success: false,
+    message: 'Telemetry simulation rate limit reached. Please pause briefly.',
+  },
+});

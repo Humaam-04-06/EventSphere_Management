@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faShieldHalved,
@@ -307,6 +307,16 @@ export default function OrganizerDashboard() {
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
+  const toastTimerRef = useRef(null);
+  const broadcastTimerRef = useRef(null);
+  const submittingActionsRef = useRef(new Set());
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -326,7 +336,7 @@ export default function OrganizerDashboard() {
           setAnalytics(analyticsRes.data);
         }
 
-        if (expoRes?.success && Array.isArray(expoRes.data) && expoRes.data.length > 0) {
+        if (expoRes?.success && Array.isArray(expoRes.data)) {
           setExpos(
             expoRes.data.map((e) => ({
               ...e,
@@ -338,7 +348,7 @@ export default function OrganizerDashboard() {
           );
         }
 
-        if (exhRes?.success && Array.isArray(exhRes.data) && exhRes.data.length > 0) {
+        if (exhRes?.success && Array.isArray(exhRes.data)) {
           setApplications(
             exhRes.data.map((ex) => ({
               ...ex,
@@ -349,7 +359,7 @@ export default function OrganizerDashboard() {
           );
         }
 
-        if (schedRes?.success && Array.isArray(schedRes.data) && schedRes.data.length > 0) {
+        if (schedRes?.success && Array.isArray(schedRes.data)) {
           setSessions(
             schedRes.data.map((s) => ({
               id: s._id || s.id,
@@ -365,7 +375,7 @@ export default function OrganizerDashboard() {
           );
         }
 
-        if (tktRes?.success && Array.isArray(tktRes.data) && tktRes.data.length > 0) {
+        if (tktRes?.success && Array.isArray(tktRes.data)) {
           setTickets(
             tktRes.data.map((t) => ({
               ...t,
@@ -397,8 +407,9 @@ export default function OrganizerDashboard() {
   }, []);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3200);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3200);
   };
 
   // Expo Management handlers
@@ -435,53 +446,62 @@ export default function OrganizerDashboard() {
   const handleExpoFormSubmit = async (e) => {
     e.preventDefault();
     if (!expoForm.title.trim() || !expoForm.venue.trim()) return;
+    if (submittingActionsRef.current.has('expo_submit')) return;
+    submittingActionsRef.current.add('expo_submit');
 
-    if (editingExpoId) {
-      try {
+    try {
+      if (editingExpoId) {
         const res = await api.expos.update(editingExpoId, expoForm);
-        if (res && res.success === false) {
-          showToast(res.message || 'Unable to update expo status.');
+        if (!res || res.success === false) {
+          showToast(res?.message || 'Unable to update expo status.');
           return;
         }
-      } catch {}
-      setExpos((prev) =>
-        prev.map((ex) => (ex.id === editingExpoId ? { ...ex, ...expoForm } : ex))
-      );
-      showToast(`Updated expo "${expoForm.title}" across database & portals.`);
-    } else {
-      let createdRecord = {
-        id: `expo-${Date.now()}`,
-        ...expoForm,
-        allocatedBooths: 0,
-      };
-      try {
+        setExpos((prev) =>
+          prev.map((ex) => (ex.id === editingExpoId ? { ...ex, ...expoForm } : ex))
+        );
+        showToast(`Updated expo "${expoForm.title}" across database & portals.`);
+      } else {
         const res = await api.expos.create(expoForm);
-        if (res && res.success === false) {
-          showToast(res.message || 'Unable to publish expo.');
+        if (!res || res.success === false || !res.data) {
+          showToast(res?.message || 'Unable to publish expo.');
           return;
         }
-        if (res?.success && res.data) {
-          createdRecord = {
-            ...res.data,
-            id: res.data._id || res.data.id,
-            startDate: expoForm.startDate,
-            endDate: expoForm.endDate,
-            allocatedBooths: res.data.allocatedBooths || 0,
-          };
-        }
-      } catch {}
-      setExpos((prev) => [createdRecord, ...prev]);
-      showToast(`Expo "${expoForm.title}" provisioned and published.`);
+        const createdRecord = {
+          ...res.data,
+          id: res.data._id || res.data.id,
+          startDate: expoForm.startDate,
+          endDate: expoForm.endDate,
+          allocatedBooths: res.data.allocatedBooths || 0,
+        };
+        setExpos((prev) => [createdRecord, ...prev]);
+        showToast(`Expo "${expoForm.title}" provisioned and published.`);
+      }
+      closeActiveModal();
+    } catch {
+      showToast('Unable to reach server to save expo.');
+    } finally {
+      submittingActionsRef.current.delete('expo_submit');
     }
-    closeActiveModal();
   };
 
   const handleDeleteExpo = async (id, title) => {
+    const lockKey = `del_expo_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     try {
-      await api.expos.remove(id);
-    } catch {}
-    setExpos((prev) => prev.filter((ex) => ex.id !== id));
-    showToast(`Archived and removed "${title}" from database.`);
+      const res = await api.expos.remove(id);
+      if (res && res.success === false) {
+        showToast(res.message || `Unable to remove "${title}".`);
+        return;
+      }
+      setExpos((prev) => prev.filter((ex) => ex.id !== id));
+      showToast(`Archived and removed "${title}" from database.`);
+    } catch {
+      showToast('Unable to reach server to delete expo.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   // Exhibitor Contract & Booth Allocation handlers (FSM-validated transitions)
@@ -493,18 +513,33 @@ export default function OrganizerDashboard() {
       );
       return;
     }
+    const lockKey = `exh_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
 
     try {
       const res = await api.exhibitors.update(id, { status: nextStatus });
-      if (res && res.success === false) {
-        showToast(res.message || `Cannot transition application to ${nextStatus}.`);
+      if (!res || res.success === false) {
+        showToast(res?.message || `Cannot transition application to ${nextStatus}.`);
         return;
       }
-    } catch {}
-    setApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: nextStatus } : app))
-    );
-    showToast(successMessage);
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === id
+            ? {
+                ...app,
+                status: nextStatus,
+                ...(nextStatus === 'rejected' ? { booth: 'TBD', floorPlanId: 'TBD' } : {}),
+              }
+            : app
+        )
+      );
+      showToast(successMessage);
+    } catch {
+      showToast('Unable to reach server to update exhibitor application.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   const handleApprove = (id) =>
@@ -532,6 +567,9 @@ export default function OrganizerDashboard() {
   const handleConfirmBoothAssignment = async (e) => {
     e.preventDefault();
     if (!assignBoothApp) return;
+    if (submittingActionsRef.current.has('assign_booth')) return;
+    submittingActionsRef.current.add('assign_booth');
+
     const [boothCode, tierLabel] = selectedNewBooth.split(' (');
     const cleanedTier = tierLabel ? tierLabel.replace(')', '') : assignBoothApp.tier;
     const nextStatus = canExhibitorTransitionTo(assignBoothApp.status, 'approved')
@@ -548,28 +586,25 @@ export default function OrganizerDashboard() {
         }),
         api.booths.assign(boothCode, { companyName: assignBoothApp.company }),
       ]);
-      if (exRes?.success === false || boothRes?.success === false) {
+      if (!exRes || exRes.success === false || !boothRes || boothRes.success === false) {
         showToast(exRes?.message || boothRes?.message || 'Unable to assign booth.');
         return;
       }
-    } catch {}
 
-    setApplications((prev) =>
-      prev.map((a) =>
-        a.id === assignBoothApp.id
-          ? { ...a, booth: boothCode, tier: cleanedTier, status: nextStatus }
-          : a
-      )
-    );
-
-    const socket = getSocket();
-    socket.emit('booth_locked', {
-      boothNumber: boothCode,
-      heldBy: assignBoothApp.company,
-    });
-
-    showToast(`Assigned ${boothCode} (${cleanedTier}) to ${assignBoothApp.company}.`);
-    closeActiveModal();
+      setApplications((prev) =>
+        prev.map((a) =>
+          a.id === assignBoothApp.id
+            ? { ...a, booth: boothCode, tier: cleanedTier, status: nextStatus }
+            : a
+        )
+      );
+      showToast(`Assigned ${boothCode} (${cleanedTier}) to ${assignBoothApp.company}.`);
+      closeActiveModal();
+    } catch {
+      showToast('Unable to reach server to assign booth.');
+    } finally {
+      submittingActionsRef.current.delete('assign_booth');
+    }
   };
 
   // Schedule CRUD handlers
@@ -602,76 +637,109 @@ export default function OrganizerDashboard() {
   const handleSessionFormSubmit = async (e) => {
     e.preventDefault();
     if (!sessionForm.title.trim() || !sessionForm.speaker.trim()) return;
+    if (submittingActionsRef.current.has('session_submit')) return;
+    submittingActionsRef.current.add('session_submit');
 
-    if (editingSessionId) {
-      try {
-        await api.schedules.update(editingSessionId, sessionForm);
-      } catch {}
-      setSessions((prev) =>
-        prev.map((s) => (s.id === editingSessionId ? { ...s, ...sessionForm } : s))
-      );
-      showToast(`Updated schedule slot for "${sessionForm.title}".`);
-    } else {
-      let created = {
-        id: `sch-${Date.now()}`,
-        ...sessionForm,
-        registered: 0,
-      };
-      try {
-        const res = await api.schedules.create(sessionForm);
-        if (res?.success && res.data) {
-          created = {
-            ...created,
-            id: res.data._id || res.data.id || created.id,
-          };
+    try {
+      if (editingSessionId) {
+        const res = await api.schedules.update(editingSessionId, sessionForm);
+        if (!res || res.success === false) {
+          showToast(res?.message || 'Unable to update session.');
+          return;
         }
-      } catch {}
-      setSessions((prev) => [created, ...prev]);
-      showToast(`Published new session "${sessionForm.title}" to schedule.`);
+        setSessions((prev) =>
+          prev.map((s) => (s.id === editingSessionId ? { ...s, ...sessionForm } : s))
+        );
+        showToast(`Updated schedule slot for "${sessionForm.title}".`);
+      } else {
+        const res = await api.schedules.create(sessionForm);
+        if (!res || res.success === false || !res.data) {
+          showToast(res?.message || 'Unable to publish session.');
+          return;
+        }
+        const created = {
+          id: res.data._id || res.data.id,
+          ...sessionForm,
+          registered: res.data.registeredCount || 0,
+        };
+        setSessions((prev) => [created, ...prev]);
+        showToast(`Published new session "${sessionForm.title}" to schedule.`);
+      }
+      closeActiveModal();
+    } catch {
+      showToast('Unable to reach server to save schedule session.');
+    } finally {
+      submittingActionsRef.current.delete('session_submit');
     }
-    closeActiveModal();
   };
 
   const handleDeleteSession = async (id, title) => {
+    const lockKey = `del_sess_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     try {
-      await api.schedules.remove(id);
-    } catch {}
-    setSessions((prev) => prev.filter((s) => s.id !== id));
-    showToast(`Removed session "${title}" from summit schedule.`);
+      const res = await api.schedules.remove(id);
+      if (res && res.success === false) {
+        showToast(res.message || `Unable to remove session "${title}".`);
+        return;
+      }
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      showToast(`Removed session "${title}" from summit schedule.`);
+    } catch {
+      showToast('Unable to reach server to remove session.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   // Broadcast & Support Tickets
-  const handleSendBroadcast = (e) => {
+  const handleSendBroadcast = async (e) => {
     e.preventDefault();
     if (!broadcastMessage.trim() || broadcastStatus === 'sent') return;
+    if (submittingActionsRef.current.has('broadcast')) return;
+    submittingActionsRef.current.add('broadcast');
 
-    const socket = getSocket();
-    socket.emit('turnstile_scan', {
-      gate: 'EMERGENCY_BROADCAST',
-      passId: 'ORGANIZER_ALERT',
-      latencyMs: 4,
-    });
-
-    setBroadcastStatus('sent');
-    showToast('Alert broadcasted instantaneously across venue turnstiles and mobile badges.');
-    setTimeout(() => {
-      setBroadcastStatus('idle');
-      setBroadcastMessage('');
-    }, 2000);
+    try {
+      const res = await api.registrations.broadcastAlert(broadcastMessage.trim());
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to dispatch organizer broadcast.');
+        return;
+      }
+      setBroadcastStatus('sent');
+      showToast('Alert broadcasted across venue telemetry, turnstiles, and portals.');
+      if (broadcastTimerRef.current) clearTimeout(broadcastTimerRef.current);
+      broadcastTimerRef.current = setTimeout(() => {
+        setBroadcastStatus('idle');
+        setBroadcastMessage('');
+      }, 2000);
+    } catch {
+      showToast('Unable to reach server to dispatch broadcast.');
+    } finally {
+      submittingActionsRef.current.delete('broadcast');
+    }
   };
 
   const handleResolveTicket = async (id) => {
+    const lockKey = `resolve_tkt_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     try {
       const res = await api.tickets.update(id, { status: 'resolved' });
-      if (res && res.success === false) {
-        showToast(res.message || 'Unable to resolve ticket.');
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to resolve ticket.');
         return;
       }
-    } catch {}
-    setTickets((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status: 'resolved' } : t))
-    );
-    showToast('Support ticket marked resolved and persisted.');
+      setTickets((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, status: 'resolved' } : t))
+      );
+      showToast('Support ticket marked resolved and persisted.');
+    } catch {
+      showToast('Unable to reach server to resolve ticket.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   const liveTotalCapacity = analytics?.scheduleStats?.totalCapacity ?? sessions.reduce((a, s) => a + (Number(s.capacity) || 0), 0);

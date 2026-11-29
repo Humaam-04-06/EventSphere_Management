@@ -77,6 +77,19 @@ const COMPLIANCE_DOCS = [
   },
 ];
 
+const ATTACK_SIM_INITIAL = Object.freeze({ status: 'idle', type: null });
+
+const attackSimReducer = (state, action) => {
+  switch (action.type) {
+    case 'TRIGGER':
+      return state.status === 'idle' ? { status: 'active', type: action.attackType } : state;
+    case 'RESET':
+      return ATTACK_SIM_INITIAL;
+    default:
+      return state;
+  }
+};
+
 export default function SecurityPage() {
   const [logs, setLogs] = useState(INITIAL_LOG_ENTRIES);
   const [serverHealth, setServerHealth] = useState({ status: 'checking...', uptime: '0s' });
@@ -88,9 +101,10 @@ export default function SecurityPage() {
   const [pipeline, dispatchPipeline] = useReducer(pipelineReducer, PIPELINE_INITIAL);
   const pipelineTimersRef = useRef([]);
   const attackTimerRef = useRef(null);
+  const downloadTimerRef = useRef(null);
 
-  // Attack simulator state ('idle' | 'active')
-  const [attackState, setAttackState] = useState({ status: 'idle', type: null });
+  // Explicit Attack Simulator FSM ('idle' | 'active')
+  const [attackState, dispatchAttack] = useReducer(attackSimReducer, ATTACK_SIM_INITIAL);
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
@@ -103,6 +117,7 @@ export default function SecurityPage() {
     return () => {
       pipelineTimersRef.current.forEach(clearTimeout);
       if (attackTimerRef.current) clearTimeout(attackTimerRef.current);
+      if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
     };
   }, []);
 
@@ -271,7 +286,7 @@ export default function SecurityPage() {
   const handleTriggerAttack = async (attackType) => {
     if (attackState.status !== 'idle') return;
     if (attackTimerRef.current) clearTimeout(attackTimerRef.current);
-    setAttackState({ status: 'active', type: attackType });
+    dispatchAttack({ type: 'TRIGGER', attackType });
     const now = new Date();
     const timeStr = now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
 
@@ -319,7 +334,7 @@ export default function SecurityPage() {
     setLogs((prev) => [attackLog, ...prev.slice(0, 39)]);
 
     attackTimerRef.current = setTimeout(() => {
-      setAttackState({ status: 'idle', type: null });
+      dispatchAttack({ type: 'RESET' });
     }, 3200);
   };
 
@@ -356,8 +371,9 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
+    if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
     setDownloadNotice(`Downloaded: ${doc.title}`);
-    setTimeout(() => setDownloadNotice(''), 3500);
+    downloadTimerRef.current = setTimeout(() => setDownloadNotice(''), 3500);
   };
 
   const filteredLogs = logs.filter((l) => {

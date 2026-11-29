@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useAuthSession } from '../lib/auth';
@@ -267,10 +267,19 @@ export default function SchedulePage() {
   });
   const [onlyMyAgenda, setOnlyMyAgenda] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+  const toastTimerRef = useRef(null);
+  const pendingBookmarksRef = useRef(new Set());
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
   };
 
   const navigate = useNavigate();
@@ -319,24 +328,38 @@ export default function SchedulePage() {
   }, [bookmarkedIds]);
 
   const toggleBookmark = async (id, title) => {
-    if (bookmarkedIds.includes(id)) {
-      setBookmarkedIds((prev) => prev.filter((item) => item !== id));
-      showToast('Removed from your synchronized personal agenda.');
-    } else {
-      if (!authenticated) {
-        showToast('Please sign in to register and sync sessions to your account.');
-        navigate('/login', { state: { from: '/schedule' } });
-        return;
-      }
-      try {
-        const res = await api.schedules.registerAttendee(id, user?.email);
-        if (res?.success === false) {
-          showToast(res.message || 'Could not register for session.');
+    if (pendingBookmarksRef.current.has(id)) return;
+    pendingBookmarksRef.current.add(id);
+
+    try {
+      if (bookmarkedIds.includes(id)) {
+        if (authenticated) {
+          const res = await api.schedules.unregisterAttendee(id);
+          if (res?.success === false) {
+            showToast(res.message || 'Could not remove registration.');
+            return;
+          }
+        }
+        setBookmarkedIds((prev) => prev.filter((item) => item !== id));
+        showToast('Removed from your synchronized personal agenda.');
+      } else {
+        if (!authenticated) {
+          showToast('Please sign in to register and sync sessions to your account.');
+          navigate('/login', { state: { from: '/schedule' } });
           return;
         }
-      } catch {}
-      setBookmarkedIds((prev) => [...prev, id]);
-      showToast(`Bookmarked "${title}"! Registered & synced to Digital Passport.`);
+        const res = await api.schedules.registerAttendee(id, user?.email);
+        if (!res || res.success === false) {
+          showToast(res?.message || 'Could not register for session.');
+          return;
+        }
+        setBookmarkedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+        showToast(`Bookmarked "${title}"! Registered & synced to Digital Passport.`);
+      }
+    } catch {
+      showToast('Unable to reach server to update session registration.');
+    } finally {
+      pendingBookmarksRef.current.delete(id);
     }
   };
 
@@ -373,6 +396,7 @@ export default function SchedulePage() {
     a.href = url;
     a.download = `eventsphere-conference-agenda-${bookmarkedSessions.length}-sessions.ics`;
     a.click();
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     showToast('Downloaded .ICS Calendar File! Compatible with Google & Apple Calendar.');
   };
 

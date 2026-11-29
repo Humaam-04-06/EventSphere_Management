@@ -235,35 +235,40 @@ export default function FloorPlanSection() {
   const heldBoothId = holdState.status === 'held' && holdState.hallKey === activeHallKey ? holdState.boothId : null;
   const countdown = holdState.secondsRemaining;
 
-  // Countdown Timer for Active Session Mutex Hold
+  // Countdown Timer for Active Session Mutex Hold (pure state updates; expiry releases hall booth via effect)
   useEffect(() => {
     if (holdState.status !== 'held' || !holdState.boothId || !holdState.hallKey) return;
-    const targetHall = holdState.hallKey;
-    const targetBooth = holdState.boothId;
 
     const timer = setInterval(() => {
       setHoldState((prev) => {
         if (prev.status !== 'held') return prev;
         if (prev.secondsRemaining <= 1) {
-          setHallsState((state) => {
-            const hall = state[targetHall];
-            if (!hall) return state;
-            return {
-              ...state,
-              [targetHall]: {
-                ...hall,
-                booths: hall.booths.map((b) =>
-                  b.id === targetBooth ? { ...b, status: 'available', company: undefined } : b
-                ),
-              },
-            };
-          });
-          return { status: 'idle', boothId: null, hallKey: null, secondsRemaining: 120 };
+          return { ...prev, status: 'expired', secondsRemaining: 0 };
         }
         return { ...prev, secondsRemaining: prev.secondsRemaining - 1 };
       });
     }, 1000);
     return () => clearInterval(timer);
+  }, [holdState.status, holdState.boothId, holdState.hallKey]);
+
+  useEffect(() => {
+    if (holdState.status !== 'expired' || !holdState.boothId || !holdState.hallKey) return;
+    const expiredHall = holdState.hallKey;
+    const expiredBooth = holdState.boothId;
+    setHallsState((state) => {
+      const hall = state[expiredHall];
+      if (!hall) return state;
+      return {
+        ...state,
+        [expiredHall]: {
+          ...hall,
+          booths: hall.booths.map((b) =>
+            b.id === expiredBooth ? { ...b, status: 'available', company: undefined } : b
+          ),
+        },
+      };
+    });
+    setHoldState({ status: 'idle', boothId: null, hallKey: null, secondsRemaining: 120 });
   }, [holdState.status, holdState.boothId, holdState.hallKey]);
 
   const handleHoldBooth = (boothId) => {

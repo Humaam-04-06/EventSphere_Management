@@ -1,6 +1,8 @@
 import Exhibitor from '../models/Exhibitor.js';
+import Booth from '../models/Booth.js';
+import Expo from '../models/Expo.js';
 import { isDBConnected } from '../config/db.js';
-import { escapeRegex, pickAllowedFields } from '../config/security.js';
+import { escapeRegex, ownsTenantResource, pickAllowedFields } from '../config/security.js';
 import { EXHIBITOR_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { extractAuthToken, verifySessionToken } from '../middleware/authMiddleware.js';
 import { memoryStore } from '../store/memoryStore.js';
@@ -38,14 +40,11 @@ const EXHIBITOR_ADMIN_FIELDS = [
   'depositPaid',
 ];
 
-const ownsExhibitorRecord = (ex, user) => {
-  if (!ex || !user) return false;
-  if (user.role === 'admin') return true;
-  if (ex.userId && user._id && String(ex.userId) === String(user._id)) return true;
-  if (ex.email && user.email && ex.email.toLowerCase() === user.email.toLowerCase()) return true;
-  if (ex.company && user.company && ex.company.toLowerCase() === user.company.toLowerCase()) return true;
-  return false;
-};
+const ownsExhibitorRecord = (ex, user) =>
+  ownsTenantResource(
+    { ownerId: ex?.userId, ownerEmail: ex?.email, companyName: ex?.company },
+    user
+  );
 
 const toPublicDirectoryView = (ex) => ({
   _id: ex._id,
@@ -142,6 +141,18 @@ export const createExhibitor = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Company name is required.' });
     }
 
+    if (req.user.role !== 'admin') {
+      const existingCompany = isDBConnected()
+        ? await Exhibitor.findOne({ company: new RegExp(`^${escapeRegex(companyName)}$`, 'i') })
+        : memoryStore.exhibitors.find((e) => e.company.toLowerCase() === companyName.toLowerCase());
+      if (existingCompany && !ownsExhibitorRecord(existingCompany, req.user)) {
+        return res.status(409).json({
+          success: false,
+          message: `Company "${companyName}" is already registered to another exhibitor account.`,
+        });
+      }
+    }
+
     const payload = {
       ...safeFields,
       company: companyName,
@@ -205,6 +216,42 @@ export const updateExhibitor = async (req, res, next) => {
         if (!check.valid) {
           return res.status(check.statusCode).json({ success: false, message: check.message });
         }
+        if (patch.status === 'rejected') {
+          const boothFilter = {
+            $or: [
+              ...(existing.floorPlanId && existing.floorPlanId !== 'TBD'
+                ? [{ boothNumber: existing.floorPlanId }]
+                : []),
+              ...(existing.userId ? [{ bookedBy: existing.userId }, { heldBy: existing.userId }] : []),
+            ],
+          };
+          if (boothFilter.$or.length > 0) {
+            const linkedBooths = await Booth.find(boothFilter).lean();
+            await Booth.updateMany(boothFilter, {
+              status: 'available',
+              bookedBy: null,
+              bookedCompany: null,
+              heldBy: null,
+              heldCompanyName: null,
+              holdExpiresAt: null,
+            });
+            for (const b of linkedBooths) {
+              if (b.status === 'booked' && b.expoId) {
+                await Expo.findByIdAndUpdate(b.expoId, {
+                  $inc: { allocatedBooths: -1, availableBooths: 1 },
+                }).catch(() => {});
+              }
+              if (req.app.get('io')) {
+                req.app.get('io').emit('booth_released', {
+                  boothId: b._id,
+                  boothNumber: b.boothNumber,
+                });
+              }
+            }
+          }
+          patch.booth = 'Pending Allocation';
+          patch.floorPlanId = 'TBD';
+        }
       }
       updated = await Exhibitor.findByIdAndUpdate(id, patch, { new: true, runValidators: true });
     } else {
@@ -230,6 +277,31 @@ export const updateExhibitor = async (req, res, next) => {
         );
         if (!check.valid) {
           return res.status(check.statusCode).json({ success: false, message: check.message });
+        }
+        if (patch.status === 'rejected') {
+          memoryStore.booths = memoryStore.booths.map((b) => {
+            const matches =
+              (existing.floorPlanId && existing.floorPlanId !== 'TBD' && b.boothNumber === existing.floorPlanId) ||
+              (existing.userId && (String(b.bookedBy) === String(existing.userId) || String(b.heldBy) === String(existing.userId)));
+            if (!matches) return b;
+            if (req.app.get('io')) {
+              req.app.get('io').emit('booth_released', {
+                boothId: b._id,
+                boothNumber: b.boothNumber,
+              });
+            }
+            return {
+              ...b,
+              status: 'available',
+              bookedBy: null,
+              bookedCompany: null,
+              heldBy: null,
+              heldCompanyName: null,
+              holdExpiresAt: null,
+            };
+          });
+          patch.booth = 'Pending Allocation';
+          patch.floorPlanId = 'TBD';
         }
       }
       memoryStore.exhibitors[idx] = { ...existing, ...patch };

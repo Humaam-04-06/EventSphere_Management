@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import api from '../../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -391,10 +391,19 @@ export default function ExhibitorDashboard() {
   // Communication form state
   const [commTarget, setCommTarget] = useState('Organizer Command');
   const [commMessage, setCommMessage] = useState('');
+  const toastTimerRef = useRef(null);
+  const submittingActionsRef = useRef(new Set());
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3200);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3200);
   };
 
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
@@ -405,13 +414,8 @@ export default function ExhibitorDashboard() {
   const handleAddLeadSubmit = async (e) => {
     e.preventDefault();
     if (!newLead.name || !newLead.company) return;
-
-    let leadObj = {
-      id: `lead-0${leads.length + 1}`,
-      ...newLead,
-      badgeId: `WALK-0x${Math.floor(Math.random() * 0xffffff).toString(16).toUpperCase()}`,
-      scannedAt: 'Just Now',
-    };
+    if (submittingActionsRef.current.has('add_lead')) return;
+    submittingActionsRef.current.add('add_lead');
 
     try {
       const res = await api.leads.capture({
@@ -419,15 +423,20 @@ export default function ExhibitorDashboard() {
         exhibitorCompany: profile.company,
         capturedMethod: 'manual',
       });
-      if (res?.success && res.data) {
-        leadObj = { ...res.data, id: res.data._id || leadObj.id };
+      if (!res || res.success === false || !res.data) {
+        showToast(res?.message || 'Unable to save lead to database.');
+        return;
       }
-    } catch {}
-
-    setLeads([leadObj, ...leads]);
-    closeModal();
-    showToast(`Lead for ${newLead.name} (${newLead.company}) saved to database!`);
-    setNewLead({ name: '', role: '', company: '', email: '', score: 'Hot', notes: '' });
+      const leadObj = { ...res.data, id: res.data._id || res.data.id };
+      setLeads((prev) => [leadObj, ...prev]);
+      closeModal();
+      showToast(`Lead for ${newLead.name} (${newLead.company}) saved to database!`);
+      setNewLead({ name: '', role: '', company: '', email: '', score: 'Hot', notes: '' });
+    } catch {
+      showToast('Unable to reach server to save lead.');
+    } finally {
+      submittingActionsRef.current.delete('add_lead');
+    }
   };
 
   const handleCycleLeadScore = async (id) => {
@@ -435,45 +444,72 @@ export default function ExhibitorDashboard() {
     const target = leads.find((l) => l.id === id);
     if (!target) return;
     const nextScore = order[(order.indexOf(target.score) + 1) % order.length];
+    const lockKey = `lead_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
 
     try {
-      await api.leads.update(id, { score: nextScore });
-    } catch {}
+      const res = await api.leads.update(id, { score: nextScore });
+      if (res && res.success === false) {
+        showToast(res.message || 'Unable to update lead qualification.');
+        return;
+      }
+      setLeads((prev) =>
+        prev.map((l) => (l.id === id ? { ...l, score: nextScore } : l))
+      );
+    } catch {
+      showToast('Unable to reach server to update lead score.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
 
-    setLeads((prev) =>
-      prev.map((l) => (l.id === id ? { ...l, score: nextScore } : l))
-    );
+  const sanitizeCsvCell = (value) => {
+    const raw = String(value ?? '');
+    const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${neutralized.replace(/"/g, '""')}"`;
   };
 
   const handleExportCSV = () => {
     const headers = 'ID,Name,Role,Company,Email,BadgeID,Score,Notes,ScannedAt\n';
     const rows = leads
-      .map(
-        (l) =>
-          `"${l.id}","${l.name}","${l.role}","${l.company}","${l.email}","${l.badgeId}","${l.score}","${l.notes}","${l.scannedAt}"`
+      .map((l) =>
+        [l.id, l.name, l.role, l.company, l.email, l.badgeId, l.score, l.notes, l.scannedAt]
+          .map(sanitizeCsvCell)
+          .join(',')
       )
       .join('\n');
-    const blob = new Blob([headers + rows], { type: 'text/csv' });
+    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `${profile.company.toLowerCase().replace(/\s+/g, '-')}-leads-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
-    window.URL.revokeObjectURL(url);
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     showToast('Exported CSV of all captured exhibitor leads.');
   };
 
   // Profile & Products handlers
   const syncExhibitorPatch = async (patch) => {
-    if (!exhibitorRecordId) return;
+    if (!exhibitorRecordId) {
+      return { ok: false, message: 'Submit an expo application first so changes persist to your exhibitor record.' };
+    }
     try {
-      await api.exhibitors.update(exhibitorRecordId, patch);
-    } catch {}
+      const res = await api.exhibitors.update(exhibitorRecordId, patch);
+      if (!res || res.success === false) {
+        return { ok: false, message: res?.message || 'Unable to save exhibitor updates.' };
+      }
+      return { ok: true, data: res.data };
+    } catch {
+      return { ok: false, message: 'Unable to reach server to save exhibitor profile.' };
+    }
   };
 
   const handleApplyToExpo = async (e) => {
     e.preventDefault();
     if (!applyForm.company.trim()) return;
+    if (submittingActionsRef.current.has('apply_expo')) return;
+    submittingActionsRef.current.add('apply_expo');
 
     const selectedExpo = exposCatalog.find(
       (ex) => (ex._id || ex.id) === applyForm.expoId
@@ -526,79 +562,105 @@ export default function ExhibitorDashboard() {
       }
     } catch {
       showToast('Failed to reach server for expo application.');
+    } finally {
+      submittingActionsRef.current.delete('apply_expo');
     }
   };
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    await syncExhibitorPatch({
-      company: profile.company,
-      tagline: profile.tagline,
-      description: profile.tagline,
-      email: profile.email,
-      logoText: profile.logoText,
-    });
-    closeModal();
-    showToast(`Updated public showcase profile for ${profile.company}.`);
+    if (submittingActionsRef.current.has('save_profile')) return;
+    submittingActionsRef.current.add('save_profile');
+    try {
+      const sync = await syncExhibitorPatch({
+        company: profile.company,
+        tagline: profile.tagline,
+        description: profile.tagline,
+        email: profile.email,
+        logoText: profile.logoText,
+      });
+      if (!sync.ok) {
+        showToast(sync.message);
+        return;
+      }
+      closeModal();
+      showToast(`Updated public showcase profile for ${profile.company}.`);
+    } finally {
+      submittingActionsRef.current.delete('save_profile');
+    }
   };
 
   const handleAddProduct = async () => {
     if (!newProductText.trim()) return;
     const nextProducts = [...profile.products, newProductText.trim()];
+    const sync = await syncExhibitorPatch({ products: nextProducts });
+    if (!sync.ok) {
+      showToast(sync.message);
+      return;
+    }
     setProfile((prev) => ({
       ...prev,
       products: nextProducts,
     }));
     setNewProductText('');
-    await syncExhibitorPatch({ products: nextProducts });
     showToast('Added product rig to exhibitor floor showcase.');
   };
 
   const handleRemoveProduct = async (idx) => {
     const nextProducts = profile.products.filter((_, i) => i !== idx);
+    const sync = await syncExhibitorPatch({ products: nextProducts });
+    if (!sync.ok) {
+      showToast(sync.message);
+      return;
+    }
     setProfile((prev) => ({
       ...prev,
       products: nextProducts,
     }));
-    await syncExhibitorPatch({ products: nextProducts });
   };
 
   const handleUploadDocument = async (id) => {
     const nextDocs = documents.map((d) =>
       d.id === id ? { ...d, status: 'verified', updated: 'Uploaded Just Now' } : d
     );
+    const sync = await syncExhibitorPatch({ documents: nextDocs });
+    if (!sync.ok) {
+      showToast(sync.message);
+      return;
+    }
     setDocuments(nextDocs);
-    await syncExhibitorPatch({ documents: nextDocs });
     showToast('Compliance document uploaded and verified by Organizer Enclave.');
   };
 
   // Floor Plan Booth Reservation
   const handleSelectBooth = async (targetBooth) => {
     if (targetBooth.status === 'occupied' || targetBooth.status === 'mine') return;
+    if (submittingActionsRef.current.has('select_booth')) return;
+    submittingActionsRef.current.add('select_booth');
 
     const currentMine = booths.find((b) => b.status === 'mine');
     try {
-      await api.booths.assign(targetBooth.backendId || targetBooth.id, {
+      const res = await api.booths.assign(targetBooth.backendId || targetBooth.id, {
         companyName: profile.company,
         releasePreviousBoothNumber: currentMine?.id,
       });
-    } catch {}
-
-    setBooths((prev) =>
-      prev.map((b) => {
-        if (b.id === targetBooth.id) return { ...b, status: 'mine' };
-        if (b.status === 'mine') return { ...b, status: 'available' };
-        return b;
-      })
-    );
-
-    const socket = getSocket();
-    socket.emit('booth_locked', {
-      boothNumber: targetBooth.id,
-      heldBy: profile.company,
-    });
-
-    showToast(`Reserved Booth ${targetBooth.id} (${targetBooth.size}) in database!`);
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to assign selected booth.');
+        return;
+      }
+      setBooths((prev) =>
+        prev.map((b) => {
+          if (b.id === targetBooth.id) return { ...b, status: 'mine' };
+          if (b.status === 'mine') return { ...b, status: 'available' };
+          return b;
+        })
+      );
+      showToast(`Reserved Booth ${targetBooth.id} (${targetBooth.size}) in database!`);
+    } catch {
+      showToast('Unable to reach server to reserve booth.');
+    } finally {
+      submittingActionsRef.current.delete('select_booth');
+    }
   };
 
   // Staff Badges handlers
@@ -609,73 +671,101 @@ export default function ExhibitorDashboard() {
       showToast('Maximum quota of 6 staff badges reached.');
       return;
     }
+    if (submittingActionsRef.current.has('add_staff')) return;
+    submittingActionsRef.current.add('add_staff');
 
-    const created = {
-      id: `st-${Date.now()}`,
-      name: newStaff.name.trim(),
-      role: newStaff.role.trim(),
-      badgeId: `EXH-0x${Math.floor(100 + Math.random() * 899)}F`,
-      status: 'Active',
-    };
-    const nextStaff = [...staff, created];
-    setStaff(nextStaff);
-    await syncExhibitorPatch({ staff: nextStaff });
-    closeModal();
-    setNewStaff({ name: '', role: '' });
-    showToast(`Provisioned revolving TOTP staff badge for ${created.name}.`);
+    try {
+      const created = {
+        id: `st-${Date.now()}`,
+        name: newStaff.name.trim(),
+        role: newStaff.role.trim(),
+        badgeId: `EXH-0x${Math.floor(100 + Math.random() * 899)}F`,
+        status: 'Active',
+      };
+      const nextStaff = [...staff, created];
+      const sync = await syncExhibitorPatch({ staff: nextStaff });
+      if (!sync.ok) {
+        showToast(sync.message);
+        return;
+      }
+      setStaff(nextStaff);
+      closeModal();
+      setNewStaff({ name: '', role: '' });
+      showToast(`Provisioned revolving TOTP staff badge for ${created.name}.`);
+    } finally {
+      submittingActionsRef.current.delete('add_staff');
+    }
   };
 
   const handleToggleStaffStatus = async (id) => {
     const nextStaff = staff.map((s) =>
       s.id === id ? { ...s, status: s.status === 'Active' ? 'Paused' : 'Active' } : s
     );
+    const sync = await syncExhibitorPatch({ staff: nextStaff });
+    if (!sync.ok) {
+      showToast(sync.message);
+      return;
+    }
     setStaff(nextStaff);
-    await syncExhibitorPatch({ staff: nextStaff });
   };
 
   const handleConfirmMeeting = async (id) => {
+    const lockKey = `meet_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     try {
       const res = await api.meetings.update(id, { status: 'confirmed' });
-      if (res && res.success === false) {
-        showToast(res.message || 'Unable to confirm meeting.');
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to confirm meeting.');
         return;
       }
-    } catch {}
-    setMeetings((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, status: 'confirmed' } : m))
-    );
-    showToast('B2B Meeting Confirmed & synced.');
+      setMeetings((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, status: 'confirmed' } : m))
+      );
+      showToast('B2B Meeting Confirmed & synced.');
+    } catch {
+      showToast('Unable to reach server to confirm meeting.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   // Communication & Collaboration handlers
   const handleExchangeContact = async (id, company) => {
-    setNeighbors((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, shared: true } : n))
-    );
+    const lockKey = `exchange_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     try {
-      await api.tickets.create({
+      const res = await api.tickets.create({
         sender: profile.company,
         target: `Neighbor • ${company}`,
         category: 'Contact Exchange',
         subject: `Shared official booth ops contact card (${profile.email})`,
         status: 'answered',
       });
-    } catch {}
-    showToast(`Exchanged booth direct contact card with ${company}.`);
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to exchange contact card.');
+        return;
+      }
+      setNeighbors((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, shared: true } : n))
+      );
+      showToast(`Exchanged booth direct contact card with ${company}.`);
+    } catch {
+      showToast('Unable to reach server for contact exchange.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   const handleSendCommunication = async (e) => {
     e.preventDefault();
     if (!commMessage.trim()) return;
+    if (submittingActionsRef.current.has('send_comm')) return;
+    submittingActionsRef.current.add('send_comm');
 
-    let newInq = {
-      id: `inq-${Date.now()}`,
-      target: commTarget,
-      subject: commMessage.trim(),
-      time: 'Just Now',
-      reply: 'Queued via EventSphere Live Socket • Awaiting response',
-      status: 'sent',
-    };
     try {
       const res = await api.tickets.create({
         sender: `${profile.company} (Booth ${activeBooth.id})`,
@@ -685,14 +775,19 @@ export default function ExhibitorDashboard() {
         reply: 'Dispatched & stored on EventSphere Gateway',
         status: 'sent',
       });
-      if (res?.success && res.data) {
-        newInq = { ...res.data, id: res.data._id || newInq.id };
+      if (!res || res.success === false || !res.data) {
+        showToast(res?.message || 'Unable to send communication.');
+        return;
       }
-    } catch {}
-
-    setInquiries((prev) => [newInq, ...prev]);
-    setCommMessage('');
-    showToast(`Dispatched message to ${commTarget}.`);
+      const newInq = { ...res.data, id: res.data._id || res.data.id || `inq-${Date.now()}` };
+      setInquiries((prev) => [newInq, ...prev]);
+      setCommMessage('');
+      showToast(`Dispatched message to ${commTarget}.`);
+    } catch {
+      showToast('Unable to reach server to dispatch message.');
+    } finally {
+      submittingActionsRef.current.delete('send_comm');
+    }
   };
 
   const filteredLeads =

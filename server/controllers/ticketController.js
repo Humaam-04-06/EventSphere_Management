@@ -1,6 +1,6 @@
 import Ticket from '../models/Ticket.js';
 import { isDBConnected } from '../config/db.js';
-import { pickAllowedFields } from '../config/security.js';
+import { ownsTenantResource, pickAllowedFields } from '../config/security.js';
 import { TICKET_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { memoryStore } from '../store/memoryStore.js';
 
@@ -9,22 +9,17 @@ const TICKET_UPDATE_FIELDS = ['status', 'reply', 'priority'];
 
 const canViewTicket = (t, user) => {
   if (!t || !user) return false;
-  if (user.role === 'admin') return true;
-  if (t.userId && user._id && String(t.userId) === String(user._id)) return true;
-  if (t.senderEmail && user.email && t.senderEmail.toLowerCase() === user.email.toLowerCase()) return true;
-  if (user.company) {
-    const companyLower = user.company.toLowerCase();
-    const targetLower = (t.target || '').toLowerCase();
-    const senderLower = (t.sender || '').toLowerCase();
-    if (
-      targetLower === companyLower ||
-      targetLower === `neighbor • ${companyLower}` ||
-      senderLower.startsWith(companyLower)
-    ) {
-      return true;
-    }
+  if (
+    ownsTenantResource(
+      { ownerId: t.userId, ownerEmail: t.senderEmail, companyName: t.target?.replace(/^neighbor\s*•\s*/i, '') },
+      user
+    )
+  ) {
+    return true;
   }
-  return false;
+  // Allow seeded demo company tickets whose sender prefix matches verified legacy demo email
+  const senderCompany = String(t.sender || '').split(' (')[0].trim();
+  return ownsTenantResource({ companyName: senderCompany }, user);
 };
 
 // @desc    Get support tickets, feedback, and collaboration inquiries (strictly scoped)

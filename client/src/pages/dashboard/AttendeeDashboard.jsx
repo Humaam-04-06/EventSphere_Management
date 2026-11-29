@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -238,6 +238,16 @@ export default function AttendeeDashboard() {
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
+  const toastTimerRef = useRef(null);
+  const nfcTimerRef = useRef(null);
+  const submittingActionsRef = useRef(new Set());
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (nfcTimerRef.current) clearTimeout(nfcTimerRef.current);
+    };
+  }, []);
 
   // Fetch real Schedules, Exhibitors, Registrations, Meetings & Feedback Tickets on mount & socket sync
   useEffect(() => {
@@ -339,7 +349,7 @@ export default function AttendeeDashboard() {
               message: t.subject,
               time: t.time || 'Recent',
             }));
-          if (feedbackRows.length > 0) setSubmittedTickets(feedbackRows);
+          setSubmittedTickets(feedbackRows);
         }
       } catch {
       } finally {
@@ -351,7 +361,11 @@ export default function AttendeeDashboard() {
 
     const unsubIngress = onTurnstileIngress((data) => {
       if (data?.gate === 'EMERGENCY_BROADCAST') {
-        setLiveAlert('LIVE ORGANIZER ALERT: Keynote Hall A VIP FastTrack doors now open.');
+        setLiveAlert(
+          data.message
+            ? `LIVE ORGANIZER ALERT: ${data.message}`
+            : 'LIVE ORGANIZER ALERT: Keynote Hall A VIP FastTrack doors now open.'
+        );
       }
     });
     const unsubSchedule = onScheduleChanged(() => loadAttendeePortalData());
@@ -384,8 +398,9 @@ export default function AttendeeDashboard() {
   }, []);
 
   const showToast = (msg) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3200);
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 3200);
   };
 
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
@@ -418,21 +433,54 @@ export default function AttendeeDashboard() {
       showToast('Already registered in your personal agenda.');
       return;
     }
+    const lockKey = `reg_${workshop.id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
     try {
-      await api.schedules.registerAttendee(workshop.id, attendeeEmail);
-    } catch {}
-    setSessions((prev) => [{ ...workshop, reminder: true }, ...prev]);
-    setWorkshopsCatalog((prev) => prev.filter((s) => s.id !== workshop.id));
-    setLiveAlert(`REGISTERED: "${workshop.title}" added with reminder enabled (${workshop.stage}).`);
-    showToast(`Registered & bookmarked "${workshop.title}"!`);
+      const res = await api.schedules.registerAttendee(workshop.id, attendeeEmail);
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to register for this session.');
+        return;
+      }
+      setSessions((prev) => [{ ...workshop, reminder: true }, ...prev]);
+      setWorkshopsCatalog((prev) => prev.filter((s) => s.id !== workshop.id));
+      setLiveAlert(`REGISTERED: "${workshop.title}" added with reminder enabled (${workshop.stage}).`);
+      showToast(`Registered & bookmarked "${workshop.title}"!`);
+    } catch {
+      showToast('Unable to reach server to register for session.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
-  const handleRemoveSession = (id) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id));
-    showToast('Session removed from personal agenda.');
+  const handleRemoveSession = async (id) => {
+    const lockKey = `unreg_${id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    const target = sessions.find((s) => s.id === id);
+    try {
+      const res = await api.schedules.unregisterAttendee(id);
+      if (!res || res.success === false) {
+        showToast(res?.message || 'Unable to remove session registration.');
+        return;
+      }
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      if (target) {
+        setWorkshopsCatalog((prev) => (prev.some((w) => w.id === id) ? prev : [target, ...prev]));
+      }
+      showToast('Session removed from personal agenda & database.');
+    } catch {
+      showToast('Unable to reach server to unregister from session.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
   };
 
   const handleSimulateNfcTap = async () => {
+    if (nfcTapped) return;
+    if (nfcTimerRef.current) clearTimeout(nfcTimerRef.current);
     setNfcTapped(true);
     try {
       await api.registrations.verifyTurnstile({
@@ -447,7 +495,7 @@ export default function AttendeeDashboard() {
       latencyMs: 14,
     });
     showToast('Turnstile Access Granted! Ingress latency: 14.2ms (Anti-Passback OK)');
-    setTimeout(() => setNfcTapped(false), 2500);
+    nfcTimerRef.current = setTimeout(() => setNfcTapped(false), 2500);
   };
 
   const handleDownloadFile = (fileName, summaryText) => {
@@ -481,16 +529,8 @@ GENERATED: ${new Date().toISOString()}
   const handleSubmitInquiry = async (e) => {
     e.preventDefault();
     if (!inquiryExhibitor || !inquiryForm.topic.trim()) return;
-
-    let newMeeting = {
-      id: `meet-${Date.now()}`,
-      company: inquiryExhibitor.name,
-      booth: inquiryExhibitor.booth,
-      time: inquiryForm.time,
-      host: inquiryExhibitor.rep,
-      topic: inquiryForm.topic.trim(),
-      status: 'requested',
-    };
+    if (submittingActionsRef.current.has('inquiry')) return;
+    submittingActionsRef.current.add('inquiry');
 
     try {
       const res = await api.meetings.create({
@@ -505,30 +545,35 @@ GENERATED: ${new Date().toISOString()}
         type: 'inquiry',
         status: 'requested',
       });
-      if (res?.success && res.data) {
-        newMeeting = {
-          ...newMeeting,
-          id: res.data._id || newMeeting.id,
-        };
+      if (!res || res.success === false || !res.data) {
+        showToast(res?.message || 'Unable to submit meeting request.');
+        return;
       }
-    } catch {}
 
-    setMeetings((prev) => [newMeeting, ...prev]);
-    showToast(`Appointment & message sent to ${inquiryExhibitor.name}!`);
-    setInquiryExhibitor(null);
+      const newMeeting = {
+        id: res.data._id || res.data.id || `meet-${Date.now()}`,
+        company: inquiryExhibitor.name,
+        booth: inquiryExhibitor.booth,
+        time: inquiryForm.time,
+        host: inquiryExhibitor.rep,
+        topic: inquiryForm.topic.trim(),
+        status: res.data.status || 'requested',
+      };
+      setMeetings((prev) => [newMeeting, ...prev]);
+      showToast(`Appointment & message sent to ${inquiryExhibitor.name}!`);
+      setInquiryExhibitor(null);
+    } catch {
+      showToast('Unable to reach server to submit inquiry.');
+    } finally {
+      submittingActionsRef.current.delete('inquiry');
+    }
   };
 
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
     if (!feedbackNotes.trim()) return;
-
-    let newFeedback = {
-      id: `fb-${Date.now()}`,
-      category: feedbackCategory,
-      rating: feedbackRating,
-      message: feedbackNotes.trim(),
-      time: 'Just Now',
-    };
+    if (submittingActionsRef.current.has('feedback')) return;
+    submittingActionsRef.current.add('feedback');
 
     try {
       const res = await api.tickets.create({
@@ -539,17 +584,25 @@ GENERATED: ${new Date().toISOString()}
         subject: feedbackNotes.trim(),
         status: 'open',
       });
-      if (res?.success && res.data) {
-        newFeedback = {
-          ...newFeedback,
-          id: res.data._id || newFeedback.id,
-        };
+      if (!res || res.success === false || !res.data) {
+        showToast(res?.message || 'Unable to submit feedback ticket.');
+        return;
       }
-    } catch {}
-
-    setSubmittedTickets((prev) => [newFeedback, ...prev]);
-    setFeedbackNotes('');
-    showToast('Feedback / issue ticket persisted to Operations Desk!');
+      const newFeedback = {
+        id: res.data._id || res.data.id || `fb-${Date.now()}`,
+        category: feedbackCategory,
+        rating: feedbackRating,
+        message: feedbackNotes.trim(),
+        time: res.data.time || 'Just Now',
+      };
+      setSubmittedTickets((prev) => [newFeedback, ...prev]);
+      setFeedbackNotes('');
+      showToast('Feedback / issue ticket persisted to Operations Desk!');
+    } catch {
+      showToast('Unable to reach server to submit feedback.');
+    } finally {
+      submittingActionsRef.current.delete('feedback');
+    }
   };
 
   const exhibitorCategories = ['All', ...new Set(directoryExhibitors.map((ex) => ex.category))];

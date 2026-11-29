@@ -1,6 +1,8 @@
 import Booth from '../models/Booth.js';
 import Expo from '../models/Expo.js';
+import Exhibitor from '../models/Exhibitor.js';
 import { isDBConnected } from '../config/db.js';
+import { ownsTenantResource } from '../config/security.js';
 import {
   BOOTH_TRANSITIONS,
   getEffectiveBoothStatus,
@@ -47,14 +49,17 @@ const syncExpoAllocationDelta = async (expoId, allocatedDelta) => {
 };
 
 const matchesBoothOwner = (booth, user) => {
-  const userId = String(user?._id || '');
-  const userCompany = String(user?.company || user?.name || '').toLowerCase();
-  if (!booth || !userId) return false;
-  if (booth.bookedBy && String(booth.bookedBy) === userId) return true;
-  if (booth.heldBy && String(booth.heldBy) === userId) return true;
-  if (userCompany && booth.bookedCompany && booth.bookedCompany.toLowerCase() === userCompany) return true;
-  if (userCompany && booth.heldCompanyName && booth.heldCompanyName.toLowerCase() === userCompany) return true;
-  return false;
+  if (!booth || !user) return false;
+  return (
+    ownsTenantResource(
+      { ownerId: booth.bookedBy, companyName: booth.bookedCompany },
+      user
+    ) ||
+    ownsTenantResource(
+      { ownerId: booth.heldBy, companyName: booth.heldCompanyName },
+      user
+    )
+  );
 };
 
 // @desc    Get all booths for an expo / hall (with live mutex expiry sweep)
@@ -121,11 +126,33 @@ export const holdBooth = async (req, res, next) => {
         });
       }
 
-      booth.status = 'held';
-      booth.heldBy = userId;
-      booth.heldCompanyName = companyName;
-      booth.holdExpiresAt = holdExpiresAt;
-      await booth.save();
+      const now = new Date();
+      const atomicHeld = await Booth.findOneAndUpdate(
+        {
+          _id: booth._id,
+          $or: [
+            { status: 'available' },
+            { status: 'held', holdExpiresAt: { $lte: now } },
+            { status: 'held', heldBy: userId },
+          ],
+        },
+        {
+          $set: {
+            status: 'held',
+            heldBy: userId,
+            heldCompanyName: companyName,
+            holdExpiresAt,
+          },
+        },
+        { new: true }
+      );
+      if (!atomicHeld) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${booth.boothNumber} was just locked or booked by another exhibitor.`,
+        });
+      }
+      booth = atomicHeld;
     } else {
       sweepExpiredMemoryHolds();
       const idx = findBoothInMemory(boothId, hall);
@@ -220,11 +247,35 @@ export const reserveBooth = async (req, res, next) => {
         });
       }
 
-      booth.status = 'booked';
-      booth.bookedBy = userId;
-      booth.bookedCompany = finalCompany;
-      Object.assign(booth, clearHoldFields());
-      await booth.save();
+      const now = new Date();
+      const atomicBooked = await Booth.findOneAndUpdate(
+        {
+          _id: booth._id,
+          status: { $ne: 'booked' },
+          $or: [
+            { status: 'available' },
+            { status: 'held', holdExpiresAt: { $lte: now } },
+            { status: 'held', heldBy: userId },
+            { status: 'held', heldBy: null },
+          ],
+        },
+        {
+          $set: {
+            status: 'booked',
+            bookedBy: userId,
+            bookedCompany: finalCompany,
+            ...clearHoldFields(),
+          },
+        },
+        { new: true }
+      );
+      if (!atomicBooked) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${booth.boothNumber} was just locked or booked by another exhibitor.`,
+        });
+      }
+      booth = atomicBooked;
 
       await syncExpoAllocationDelta(booth.expoId, 1);
     } else {
@@ -237,6 +288,10 @@ export const reserveBooth = async (req, res, next) => {
       const effectiveStatus = getEffectiveBoothStatus(existingBooth);
       if (effectiveStatus === 'booked') {
         return res.status(409).json({ success: false, message: 'Booth already booked.' });
+      }
+      const check = validateStateTransition(BOOTH_TRANSITIONS, effectiveStatus, 'booked', 'Booth');
+      if (!check.valid) {
+        return res.status(check.statusCode).json({ success: false, message: check.message });
       }
       if (
         effectiveStatus === 'held' &&
@@ -303,6 +358,10 @@ export const assignBooth = async (req, res, next) => {
       }
 
       const effectiveStatus = getEffectiveBoothStatus(targetBooth);
+      const transitionCheck = validateStateTransition(BOOTH_TRANSITIONS, effectiveStatus, 'booked', 'Booth');
+      if (!transitionCheck.valid) {
+        return res.status(transitionCheck.statusCode).json({ success: false, message: transitionCheck.message });
+      }
       if (!isAdmin) {
         if (effectiveStatus === 'booked' && !matchesBoothOwner(targetBooth, req.user)) {
           return res.status(409).json({
@@ -375,6 +434,10 @@ export const assignBooth = async (req, res, next) => {
 
     const existingTarget = memoryStore.booths[idx];
     const effectiveStatus = getEffectiveBoothStatus(existingTarget);
+    const transitionCheck = validateStateTransition(BOOTH_TRANSITIONS, effectiveStatus, 'booked', 'Booth');
+    if (!transitionCheck.valid) {
+      return res.status(transitionCheck.statusCode).json({ success: false, message: transitionCheck.message });
+    }
     if (!isAdmin) {
       if (effectiveStatus === 'booked' && !matchesBoothOwner(existingTarget, req.user)) {
         return res.status(409).json({
@@ -466,6 +529,15 @@ export const releaseBooth = async (req, res, next) => {
       if (wasBooked) {
         await syncExpoAllocationDelta(booth.expoId, -1);
       }
+      await Exhibitor.updateMany(
+        {
+          $or: [
+            { floorPlanId: booth.boothNumber },
+            ...(booth.bookedBy ? [{ userId: booth.bookedBy, floorPlanId: booth.boothNumber }] : []),
+          ],
+        },
+        { $set: { booth: 'Pending Allocation', floorPlanId: 'TBD' } }
+      ).catch(() => {});
       released = booth;
     } else {
       sweepExpiredMemoryHolds();
@@ -495,6 +567,11 @@ export const releaseBooth = async (req, res, next) => {
         bookedBy: null,
         ...clearHoldFields(),
       };
+      memoryStore.exhibitors = memoryStore.exhibitors.map((ex) =>
+        ex.floorPlanId === existing.boothNumber
+          ? { ...ex, booth: 'Pending Allocation', floorPlanId: 'TBD' }
+          : ex
+      );
       released = memoryStore.booths[idx];
     }
 

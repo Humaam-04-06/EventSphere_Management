@@ -102,8 +102,24 @@ export const sanitizeValue = (input) => {
   return input;
 };
 
+const stripHtmlDeep = (value) => {
+  if (typeof value === 'string') return stripHtmlTags(value);
+  if (Array.isArray(value)) return value.map((item) => stripHtmlDeep(item));
+  if (value && typeof value === 'object') {
+    const cleaned = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k.startsWith('$') || k.includes('.') || k === '__proto__' || k === 'constructor' || k === 'prototype') {
+        continue;
+      }
+      cleaned[k] = stripHtmlDeep(v);
+    }
+    return cleaned;
+  }
+  return value;
+};
+
 /**
- * Extracts only allowlisted keys from untrusted payloads and applies optional text sanitization.
+ * Extracts only allowlisted keys from untrusted payloads and applies deep XSS/NoSQL sanitization.
  */
 export const pickAllowedFields = (source, allowedKeys, { sanitizeText = true } = {}) => {
   const result = {};
@@ -112,18 +128,55 @@ export const pickAllowedFields = (source, allowedKeys, { sanitizeText = true } =
   for (const key of allowedKeys) {
     if (Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined) {
       const val = source[key];
-      if (sanitizeText && typeof val === 'string' && key !== 'profileImage' && key !== 'password') {
-        result[key] = stripHtmlTags(val);
-      } else if (sanitizeText && Array.isArray(val)) {
-        result[key] = val.map((item) =>
-          typeof item === 'string' ? stripHtmlTags(item) : sanitizeValue(item)
-        );
+      if (sanitizeText && key !== 'profileImage' && key !== 'password') {
+        result[key] = stripHtmlDeep(val);
       } else {
         result[key] = sanitizeValue(val);
       }
     }
   }
   return result;
+};
+
+const SEEDED_LEGACY_IDS = new Set(['', 'exhibitor_nvidia', 'attendee_sample', 'walkup']);
+
+const SEEDED_COMPANY_EMAIL_MAP = Object.freeze({
+  'nvidia robotics labs': 'marcus@nvidia-robotics.com',
+});
+
+/**
+ * Strict multi-tenant ownership check that prevents company-name spoofing.
+ * When a record carries an authoritative owner ID, only that user ID (or admin) matches.
+ */
+export const ownsTenantResource = (
+  { ownerId = null, ownerEmail = '', companyName = '' } = {},
+  user
+) => {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+
+  const userIdStr = user._id ? String(user._id) : '';
+  const ownerIdStr = ownerId !== null && ownerId !== undefined ? String(ownerId) : '';
+  const hasRealOwnerId = Boolean(ownerIdStr) && !SEEDED_LEGACY_IDS.has(ownerIdStr);
+
+  if (hasRealOwnerId) {
+    return Boolean(userIdStr && ownerIdStr === userIdStr);
+  }
+
+  const userEmail = String(user.email || '').toLowerCase().trim();
+  const recEmail = String(ownerEmail || '').toLowerCase().trim();
+  if (recEmail && userEmail && recEmail === userEmail) {
+    return true;
+  }
+
+  const recCompany = String(companyName || '').toLowerCase().trim();
+  const userCompany = String(user.company || '').toLowerCase().trim();
+  if (recCompany && userCompany && recCompany === userCompany) {
+    const allowedSeedEmail = SEEDED_COMPANY_EMAIL_MAP[recCompany];
+    return Boolean(allowedSeedEmail && userEmail === allowedSeedEmail);
+  }
+
+  return false;
 };
 
 /**

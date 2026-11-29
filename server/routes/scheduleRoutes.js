@@ -5,6 +5,7 @@ import {
   updateSchedule,
   deleteSchedule,
   registerForSchedule,
+  unregisterFromSchedule,
 } from '../controllers/scheduleController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { authorize } from '../middleware/roleMiddleware.js';
@@ -16,5 +17,6 @@ router.post('/', protect, authorize('admin'), createSchedule);
 router.put('/:id', protect, authorize('admin'), updateSchedule);
 router.delete('/:id', protect, authorize('admin'), deleteSchedule);
 router.post('/:id/register', protect, registerForSchedule);
+router.delete('/:id/register', protect, unregisterFromSchedule);
 
 export default router;

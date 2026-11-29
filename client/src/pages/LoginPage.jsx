@@ -298,7 +298,7 @@ export default function LoginPage() {
       newPassword.length < 8 ||
       !/[A-Z]/.test(newPassword) ||
       !/[a-z]/.test(newPassword) ||
-      !/[0-9!@#$%^&*]/.test(newPassword)
+      !/([0-9]|[^A-Za-z0-9])/.test(newPassword)
     ) {
       dispatchRecovery({
         type: 'SET_ERROR',

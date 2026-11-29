@@ -10,7 +10,7 @@ import {
   validateAvatarDataUrl,
   verifyTotpCode,
 } from '../config/security.js';
-import { resolveMfaState } from '../config/stateMachines.js';
+import { resolveMfaState, resolveResetTokenState } from '../config/stateMachines.js';
 import {
   CSRF_COOKIE_NAME,
   getCookieBaseOptions,
@@ -164,12 +164,38 @@ export const getCsrfToken = (req, res) => {
   res.status(200).json({ success: true, csrfToken });
 };
 
+const resolvePublicRegistrationRole = (requestedRole, inviteCode) => {
+  if (requestedRole === 'admin') {
+    const allowUnrestrictedAdmin = process.env.ALLOW_ADMIN_SIGNUP === 'true';
+    const configuredInvite = process.env.ORGANIZER_INVITE_CODE;
+    const validInvite =
+      Boolean(configuredInvite) &&
+      typeof inviteCode === 'string' &&
+      inviteCode.length === configuredInvite.length &&
+      crypto.timingSafeEqual(Buffer.from(inviteCode), Buffer.from(configuredInvite));
+
+    if (!allowUnrestrictedAdmin && !validInvite) {
+      return {
+        allowed: false,
+        message:
+          'Organizer accounts cannot be self-assigned publicly. Register as Attendee or Exhibitor, or use an administrator invite.',
+      };
+    }
+    return { allowed: true, role: 'admin' };
+  }
+
+  return {
+    allowed: true,
+    role: requestedRole === 'exhibitor' ? 'exhibitor' : 'attendee',
+  };
+};
+
 // @desc    Register a new user
 // @route   POST /api/auth/register
 // @access  Public
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, company, phone, profileImage } = req.body;
+    const { name, email, password, role, company, phone, profileImage, inviteCode } = req.body;
 
     if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({
@@ -205,7 +231,11 @@ export const register = async (req, res, next) => {
       safeAvatar = check.value;
     }
 
-    const safeRole = ['attendee', 'exhibitor', 'admin'].includes(role) ? role : 'attendee';
+    const roleCheck = resolvePublicRegistrationRole(role, inviteCode);
+    if (!roleCheck.allowed) {
+      return res.status(403).json({ success: false, message: roleCheck.message });
+    }
+    const safeRole = roleCheck.role;
     const cleanCompany = typeof company === 'string' ? stripHtmlTags(company).trim() : '';
     const cleanPhone = typeof phone === 'string' ? stripHtmlTags(phone).trim() : '';
 
@@ -223,6 +253,7 @@ export const register = async (req, res, next) => {
         email: normalizedEmail,
         password,
         role: safeRole,
+        authProvider: 'local',
         company: cleanCompany,
         phone: cleanPhone,
         profileImage: safeAvatar,
@@ -244,6 +275,7 @@ export const register = async (req, res, next) => {
       email: normalizedEmail,
       password,
       role: safeRole,
+      authProvider: 'local',
       company: cleanCompany,
       phone: cleanPhone,
       profileImage: safeAvatar,
@@ -364,10 +396,21 @@ export const demoLogin = async (req, res, next) => {
 
 // @desc    Continue / Sign in or Register with social provider (Google, GitHub, OnlyFans)
 // @route   POST /api/auth/oauth
-// @access  Public
+// @access  Public (Simulated OAuth restricted when demo auth disabled in production; blocks existing account takeover)
 export const oauthContinue = async (req, res, next) => {
   try {
-    const { provider, email, name, role, company, profileImage } = req.body;
+    const allowSimulatedOAuth =
+      process.env.ALLOW_DEMO_LOGIN === 'true' ||
+      (process.env.NODE_ENV !== 'production' && process.env.DISABLE_DEMO_LOGIN !== 'true');
+
+    if (!allowSimulatedOAuth) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unverified social sign-in is disabled in strict production mode.',
+      });
+    }
+
+    const { provider, email, name, role, company, profileImage, inviteCode } = req.body;
     const normalizedProvider = typeof provider === 'string' ? provider.toLowerCase().trim() : '';
     const allowedProviders = ['google', 'github', 'onlyfans'];
 
@@ -378,7 +421,11 @@ export const oauthContinue = async (req, res, next) => {
       });
     }
 
-    const safeRole = ['attendee', 'exhibitor', 'admin'].includes(role) ? role : 'attendee';
+    const roleCheck = resolvePublicRegistrationRole(role, inviteCode);
+    if (!roleCheck.allowed) {
+      return res.status(403).json({ success: false, message: roleCheck.message });
+    }
+    const safeRole = roleCheck.role;
     const providerTitle =
       normalizedProvider === 'github'
         ? 'GitHub'
@@ -417,14 +464,49 @@ export const oauthContinue = async (req, res, next) => {
       safeImage = check.value;
     }
 
+    const verifyExistingOAuthMatch = (existing) => {
+      const boundProvider = existing.authProvider || 'local';
+      if (boundProvider !== normalizedProvider) {
+        return {
+          ok: false,
+          status: 409,
+          message:
+            'An account with this email is already registered with password or another provider. Sign in with email & password.',
+        };
+      }
+      if (existing.role === 'admin' && safeRole !== 'admin') {
+        return {
+          ok: false,
+          status: 403,
+          message: 'Privileged accounts cannot sign in via simulated social auth.',
+        };
+      }
+      return { ok: true };
+    };
+
     if (isDBConnected()) {
-      let user = await User.findOne({ email: normalizedEmail });
-      if (!user) {
+      let user = await User.findOne({ email: normalizedEmail }).select('+mfaSecret');
+      if (user) {
+        const matchCheck = verifyExistingOAuthMatch(user);
+        if (!matchCheck.ok) {
+          return res.status(matchCheck.status).json({ success: false, message: matchCheck.message });
+        }
+        if (user.mfaEnabled && user.mfaSecret) {
+          const mfaToken = generateToken(user, '5m', 'mfa_pending');
+          return res.status(200).json({
+            success: true,
+            mfaRequired: true,
+            mfaToken,
+            message: 'Two-factor authenticator verification required. Please complete MFA via email login.',
+          });
+        }
+      } else {
         user = await User.create({
           name: displayName,
           email: normalizedEmail,
           password: crypto.randomBytes(24).toString('hex'),
           role: safeRole,
+          authProvider: normalizedProvider,
           company: cleanCompany,
           profileImage: safeImage,
         });
@@ -433,13 +515,28 @@ export const oauthContinue = async (req, res, next) => {
     }
 
     let fallbackUser = fallbackUserStore.get(normalizedEmail);
-    if (!fallbackUser) {
+    if (fallbackUser) {
+      const matchCheck = verifyExistingOAuthMatch(fallbackUser);
+      if (!matchCheck.ok) {
+        return res.status(matchCheck.status).json({ success: false, message: matchCheck.message });
+      }
+      if (fallbackUser.mfaEnabled && fallbackUser.mfaSecret) {
+        const mfaToken = generateToken(fallbackUser, '5m', 'mfa_pending');
+        return res.status(200).json({
+          success: true,
+          mfaRequired: true,
+          mfaToken,
+          message: 'Two-factor authenticator verification required. Please complete MFA via email login.',
+        });
+      }
+    } else {
       fallbackUser = {
         _id: `usr_oauth_${normalizedProvider}_${Date.now()}`,
         name: displayName,
         email: normalizedEmail,
         password: crypto.randomBytes(16).toString('hex'),
         role: safeRole,
+        authProvider: normalizedProvider,
         company: cleanCompany,
         phone: '',
         profileImage: safeImage,
@@ -769,12 +866,12 @@ export const forgotPassword = async (req, res, next) => {
         await user.save({ validateBeforeSave: false });
         dbUpdated = true;
       }
+    } else {
+      fallbackResetStore.set(normalizedEmail, {
+        hashedToken,
+        expireAt: expireAt.getTime(),
+      });
     }
-
-    fallbackResetStore.set(normalizedEmail, {
-      hashedToken,
-      expireAt: expireAt.getTime(),
-    });
 
     let emailDispatched = false;
     try {
@@ -829,24 +926,19 @@ export const resetPassword = async (req, res, next) => {
 
     let updated = false;
     if (isDBConnected()) {
-      const user = await User.findOne({
-        email: normalizedEmail,
-        resetPasswordToken: hashedToken,
-        resetPasswordExpire: { $gt: Date.now() },
-      });
-
-      if (user) {
+      const user = await User.findOne({ email: normalizedEmail });
+      const tokenState = resolveResetTokenState(user, hashedToken);
+      if (tokenState === 'valid') {
         user.password = newPassword;
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
         await user.save();
         updated = true;
       }
-    }
-
-    const cached = fallbackResetStore.get(normalizedEmail);
-    if (!updated && cached) {
-      if (cached.hashedToken !== hashedToken || cached.expireAt < Date.now()) {
+    } else {
+      const cached = fallbackResetStore.get(normalizedEmail);
+      const tokenState = resolveResetTokenState(cached, hashedToken);
+      if (tokenState !== 'valid') {
         return res.status(400).json({
           success: false,
           message: 'Invalid or expired recovery code.',

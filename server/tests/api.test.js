@@ -802,4 +802,168 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(secondLogin.status, 200);
     assert.equal(secondLogin.data.user.role, 'attendee');
   });
+
+  it('blocks public admin role self-assignment and prevents OAuth account takeover of existing users', async () => {
+    const adminSignup = await createSessionClient().request('/api/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'Rogue Admin',
+        email: 'rogue.admin@eventsphere.test',
+        password: 'Password-123',
+        role: 'admin',
+      },
+    });
+    assert.equal(adminSignup.status, 403);
+
+    const adminOAuth = await createSessionClient().request('/api/auth/oauth', {
+      method: 'POST',
+      body: {
+        provider: 'google',
+        email: 'rogue.oauth@eventsphere.test',
+        role: 'admin',
+      },
+    });
+    assert.equal(adminOAuth.status, 403);
+
+    const existingTakeover = await createSessionClient().request('/api/auth/oauth', {
+      method: 'POST',
+      body: {
+        provider: 'google',
+        email: 'admin@eventsphere.io',
+        role: 'attendee',
+      },
+    });
+    assert.equal(existingTakeover.status, 409);
+
+    const crossProviderTakeover = await createSessionClient().request('/api/auth/oauth', {
+      method: 'POST',
+      body: {
+        provider: 'github',
+        email: 'social.google@eventsphere.test',
+        role: 'exhibitor',
+      },
+    });
+    assert.equal(crossProviderTakeover.status, 409);
+  });
+
+  it('prevents exhibitor company-name BOLA spoofing and sanitizes nested object-array XSS', async () => {
+    const spoofer = createSessionClient();
+    const spoofReg = await spoofer.request('/api/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'Company Spoofer',
+        email: 'spoofer@evil.test',
+        password: 'Password123!',
+        role: 'exhibitor',
+        company: 'Acme Robotics',
+      },
+    });
+    assert.equal(spoofReg.status, 201);
+
+    // Cannot overwrite Acme Robotics' existing Exhibitor profile even with identical company name
+    const hijackExhibitor = await spoofer.request(`/api/exhibitors/${createdExhibitorId}`, {
+      method: 'PATCH',
+      body: { tagline: 'Hijacked by Spoofer' },
+    });
+    assert.equal(hijackExhibitor.status, 403);
+
+    // Cannot create duplicate company profile claiming Acme Robotics
+    const dupCompany = await spoofer.request('/api/exhibitors', {
+      method: 'POST',
+      body: { company: 'Acme Robotics', tagline: 'Duplicate Spoof' },
+    });
+    assert.equal(dupCompany.status, 409);
+
+    // Cannot view Acme Robotics' leads by matching company name
+    const leadCapture = await exhibitorClient.request('/api/leads', {
+      method: 'POST',
+      body: { name: 'Lead Target', company: 'Buyer Inc', score: 'Hot' },
+    });
+    assert.equal(leadCapture.status, 201);
+
+    const spooferLeads = await spoofer.request('/api/leads');
+    assert.equal(spooferLeads.status, 200);
+    assert.equal(
+      spooferLeads.data.data.some((l) => l.name === 'Lead Target'),
+      false
+    );
+
+    // Deep nested XSS sanitization on exhibitor documents
+    const nestedXss = await exhibitorClient.request(`/api/exhibitors/${createdExhibitorId}`, {
+      method: 'PATCH',
+      body: {
+        documents: [{ name: '<img src=x onerror=alert(1)>SafetySpec.pdf', status: 'pending' }],
+      },
+    });
+    assert.equal(nestedXss.status, 200);
+    assert.equal(nestedXss.data.data.documents[0].name.includes('<img'), false);
+    assert.ok(nestedXss.data.data.documents[0].name.includes('SafetySpec.pdf'));
+  });
+
+  it('syncs exhibitor rejection to booth release, supports schedule unregistration, and enforces broadcast RBAC', async () => {
+    const syncApp = await exhibitorClient.request('/api/exhibitors', {
+      method: 'POST',
+      body: { company: 'Sync Lifecycle Robotics' },
+    });
+    assert.equal(syncApp.status, 201);
+    const syncExId = syncApp.data.data._id;
+
+    const boothsList = await anonClient.request('/api/booths');
+    const freeBooth = boothsList.data.data.find((b) => b.status === 'available');
+    assert.ok(freeBooth);
+
+    const assignBoothRes = await adminClient.request(`/api/booths/${freeBooth._id}/assign`, {
+      method: 'POST',
+      body: { companyName: 'Sync Lifecycle Robotics' },
+    });
+    assert.equal(assignBoothRes.status, 200);
+
+    await adminClient.request(`/api/exhibitors/${syncExId}`, {
+      method: 'PATCH',
+      body: { floorPlanId: freeBooth.boothNumber, booth: `Hall A • Booth ${freeBooth.boothNumber}` },
+    });
+
+    const rejectWithBooth = await adminClient.request(`/api/exhibitors/${syncExId}`, {
+      method: 'PATCH',
+      body: { status: 'rejected' },
+    });
+    assert.equal(rejectWithBooth.status, 200);
+    assert.equal(rejectWithBooth.data.data.floorPlanId, 'TBD');
+
+    const refreshedBooths = await anonClient.request('/api/booths');
+    const releasedCheck = refreshedBooths.data.data.find((b) => b._id === freeBooth._id);
+    assert.equal(releasedCheck.status, 'available');
+
+    // Schedule register -> unregister roundtrip
+    const schedCreate = await adminClient.request('/api/schedules', {
+      method: 'POST',
+      body: { title: 'Unregister Sync Session', speaker: 'Dr. Sync', capacity: 25 },
+    });
+    assert.equal(schedCreate.status, 201);
+    const sid = schedCreate.data.data._id;
+
+    const regSess = await attendeeClient.request(`/api/schedules/${sid}/register`, { method: 'POST' });
+    assert.equal(regSess.status, 200);
+    assert.equal(regSess.data.data.registeredCount, 1);
+
+    const unregSess = await attendeeClient.request(`/api/schedules/${sid}/register`, { method: 'DELETE' });
+    assert.equal(unregSess.status, 200);
+    assert.equal(unregSess.data.data.registeredCount, 0);
+
+    await adminClient.request(`/api/schedules/${sid}`, { method: 'DELETE' });
+
+    // REST Broadcast RBAC
+    const nonAdminBroadcast = await attendeeClient.request('/api/registrations/broadcast', {
+      method: 'POST',
+      body: { message: 'Unauthorized broadcast' },
+    });
+    assert.equal(nonAdminBroadcast.status, 403);
+
+    const adminBroadcast = await adminClient.request('/api/registrations/broadcast', {
+      method: 'POST',
+      body: { message: 'Keynote Hall A doors opening now' },
+    });
+    assert.equal(adminBroadcast.status, 200);
+    assert.equal(adminBroadcast.data.data.event, 'EMERGENCY_BROADCAST');
+  });
 });

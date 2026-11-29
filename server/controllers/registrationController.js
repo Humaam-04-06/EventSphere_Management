@@ -123,7 +123,9 @@ export const verifyTurnstile = async (req, res, next) => {
       gate = 'Gate-04 (North Entrance)';
     }
 
-    const simulateAttack = req.body.simulateAttack;
+    const simulateAttack = ['REPLAY', 'ANTI_PASSBACK'].includes(req.body.simulateAttack)
+      ? req.body.simulateAttack
+      : null;
     const latencyMs = Math.floor(Math.random() * 14 + 8);
     const nowTime =
       new Date().toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
@@ -182,6 +184,51 @@ export const verifyTurnstile = async (req, res, next) => {
       success: true,
       message: `Access Granted at ${response.gate} in ${latencyMs}ms.`,
       data: response,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Admin REST broadcast across venue gates & delegate telemetry (serverless-compatible)
+// @route   POST /api/registrations/broadcast
+// @access  Private/Admin
+export const broadcastAlert = async (req, res, next) => {
+  try {
+    const cleanMsg = stripHtmlTags(String(req.body?.message || '')).trim().slice(0, 240);
+    if (!cleanMsg) {
+      return res.status(400).json({ success: false, message: 'Broadcast message is required.' });
+    }
+
+    const nowTime =
+      new Date().toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
+    const entry = {
+      time: nowTime,
+      event: 'EMERGENCY_BROADCAST',
+      gate: 'EMERGENCY_BROADCAST',
+      passId: 'ORGANIZER_ALERT',
+      reason: cleanMsg,
+      ms: 4,
+      status: 'AUTHORIZED',
+    };
+
+    TELEMETRY_LOG_BUFFER.unshift(entry);
+    if (TELEMETRY_LOG_BUFFER.length > 40) TELEMETRY_LOG_BUFFER.pop();
+
+    if (req.app.get('io')) {
+      req.app.get('io').emit('turnstile_ingress', {
+        gate: 'EMERGENCY_BROADCAST',
+        passId: 'ORGANIZER_ALERT',
+        message: cleanMsg,
+        latencyMs: 4,
+        time: nowTime,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Venue-wide organizer broadcast dispatched.',
+      data: entry,
     });
   } catch (err) {
     next(err);

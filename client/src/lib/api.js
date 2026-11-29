@@ -277,6 +277,10 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ email }),
       }),
+    unregisterAttendee: async (id) =>
+      requestJson(`/schedules/${id}/register`, {
+        method: 'DELETE',
+      }),
   },
 
   // Registration, Passes & Turnstile Ingress APIs
@@ -292,6 +296,11 @@ export const api = {
       requestJson('/registrations/verify-turnstile', {
         method: 'POST',
         body: JSON.stringify(data),
+      }),
+    broadcastAlert: async (message) =>
+      requestJson('/registrations/broadcast', {
+        method: 'POST',
+        body: JSON.stringify({ message }),
       }),
   },
 

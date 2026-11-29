@@ -257,13 +257,6 @@ export default function FloorPlanPage() {
       return;
     }
 
-    const socket = getSocket();
-    socket.emit('request_booth_hold', {
-      boothNumber: booth.number || booth.id,
-      company: activeCompanyName,
-      holdDurationSeconds: 600,
-    });
-
     setBooths((prev) =>
       prev.map((b) =>
         b.id === booth.id
@@ -307,12 +300,6 @@ export default function FloorPlanPage() {
     }
 
     bookingModal.succeed();
-
-    const socket = getSocket();
-    socket.emit('confirm_booth_booking', {
-      boothNumber: selectedBooth.number || selectedBooth.id,
-      company: activeCompanyName,
-    });
 
     setBooths((prev) =>
       prev.map((b) =>
