@@ -77,6 +77,12 @@ export const onBoothBooked = (callback) => {
   return () => s.off('booth_booked', callback);
 };
 
+export const onBoothsChanged = (callback) => {
+  const s = getSocket();
+  s.on('booths_changed', callback);
+  return () => s.off('booths_changed', callback);
+};
+
 export const onTurnstileIngress = (callback) => {
   const s = getSocket();
   s.on('turnstile_ingress', callback);

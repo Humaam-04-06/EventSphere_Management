@@ -1061,4 +1061,89 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(c02.bookedCompany, 'Tenstorrent Silicon');
     assert.notEqual(b04.price, c02.price);
   });
+
+  it('allows Admin to create, update, release, and delete floor plan booths while blocking non-admins', async () => {
+    const hallName = 'Hall A (Robotics)';
+    const boothPayload = {
+      hall: hallName,
+      boothNumber: 'A-49',
+      type: 'corner',
+      price: 7400,
+      power: '60A 208V Dedicated',
+      dimensions: '15ft x 15ft (225 sq ft)',
+    };
+
+    // Non-admin blocked from creating a booth
+    const exhCreateRes = await exhibitorClient.request('/api/booths', {
+      method: 'POST',
+      body: boothPayload,
+    });
+    assert.equal(exhCreateRes.status, 403);
+
+    // Admin creates Booth A-49
+    const createRes = await adminClient.request('/api/booths', {
+      method: 'POST',
+      body: boothPayload,
+    });
+    assert.equal(createRes.status, 201);
+    const createdBooth = createRes.data.data;
+    assert.equal(createdBooth.boothNumber, 'A-49');
+    assert.equal(createdBooth.price, 7400);
+
+    // Duplicate booth number in same hall rejected
+    const dupRes = await adminClient.request('/api/booths', {
+      method: 'POST',
+      body: boothPayload,
+    });
+    assert.equal(dupRes.status, 409);
+
+    // Non-admin blocked from updating booth specs
+    const exhPatchRes = await exhibitorClient.request(`/api/booths/${createdBooth._id}`, {
+      method: 'PATCH',
+      body: { price: 100 },
+    });
+    assert.equal(exhPatchRes.status, 403);
+
+    // Admin updates Booth A-49 tier, price, and power
+    const updateRes = await adminClient.request(`/api/booths/${createdBooth._id}`, {
+      method: 'PATCH',
+      body: { type: 'island', price: 13200, power: '100A 3-Phase Optical' },
+    });
+    assert.equal(updateRes.status, 200);
+    assert.equal(updateRes.data.data.type, 'island');
+    assert.equal(updateRes.data.data.price, 13200);
+
+    // Reserve booth and verify deletion is blocked until released
+    const reserveRes = await adminClient.request(`/api/booths/${createdBooth._id}/reserve`, {
+      method: 'POST',
+      body: { companyName: 'Quantum Test Rig', hall: hallName },
+    });
+    assert.equal(reserveRes.status, 200);
+    assert.equal(reserveRes.data.data.status, 'booked');
+
+    const blockedDeleteRes = await adminClient.request(`/api/booths/${createdBooth._id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(blockedDeleteRes.status, 409);
+
+    // Admin releases booked booth back to available
+    const releaseRes = await adminClient.request(`/api/booths/${createdBooth._id}/release`, {
+      method: 'POST',
+      body: { hall: hallName },
+    });
+    assert.equal(releaseRes.status, 200);
+    assert.equal(releaseRes.data.data.status, 'available');
+
+    // Non-admin blocked from deleting booth
+    const exhDelRes = await exhibitorClient.request(`/api/booths/${createdBooth._id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(exhDelRes.status, 403);
+
+    // Admin deletes now-available Booth A-49
+    const delRes = await adminClient.request(`/api/booths/${createdBooth._id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(delRes.status, 200);
+  });
 });

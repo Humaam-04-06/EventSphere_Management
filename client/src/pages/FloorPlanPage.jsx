@@ -21,9 +21,19 @@ import {
   faBolt,
   faMicrochip,
   faRoute,
+  faPlus,
+  faPenToSquare,
+  faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
-import { getSocket, joinExpoFloor, onBoothLocked, onBoothReleased, onBoothBooked } from '../lib/socket';
+import {
+  getSocket,
+  joinExpoFloor,
+  onBoothLocked,
+  onBoothReleased,
+  onBoothBooked,
+  onBoothsChanged,
+} from '../lib/socket';
 import { usePageSkeleton } from '../lib/skeleton';
 import { FloorPlanPageSkeleton } from '../components/skeletons/PageSkeletons';
 
@@ -176,6 +186,42 @@ const HALL_CONFIG = {
   },
 };
 
+function formatBoothTypeLabel(rawType) {
+  if (rawType === 'island') return 'Grand Island (20x20)';
+  if (rawType === 'corner') return 'Corner Pavilion (15x15)';
+  return 'Standard Inline (10x10)';
+}
+
+function getDefaultBoothDimensions(rawType) {
+  if (rawType === 'island') return '20ft × 20ft (400 sq ft)';
+  if (rawType === 'corner') return '15ft × 15ft (225 sq ft)';
+  return '10ft × 10ft (100 sq ft)';
+}
+
+function mapApiBooth(b, fallbackHall) {
+  const rawType = b.type === 'island' || b.type === 'corner' ? b.type : 'standard';
+  return {
+    id: b.boothNumber,
+    backendId: b._id,
+    hall: b.hall || fallbackHall,
+    number: b.boothNumber,
+    rawType,
+    type: formatBoothTypeLabel(rawType),
+    dimensions: b.dimensions || getDefaultBoothDimensions(rawType),
+    power: b.power,
+    price: b.price,
+    status: b.status,
+    heldBy: b.heldCompanyName || b.heldBy || null,
+    holdRemainingSeconds:
+      b.status === 'held' && b.holdExpiresAt
+        ? Math.max(0, Math.floor((new Date(b.holdExpiresAt) - new Date()) / 1000))
+        : b.status === 'held'
+        ? 480
+        : 0,
+    bookedCompany: b.bookedCompany || null,
+  };
+}
+
 function buildFallbackBooths(hallKey) {
   const cfg = HALL_CONFIG[hallKey] || HALL_CONFIG['Hall A (Robotics)'];
   const islandSet = new Set(cfg.islands);
@@ -195,8 +241,9 @@ function buildFallbackBooths(hallKey) {
       id: boothCode,
       number: boothCode,
       hall: hallKey,
-      type: isIsland ? 'Grand Island (20x20)' : isCorner ? 'Corner Pavilion (15x15)' : 'Standard Inline (10x10)',
-      dimensions: isIsland ? '20ft × 20ft (400 sq ft)' : isCorner ? '15ft × 15ft (225 sq ft)' : '10ft × 10ft (100 sq ft)',
+      rawType: kind,
+      type: formatBoothTypeLabel(kind),
+      dimensions: getDefaultBoothDimensions(kind),
       power: cfg.power[kind],
       price: cfg.prices[kind],
       status: bookedCompany ? 'booked' : heldBy ? 'held' : 'available',
@@ -286,30 +333,7 @@ export default function FloorPlanPage() {
       try {
         const res = await api.booths.getAll({ hall: activeHall });
         if (res && res.success && Array.isArray(res.data) && res.data.length > 0 && isMounted) {
-          const mapped = res.data.map((b) => ({
-            id: b.boothNumber,
-            backendId: b._id,
-            hall: b.hall || activeHall,
-            number: b.boothNumber,
-            type:
-              b.type === 'island'
-                ? 'Grand Island (20x20)'
-                : b.type === 'corner'
-                ? 'Corner Pavilion (15x15)'
-                : 'Standard Inline (10x10)',
-            dimensions: b.dimensions,
-            power: b.power,
-            price: b.price,
-            status: b.status,
-            heldBy: b.heldCompanyName || b.heldBy || null,
-            holdRemainingSeconds:
-              b.status === 'held' && b.holdExpiresAt
-                ? Math.max(0, Math.floor((new Date(b.holdExpiresAt) - new Date()) / 1000))
-                : b.status === 'held'
-                ? 480
-                : 0,
-            bookedCompany: b.bookedCompany || null,
-          }));
+          const mapped = res.data.map((b) => mapApiBooth(b, activeHall));
           setBooths(mapped);
           setSelectedBooth((prev) => mapped.find((m) => m.id === prev?.id) || mapped[0]);
         }
@@ -361,10 +385,25 @@ export default function FloorPlanPage() {
       setSelectedBooth((prev) => (prev ? applyBook(prev) : prev));
     });
 
+    const unsubChanged = onBoothsChanged(async (data) => {
+      if (!matchesCurrentHall(data)) return;
+      try {
+        const res = await api.booths.getAll({ hall: activeHall });
+        if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const mapped = res.data.map((b) => mapApiBooth(b, activeHall));
+          setBooths(mapped);
+          setSelectedBooth((prev) => mapped.find((m) => m.id === prev?.id) || mapped[0]);
+        }
+      } catch {
+        // Ignore transient refetch failure on socket notification
+      }
+    });
+
     return () => {
       unsubLock();
       unsubRelease();
       unsubBook();
+      unsubChanged();
       getSocket().emit('leave_expo_floor', { expoId: 'default', hall: activeHall });
     };
   }, [activeHall]);
@@ -389,7 +428,166 @@ export default function FloorPlanPage() {
 
   const navigate = useNavigate();
   const { authenticated, user } = useAuthSession();
+  const isAdmin = user?.role === 'admin';
   const activeCompanyName = user?.company || user?.name || 'Your Company';
+
+  // Admin booth CRUD modal state
+  const [showBoothEditor, setShowBoothEditor] = useState(false);
+  const [editingBoothTarget, setEditingBoothTarget] = useState(null);
+  const [boothFormError, setBoothFormError] = useState('');
+  const [boothFormSaving, setBoothFormSaving] = useState(false);
+  const [boothForm, setBoothForm] = useState({
+    boothNumber: 'A-49',
+    hall: startingHall,
+    type: 'standard',
+    dimensions: getDefaultBoothDimensions('standard'),
+    power: HALL_CONFIG[startingHall].power.standard,
+    price: HALL_CONFIG[startingHall].prices.standard,
+  });
+
+  const openCreateBoothModal = () => {
+    const prefix = currentHallConfig.prefix || 'A';
+    const maxNum = booths.reduce((acc, b) => {
+      const m = String(b.number || '').match(/-(\d+)$/);
+      return m ? Math.max(acc, Number(m[1])) : acc;
+    }, 48);
+    const nextNum = maxNum + 1;
+    const suggested = `${prefix}-${nextNum < 10 ? `0${nextNum}` : nextNum}`;
+
+    setEditingBoothTarget(null);
+    setBoothFormError('');
+    setBoothForm({
+      boothNumber: suggested,
+      hall: activeHall,
+      type: 'standard',
+      dimensions: getDefaultBoothDimensions('standard'),
+      power: currentHallConfig.power.standard,
+      price: currentHallConfig.prices.standard,
+    });
+    setShowBoothEditor(true);
+  };
+
+  const openEditBoothModal = (booth) => {
+    if (!booth) return;
+    setEditingBoothTarget(booth);
+    setBoothFormError('');
+    setBoothForm({
+      boothNumber: booth.number,
+      hall: booth.hall || activeHall,
+      type: booth.rawType || 'standard',
+      dimensions: booth.dimensions || getDefaultBoothDimensions(booth.rawType || 'standard'),
+      power: booth.power || currentHallConfig.power[booth.rawType || 'standard'],
+      price: booth.price ?? currentHallConfig.prices[booth.rawType || 'standard'],
+    });
+    setShowBoothEditor(true);
+  };
+
+  const handleBoothTypeChange = (nextType) => {
+    if (!editingBoothTarget) {
+      setBoothForm((prev) => ({
+        ...prev,
+        type: nextType,
+        dimensions: getDefaultBoothDimensions(nextType),
+        power: currentHallConfig.power[nextType] || prev.power,
+        price: currentHallConfig.prices[nextType] ?? prev.price,
+      }));
+      return;
+    }
+    setBoothForm((prev) => ({ ...prev, type: nextType }));
+  };
+
+  const handleSaveBoothForm = async (e) => {
+    e.preventDefault();
+    if (!isAdmin || boothFormSaving) return;
+    setBoothFormError('');
+    setBoothFormSaving(true);
+
+    const payload = {
+      boothNumber: boothForm.boothNumber.trim().toUpperCase(),
+      hall: boothForm.hall,
+      type: boothForm.type,
+      dimensions: boothForm.dimensions.trim(),
+      power: boothForm.power.trim(),
+      price: Number(boothForm.price),
+    };
+
+    try {
+      const res = editingBoothTarget
+        ? await api.booths.update(editingBoothTarget.backendId || editingBoothTarget.id, payload)
+        : await api.booths.create(payload);
+
+      if (!res?.success) {
+        setBoothFormError(res?.message || 'Unable to save booth changes.');
+        return;
+      }
+
+      const savedUiBooth = mapApiBooth(res.data, payload.hall);
+      if (editingBoothTarget) {
+        if (savedUiBooth.hall === activeHall) {
+          setBooths((prev) =>
+            prev.map((b) => (b.id === editingBoothTarget.id || b.backendId === editingBoothTarget.backendId ? savedUiBooth : b))
+          );
+          setSelectedBooth(savedUiBooth);
+        } else {
+          setBooths((prev) => {
+            const next = prev.filter((b) => b.id !== editingBoothTarget.id);
+            setSelectedBooth(next[0] || null);
+            return next;
+          });
+        }
+        showToast(`Updated ${savedUiBooth.number} specs & pricing.`);
+      } else {
+        if (savedUiBooth.hall === activeHall) {
+          setBooths((prev) => [...prev, savedUiBooth]);
+          setSelectedBooth(savedUiBooth);
+        }
+        showToast(`Added ${savedUiBooth.number} to ${savedUiBooth.hall}.`);
+      }
+
+      setShowBoothEditor(false);
+      setEditingBoothTarget(null);
+    } catch {
+      setBoothFormError('Server unreachable. Unable to save booth.');
+    } finally {
+      setBoothFormSaving(false);
+    }
+  };
+
+  const handleAdminReleaseBooth = async (booth) => {
+    if (!isAdmin || !booth || booth.status === 'available') return;
+    try {
+      const res = await api.booths.release(booth.backendId || booth.id, { hall: activeHall });
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to release booth.');
+        return;
+      }
+      const releasedUi = mapApiBooth(res.data, activeHall);
+      setBooths((prev) => prev.map((b) => (b.id === booth.id ? releasedUi : b)));
+      setSelectedBooth(releasedUi);
+      showToast(`Booth ${booth.number} released back to Available inventory.`);
+    } catch {
+      showToast('Server unreachable. Unable to release booth.');
+    }
+  };
+
+  const handleAdminDeleteBooth = async (booth) => {
+    if (!isAdmin || !booth) return;
+    try {
+      const res = await api.booths.remove(booth.backendId || booth.id, { hall: activeHall });
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to delete booth.');
+        return;
+      }
+      setBooths((prev) => {
+        const next = prev.filter((b) => b.id !== booth.id);
+        setSelectedBooth(next[0] || null);
+        return next;
+      });
+      showToast(`Deleted Booth ${booth.number} from ${activeHall}.`);
+    } catch {
+      showToast('Server unreachable. Unable to delete booth.');
+    }
+  };
   const [bookingContact, setBookingContact] = useState({
     company: user?.company || user?.name || '',
     email: user?.email || '',
@@ -533,22 +731,34 @@ export default function FloorPlanPage() {
             </p>
           </div>
 
-          {/* Hall Switcher Tabs */}
-          <div className="flex flex-wrap items-center gap-2 bg-sidebar p-1.5 rounded-xl border border-subtle">
-            {HALL_KEYS.map((hall) => (
+          {/* Hall Switcher Tabs & Admin Add Booth */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 bg-sidebar p-1.5 rounded-xl border border-subtle">
+              {HALL_KEYS.map((hall) => (
+                <button
+                  key={hall}
+                  type="button"
+                  onClick={() => handleSelectHall(hall)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all cursor-pointer ${
+                    activeHall === hall
+                      ? 'bg-brand text-on-brand shadow-sm font-semibold'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  }`}
+                >
+                  {hall}
+                </button>
+              ))}
+            </div>
+            {isAdmin && (
               <button
-                key={hall}
                 type="button"
-                onClick={() => handleSelectHall(hall)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all cursor-pointer ${
-                  activeHall === hall
-                    ? 'bg-brand text-on-brand shadow-sm font-semibold'
-                    : 'text-ink-secondary hover:text-ink-primary'
-                }`}
+                onClick={openCreateBoothModal}
+                className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
               >
-                {hall}
+                <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+                <span>Add Booth</span>
               </button>
-            ))}
+            )}
           </div>
         </div>
 
@@ -592,7 +802,7 @@ export default function FloorPlanPage() {
           {/* Filter Pills */}
           <div className="flex items-center gap-1.5 bg-app p-1 rounded-xl border border-subtle">
             {[
-              { id: 'all', label: 'All 48' },
+              { id: 'all', label: `All ${booths.length}` },
               { id: 'available', label: 'Available' },
               { id: 'island', label: 'Island' },
               { id: 'corner', label: 'Corner' },
@@ -825,6 +1035,44 @@ export default function FloorPlanPage() {
                   Booth Reserved
                 </button>
               )}
+
+              {isAdmin && (
+                <div className="pt-3 mt-3 border-t border-subtle/60 space-y-2">
+                  <div className="text-[11px] font-sans font-semibold uppercase tracking-wider text-bronze-ink">
+                    Admin Controls
+                  </div>
+                  {(selectedBooth.status === 'booked' || selectedBooth.status === 'held') && (
+                    <button
+                      type="button"
+                      onClick={() => handleAdminReleaseBooth(selectedBooth)}
+                      className="w-full py-2.5 rounded-xl bg-surface hover:bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-sans font-semibold transition-colors cursor-pointer"
+                    >
+                      Release {selectedBooth.number} Back to Available
+                    </button>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEditBoothModal(selectedBooth)}
+                      className="flex-1 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary text-xs font-sans font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <FontAwesomeIcon icon={faPenToSquare} className="w-3 h-3 text-bronze-ink" />
+                      <span>Edit Specs / Price</span>
+                    </button>
+                    {selectedBooth.status === 'available' && (
+                      <button
+                        type="button"
+                        onClick={() => handleAdminDeleteBooth(selectedBooth)}
+                        className="px-3 py-2 rounded-xl bg-surface hover:bg-status-danger/15 border border-subtle hover:border-status-danger/40 text-ink-secondary hover:text-coral-ink text-xs font-sans transition-colors cursor-pointer flex items-center gap-1"
+                        title="Delete Available Booth Slot"
+                      >
+                        <FontAwesomeIcon icon={faTrashCan} className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -963,6 +1211,129 @@ export default function FloorPlanPage() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Admin Add / Edit Booth Modal */}
+      {showBoothEditor && isAdmin && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/75 backdrop-blur-md">
+          <div className="relative w-full max-w-md rounded-2xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setShowBoothEditor(false)}
+              className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
+            >
+              <FontAwesomeIcon icon={faXmark} className="w-5 h-5" />
+            </button>
+
+            <span className="text-xs font-sans uppercase tracking-wider text-brand-deep font-bold block mb-1">
+              Floor Inventory Manager
+            </span>
+            <h3 className="text-xl font-bold font-display text-ink-primary mb-5">
+              {editingBoothTarget ? `Edit Booth ${editingBoothTarget.number}` : 'Add New Floor Booth'}
+            </h3>
+
+            {boothFormError && (
+              <div className="mb-4 p-2.5 rounded-lg bg-status-danger/15 border border-status-danger/30 text-coral-ink text-xs font-sans">
+                {boothFormError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveBoothForm} className="space-y-3.5 text-xs font-sans">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Booth Number</label>
+                  <input
+                    type="text"
+                    required
+                    value={boothForm.boothNumber}
+                    onChange={(e) => setBoothForm((prev) => ({ ...prev, boothNumber: e.target.value }))}
+                    placeholder="e.g. A-49"
+                    className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary font-mono uppercase focus:outline-none focus:border-brand"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Category Tier</label>
+                  <select
+                    value={boothForm.type}
+                    onChange={(e) => handleBoothTypeChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
+                  >
+                    <option value="standard">Standard Inline</option>
+                    <option value="corner">Corner Pavilion</option>
+                    <option value="island">Grand Island</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Concourse Hall</label>
+                <select
+                  value={boothForm.hall}
+                  onChange={(e) => setBoothForm((prev) => ({ ...prev, hall: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
+                >
+                  {HALL_KEYS.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Dimensions</label>
+                  <input
+                    type="text"
+                    required
+                    value={boothForm.dimensions}
+                    onChange={(e) => setBoothForm((prev) => ({ ...prev, dimensions: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Base Price ($ USD)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={boothForm.price}
+                    onChange={(e) => setBoothForm((prev) => ({ ...prev, price: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary font-mono focus:outline-none focus:border-brand"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Power & Connectivity Drop</label>
+                <input
+                  type="text"
+                  required
+                  value={boothForm.power}
+                  onChange={(e) => setBoothForm((prev) => ({ ...prev, power: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary font-mono focus:outline-none focus:border-brand"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/50">
+                <button
+                  type="button"
+                  onClick={() => setShowBoothEditor(false)}
+                  className="px-4 py-2 rounded-lg text-ink-secondary hover:text-ink-primary cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={boothFormSaving}
+                  className="px-5 py-2.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {boothFormSaving ? 'Saving...' : editingBoothTarget ? 'Save Booth Changes' : 'Create Booth'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

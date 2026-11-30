@@ -225,6 +225,22 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(data),
       }),
+    create: async (data) =>
+      requestJson('/booths', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    update: async (boothId, data) =>
+      requestJson(`/booths/${boothId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
+    remove: async (boothId, params = {}) => {
+      const query = new URLSearchParams(params).toString();
+      return requestJson(`/booths/${boothId}${query ? `?${query}` : ''}`, {
+        method: 'DELETE',
+      });
+    },
   },
 
   // Exhibitors & Applications APIs

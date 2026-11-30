@@ -41,11 +41,60 @@ const findBoothInMemory = (idOrNumber, hall) => {
   );
 };
 
+const BOOTH_TYPE_DEFAULTS = {
+  standard: {
+    dimensions: '10ft × 10ft (100 sq ft)',
+    power: '30A 120V + Dual GigE Drops',
+    price: 4200,
+  },
+  corner: {
+    dimensions: '15ft × 15ft (225 sq ft)',
+    power: '50A 208V Dual Drop + Fiber',
+    price: 6800,
+  },
+  island: {
+    dimensions: '20ft × 20ft (400 sq ft)',
+    power: '100A 3-Phase + Dedicated Fiber',
+    price: 12500,
+  },
+};
+
 const syncExpoAllocationDelta = async (expoId, allocatedDelta) => {
-  if (!expoId || !allocatedDelta || !isDBConnected()) return;
-  await Expo.findByIdAndUpdate(expoId, {
-    $inc: { allocatedBooths: allocatedDelta, availableBooths: -allocatedDelta },
-  }).catch(() => {});
+  if (!expoId || !allocatedDelta) return;
+  if (isDBConnected()) {
+    await Expo.findByIdAndUpdate(expoId, {
+      $inc: { allocatedBooths: allocatedDelta, availableBooths: -allocatedDelta },
+    }).catch(() => {});
+    return;
+  }
+  memoryStore.expos = memoryStore.expos.map((expo) =>
+    expo._id === expoId || expo.id === expoId
+      ? {
+          ...expo,
+          allocatedBooths: Math.max(0, (expo.allocatedBooths || 0) + allocatedDelta),
+          availableBooths: Math.max(0, (expo.availableBooths || 0) - allocatedDelta),
+        }
+      : expo
+  );
+};
+
+const syncExpoInventoryDelta = async (expoId, totalDelta, availableDelta) => {
+  if (!expoId || (!totalDelta && !availableDelta)) return;
+  if (isDBConnected()) {
+    await Expo.findByIdAndUpdate(expoId, {
+      $inc: { totalBooths: totalDelta, availableBooths: availableDelta },
+    }).catch(() => {});
+    return;
+  }
+  memoryStore.expos = memoryStore.expos.map((expo) =>
+    expo._id === expoId || expo.id === expoId
+      ? {
+          ...expo,
+          totalBooths: Math.max(0, (expo.totalBooths || 0) + totalDelta),
+          availableBooths: Math.max(0, (expo.availableBooths || 0) + availableDelta),
+        }
+      : expo
+  );
 };
 
 const matchesBoothOwner = (booth, user) => {
@@ -528,6 +577,7 @@ export const releaseBooth = async (req, res, next) => {
       }
 
       const wasBooked = effectiveStatus === 'booked';
+      const previousBookedBy = booth.bookedBy;
       booth.status = 'available';
       booth.bookedCompany = null;
       booth.bookedBy = null;
@@ -541,7 +591,7 @@ export const releaseBooth = async (req, res, next) => {
         {
           $or: [
             { floorPlanId: booth.boothNumber },
-            ...(booth.bookedBy ? [{ userId: booth.bookedBy, floorPlanId: booth.boothNumber }] : []),
+            ...(previousBookedBy ? [{ userId: previousBookedBy, floorPlanId: booth.boothNumber }] : []),
           ],
         },
         { $set: { booth: 'Pending Allocation', floorPlanId: 'TBD' } }
@@ -568,6 +618,7 @@ export const releaseBooth = async (req, res, next) => {
         });
       }
 
+      const wasBooked = effectiveStatus === 'booked';
       memoryStore.booths[idx] = {
         ...existing,
         status: 'available',
@@ -575,6 +626,9 @@ export const releaseBooth = async (req, res, next) => {
         bookedBy: null,
         ...clearHoldFields(),
       };
+      if (wasBooked) {
+        await syncExpoAllocationDelta(existing.expoId, -1);
+      }
       memoryStore.exhibitors = memoryStore.exhibitors.map((ex) =>
         ex.floorPlanId === existing.boothNumber
           ? { ...ex, booth: 'Pending Allocation', floorPlanId: 'TBD' }
@@ -595,6 +649,305 @@ export const releaseBooth = async (req, res, next) => {
       success: true,
       message: `Booth ${released.boothNumber} released back to available inventory.`,
       data: released,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Add a new floor plan booth slot
+// @route   POST /api/booths
+// @access  Private/Admin
+export const createBooth = async (req, res, next) => {
+  try {
+    const expoId = String(req.body?.expoId || 'expo-robotics-2026').trim() || 'expo-robotics-2026';
+    const hall = String(req.body?.hall || 'Hall A (Robotics)').trim() || 'Hall A (Robotics)';
+    const boothNumber = String(req.body?.boothNumber || '').trim().toUpperCase();
+    const boothType = String(req.body?.type || 'standard').trim().toLowerCase();
+
+    if (!boothNumber) {
+      return res.status(400).json({ success: false, message: 'Booth number is required (e.g. A-49).' });
+    }
+    if (!BOOTH_TYPE_DEFAULTS[boothType]) {
+      return res.status(400).json({
+        success: false,
+        message: 'Booth type must be standard, corner, or island.',
+      });
+    }
+
+    const defaults = BOOTH_TYPE_DEFAULTS[boothType];
+    const parsedPrice = req.body?.price !== undefined && req.body?.price !== ''
+      ? Number(req.body.price)
+      : defaults.price;
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      return res.status(400).json({ success: false, message: 'Booth price must be a non-negative number.' });
+    }
+
+    const payload = {
+      expoId,
+      hall,
+      boothNumber,
+      type: boothType,
+      dimensions: String(req.body?.dimensions || '').trim() || defaults.dimensions,
+      power: String(req.body?.power || '').trim() || defaults.power,
+      price: Math.round(parsedPrice),
+      status: 'available',
+      heldBy: null,
+      heldCompanyName: null,
+      holdExpiresAt: null,
+      bookedBy: null,
+      bookedCompany: null,
+    };
+
+    let createdBooth = null;
+    if (isDBConnected()) {
+      const existing = await Booth.findOne({ expoId, hall, boothNumber }).lean();
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${boothNumber} already exists in ${hall}.`,
+        });
+      }
+      createdBooth = await Booth.create(payload);
+    } else {
+      const duplicate = memoryStore.booths.some(
+        (b) => b.hall === hall && String(b.boothNumber).toUpperCase() === boothNumber
+      );
+      if (duplicate) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${boothNumber} already exists in ${hall}.`,
+        });
+      }
+      createdBooth = {
+        _id: `bth_${boothNumber}_${Date.now()}`,
+        ...payload,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      memoryStore.booths.push(createdBooth);
+    }
+
+    await syncExpoInventoryDelta(expoId, 1, 1);
+
+    if (req.app.get('io')) {
+      req.app.get('io').emit('booths_changed', {
+        action: 'created',
+        boothId: createdBooth._id,
+        hall: createdBooth.hall,
+        boothNumber: createdBooth.boothNumber,
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      message: `Booth ${createdBooth.boothNumber} added to ${createdBooth.hall}.`,
+      data: createdBooth,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Update floor plan booth specs, hall, type, or price
+// @route   PATCH /api/booths/:id
+// @access  Private/Admin
+export const updateBooth = async (req, res, next) => {
+  try {
+    const boothId = req.params.id;
+    const requestedHall = typeof req.body?.hall === 'string'
+      ? req.body.hall.trim()
+      : typeof req.query?.hall === 'string'
+      ? req.query.hall.trim()
+      : undefined;
+
+    const updates = {};
+    if (req.body?.boothNumber !== undefined) {
+      const normalizedNumber = String(req.body.boothNumber).trim().toUpperCase();
+      if (!normalizedNumber) {
+        return res.status(400).json({ success: false, message: 'Booth number cannot be empty.' });
+      }
+      updates.boothNumber = normalizedNumber;
+    }
+    if (typeof req.body?.hall === 'string') {
+      const trimmedHall = req.body.hall.trim();
+      if (!trimmedHall) {
+        return res.status(400).json({ success: false, message: 'Hall name cannot be empty.' });
+      }
+      updates.hall = trimmedHall;
+    }
+    if (req.body?.type !== undefined) {
+      const normalizedType = String(req.body.type).trim().toLowerCase();
+      if (!BOOTH_TYPE_DEFAULTS[normalizedType]) {
+        return res.status(400).json({
+          success: false,
+          message: 'Booth type must be standard, corner, or island.',
+        });
+      }
+      updates.type = normalizedType;
+    }
+    if (req.body?.dimensions !== undefined) {
+      const dim = String(req.body.dimensions).trim();
+      if (!dim) {
+        return res.status(400).json({ success: false, message: 'Dimensions cannot be empty.' });
+      }
+      updates.dimensions = dim;
+    }
+    if (req.body?.power !== undefined) {
+      const pwr = String(req.body.power).trim();
+      if (!pwr) {
+        return res.status(400).json({ success: false, message: 'Power specification cannot be empty.' });
+      }
+      updates.power = pwr;
+    }
+    if (req.body?.price !== undefined) {
+      const parsedPrice = Number(req.body.price);
+      if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+        return res.status(400).json({ success: false, message: 'Price must be a non-negative number.' });
+      }
+      updates.price = Math.round(parsedPrice);
+    }
+
+    let updatedBooth = null;
+    if (isDBConnected()) {
+      const booth =
+        (await Booth.findById(boothId).catch(() => null)) ||
+        (await Booth.findOne({ boothNumber: boothId, ...(requestedHall ? { hall: requestedHall } : {}) }));
+
+      if (!booth) {
+        return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
+      }
+
+      const nextHall = updates.hall || booth.hall;
+      const nextNumber = updates.boothNumber || booth.boothNumber;
+      if (nextHall !== booth.hall || nextNumber !== booth.boothNumber) {
+        const conflict = await Booth.findOne({
+          _id: { $ne: booth._id },
+          expoId: booth.expoId,
+          hall: nextHall,
+          boothNumber: nextNumber,
+        }).lean();
+        if (conflict) {
+          return res.status(409).json({
+            success: false,
+            message: `Booth ${nextNumber} already exists in ${nextHall}.`,
+          });
+        }
+      }
+
+      Object.assign(booth, updates);
+      await booth.save();
+      updatedBooth = booth;
+    } else {
+      const idx = findBoothInMemory(boothId, requestedHall);
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
+      }
+      const existing = memoryStore.booths[idx];
+      const nextHall = updates.hall || existing.hall;
+      const nextNumber = updates.boothNumber || existing.boothNumber;
+      const conflict = memoryStore.booths.some(
+        (b, i) => i !== idx && b.hall === nextHall && String(b.boothNumber).toUpperCase() === nextNumber
+      );
+      if (conflict) {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${nextNumber} already exists in ${nextHall}.`,
+        });
+      }
+      memoryStore.booths[idx] = {
+        ...existing,
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
+      updatedBooth = memoryStore.booths[idx];
+    }
+
+    if (req.app.get('io')) {
+      req.app.get('io').emit('booths_changed', {
+        action: 'updated',
+        boothId: updatedBooth._id,
+        hall: updatedBooth.hall,
+        boothNumber: updatedBooth.boothNumber,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Booth ${updatedBooth.boothNumber} updated.`,
+      data: updatedBooth,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Delete an available floor plan booth slot
+// @route   DELETE /api/booths/:id
+// @access  Private/Admin
+export const deleteBooth = async (req, res, next) => {
+  try {
+    const boothId = req.params.id;
+    const requestedHall = typeof req.body?.hall === 'string'
+      ? req.body.hall.trim()
+      : typeof req.query?.hall === 'string'
+      ? req.query.hall.trim()
+      : undefined;
+
+    let deletedBooth = null;
+    if (isDBConnected()) {
+      await sweepExpiredDbHolds();
+      const booth =
+        (await Booth.findById(boothId).catch(() => null)) ||
+        (await Booth.findOne({ boothNumber: boothId, ...(requestedHall ? { hall: requestedHall } : {}) }));
+
+      if (!booth) {
+        return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
+      }
+
+      const effectiveStatus = getEffectiveBoothStatus(booth);
+      if (effectiveStatus !== 'available') {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${booth.boothNumber} is currently ${effectiveStatus}. Release it before deleting from floor inventory.`,
+        });
+      }
+
+      deletedBooth = booth.toObject();
+      await Booth.deleteOne({ _id: booth._id });
+    } else {
+      sweepExpiredMemoryHolds();
+      const idx = findBoothInMemory(boothId, requestedHall);
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
+      }
+      const existing = memoryStore.booths[idx];
+      const effectiveStatus = getEffectiveBoothStatus(existing);
+      if (effectiveStatus !== 'available') {
+        return res.status(409).json({
+          success: false,
+          message: `Booth ${existing.boothNumber} is currently ${effectiveStatus}. Release it before deleting from floor inventory.`,
+        });
+      }
+      deletedBooth = existing;
+      memoryStore.booths.splice(idx, 1);
+    }
+
+    await syncExpoInventoryDelta(deletedBooth.expoId, -1, -1);
+
+    if (req.app.get('io')) {
+      req.app.get('io').emit('booths_changed', {
+        action: 'deleted',
+        boothId: deletedBooth._id,
+        hall: deletedBooth.hall,
+        boothNumber: deletedBooth.boothNumber,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Booth ${deletedBooth.boothNumber} removed from ${deletedBooth.hall}.`,
+      data: deletedBooth,
     });
   } catch (err) {
     next(err);

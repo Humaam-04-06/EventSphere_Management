@@ -159,6 +159,8 @@ export const createExhibitor = async (req, res, next) => {
       userId: req.user._id,
       email: safeFields.email || req.user.email || '',
       contact: safeFields.contact || req.user.name || '',
+      booth: safeFields.booth || 'Pending Allocation',
+      floorPlanId: safeFields.floorPlanId || 'TBD',
       logoText: safeFields.logoText || companyName.slice(0, 2).toUpperCase(),
       status: req.user.role === 'admin' ? (req.body.status === 'approved' ? 'approved' : 'pending') : 'pending',
       submittedAt: 'Just Now',

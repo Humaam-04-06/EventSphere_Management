@@ -32,12 +32,41 @@ import {
   onBoothBooked,
   onBoothLocked,
   onBoothReleased,
+  onBoothsChanged,
   onExhibitorChanged,
   onExpoChanged,
   onScheduleChanged,
   onTicketChanged,
   onTurnstileIngress,
 } from '../../lib/socket';
+
+const PAVILION_OPTIONS = [
+  { id: 'pav-sv', name: 'Silicon Valley AI Vanguard' },
+  { id: 'pav-global', name: 'Tokyo & Zurich Robotics' },
+  { id: 'pav-eu', name: 'European BioTech & Cloud' },
+  { id: 'pav-hw', name: 'Enterprise Hardware Foundry' },
+];
+
+const EXHIBITOR_CATEGORIES = [
+  'Humanoid & Quadruped Robotics',
+  'AI Silicon & Compute',
+  'Autonomous Mobility',
+  'Defense & Surgical',
+  'Cloud Infrastructure',
+];
+
+const EXHIBITOR_HALLS = [
+  'Hall A (Robotics)',
+  'Hall B (Autonomous Mobility)',
+  'Hall C (Edge AI)',
+];
+
+const normalizeExhibitorRow = (ex) => ({
+  ...ex,
+  id: ex._id || ex.id,
+  booth: ex.floorPlanId || (ex.booth || 'TBD').replace(/.*Booth\s+/i, '').split(' ')[0] || 'TBD',
+  tier: ex.tier || 'Standard Pavilion',
+});
 
 const INITIAL_EXPOS = [
   {
@@ -229,10 +258,29 @@ const INITIAL_TICKETS = [
 const WORKSPACE_TABS = [
   { id: 'overview', label: 'All Overview' },
   { id: 'expos', label: 'Expo Events (CRUD)' },
-  { id: 'contracts', label: 'Contracts & Booths' },
+  { id: 'contracts', label: 'Contracts & Exhibitors' },
+  { id: 'inventory', label: 'Booth Inventory' },
   { id: 'schedule', label: 'Schedule Builder' },
   { id: 'analytics', label: 'Analytics & Turnstiles' },
 ];
+
+const BOOTH_INVENTORY_DEFAULTS = {
+  standard: {
+    dimensions: '10ft × 10ft (100 sq ft)',
+    power: '30A 120V + Dual GigE Drops',
+    price: 4200,
+  },
+  corner: {
+    dimensions: '15ft × 15ft (225 sq ft)',
+    power: '50A 208V Dual Drop + Fiber',
+    price: 6800,
+  },
+  island: {
+    dimensions: '20ft × 20ft (400 sq ft)',
+    power: '100A 3-Phase + Dedicated Fiber',
+    price: 12500,
+  },
+};
 
 const AVAILABLE_BOOTH_SLOTS = [
   'A-01 (Grand Island)',
@@ -278,7 +326,7 @@ export default function OrganizerDashboard() {
   const [toastMessage, setToastMessage] = useState(null);
 
   // Unified Mutually Exclusive Modal FSM:
-  // { type: 'none' } | { type: 'expo', mode: 'create'|'edit', expoId } | { type: 'schedule', mode: 'create'|'edit', sessionId } | { type: 'assign_booth', app }
+  // { type: 'none' } | { type: 'expo', mode: 'create'|'edit', expoId } | { type: 'schedule', mode: 'create'|'edit', sessionId } | { type: 'exhibitor', mode: 'create'|'edit', exhibitorId } | { type: 'assign_booth', app }
   const [activeModal, setActiveModal] = useState({ type: 'none' });
 
   const [expoForm, setExpoForm] = useState({
@@ -303,13 +351,43 @@ export default function OrganizerDashboard() {
     capacity: 600,
   });
 
+  const [exhibitorForm, setExhibitorForm] = useState({
+    company: '',
+    contact: '',
+    email: '',
+    category: EXHIBITOR_CATEGORIES[0],
+    tier: 'Standard Inline - 10x10',
+    hall: EXHIBITOR_HALLS[0],
+    pavilionId: PAVILION_OPTIONS[0].id,
+    power: '30A 120V + Dual GigE Drops',
+    productsText: '',
+    demoSlot: 'Main Stage Demo (TBD)',
+    tagline: '',
+    status: 'approved',
+  });
+
   const [selectedNewBooth, setSelectedNewBooth] = useState(AVAILABLE_BOOTH_SLOTS[0]);
+  const [inventoryHall, setInventoryHall] = useState(EXHIBITOR_HALLS[0]);
+  const [inventoryStatusFilter, setInventoryStatusFilter] = useState('all');
+  const [boothForm, setBoothForm] = useState({
+    boothNumber: 'A-49',
+    hall: EXHIBITOR_HALLS[0],
+    type: 'standard',
+    dimensions: BOOTH_INVENTORY_DEFAULTS.standard.dimensions,
+    power: BOOTH_INVENTORY_DEFAULTS.standard.power,
+    price: BOOTH_INVENTORY_DEFAULTS.standard.price,
+  });
 
   const showExpoModal = activeModal.type === 'expo';
   const editingExpoId = activeModal.type === 'expo' && activeModal.mode === 'edit' ? activeModal.expoId : null;
   const showScheduleModal = activeModal.type === 'schedule';
   const editingSessionId =
     activeModal.type === 'schedule' && activeModal.mode === 'edit' ? activeModal.sessionId : null;
+  const showExhibitorModal = activeModal.type === 'exhibitor';
+  const editingExhibitorId =
+    activeModal.type === 'exhibitor' && activeModal.mode === 'edit' ? activeModal.exhibitorId : null;
+  const showBoothModal = activeModal.type === 'booth';
+  const editingBoothId = activeModal.type === 'booth' && activeModal.mode === 'edit' ? activeModal.boothId : null;
   const assignBoothApp = activeModal.type === 'assign_booth' ? activeModal.app : null;
   const closeActiveModal = () => setActiveModal({ type: 'none' });
 
@@ -362,14 +440,7 @@ export default function OrganizerDashboard() {
         }
 
         if (exhRes?.success && Array.isArray(exhRes.data)) {
-          setApplications(
-            exhRes.data.map((ex) => ({
-              ...ex,
-              id: ex._id || ex.id,
-              booth: ex.floorPlanId || (ex.booth || 'TBD').replace(/.*Booth\s+/i, '').split(' ')[0] || 'TBD',
-              tier: ex.tier || 'Standard Pavilion',
-            }))
-          );
+          setApplications(exhRes.data.map(normalizeExhibitorRow));
         }
 
         if (schedRes?.success && Array.isArray(schedRes.data)) {
@@ -413,6 +484,7 @@ export default function OrganizerDashboard() {
       onBoothBooked(() => loadAllDashboardData()),
       onBoothLocked(() => loadAllDashboardData()),
       onBoothReleased(() => loadAllDashboardData()),
+      onBoothsChanged(() => loadAllDashboardData()),
       onTurnstileIngress((data) => {
         if (!data || data.gate === 'EMERGENCY_BROADCAST') return;
         const gateText = String(data.gate || '').toLowerCase();
@@ -597,6 +669,245 @@ export default function OrganizerDashboard() {
       'pending',
       'Application reopened to Pending Review. Ready for approval decision.'
     );
+
+  const openCreateExhibitorModal = () => {
+    setExhibitorForm({
+      company: '',
+      contact: '',
+      email: '',
+      category: EXHIBITOR_CATEGORIES[0],
+      tier: 'Standard Inline - 10x10',
+      hall: EXHIBITOR_HALLS[0],
+      pavilionId: PAVILION_OPTIONS[0].id,
+      power: '30A 120V + Dual GigE Drops',
+      productsText: '',
+      demoSlot: 'Main Stage Demo (TBD)',
+      tagline: '',
+      status: 'approved',
+    });
+    setActiveModal({ type: 'exhibitor', mode: 'create', exhibitorId: null });
+  };
+
+  const openEditExhibitorModal = (app) => {
+    const matchedPav =
+      PAVILION_OPTIONS.find((p) => p.id === app.pavilionId || p.name === app.pavilionName) || PAVILION_OPTIONS[0];
+    setExhibitorForm({
+      company: app.company || '',
+      contact: app.contact || '',
+      email: app.email || '',
+      category: app.category || EXHIBITOR_CATEGORIES[0],
+      tier: app.tier || 'Standard Inline - 10x10',
+      hall: EXHIBITOR_HALLS.includes(app.hall) ? app.hall : EXHIBITOR_HALLS[0],
+      pavilionId: matchedPav.id,
+      power: app.power || '30A 120V + Dual GigE Drops',
+      productsText: Array.isArray(app.products) ? app.products.join(', ') : '',
+      demoSlot: app.demoSlot || 'Main Stage Demo (TBD)',
+      tagline: app.tagline || '',
+      status: app.status || 'approved',
+    });
+    setActiveModal({ type: 'exhibitor', mode: 'edit', exhibitorId: app.id });
+  };
+
+  const handleExhibitorFormSubmit = async (e) => {
+    e.preventDefault();
+    const lockKey = editingExhibitorId ? `exh_edit_${editingExhibitorId}` : 'exh_create';
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    const pavObj = PAVILION_OPTIONS.find((p) => p.id === exhibitorForm.pavilionId) || PAVILION_OPTIONS[0];
+    const products = exhibitorForm.productsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const payload = {
+      company: exhibitorForm.company.trim(),
+      contact: exhibitorForm.contact.trim(),
+      email: exhibitorForm.email.trim(),
+      category: exhibitorForm.category,
+      tier: exhibitorForm.tier,
+      hall: exhibitorForm.hall,
+      pavilionId: pavObj.id,
+      pavilionName: pavObj.name,
+      power: exhibitorForm.power.trim(),
+      products,
+      demoSlot: exhibitorForm.demoSlot.trim(),
+      tagline: exhibitorForm.tagline.trim(),
+    };
+
+    try {
+      if (editingExhibitorId) {
+        const res = await api.exhibitors.update(editingExhibitorId, payload);
+        if (!res?.success) {
+          showToast(res?.message || 'Unable to save exhibitor updates.');
+          return;
+        }
+        const normalized = normalizeExhibitorRow(res.data || { ...payload, _id: editingExhibitorId });
+        setApplications((prev) => prev.map((a) => (a.id === editingExhibitorId ? { ...a, ...normalized } : a)));
+        closeActiveModal();
+        showToast(`Exhibitor "${payload.company}" updated in database.`);
+      } else {
+        const res = await api.exhibitors.create({ ...payload, status: exhibitorForm.status });
+        if (!res?.success) {
+          showToast(res?.message || 'Unable to register exhibitor.');
+          return;
+        }
+        const normalized = normalizeExhibitorRow(res.data || { ...payload, status: exhibitorForm.status, _id: `exh_${Date.now()}` });
+        setApplications((prev) => [normalized, ...prev]);
+        closeActiveModal();
+        showToast(`Exhibitor "${payload.company}" added and synced.`);
+      }
+    } catch {
+      showToast('Server unreachable while saving exhibitor.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
+  const openCreateInventoryBoothModal = () => {
+    const hallBooths = boothsCatalog.filter((b) => (b.hall || EXHIBITOR_HALLS[0]) === inventoryHall);
+    const prefix = inventoryHall.includes('Hall B') ? 'B' : inventoryHall.includes('Hall C') ? 'C' : 'A';
+    const maxNum = hallBooths.reduce((acc, b) => {
+      const m = String(b.boothNumber || '').match(/-(\d+)$/);
+      return m ? Math.max(acc, Number(m[1])) : acc;
+    }, 48);
+    const nextNum = maxNum + 1;
+    setBoothForm({
+      boothNumber: `${prefix}-${nextNum < 10 ? `0${nextNum}` : nextNum}`,
+      hall: inventoryHall,
+      type: 'standard',
+      dimensions: BOOTH_INVENTORY_DEFAULTS.standard.dimensions,
+      power: BOOTH_INVENTORY_DEFAULTS.standard.power,
+      price: BOOTH_INVENTORY_DEFAULTS.standard.price,
+    });
+    setActiveModal({ type: 'booth', mode: 'create', boothId: null });
+  };
+
+  const openEditInventoryBoothModal = (booth) => {
+    const rawType = booth.type === 'island' || booth.type === 'corner' ? booth.type : 'standard';
+    setBoothForm({
+      boothNumber: booth.boothNumber || '',
+      hall: booth.hall || inventoryHall,
+      type: rawType,
+      dimensions: booth.dimensions || BOOTH_INVENTORY_DEFAULTS[rawType].dimensions,
+      power: booth.power || BOOTH_INVENTORY_DEFAULTS[rawType].power,
+      price: booth.price ?? BOOTH_INVENTORY_DEFAULTS[rawType].price,
+    });
+    setActiveModal({ type: 'booth', mode: 'edit', boothId: booth._id || booth.boothNumber });
+  };
+
+  const handleInventoryBoothTypeChange = (nextType) => {
+    const defaults = BOOTH_INVENTORY_DEFAULTS[nextType] || BOOTH_INVENTORY_DEFAULTS.standard;
+    if (!editingBoothId) {
+      setBoothForm((prev) => ({
+        ...prev,
+        type: nextType,
+        dimensions: defaults.dimensions,
+        power: defaults.power,
+        price: defaults.price,
+      }));
+      return;
+    }
+    setBoothForm((prev) => ({ ...prev, type: nextType }));
+  };
+
+  const handleBoothInventorySubmit = async (e) => {
+    e.preventDefault();
+    const lockKey = editingBoothId ? `inv_edit_${editingBoothId}` : 'inv_create';
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    const payload = {
+      boothNumber: boothForm.boothNumber.trim().toUpperCase(),
+      hall: boothForm.hall,
+      type: boothForm.type,
+      dimensions: boothForm.dimensions.trim(),
+      power: boothForm.power.trim(),
+      price: Number(boothForm.price),
+    };
+
+    try {
+      if (editingBoothId) {
+        const res = await api.booths.update(editingBoothId, payload);
+        if (!res?.success) {
+          showToast(res?.message || 'Unable to update floor booth.');
+          return;
+        }
+        setBoothsCatalog((prev) =>
+          prev.map((b) => (b._id === editingBoothId || b.boothNumber === editingBoothId ? res.data : b))
+        );
+        closeActiveModal();
+        showToast(`Booth ${res.data?.boothNumber || payload.boothNumber} updated.`);
+      } else {
+        const res = await api.booths.create(payload);
+        if (!res?.success) {
+          showToast(res?.message || 'Unable to create floor booth.');
+          return;
+        }
+        setBoothsCatalog((prev) => [...prev, res.data]);
+        setInventoryHall(payload.hall);
+        closeActiveModal();
+        showToast(`Booth ${res.data?.boothNumber || payload.boothNumber} added to ${payload.hall}.`);
+      }
+    } catch {
+      showToast('Server unreachable while saving booth.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
+  const handleReleaseInventoryBooth = async (booth) => {
+    const targetId = booth._id || booth.boothNumber;
+    const lockKey = `inv_rel_${targetId}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    try {
+      const res = await api.booths.release(targetId, { hall: booth.hall });
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to release booth.');
+        return;
+      }
+      setBoothsCatalog((prev) =>
+        prev.map((b) => (b._id === booth._id || b.boothNumber === booth.boothNumber ? res.data : b))
+      );
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.booth === booth.boothNumber || app.floorPlanId === booth.boothNumber
+            ? { ...app, booth: 'TBD', floorPlanId: 'TBD' }
+            : app
+        )
+      );
+      showToast(`Booth ${booth.boothNumber} released back to Available inventory.`);
+    } catch {
+      showToast('Unable to reach server to release booth.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
+  const handleDeleteInventoryBooth = async (booth) => {
+    const targetId = booth._id || booth.boothNumber;
+    const lockKey = `inv_del_${targetId}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    try {
+      const res = await api.booths.remove(targetId, { hall: booth.hall });
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to delete booth.');
+        return;
+      }
+      setBoothsCatalog((prev) =>
+        prev.filter((b) => !(b._id === booth._id && b.boothNumber === booth.boothNumber))
+      );
+      showToast(`Deleted Booth ${booth.boothNumber} from ${booth.hall}.`);
+    } catch {
+      showToast('Unable to reach server to delete booth.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
 
   const getBoothTierLabel = (b) => {
     if (!b) return 'Standard Inline - 10x10';
@@ -1327,22 +1638,32 @@ export default function OrganizerDashboard() {
               </p>
             </div>
 
-            {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 bg-app p-1 rounded-xl border border-subtle overflow-x-auto">
-              {['all', 'pending', 'approved', 'flagged', 'rejected'].map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => setFilterStatus(status)}
-                  className={`px-3 py-1 rounded-lg text-xs font-sans capitalize transition-all cursor-pointer ${
-                    filterStatus === status
-                      ? 'bg-surface text-ink-primary border border-brand font-semibold'
-                      : 'text-ink-secondary hover:text-ink-primary font-medium'
-                  }`}
-                >
-                  {status}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Filter Pills */}
+              <div className="flex items-center gap-1.5 bg-app p-1 rounded-xl border border-subtle overflow-x-auto">
+                {['all', 'pending', 'approved', 'flagged', 'rejected'].map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setFilterStatus(status)}
+                    className={`px-3 py-1 rounded-lg text-xs font-sans capitalize transition-all cursor-pointer ${
+                      filterStatus === status
+                        ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                        : 'text-ink-secondary hover:text-ink-primary font-medium'
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={openCreateExhibitorModal}
+                className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+                <span>Add Exhibitor</span>
+              </button>
             </div>
           </div>
 
@@ -1393,6 +1714,15 @@ export default function OrganizerDashboard() {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
+                          onClick={() => openEditExhibitorModal(app)}
+                          className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
+                          title="Edit Exhibitor Profile & Specs"
+                        >
+                          <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-brand-deep" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openBoothAssignment(app)}
                           className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
                           title="Assign or Re-allocate Floor Booth"
@@ -1438,6 +1768,159 @@ export default function OrganizerDashboard() {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* 3B. Live Floor Booth Inventory Manager (Add / Edit / Release / Delete Booths) */}
+      {showSection('inventory') && (
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 className="text-lg font-bold font-display text-ink-primary">
+                Floor Booth Inventory
+              </h2>
+              <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                Add new booths, update pricing or power drops, release locked booths, or remove open slots
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-1 bg-app p-1 rounded-xl border border-subtle overflow-x-auto">
+                {EXHIBITOR_HALLS.map((hallName) => (
+                  <button
+                    key={hallName}
+                    type="button"
+                    onClick={() => setInventoryHall(hallName)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-sans whitespace-nowrap transition-all cursor-pointer ${
+                      inventoryHall === hallName
+                        ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    {hallName.split(' (')[0]}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1 bg-app p-1 rounded-xl border border-subtle">
+                {['all', 'available', 'held', 'booked'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setInventoryStatusFilter(st)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-sans capitalize transition-all cursor-pointer ${
+                      inventoryStatusFilter === st
+                        ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={openCreateInventoryBoothModal}
+                className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+                <span>Add Booth</span>
+              </button>
+            </div>
+          </div>
+
+          {(() => {
+            const hallFiltered = boothsCatalog
+              .filter((b) => (b.hall || EXHIBITOR_HALLS[0]) === inventoryHall)
+              .filter((b) => inventoryStatusFilter === 'all' || b.status === inventoryStatusFilter);
+
+            if (hallFiltered.length === 0) {
+              return (
+                <div className="p-8 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
+                  No booths match the &ldquo;{inventoryStatusFilter}&rdquo; filter in {inventoryHall}.
+                </div>
+              );
+            }
+
+            return (
+              <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-2xl border border-subtle/60">
+                <table className="w-full text-left text-xs font-sans border-collapse">
+                  <thead className="sticky top-0 bg-sidebar border-b border-subtle z-10">
+                    <tr className="text-ink-secondary text-[11px] font-semibold uppercase tracking-wider">
+                      <th className="py-3 px-4">Booth #</th>
+                      <th className="py-3 px-4">Tier &amp; Size</th>
+                      <th className="py-3 px-4">Power &amp; Fiber</th>
+                      <th className="py-3 px-4">Price</th>
+                      <th className="py-3 px-4">Status / Occupant</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-subtle/50">
+                    {hallFiltered.map((b) => (
+                      <tr key={b._id || `${b.hall}-${b.boothNumber}`} className="hover:bg-surface/40 transition-colors">
+                        <td className="py-3 px-4 font-mono font-bold text-ink-primary">{b.boothNumber}</td>
+                        <td className="py-3 px-4 text-ink-primary">
+                          <span className="font-medium block">{getBoothTierLabel(b)}</span>
+                          <span className="text-[11px] text-ink-secondary font-mono">{b.dimensions}</span>
+                        </td>
+                        <td className="py-3 px-4 text-ink-secondary font-mono text-[11px]">{b.power}</td>
+                        <td className="py-3 px-4 font-mono font-semibold text-brand-deep">
+                          ${Number(b.price || 0).toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
+                              b.status === 'available'
+                                ? 'bg-status-available/15 text-brand-deep border border-status-available/30'
+                                : b.status === 'held'
+                                ? 'bg-camel/15 text-coral-ink border border-camel/30'
+                                : 'bg-surface text-ink-secondary border border-subtle'
+                            }`}
+                          >
+                            {b.status}
+                          </span>
+                          {(b.bookedCompany || b.heldCompanyName) && (
+                            <span className="block text-[11px] text-ink-secondary mt-0.5">
+                              {b.bookedCompany || b.heldCompanyName}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditInventoryBoothModal(b)}
+                              className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-hover text-ink-primary border border-subtle text-xs font-medium transition-colors cursor-pointer flex items-center gap-1"
+                            >
+                              <FontAwesomeIcon icon={faPenToSquare} className="w-2.5 h-2.5 text-bronze-ink" />
+                              <span>Edit</span>
+                            </button>
+                            {(b.status === 'booked' || b.status === 'held') && (
+                              <button
+                                type="button"
+                                onClick={() => handleReleaseInventoryBooth(b)}
+                                className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-coral-ink border border-status-danger/30 text-xs font-medium transition-colors cursor-pointer"
+                              >
+                                Release
+                              </button>
+                            )}
+                            {b.status === 'available' && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteInventoryBooth(b)}
+                                className="px-2 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs transition-colors cursor-pointer"
+                                title="Delete Available Booth"
+                              >
+                                <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -2240,6 +2723,322 @@ export default function OrganizerDashboard() {
                   className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   Confirm & Lock Booth
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create or Edit Exhibitor Profile */}
+      {showExhibitorModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
+          <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-deep flex items-center justify-center">
+                  <FontAwesomeIcon icon={editingExhibitorId ? faPenToSquare : faPlus} className="w-3.5 h-3.5" />
+                </div>
+                <h3 className="text-lg font-bold font-display text-ink-primary">
+                  {editingExhibitorId ? 'Edit Exhibitor Profile' : 'Add New Exhibitor'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeActiveModal}
+                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleExhibitorFormSubmit} className="space-y-3.5 text-xs font-sans">
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Agility Robotics"
+                  value={exhibitorForm.company}
+                  onChange={(e) => setExhibitorForm({ ...exhibitorForm, company: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Contact Person</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Marcus Sterling (VP)"
+                    value={exhibitorForm.contact}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, contact: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Contact Email</label>
+                  <input
+                    type="email"
+                    placeholder="ops@company.com"
+                    value={exhibitorForm.email}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, email: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Industry Category</label>
+                  <select
+                    value={exhibitorForm.category}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, category: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    {EXHIBITOR_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Concourse Hall</label>
+                  <select
+                    value={exhibitorForm.hall}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, hall: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    {EXHIBITOR_HALLS.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Pavilion Group</label>
+                  <select
+                    value={exhibitorForm.pavilionId}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, pavilionId: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    {PAVILION_OPTIONS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Booth Tier</label>
+                  <select
+                    value={exhibitorForm.tier}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, tier: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    <option value="Standard Inline - 10x10">Standard Inline - 10x10</option>
+                    <option value="Corner Pavilion - 15x15">Corner Pavilion - 15x15</option>
+                    <option value="Grand Island - 20x20">Grand Island - 20x20</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Power & Fiber Spec</label>
+                  <input
+                    type="text"
+                    value={exhibitorForm.power}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, power: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Live Demo Slot</label>
+                  <input
+                    type="text"
+                    value={exhibitorForm.demoSlot}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, demoSlot: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">
+                  Products / Hardware (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Digit Humanoid, Isaac GR00T, Jetson Thor"
+                  value={exhibitorForm.productsText}
+                  onChange={(e) => setExhibitorForm({ ...exhibitorForm, productsText: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Tagline / Bio Summary</label>
+                <input
+                  type="text"
+                  placeholder="Brief spotlight description shown in Exhibitors directory"
+                  value={exhibitorForm.tagline}
+                  onChange={(e) => setExhibitorForm({ ...exhibitorForm, tagline: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              {!editingExhibitorId && (
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Initial Approval Status</label>
+                  <select
+                    value={exhibitorForm.status}
+                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, status: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    <option value="approved">Approved (Published Immediately)</option>
+                    <option value="pending">Pending Review</option>
+                  </select>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
+                <button
+                  type="button"
+                  onClick={closeActiveModal}
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm transition-all cursor-pointer"
+                >
+                  {editingExhibitorId ? 'Save Exhibitor Changes' : 'Create Exhibitor'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create or Edit Floor Booth Inventory */}
+      {showBoothModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-deep flex items-center justify-center">
+                  <FontAwesomeIcon icon={editingBoothId ? faPenToSquare : faPlus} className="w-3.5 h-3.5" />
+                </div>
+                <h3 className="text-lg font-bold font-display text-ink-primary">
+                  {editingBoothId ? `Edit Booth ${boothForm.boothNumber}` : 'Add Floor Booth'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeActiveModal}
+                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleBoothInventorySubmit} className="space-y-3.5 text-xs font-sans">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Booth Number</label>
+                  <input
+                    type="text"
+                    required
+                    value={boothForm.boothNumber}
+                    onChange={(e) => setBoothForm({ ...boothForm, boothNumber: e.target.value })}
+                    placeholder="e.g. A-49"
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono uppercase focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Category Tier</label>
+                  <select
+                    value={boothForm.type}
+                    onChange={(e) => handleInventoryBoothTypeChange(e.target.value)}
+                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  >
+                    <option value="standard">Standard Inline</option>
+                    <option value="corner">Corner Pavilion</option>
+                    <option value="island">Grand Island</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Concourse Hall</label>
+                <select
+                  value={boothForm.hall}
+                  onChange={(e) => setBoothForm({ ...boothForm, hall: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                >
+                  {EXHIBITOR_HALLS.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Dimensions</label>
+                  <input
+                    type="text"
+                    required
+                    value={boothForm.dimensions}
+                    onChange={(e) => setBoothForm({ ...boothForm, dimensions: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Base Price ($ USD)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={boothForm.price}
+                    onChange={(e) => setBoothForm({ ...boothForm, price: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Power &amp; Fiber Spec</label>
+                <input
+                  type="text"
+                  required
+                  value={boothForm.power}
+                  onChange={(e) => setBoothForm({ ...boothForm, power: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
+                <button
+                  type="button"
+                  onClick={closeActiveModal}
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm transition-all cursor-pointer"
+                >
+                  {editingBoothId ? 'Save Booth Changes' : 'Create Booth'}
                 </button>
               </div>
             </form>
