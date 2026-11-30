@@ -31,7 +31,6 @@ import { Input } from '@/components/ui/input';
 import AuthShell, {
   BottomGradient,
   LabelInputContainer,
-  RoleSelectorTabs,
 } from '@/components/auth/AuthShell';
 import SocialAuthSection from '@/components/auth/SocialAuthSection';
 
@@ -53,7 +52,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const avatarInputRef = useRef(null);
   const navTimerRef = useRef(null);
-  const [role, setRole] = useState('attendee');
+  const role = 'attendee';
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -63,7 +62,6 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [inviteCode, setInviteCode] = useState('');
   const [gdprConsent, setGdprConsent] = useState(true);
   const [submitState, dispatchSubmit] = useReducer(submissionReducer, SUBMISSION_INITIAL);
   const showSkeleton = usePageSkeleton(true, 320);
@@ -146,11 +144,10 @@ export default function RegisterPage() {
         name: fullName,
         email: email.trim(),
         password,
-        role,
+        role: 'attendee',
         company: company.trim(),
         phone: phone.trim(),
         profileImage,
-        ...(role === 'admin' && inviteCode.trim() ? { inviteCode: inviteCode.trim() } : {}),
       });
 
       if (!response || response.success === false || !response.user) {
@@ -180,7 +177,7 @@ export default function RegisterPage() {
     return <AuthPageSkeleton isRegister />;
   }
 
-  const roleLabel = role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1);
+  const roleLabel = 'Attendee';
 
   return (
     <AuthShell
@@ -191,41 +188,17 @@ export default function RegisterPage() {
     >
       <div className="mx-auto w-full max-w-md rounded-2xl bg-sidebar/95 p-6 md:p-8 border border-subtle shadow-2xl backdrop-blur-xl font-sans">
         <h1 className="text-xl font-bold font-display text-ink-primary">
-          Create your EventSphere Account
+          Create your Attendee Account
         </h1>
         <p className="mt-2 max-w-sm text-sm text-ink-secondary">
-          Join attendees, exhibitors, and event directors across global conventions.
+          Register for expo passes and schedule access. Exhibitor &amp; Admin accounts are provisioned by Administrators.
         </p>
 
         <form className="my-6" onSubmit={handleRegister}>
-          <RoleSelectorTabs
-            role={role}
-            onSelect={(nextRole) => {
-              setRole(nextRole);
-              dispatchSubmit({ type: 'RESET' });
-            }}
-          />
-
-          {role === 'admin' && (
-            <div className="mb-4 p-3 rounded-xl bg-camel/10 border border-camel/35 space-y-2">
-              <LabelInputContainer>
-                <Label htmlFor="organizerInviteCode">Organizer Invite Code</Label>
-                <Input
-                  id="organizerInviteCode"
-                  placeholder="Enter admin-issued organizer invite code"
-                  type="password"
-                  value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value)}
-                />
-              </LabelInputContainer>
-              <p className="text-[11px] text-bronze-ink leading-relaxed">
-                Organizer accounts require a server invite code (<code>ORGANIZER_INVITE_CODE</code>). Already have an organizer account?{' '}
-                <Link to="/login" className="underline font-semibold text-brand-deep hover:text-ink-primary">
-                  Sign In
-                </Link>.
-              </p>
-            </div>
-          )}
+          <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-app border border-subtle text-[11px] text-ink-secondary flex items-center justify-between gap-2">
+            <span className="font-semibold text-brand-deep uppercase tracking-wider">Attendee Self-Signup</span>
+            <span>Admin-managed roles on Dashboard</span>
+          </div>
 
           {/* Optional Profile Avatar Upload */}
           <div className="mb-5 flex items-center gap-3.5 p-3 rounded-xl bg-app border border-subtle">
@@ -420,8 +393,7 @@ export default function RegisterPage() {
 
           <div className="flex flex-col space-y-3">
             <SocialAuthSection
-              role={role}
-              inviteCode={role === 'admin' ? inviteCode.trim() : ''}
+              role="attendee"
               prefillName={`${firstName} ${lastName}`.trim()}
               prefillEmail={email}
               prefillCompany={company}

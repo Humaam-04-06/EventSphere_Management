@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { isDBConnected } from '../config/db.js';
 import { getJwtSecret } from '../config/security.js';
-import { getFallbackUserByEmail } from '../controllers/authController.js';
+import { getFallbackUserByEmail, isFallbackUserDeleted } from '../controllers/authController.js';
 import { SESSION_COOKIE_NAME } from './securityMiddleware.js';
 
 export const extractAuthToken = (req) => {
@@ -26,6 +26,10 @@ export const verifySessionToken = async (token) => {
   if (isDBConnected()) {
     const user = await User.findById(decoded.id).select('-password').catch(() => null);
     return user || null;
+  }
+
+  if (decoded.email && isFallbackUserDeleted(decoded.email)) {
+    return null;
   }
 
   const fallback = decoded.email ? getFallbackUserByEmail(decoded.email) : null;

@@ -147,30 +147,17 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     });
     assert.equal(badLogin.status, 401);
 
-    const exhRes = await exhibitorClient.request('/api/auth/register', {
+    const publicExhSignup = await createSessionClient().request('/api/auth/register', {
       method: 'POST',
       body: {
-        name: 'Test Exhibitor',
-        email: 'test.exhibitor@acme-robotics.test',
+        name: 'Blocked Public Exhibitor',
+        email: 'blocked.public.exh@acme-robotics.test',
         password: 'Password123!',
         role: 'exhibitor',
-        company: 'Acme Robotics',
+        company: 'Blocked Corp',
       },
     });
-    assert.equal(exhRes.status, 201);
-    assert.equal(exhRes.data.token, undefined);
-
-    const exh2Res = await secondExhibitorClient.request('/api/auth/register', {
-      method: 'POST',
-      body: {
-        name: 'Competitor Exhibitor',
-        email: 'rival@rival-robotics.test',
-        password: 'Password123!',
-        role: 'exhibitor',
-        company: 'Rival Robotics',
-      },
-    });
-    assert.equal(exh2Res.status, 201);
+    assert.equal(publicExhSignup.status, 403);
 
     const adminDemo = await adminClient.request('/api/auth/demo', {
       method: 'POST',
@@ -180,6 +167,46 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(adminDemo.data.token, undefined);
     assert.equal(adminDemo.data.user.role, 'admin');
     assert.ok(adminClient.cookies.has('eventsphere_session'));
+
+    // Admin provisions Exhibitor user accounts directly
+    const exhProvision1 = await adminClient.request('/api/auth/users', {
+      method: 'POST',
+      body: {
+        name: 'Test Exhibitor',
+        email: 'test.exhibitor@acme-robotics.test',
+        password: 'Password123!',
+        role: 'exhibitor',
+        company: 'Acme Robotics',
+      },
+    });
+    assert.equal(exhProvision1.status, 201);
+    assert.equal(exhProvision1.data.user.role, 'exhibitor');
+
+    const exhLogin1 = await exhibitorClient.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'test.exhibitor@acme-robotics.test', password: 'Password123!' },
+    });
+    assert.equal(exhLogin1.status, 200);
+    assert.equal(exhLogin1.data.token, undefined);
+    assert.ok(exhibitorClient.cookies.has('eventsphere_session'));
+
+    const exhProvision2 = await adminClient.request('/api/auth/users', {
+      method: 'POST',
+      body: {
+        name: 'Competitor Exhibitor',
+        email: 'rival@rival-robotics.test',
+        password: 'Password123!',
+        role: 'exhibitor',
+        company: 'Rival Robotics',
+      },
+    });
+    assert.equal(exhProvision2.status, 201);
+
+    const exhLogin2 = await secondExhibitorClient.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'rival@rival-robotics.test', password: 'Password123!' },
+    });
+    assert.equal(exhLogin2.status, 200);
   });
 
   it('blocks state-changing requests with missing or mismatched CSRF tokens', async () => {
@@ -274,14 +301,23 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     const attendeeAnalytics = await attendeeClient.request('/api/expos/analytics');
     assert.equal(attendeeAnalytics.status, 403);
 
-    const applyRes = await exhibitorClient.request('/api/exhibitors', {
+    // Only Admin can create exhibitor profiles
+    const nonAdminCreateExh = await exhibitorClient.request('/api/exhibitors', {
+      method: 'POST',
+      body: { company: 'Self-Created Robotics' },
+    });
+    assert.equal(nonAdminCreateExh.status, 403);
+
+    const applyRes = await adminClient.request('/api/exhibitors', {
       method: 'POST',
       body: {
         company: 'Acme Robotics',
+        email: 'test.exhibitor@acme-robotics.test',
         category: 'Robotics & AI',
         products: ['Acme Arm V1'],
         tagline: 'Modular warehouse manipulation',
         contactEmail: 'private@acme-robotics.test',
+        status: 'pending',
       },
     });
     assert.equal(applyRes.status, 201);
@@ -546,7 +582,7 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
         method: 'POST',
         body: {
           provider,
-          role: 'exhibitor',
+          role: 'attendee',
           name: `${provider} User`,
           email: `social.${provider}@eventsphere.test`,
           company: `${provider} Studio`,
@@ -555,7 +591,7 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       assert.equal(oauthRes.status, 200);
       assert.equal(oauthRes.data.provider, provider);
       assert.equal(oauthRes.data.token, undefined);
-      assert.equal(oauthRes.data.user.role, 'exhibitor');
+      assert.equal(oauthRes.data.user.role, 'attendee');
       assert.ok(oauthClient.cookies.has('eventsphere_session'));
 
       const meRes = await oauthClient.request('/api/auth/me');
@@ -573,9 +609,9 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
 
   it('enforces explicit domain state machines across exhibitors, expos, tickets, meetings, booths, MFA, and schedule capacity', async () => {
     // 1. Exhibitor FSM: rejected cannot jump directly to approved (must reopen to pending first)
-    const fsmExCreate = await exhibitorClient.request('/api/exhibitors', {
+    const fsmExCreate = await adminClient.request('/api/exhibitors', {
       method: 'POST',
-      body: { company: 'FSM Robotics Systems' },
+      body: { company: 'FSM Robotics Systems', status: 'pending' },
     });
     assert.equal(fsmExCreate.status, 201);
     const fsmExId = fsmExCreate.data.data._id;
@@ -825,6 +861,16 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     });
     assert.equal(adminOAuth.status, 403);
 
+    const exhibitorOAuth = await createSessionClient().request('/api/auth/oauth', {
+      method: 'POST',
+      body: {
+        provider: 'google',
+        email: 'rogue.exh.oauth@eventsphere.test',
+        role: 'exhibitor',
+      },
+    });
+    assert.equal(exhibitorOAuth.status, 403);
+
     const existingTakeover = await createSessionClient().request('/api/auth/oauth', {
       method: 'POST',
       body: {
@@ -840,15 +886,14 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       body: {
         provider: 'github',
         email: 'social.google@eventsphere.test',
-        role: 'exhibitor',
+        role: 'attendee',
       },
     });
     assert.equal(crossProviderTakeover.status, 409);
   });
 
   it('prevents exhibitor company-name BOLA spoofing and sanitizes nested object-array XSS', async () => {
-    const spoofer = createSessionClient();
-    const spoofReg = await spoofer.request('/api/auth/register', {
+    const spoofCreate = await adminClient.request('/api/auth/users', {
       method: 'POST',
       body: {
         name: 'Company Spoofer',
@@ -858,7 +903,14 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
         company: 'Acme Robotics',
       },
     });
-    assert.equal(spoofReg.status, 201);
+    assert.equal(spoofCreate.status, 201);
+
+    const spoofer = createSessionClient();
+    const spoofLogin = await spoofer.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'spoofer@evil.test', password: 'Password123!' },
+    });
+    assert.equal(spoofLogin.status, 200);
 
     // Cannot overwrite Acme Robotics' existing Exhibitor profile even with identical company name
     const hijackExhibitor = await spoofer.request(`/api/exhibitors/${createdExhibitorId}`, {
@@ -867,12 +919,12 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     });
     assert.equal(hijackExhibitor.status, 403);
 
-    // Cannot create duplicate company profile claiming Acme Robotics
-    const dupCompany = await spoofer.request('/api/exhibitors', {
+    // Non-admin exhibitor cannot create exhibitor listing either
+    const nonAdminExhCreate = await spoofer.request('/api/exhibitors', {
       method: 'POST',
       body: { company: 'Acme Robotics', tagline: 'Duplicate Spoof' },
     });
-    assert.equal(dupCompany.status, 409);
+    assert.equal(nonAdminExhCreate.status, 403);
 
     // Cannot view Acme Robotics' leads by matching company name
     const leadCapture = await exhibitorClient.request('/api/leads', {
@@ -901,9 +953,9 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
   });
 
   it('syncs exhibitor rejection to booth release, supports schedule unregistration, and enforces broadcast RBAC', async () => {
-    const syncApp = await exhibitorClient.request('/api/exhibitors', {
+    const syncApp = await adminClient.request('/api/exhibitors', {
       method: 'POST',
-      body: { company: 'Sync Lifecycle Robotics' },
+      body: { company: 'Sync Lifecycle Robotics', status: 'pending' },
     });
     assert.equal(syncApp.status, 201);
     const syncExId = syncApp.data.data._id;
@@ -967,7 +1019,7 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(adminBroadcast.data.data.event, 'EMERGENCY_BROADCAST');
   });
 
-  it('persists attendee session reminder preferences and enforces organizer invite code on admin signup', async () => {
+  it('persists attendee session reminder preferences and restricts Admin/Exhibitor creation & deletion strictly to Admins', async () => {
     // 1. Schedule reminder persistence (mute / unmute / validation)
     const sched = await adminClient.request('/api/schedules', {
       method: 'POST',
@@ -1000,43 +1052,112 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
 
     await adminClient.request(`/api/schedules/${sid}`, { method: 'DELETE' });
 
-    // 2. Organizer invite code verification
-    const prevInvite = process.env.ORGANIZER_INVITE_CODE;
-    process.env.ORGANIZER_INVITE_CODE = 'ORG-TEST-2026';
-    try {
-      const inviteBadClient = createSessionClient();
-      const badInviteSignup = await inviteBadClient.request('/api/auth/register', {
-        method: 'POST',
-        body: {
-          name: 'Wrong Invite Org',
-          email: `wrong-org-${Date.now()}@eventsphere.io`,
-          password: 'Password123!',
-          role: 'admin',
-          inviteCode: 'WRONG-CODE',
-        },
-      });
-      assert.equal(badInviteSignup.status, 403);
+    // 2. Non-admin cannot view/create/delete users or delete exhibitors
+    const attUsersRes = await attendeeClient.request('/api/auth/users');
+    assert.equal(attUsersRes.status, 403);
 
-      const inviteOkClient = createSessionClient();
-      const goodInviteSignup = await inviteOkClient.request('/api/auth/register', {
-        method: 'POST',
-        body: {
-          name: 'Valid Invite Org',
-          email: `valid-org-${Date.now()}@eventsphere.io`,
-          password: 'Password123!',
-          role: 'admin',
-          inviteCode: 'ORG-TEST-2026',
-        },
-      });
-      assert.equal(goodInviteSignup.status, 201);
-      assert.equal(goodInviteSignup.data.user.role, 'admin');
-    } finally {
-      if (prevInvite === undefined) {
-        delete process.env.ORGANIZER_INVITE_CODE;
-      } else {
-        process.env.ORGANIZER_INVITE_CODE = prevInvite;
-      }
-    }
+    const exhDelForbidden = await exhibitorClient.request(`/api/exhibitors/${createdExhibitorId}`, {
+      method: 'DELETE',
+    });
+    assert.equal(exhDelForbidden.status, 403);
+
+    // 3. Admin creates a new Admin account directly
+    const newAdminEmail = `co.admin.${Date.now()}@eventsphere.io`;
+    const newAdminRes = await adminClient.request('/api/auth/users', {
+      method: 'POST',
+      body: {
+        name: 'Co Organizer',
+        email: newAdminEmail,
+        password: 'AdminPass123!',
+        role: 'admin',
+        company: 'EventSphere Ops',
+      },
+    });
+    assert.equal(newAdminRes.status, 201);
+    assert.equal(newAdminRes.data.user.role, 'admin');
+    const coAdminId = newAdminRes.data.user.id;
+
+    // Newly minted Admin can sign in via /api/auth/login
+    const coAdminClient = createSessionClient();
+    const coAdminLogin = await coAdminClient.request('/api/auth/login', {
+      method: 'POST',
+      body: { email: newAdminEmail, password: 'AdminPass123!' },
+    });
+    assert.equal(coAdminLogin.status, 200);
+    assert.equal(coAdminLogin.data.user.role, 'admin');
+
+    // Admin cannot delete or demote themselves
+    const selfDelete = await coAdminClient.request(`/api/auth/users/${coAdminId}`, {
+      method: 'DELETE',
+    });
+    assert.equal(selfDelete.status, 409);
+
+    const selfDemote = await coAdminClient.request(`/api/auth/users/${coAdminId}/role`, {
+      method: 'PATCH',
+      body: { role: 'attendee' },
+    });
+    assert.equal(selfDemote.status, 409);
+
+    // 4. Admin creates Exhibitor + assigns booth + deletes Exhibitor -> releases booth & downgrades login
+    const tempExhEmail = `temp.exh.${Date.now()}@bots.io`;
+    const tempUserRes = await adminClient.request('/api/auth/users', {
+      method: 'POST',
+      body: {
+        name: 'Temp Exhibitor User',
+        email: tempExhEmail,
+        password: 'ExhPass123!',
+        role: 'exhibitor',
+        company: 'Temp Bots LLC',
+      },
+    });
+    assert.equal(tempUserRes.status, 201);
+
+    const tempExhRes = await adminClient.request('/api/exhibitors', {
+      method: 'POST',
+      body: {
+        company: 'Temp Bots LLC',
+        email: tempExhEmail,
+        status: 'approved',
+      },
+    });
+    assert.equal(tempExhRes.status, 201);
+    const tempExhId = tempExhRes.data.data._id;
+
+    const availList = (await anonClient.request('/api/booths')).data.data;
+    const slot = availList.find((b) => b.status === 'available');
+    assert.ok(slot);
+
+    await adminClient.request(`/api/booths/${slot._id}/assign`, {
+      method: 'POST',
+      body: { companyName: 'Temp Bots LLC', hall: slot.hall },
+    });
+    await adminClient.request(`/api/exhibitors/${tempExhId}`, {
+      method: 'PATCH',
+      body: { floorPlanId: slot.boothNumber, booth: `${slot.hall} • Booth ${slot.boothNumber}` },
+    });
+
+    const delExhRes = await adminClient.request(`/api/exhibitors/${tempExhId}`, {
+      method: 'DELETE',
+    });
+    assert.equal(delExhRes.status, 200);
+
+    const afterDelBooth = (await anonClient.request('/api/booths')).data.data.find((b) => b._id === slot._id);
+    assert.equal(afterDelBooth.status, 'available');
+
+    // Clean up newly created accounts
+    const delTempUser = await adminClient.request(`/api/auth/users/${tempUserRes.data.user.id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(delTempUser.status, 200);
+
+    const delCoAdmin = await adminClient.request(`/api/auth/users/${coAdminId}`, {
+      method: 'DELETE',
+    });
+    assert.equal(delCoAdmin.status, 200);
+
+    // Deleted co-admin session is immediately invalidated
+    const staleCoAdminMe = await coAdminClient.request('/api/auth/me');
+    assert.equal(staleCoAdminMe.status, 401);
   });
 
   it('serves distinct floor plans, prefixes, pricing, and bookings across Halls A, B, and C', async () => {

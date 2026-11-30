@@ -1,10 +1,12 @@
 import Exhibitor from '../models/Exhibitor.js';
+import User from '../models/User.js';
 import Booth from '../models/Booth.js';
 import Expo from '../models/Expo.js';
 import { isDBConnected } from '../config/db.js';
 import { escapeRegex, ownsTenantResource, pickAllowedFields } from '../config/security.js';
 import { EXHIBITOR_TRANSITIONS, validateStateTransition } from '../config/stateMachines.js';
 import { extractAuthToken, verifySessionToken } from '../middleware/authMiddleware.js';
+import { getFallbackUserByEmail, removeFallbackUserByEmail, syncFallbackUserRole } from './authController.js';
 import { memoryStore } from '../store/memoryStore.js';
 
 const EXHIBITOR_CREATE_FIELDS = [
@@ -153,10 +155,22 @@ export const createExhibitor = async (req, res, next) => {
       }
     }
 
+    let ownerUserId = req.body?.userId || req.user._id;
+    const targetEmail = String(safeFields.email || '').toLowerCase().trim();
+    if (!req.body?.userId && targetEmail) {
+      if (isDBConnected()) {
+        const linked = await User.findOne({ email: targetEmail }).select('_id').lean();
+        if (linked?._id) ownerUserId = linked._id;
+      } else {
+        const linked = getFallbackUserByEmail(targetEmail);
+        if (linked?._id) ownerUserId = linked._id;
+      }
+    }
+
     const payload = {
       ...safeFields,
       company: companyName,
-      userId: req.user._id,
+      userId: ownerUserId,
       email: safeFields.email || req.user.email || '',
       contact: safeFields.contact || req.user.name || '',
       booth: safeFields.booth || 'Pending Allocation',
@@ -314,6 +328,141 @@ export const updateExhibitor = async (req, res, next) => {
       req.app.get('io').emit('exhibitor_updated', toPublicDirectoryView(updated));
     }
     res.status(200).json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Delete an exhibitor listing, release allocated booths, and revoke/delete exhibitor role
+// @route   DELETE /api/exhibitors/:id
+// @access  Private/Admin
+export const deleteExhibitor = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    const deleteUserAccount = req.query?.deleteUser === 'true';
+    const io = req.app.get('io');
+
+    let removed = null;
+    if (isDBConnected()) {
+      const existing = await Exhibitor.findById(id).catch(() => null);
+      if (!existing) {
+        return res.status(404).json({ success: false, message: 'Exhibitor record not found.' });
+      }
+      removed = existing.toObject();
+
+      const boothFilter = {
+        $or: [
+          ...(existing.floorPlanId && existing.floorPlanId !== 'TBD'
+            ? [{ boothNumber: existing.floorPlanId }]
+            : []),
+          ...(existing.company ? [{ bookedCompany: existing.company }, { heldCompanyName: existing.company }] : []),
+        ],
+      };
+      if (boothFilter.$or.length > 0) {
+        const linkedBooths = await Booth.find(boothFilter).lean();
+        await Booth.updateMany(boothFilter, {
+          status: 'available',
+          bookedBy: null,
+          bookedCompany: null,
+          heldBy: null,
+          heldCompanyName: null,
+          holdExpiresAt: null,
+        });
+        for (const b of linkedBooths) {
+          if (b.status === 'booked' && b.expoId) {
+            await Expo.findByIdAndUpdate(b.expoId, {
+              $inc: { allocatedBooths: -1, availableBooths: 1 },
+            }).catch(() => {});
+          }
+          if (io) {
+            io.emit('booth_released', {
+              boothId: b._id,
+              hall: b.hall,
+              boothNumber: b.boothNumber,
+            });
+          }
+        }
+      }
+
+      await Exhibitor.deleteOne({ _id: existing._id });
+
+      if (existing.email) {
+        const normalizedEmail = String(existing.email).toLowerCase().trim();
+        const linkedUser = await User.findOne({ email: normalizedEmail });
+        if (linkedUser && linkedUser.role !== 'admin') {
+          if (deleteUserAccount) {
+            await User.deleteOne({ _id: linkedUser._id });
+          } else if (linkedUser.role === 'exhibitor') {
+            linkedUser.role = 'attendee';
+            await linkedUser.save();
+          }
+        }
+      }
+    } else {
+      const idx = memoryStore.exhibitors.findIndex(
+        (ex) => ex._id === id || ex.company === id || ex.email === id
+      );
+      if (idx === -1) {
+        return res.status(404).json({ success: false, message: 'Exhibitor record not found.' });
+      }
+      removed = memoryStore.exhibitors[idx];
+      memoryStore.exhibitors.splice(idx, 1);
+
+      memoryStore.booths = memoryStore.booths.map((b) => {
+        const matches =
+          (removed.floorPlanId && removed.floorPlanId !== 'TBD' && b.boothNumber === removed.floorPlanId) ||
+          (removed.company &&
+            ((b.bookedCompany && b.bookedCompany.toLowerCase() === removed.company.toLowerCase()) ||
+              (b.heldCompanyName && b.heldCompanyName.toLowerCase() === removed.company.toLowerCase())));
+        if (!matches) return b;
+        if (b.status === 'booked' && b.expoId) {
+          memoryStore.expos = memoryStore.expos.map((expo) =>
+            expo._id === b.expoId || expo.id === b.expoId
+              ? {
+                  ...expo,
+                  allocatedBooths: Math.max(0, (expo.allocatedBooths || 0) - 1),
+                  availableBooths: Math.max(0, (expo.availableBooths || 0) + 1),
+                }
+              : expo
+          );
+        }
+        if (io) {
+          io.emit('booth_released', {
+            boothId: b._id,
+            hall: b.hall,
+            boothNumber: b.boothNumber,
+          });
+        }
+        return {
+          ...b,
+          status: 'available',
+          bookedBy: null,
+          bookedCompany: null,
+          heldBy: null,
+          heldCompanyName: null,
+          holdExpiresAt: null,
+        };
+      });
+
+      if (removed.email) {
+        if (deleteUserAccount) {
+          removeFallbackUserByEmail(removed.email);
+        } else {
+          syncFallbackUserRole(removed.email, 'attendee');
+        }
+      }
+    }
+
+    if (io) {
+      io.emit('exhibitor_deleted', { exhibitorId: removed._id, company: removed.company });
+      io.emit('users_changed', { action: 'updated', email: removed.email });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Exhibitor "${removed.company}" deleted and assigned floor space released.`,
+      data: removed,
+    });
   } catch (err) {
     next(err);
   }

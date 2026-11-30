@@ -120,9 +120,20 @@ export const onExhibitorChanged = (callback) => {
   const handle = () => callback();
   s.on('exhibitor_created', handle);
   s.on('exhibitor_updated', handle);
+  s.on('exhibitor_deleted', handle);
   return () => {
     s.off('exhibitor_created', handle);
     s.off('exhibitor_updated', handle);
+    s.off('exhibitor_deleted', handle);
+  };
+};
+
+export const onUsersChanged = (callback) => {
+  const s = getSocket();
+  const handle = () => callback();
+  s.on('users_changed', handle);
+  return () => {
+    s.off('users_changed', handle);
   };
 };
 

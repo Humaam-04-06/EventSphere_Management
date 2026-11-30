@@ -28,6 +28,7 @@ import { usePageSkeleton } from '../../lib/skeleton';
 import { canExhibitorTransitionTo } from '../../lib/stateMachines';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
+import { useAuthSession } from '../../lib/auth';
 import {
   onBoothBooked,
   onBoothLocked,
@@ -38,6 +39,7 @@ import {
   onScheduleChanged,
   onTicketChanged,
   onTurnstileIngress,
+  onUsersChanged,
 } from '../../lib/socket';
 
 const PAVILION_OPTIONS = [
@@ -259,6 +261,7 @@ const WORKSPACE_TABS = [
   { id: 'overview', label: 'All Overview' },
   { id: 'expos', label: 'Expo Events (CRUD)' },
   { id: 'contracts', label: 'Contracts & Exhibitors' },
+  { id: 'accounts', label: 'Admins & Accounts' },
   { id: 'inventory', label: 'Booth Inventory' },
   { id: 'schedule', label: 'Schedule Builder' },
   { id: 'analytics', label: 'Analytics & Turnstiles' },
@@ -306,12 +309,14 @@ const STATUS_BADGE_STYLES = {
 };
 
 export default function OrganizerDashboard() {
+  const { user: currentAdminUser } = useAuthSession();
   const [activeTab, setActiveTab] = useState('overview');
   const [expos, setExpos] = useState(INITIAL_EXPOS);
   const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
   const [sessions, setSessions] = useState(INITIAL_SESSIONS);
   const [tickets, setTickets] = useState(INITIAL_TICKETS);
   const [boothsCatalog, setBoothsCatalog] = useState([]);
+  const [usersList, setUsersList] = useState([]);
   const [gateMetrics, setGateMetrics] = useState(GATES_DATA);
   const [replyDrafts, setReplyDrafts] = useState({});
   const [analytics, setAnalytics] = useState(null);
@@ -355,6 +360,8 @@ export default function OrganizerDashboard() {
     company: '',
     contact: '',
     email: '',
+    loginPassword: '',
+    createLoginAccount: true,
     category: EXHIBITOR_CATEGORIES[0],
     tier: 'Standard Inline - 10x10',
     hall: EXHIBITOR_HALLS[0],
@@ -365,6 +372,7 @@ export default function OrganizerDashboard() {
     tagline: '',
     status: 'approved',
   });
+  const [exhibitorFormError, setExhibitorFormError] = useState('');
 
   const [selectedNewBooth, setSelectedNewBooth] = useState(AVAILABLE_BOOTH_SLOTS[0]);
   const [inventoryHall, setInventoryHall] = useState(EXHIBITOR_HALLS[0]);
@@ -377,6 +385,15 @@ export default function OrganizerDashboard() {
     power: BOOTH_INVENTORY_DEFAULTS.standard.power,
     price: BOOTH_INVENTORY_DEFAULTS.standard.price,
   });
+  const [accountRoleFilter, setAccountRoleFilter] = useState('all');
+  const [accountFormError, setAccountFormError] = useState('');
+  const [accountForm, setAccountForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'admin',
+    company: '',
+  });
 
   const showExpoModal = activeModal.type === 'expo';
   const editingExpoId = activeModal.type === 'expo' && activeModal.mode === 'edit' ? activeModal.expoId : null;
@@ -388,6 +405,7 @@ export default function OrganizerDashboard() {
     activeModal.type === 'exhibitor' && activeModal.mode === 'edit' ? activeModal.exhibitorId : null;
   const showBoothModal = activeModal.type === 'booth';
   const editingBoothId = activeModal.type === 'booth' && activeModal.mode === 'edit' ? activeModal.boothId : null;
+  const showAccountModal = activeModal.type === 'account';
   const assignBoothApp = activeModal.type === 'assign_booth' ? activeModal.app : null;
   const closeActiveModal = () => setActiveModal({ type: 'none' });
 
@@ -408,16 +426,21 @@ export default function OrganizerDashboard() {
     let mounted = true;
     const loadAllDashboardData = async () => {
       try {
-        const [expoRes, exhRes, schedRes, tktRes, boothRes, analyticsRes] = await Promise.all([
+        const [expoRes, exhRes, schedRes, tktRes, boothRes, analyticsRes, usersRes] = await Promise.all([
           api.expos.getAll(),
           api.exhibitors.getAll(),
           api.schedules.getAll(),
           api.tickets.getAll(),
           api.booths.getAll(),
           api.expos.getAnalytics().catch(() => null),
+          api.auth.getUsers().catch(() => null),
         ]);
 
         if (!mounted) return;
+
+        if (usersRes?.success && Array.isArray(usersRes.data)) {
+          setUsersList(usersRes.data);
+        }
 
         if (analyticsRes?.success && analyticsRes.data) {
           setAnalytics(analyticsRes.data);
@@ -485,6 +508,7 @@ export default function OrganizerDashboard() {
       onBoothLocked(() => loadAllDashboardData()),
       onBoothReleased(() => loadAllDashboardData()),
       onBoothsChanged(() => loadAllDashboardData()),
+      onUsersChanged(() => loadAllDashboardData()),
       onTurnstileIngress((data) => {
         if (!data || data.gate === 'EMERGENCY_BROADCAST') return;
         const gateText = String(data.gate || '').toLowerCase();
@@ -671,10 +695,13 @@ export default function OrganizerDashboard() {
     );
 
   const openCreateExhibitorModal = () => {
+    setExhibitorFormError('');
     setExhibitorForm({
       company: '',
       contact: '',
       email: '',
+      loginPassword: '',
+      createLoginAccount: true,
       category: EXHIBITOR_CATEGORIES[0],
       tier: 'Standard Inline - 10x10',
       hall: EXHIBITOR_HALLS[0],
@@ -689,12 +716,15 @@ export default function OrganizerDashboard() {
   };
 
   const openEditExhibitorModal = (app) => {
+    setExhibitorFormError('');
     const matchedPav =
       PAVILION_OPTIONS.find((p) => p.id === app.pavilionId || p.name === app.pavilionName) || PAVILION_OPTIONS[0];
     setExhibitorForm({
       company: app.company || '',
       contact: app.contact || '',
       email: app.email || '',
+      loginPassword: '',
+      createLoginAccount: false,
       category: app.category || EXHIBITOR_CATEGORIES[0],
       tier: app.tier || 'Standard Inline - 10x10',
       hall: EXHIBITOR_HALLS.includes(app.hall) ? app.hall : EXHIBITOR_HALLS[0],
@@ -710,6 +740,7 @@ export default function OrganizerDashboard() {
 
   const handleExhibitorFormSubmit = async (e) => {
     e.preventDefault();
+    setExhibitorFormError('');
     const lockKey = editingExhibitorId ? `exh_edit_${editingExhibitorId}` : 'exh_create';
     if (submittingActionsRef.current.has(lockKey)) return;
     submittingActionsRef.current.add(lockKey);
@@ -739,7 +770,7 @@ export default function OrganizerDashboard() {
       if (editingExhibitorId) {
         const res = await api.exhibitors.update(editingExhibitorId, payload);
         if (!res?.success) {
-          showToast(res?.message || 'Unable to save exhibitor updates.');
+          setExhibitorFormError(res?.message || 'Unable to save exhibitor updates.');
           return;
         }
         const normalized = normalizeExhibitorRow(res.data || { ...payload, _id: editingExhibitorId });
@@ -747,18 +778,157 @@ export default function OrganizerDashboard() {
         closeActiveModal();
         showToast(`Exhibitor "${payload.company}" updated in database.`);
       } else {
+        if (exhibitorForm.createLoginAccount) {
+          if (!payload.email) {
+            setExhibitorFormError('Login email is required when creating an Exhibitor login account.');
+            return;
+          }
+          const userRes = await api.auth.createUser({
+            name: payload.contact || payload.company,
+            email: payload.email,
+            password: exhibitorForm.loginPassword,
+            role: 'exhibitor',
+            company: payload.company,
+          });
+          if (!userRes?.success) {
+            setExhibitorFormError(userRes?.message || 'Unable to create Exhibitor login account.');
+            return;
+          }
+        }
+
         const res = await api.exhibitors.create({ ...payload, status: exhibitorForm.status });
         if (!res?.success) {
-          showToast(res?.message || 'Unable to register exhibitor.');
+          setExhibitorFormError(res?.message || 'Unable to create exhibitor listing.');
           return;
         }
-        const normalized = normalizeExhibitorRow(res.data || { ...payload, status: exhibitorForm.status, _id: `exh_${Date.now()}` });
+        const normalized = normalizeExhibitorRow(
+          res.data || { ...payload, status: exhibitorForm.status, _id: `exh_${payload.company}` }
+        );
         setApplications((prev) => [normalized, ...prev]);
         closeActiveModal();
-        showToast(`Exhibitor "${payload.company}" added and synced.`);
+        showToast(
+          exhibitorForm.createLoginAccount
+            ? `Created login & exhibitor listing for "${payload.company}".`
+            : `Exhibitor "${payload.company}" added and synced.`
+        );
       }
     } catch {
-      showToast('Server unreachable while saving exhibitor.');
+      setExhibitorFormError('Server unreachable while saving exhibitor.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
+  const openCreateAccountModal = (defaultRole = 'admin') => {
+    setAccountFormError('');
+    setAccountForm({
+      name: '',
+      email: '',
+      password: '',
+      role: defaultRole,
+      company: '',
+    });
+    setActiveModal({ type: 'account' });
+  };
+
+  const handleCreateAccountSubmit = async (e) => {
+    e.preventDefault();
+    setAccountFormError('');
+    if (submittingActionsRef.current.has('acc_create')) return;
+    submittingActionsRef.current.add('acc_create');
+
+    const payload = {
+      name: accountForm.name.trim(),
+      email: accountForm.email.trim(),
+      password: accountForm.password,
+      role: accountForm.role,
+      company: accountForm.company.trim(),
+    };
+
+    try {
+      const res = await api.auth.createUser(payload);
+      if (!res?.success || !res.user) {
+        setAccountFormError(res?.message || 'Unable to create user account.');
+        return;
+      }
+      setUsersList((prev) => [res.user, ...prev]);
+      closeActiveModal();
+      showToast(`Created ${res.user.role} account for ${res.user.name}.`);
+    } catch {
+      setAccountFormError('Server unreachable while creating account.');
+    } finally {
+      submittingActionsRef.current.delete('acc_create');
+    }
+  };
+
+  const handleChangeUserRole = async (targetUser, nextRole) => {
+    if (!targetUser || targetUser.role === nextRole) return;
+    const lockKey = `acc_role_${targetUser.id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    try {
+      const res = await api.auth.updateUserRole(targetUser.id, nextRole);
+      if (!res?.success || !res.user) {
+        showToast(res?.message || 'Unable to update account role.');
+        return;
+      }
+      setUsersList((prev) => prev.map((u) => (u.id === targetUser.id ? res.user : u)));
+      showToast(`Updated ${targetUser.name} role to ${nextRole}.`);
+    } catch {
+      showToast('Server unreachable while updating role.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
+  const handleDeleteUserAccount = async (targetUser) => {
+    if (!targetUser) return;
+    const lockKey = `acc_del_${targetUser.id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    try {
+      const res = await api.auth.deleteUser(targetUser.id);
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to delete account.');
+        return;
+      }
+      setUsersList((prev) => prev.filter((u) => u.id !== targetUser.id));
+      setApplications((prev) =>
+        prev.filter((app) => String(app.email || '').toLowerCase() !== String(targetUser.email || '').toLowerCase())
+      );
+      showToast(`Deleted account for ${targetUser.email}.`);
+    } catch {
+      showToast('Unable to reach server to delete account.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
+
+  const handleDeleteExhibitor = async (app) => {
+    const lockKey = `exh_del_${app.id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+
+    try {
+      const res = await api.exhibitors.remove(app.id);
+      if (!res?.success) {
+        showToast(res?.message || 'Unable to delete exhibitor.');
+        return;
+      }
+      setApplications((prev) => prev.filter((item) => item.id !== app.id));
+      setBoothsCatalog((prev) =>
+        prev.map((b) =>
+          (app.booth && app.booth !== 'TBD' && b.boothNumber === app.booth) ||
+          (b.bookedCompany && b.bookedCompany.toLowerCase() === app.company?.toLowerCase())
+            ? { ...b, status: 'available', bookedBy: null, bookedCompany: null, heldBy: null, heldCompanyName: null }
+            : b
+        )
+      );
+      showToast(`Exhibitor "${app.company}" deleted and assigned booth released.`);
+    } catch {
+      showToast('Unable to reach server to delete exhibitor.');
     } finally {
       submittingActionsRef.current.delete(lockKey);
     }
@@ -1760,6 +1930,14 @@ export default function OrganizerDashboard() {
                             <FontAwesomeIcon icon={faXmark} className="w-2.5 h-2.5" />
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteExhibitor(app)}
+                          className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs transition-colors cursor-pointer"
+                          title="Delete Exhibitor & Release Booth"
+                        >
+                          <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -1771,7 +1949,132 @@ export default function OrganizerDashboard() {
         </div>
       )}
 
-      {/* 3B. Live Floor Booth Inventory Manager (Add / Edit / Release / Delete Booths) */}
+      {/* 3B. Admin & Team Accounts Manager (Create Admins / Exhibitors, Manage Roles, Delete) */}
+      {showSection('accounts') && (
+        <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 className="text-lg font-bold font-display text-ink-primary">
+                Admins &amp; Team Accounts
+              </h2>
+              <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                Only Administrators can mint new Admin or Exhibitor login accounts and manage access roles
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-1 bg-app p-1 rounded-xl border border-subtle">
+                {['all', 'admin', 'exhibitor', 'attendee'].map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setAccountRoleFilter(r)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-sans capitalize transition-all cursor-pointer ${
+                      accountRoleFilter === r
+                        ? 'bg-surface text-ink-primary border border-brand font-semibold'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => openCreateAccountModal('admin')}
+                className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
+                <span>Add Admin</span>
+              </button>
+            </div>
+          </div>
+
+          {(() => {
+            const visibleUsers = usersList.filter(
+              (u) => accountRoleFilter === 'all' || u.role === accountRoleFilter
+            );
+            if (visibleUsers.length === 0) {
+              return (
+                <div className="p-8 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
+                  No accounts found for the &ldquo;{accountRoleFilter}&rdquo; filter.
+                </div>
+              );
+            }
+            return (
+              <div className="overflow-x-auto max-h-[340px] overflow-y-auto rounded-2xl border border-subtle/60">
+                <table className="w-full text-left text-xs font-sans border-collapse">
+                  <thead className="sticky top-0 bg-sidebar border-b border-subtle z-10">
+                    <tr className="text-ink-secondary text-[11px] font-semibold uppercase tracking-wider">
+                      <th className="py-3 px-4">User &amp; Pass ID</th>
+                      <th className="py-3 px-4">Email</th>
+                      <th className="py-3 px-4">Company / Org</th>
+                      <th className="py-3 px-4">Role</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-subtle/50">
+                    {visibleUsers.map((u) => {
+                      const isSelf =
+                        (currentAdminUser?.id && u.id === currentAdminUser.id) ||
+                        (currentAdminUser?.email && u.email?.toLowerCase() === currentAdminUser.email.toLowerCase());
+                      return (
+                        <tr key={u.id || u.email} className="hover:bg-surface/40 transition-colors">
+                          <td className="py-3 px-4">
+                            <span className="font-semibold text-ink-primary block">
+                              {u.name} {isSelf && <span className="text-[10px] text-brand-deep font-mono">(You)</span>}
+                            </span>
+                            {u.badgePassId && (
+                              <span className="text-[11px] font-mono text-ink-secondary">{u.badgePassId}</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[11px] text-ink-secondary">{u.email}</td>
+                          <td className="py-3 px-4 text-ink-primary">{u.company || '—'}</td>
+                          <td className="py-3 px-4">
+                            <select
+                              value={u.role}
+                              disabled={isSelf}
+                              onChange={(e) => handleChangeUserRole(u, e.target.value)}
+                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold uppercase focus:outline-none ${
+                                u.role === 'admin'
+                                  ? 'bg-brand/15 border-brand/40 text-brand-deep'
+                                  : u.role === 'exhibitor'
+                                  ? 'bg-sage/15 border-sage/40 text-bronze-ink'
+                                  : 'bg-app border-subtle text-ink-secondary'
+                              } ${isSelf ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
+                            >
+                              <option value="attendee">attendee</option>
+                              <option value="exhibitor">exhibitor</option>
+                              <option value="admin">admin</option>
+                            </select>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              type="button"
+                              disabled={isSelf}
+                              onClick={() => handleDeleteUserAccount(u)}
+                              className={`px-2.5 py-1 rounded-lg border text-xs transition-colors flex items-center gap-1 ml-auto ${
+                                isSelf
+                                  ? 'bg-surface/40 border-subtle text-ink-muted cursor-not-allowed'
+                                  : 'bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border-subtle cursor-pointer'
+                              }`}
+                              title={isSelf ? 'Cannot delete active session' : 'Delete User Account'}
+                            >
+                              <FontAwesomeIcon icon={faTrashCan} className="w-2.5 h-2.5" />
+                              <span>Delete</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* 3C. Live Floor Booth Inventory Manager (Add / Edit / Release / Delete Booths) */}
       {showSection('inventory') && (
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
@@ -2752,6 +3055,12 @@ export default function OrganizerDashboard() {
               </button>
             </div>
 
+            {exhibitorFormError && (
+              <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs font-sans">
+                {exhibitorFormError}
+              </div>
+            )}
+
             <form onSubmit={handleExhibitorFormSubmit} className="space-y-3.5 text-xs font-sans">
               <div>
                 <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
@@ -2894,16 +3203,49 @@ export default function OrganizerDashboard() {
               </div>
 
               {!editingExhibitorId && (
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Initial Approval Status</label>
-                  <select
-                    value={exhibitorForm.status}
-                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, status: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
-                  >
-                    <option value="approved">Approved (Published Immediately)</option>
-                    <option value="pending">Pending Review</option>
-                  </select>
+                <div className="p-3.5 rounded-2xl bg-app border border-subtle space-y-3">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="font-semibold text-ink-primary">
+                      Also Create Exhibitor Login Credentials
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={exhibitorForm.createLoginAccount}
+                      onChange={(e) =>
+                        setExhibitorForm({ ...exhibitorForm, createLoginAccount: e.target.checked })
+                      }
+                      className="accent-brand"
+                    />
+                  </label>
+                  {exhibitorForm.createLoginAccount && (
+                    <div>
+                      <label className="block text-ink-secondary font-medium mb-1">
+                        Initial Password (Sign-in on /login)
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={8}
+                        placeholder="Min 8 chars (upper, lower, number/symbol)"
+                        value={exhibitorForm.loginPassword}
+                        onChange={(e) =>
+                          setExhibitorForm({ ...exhibitorForm, loginPassword: e.target.value })
+                        }
+                        className="w-full rounded-xl bg-sidebar border border-subtle px-3.5 py-2 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-ink-secondary font-medium mb-1">Initial Approval Status</label>
+                    <select
+                      value={exhibitorForm.status}
+                      onChange={(e) => setExhibitorForm({ ...exhibitorForm, status: e.target.value })}
+                      className="w-full rounded-xl bg-sidebar border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+                    >
+                      <option value="approved">Approved (Published Immediately)</option>
+                      <option value="pending">Pending Review</option>
+                    </select>
+                  </div>
                 </div>
               )}
 
@@ -3039,6 +3381,117 @@ export default function OrganizerDashboard() {
                   className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   {editingBoothId ? 'Save Booth Changes' : 'Create Booth'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Create Admin / Exhibitor / Attendee Account */}
+      {showAccountModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-deep flex items-center justify-center">
+                  <FontAwesomeIcon icon={faShieldHalved} className="w-3.5 h-3.5" />
+                </div>
+                <h3 className="text-lg font-bold font-display text-ink-primary">
+                  Create Privileged Account
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeActiveModal}
+                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            {accountFormError && (
+              <div className="mb-4 p-3 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs font-sans">
+                {accountFormError}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateAccountSubmit} className="space-y-3.5 text-xs font-sans">
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Account Role</label>
+                <select
+                  value={accountForm.role}
+                  onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary font-semibold focus:border-brand focus:outline-none"
+                >
+                  <option value="admin">Admin (Full Command Center Access)</option>
+                  <option value="exhibitor">Exhibitor (Booth &amp; Leads Access)</option>
+                  <option value="attendee">Attendee</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Sarah Chen"
+                    value={accountForm.name}
+                    onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-ink-secondary font-medium mb-1">Company / Org</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. EventSphere Ops"
+                    value={accountForm.company}
+                    onChange={(e) => setAccountForm({ ...accountForm, company: e.target.value })}
+                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Login Email</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="director@eventsphere.io"
+                  value={accountForm.email}
+                  onChange={(e) => setAccountForm({ ...accountForm, email: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1">Initial Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Min 8 chars (upper, lower, number/symbol)"
+                  value={accountForm.password}
+                  onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
+                <button
+                  type="button"
+                  onClick={closeActiveModal}
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm transition-all cursor-pointer"
+                >
+                  Create {accountForm.role === 'admin' ? 'Admin' : accountForm.role === 'exhibitor' ? 'Exhibitor' : 'Attendee'}
                 </button>
               </div>
             </form>

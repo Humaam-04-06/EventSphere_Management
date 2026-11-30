@@ -173,6 +173,21 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
+    getUsers: async () => requestJson('/auth/users'),
+    createUser: async (payload) =>
+      requestJson('/auth/users', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    updateUserRole: async (id, role) =>
+      requestJson(`/auth/users/${id}/role`, {
+        method: 'PATCH',
+        body: JSON.stringify({ role }),
+      }),
+    deleteUser: async (id) =>
+      requestJson(`/auth/users/${id}`, {
+        method: 'DELETE',
+      }),
   },
 
   // Expo CRUD APIs
@@ -259,6 +274,12 @@ export const api = {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),
+    remove: async (id, params = {}) => {
+      const query = new URLSearchParams(params).toString();
+      return requestJson(`/exhibitors/${id}${query ? `?${query}` : ''}`, {
+        method: 'DELETE',
+      });
+    },
   },
 
   // Conference Schedule CRUD APIs

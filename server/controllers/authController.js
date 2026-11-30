@@ -2,6 +2,10 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import User from '../models/User.js';
+import Exhibitor from '../models/Exhibitor.js';
+import Booth from '../models/Booth.js';
+import Expo from '../models/Expo.js';
+import { memoryStore } from '../store/memoryStore.js';
 import { isDBConnected } from '../config/db.js';
 import {
   generateBase32Secret,
@@ -80,8 +84,29 @@ const fallbackUserStore = new Map([
   ],
 ]);
 
+const deletedFallbackEmails = new Set();
+
 export const getFallbackUserByEmail = (email) =>
   fallbackUserStore.get(String(email || '').toLowerCase().trim()) || null;
+
+export const isFallbackUserDeleted = (email) =>
+  deletedFallbackEmails.has(String(email || '').toLowerCase().trim());
+
+export const syncFallbackUserRole = (email, nextRole) => {
+  const key = String(email || '').toLowerCase().trim();
+  const entry = fallbackUserStore.get(key);
+  if (entry && entry.role !== 'admin') {
+    entry.role = nextRole;
+  }
+};
+
+export const removeFallbackUserByEmail = (email) => {
+  const key = String(email || '').toLowerCase().trim();
+  if (!key) return false;
+  const existed = fallbackUserStore.delete(key);
+  deletedFallbackEmails.add(key);
+  return existed;
+};
 
 const serializeUser = (user) => ({
   id: user._id || user.id,
@@ -164,38 +189,27 @@ export const getCsrfToken = (req, res) => {
   res.status(200).json({ success: true, csrfToken });
 };
 
-const resolvePublicRegistrationRole = (requestedRole, inviteCode) => {
-  if (requestedRole === 'admin') {
-    const allowUnrestrictedAdmin = process.env.ALLOW_ADMIN_SIGNUP === 'true';
-    const configuredInvite = process.env.ORGANIZER_INVITE_CODE;
-    const validInvite =
-      Boolean(configuredInvite) &&
-      typeof inviteCode === 'string' &&
-      inviteCode.length === configuredInvite.length &&
-      crypto.timingSafeEqual(Buffer.from(inviteCode), Buffer.from(configuredInvite));
-
-    if (!allowUnrestrictedAdmin && !validInvite) {
-      return {
-        allowed: false,
-        message:
-          'Organizer accounts cannot be self-assigned publicly. Register as Attendee or Exhibitor, or use an administrator invite.',
-      };
-    }
-    return { allowed: true, role: 'admin' };
+const resolvePublicRegistrationRole = (requestedRole) => {
+  if (requestedRole === 'admin' || requestedRole === 'exhibitor') {
+    return {
+      allowed: false,
+      message:
+        'Exhibitor and Organizer accounts can only be created by an Administrator. Public signup is Attendee-only.',
+    };
   }
 
   return {
     allowed: true,
-    role: requestedRole === 'exhibitor' ? 'exhibitor' : 'attendee',
+    role: 'attendee',
   };
 };
 
-// @desc    Register a new user
+// @desc    Register a new user (Public Attendee-only)
 // @route   POST /api/auth/register
 // @access  Public
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, company, phone, profileImage, inviteCode } = req.body;
+    const { name, email, password, role, company, phone, profileImage } = req.body;
 
     if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({
@@ -231,7 +245,7 @@ export const register = async (req, res, next) => {
       safeAvatar = check.value;
     }
 
-    const roleCheck = resolvePublicRegistrationRole(role, inviteCode);
+    const roleCheck = resolvePublicRegistrationRole(role);
     if (!roleCheck.allowed) {
       return res.status(403).json({ success: false, message: roleCheck.message });
     }
@@ -410,7 +424,7 @@ export const oauthContinue = async (req, res, next) => {
       });
     }
 
-    const { provider, email, name, role, company, profileImage, inviteCode } = req.body;
+    const { provider, email, name, role, company, profileImage } = req.body;
     const normalizedProvider = typeof provider === 'string' ? provider.toLowerCase().trim() : '';
     const allowedProviders = ['google', 'github', 'onlyfans'];
 
@@ -421,7 +435,7 @@ export const oauthContinue = async (req, res, next) => {
       });
     }
 
-    const roleCheck = resolvePublicRegistrationRole(role, inviteCode);
+    const roleCheck = resolvePublicRegistrationRole(role);
     if (!roleCheck.allowed) {
       return res.status(403).json({ success: false, message: roleCheck.message });
     }
@@ -976,4 +990,413 @@ export const getMe = async (req, res) => {
     success: true,
     user: serializeUser(req.user),
   });
+};
+
+const VALID_MANAGED_ROLES = new Set(['attendee', 'exhibitor', 'admin']);
+
+const findFallbackUserEntryById = (id) => {
+  for (const [emailKey, userObj] of fallbackUserStore.entries()) {
+    if (String(userObj._id) === String(id) || emailKey === String(id).toLowerCase().trim()) {
+      return { emailKey, userObj };
+    }
+  }
+  return null;
+};
+
+const releaseExhibitorAndBoothsForUser = async (io, targetUser) => {
+  const userId = targetUser._id;
+  const userEmail = String(targetUser.email || '').toLowerCase().trim();
+  const userCompany = targetUser.company || '';
+
+  if (isDBConnected()) {
+    const linkedExh = await Exhibitor.find({
+      $or: [
+        { userId },
+        ...(userEmail ? [{ email: userEmail }] : []),
+      ],
+    }).lean();
+    const linkedBoothNumbers = linkedExh
+      .map((e) => e.floorPlanId)
+      .filter((fp) => fp && fp !== 'TBD');
+
+    const boothFilter = {
+      $or: [
+        { bookedBy: userId },
+        { heldBy: userId },
+        ...(linkedBoothNumbers.length > 0 ? [{ boothNumber: { $in: linkedBoothNumbers } }] : []),
+      ],
+    };
+    const matchingBooths = await Booth.find(boothFilter).lean();
+    if (matchingBooths.length > 0) {
+      await Booth.updateMany(boothFilter, {
+        status: 'available',
+        bookedBy: null,
+        bookedCompany: null,
+        heldBy: null,
+        heldCompanyName: null,
+        holdExpiresAt: null,
+      });
+      for (const b of matchingBooths) {
+        if (b.status === 'booked' && b.expoId) {
+          await Expo.findByIdAndUpdate(b.expoId, {
+            $inc: { allocatedBooths: -1, availableBooths: 1 },
+          }).catch(() => {});
+        }
+        if (io) {
+          io.emit('booth_released', {
+            boothId: b._id,
+            hall: b.hall,
+            boothNumber: b.boothNumber,
+          });
+        }
+      }
+    }
+
+    if (linkedExh.length > 0) {
+      await Exhibitor.deleteMany({ _id: { $in: linkedExh.map((e) => e._id) } });
+      for (const exh of linkedExh) {
+        if (io) io.emit('exhibitor_deleted', { exhibitorId: exh._id, company: exh.company });
+      }
+    }
+    return;
+  }
+
+  // Fallback memoryStore cleanup
+  const removedExhs = memoryStore.exhibitors.filter(
+    (ex) => String(ex.userId) === String(userId) || (userEmail && String(ex.email || '').toLowerCase() === userEmail)
+  );
+  const removedBoothNumbers = new Set(
+    removedExhs.map((e) => e.floorPlanId).filter((fp) => fp && fp !== 'TBD')
+  );
+  memoryStore.exhibitors = memoryStore.exhibitors.filter((ex) => !removedExhs.includes(ex));
+
+  memoryStore.booths = memoryStore.booths.map((b) => {
+    const matches =
+      String(b.bookedBy) === String(userId) ||
+      String(b.heldBy) === String(userId) ||
+      removedBoothNumbers.has(b.boothNumber) ||
+      (userCompany && b.bookedCompany && b.bookedCompany.toLowerCase() === userCompany.toLowerCase());
+    if (!matches) return b;
+    if (b.status === 'booked' && b.expoId) {
+      memoryStore.expos = memoryStore.expos.map((expo) =>
+        expo._id === b.expoId || expo.id === b.expoId
+          ? {
+              ...expo,
+              allocatedBooths: Math.max(0, (expo.allocatedBooths || 0) - 1),
+              availableBooths: Math.max(0, (expo.availableBooths || 0) + 1),
+            }
+          : expo
+      );
+    }
+    if (io) {
+      io.emit('booth_released', {
+        boothId: b._id,
+        hall: b.hall,
+        boothNumber: b.boothNumber,
+      });
+    }
+    return {
+      ...b,
+      status: 'available',
+      bookedBy: null,
+      bookedCompany: null,
+      heldBy: null,
+      heldCompanyName: null,
+      holdExpiresAt: null,
+    };
+  });
+
+  for (const exh of removedExhs) {
+    if (io) io.emit('exhibitor_deleted', { exhibitorId: exh._id, company: exh.company });
+  }
+};
+
+// @desc    Admin: List all user accounts
+// @route   GET /api/auth/users
+// @access  Private/Admin
+export const adminListUsers = async (req, res, next) => {
+  try {
+    if (isDBConnected()) {
+      const users = await User.find()
+        .select('-password -mfaSecret -mfaTempSecret -resetPasswordToken -resetPasswordExpire')
+        .sort({ createdAt: -1 })
+        .lean();
+      return res.status(200).json({
+        success: true,
+        count: users.length,
+        data: users.map(serializeUser),
+      });
+    }
+
+    const users = Array.from(fallbackUserStore.values()).map(serializeUser);
+    res.status(200).json({
+      success: true,
+      count: users.length,
+      data: users,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Admin: Create an Admin, Exhibitor, or Attendee user account directly
+// @route   POST /api/auth/users
+// @access  Private/Admin
+export const adminCreateUser = async (req, res, next) => {
+  try {
+    const { name, email, password, role, company, phone } = req.body || {};
+
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and password are required.',
+      });
+    }
+
+    const cleanName = stripHtmlTags(name).trim();
+    const normalizedEmail = email.toLowerCase().trim();
+    const requestedRole = typeof role === 'string' ? role.toLowerCase().trim() : 'exhibitor';
+
+    if (!cleanName || !normalizedEmail || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, email, and password cannot be empty.',
+      });
+    }
+    if (!VALID_MANAGED_ROLES.has(requestedRole)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role must be attendee, exhibitor, or admin.',
+      });
+    }
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          'Password must be at least 8 characters and include uppercase, lowercase, and a number or symbol.',
+      });
+    }
+
+    const cleanCompany = typeof company === 'string' ? stripHtmlTags(company).trim() : '';
+    const cleanPhone = typeof phone === 'string' ? stripHtmlTags(phone).trim() : '';
+    const badgePrefix = requestedRole === 'admin' ? 'ADM' : requestedRole === 'exhibitor' ? 'EXH' : 'PASS';
+    const badgePassId = `${badgePrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    let createdUser = null;
+    if (isDBConnected()) {
+      const existing = await User.findOne({ email: normalizedEmail });
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email address already exists.',
+        });
+      }
+      createdUser = await User.create({
+        name: cleanName,
+        email: normalizedEmail,
+        password,
+        role: requestedRole,
+        authProvider: 'local',
+        company: cleanCompany,
+        phone: cleanPhone,
+        badgePassId,
+      });
+    } else {
+      if (fallbackUserStore.has(normalizedEmail)) {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email address already exists.',
+        });
+      }
+      deletedFallbackEmails.delete(normalizedEmail);
+      createdUser = {
+        _id: `usr_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        name: cleanName,
+        email: normalizedEmail,
+        password,
+        role: requestedRole,
+        authProvider: 'local',
+        company: cleanCompany,
+        phone: cleanPhone,
+        profileImage: '',
+        badgePassId,
+        mfaEnabled: false,
+        mfaSecret: '',
+        mfaTempSecret: '',
+      };
+      fallbackUserStore.set(normalizedEmail, createdUser);
+    }
+
+    if (req.app.get('io')) {
+      req.app.get('io').emit('users_changed', {
+        action: 'created',
+        userId: createdUser._id,
+        role: requestedRole,
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      message: `${requestedRole} account created for ${cleanName}.`,
+      user: serializeUser(createdUser),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Admin: Update a user account's role
+// @route   PATCH /api/auth/users/:id/role
+// @access  Private/Admin
+export const adminUpdateUserRole = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    const nextRole = String(req.body?.role || '').toLowerCase().trim();
+    if (!VALID_MANAGED_ROLES.has(nextRole)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role must be attendee, exhibitor, or admin.',
+      });
+    }
+
+    let updatedUser = null;
+    if (isDBConnected()) {
+      const target = await User.findById(id).catch(() => null);
+      if (!target) {
+        return res.status(404).json({ success: false, message: 'User account not found.' });
+      }
+      if (String(target._id) === String(req.user._id) && nextRole !== 'admin') {
+        return res.status(409).json({
+          success: false,
+          message: 'You cannot demote your own active administrator account.',
+        });
+      }
+      if (target.role === 'admin' && nextRole !== 'admin') {
+        const adminCount = await User.countDocuments({ role: 'admin' });
+        if (adminCount <= 1) {
+          return res.status(409).json({
+            success: false,
+            message: 'At least one administrator account must remain active.',
+          });
+        }
+      }
+      target.role = nextRole;
+      await target.save();
+      updatedUser = target;
+    } else {
+      const found = findFallbackUserEntryById(id);
+      if (!found) {
+        return res.status(404).json({ success: false, message: 'User account not found.' });
+      }
+      const { userObj } = found;
+      if (String(userObj._id) === String(req.user._id) && nextRole !== 'admin') {
+        return res.status(409).json({
+          success: false,
+          message: 'You cannot demote your own active administrator account.',
+        });
+      }
+      if (userObj.role === 'admin' && nextRole !== 'admin') {
+        const adminCount = Array.from(fallbackUserStore.values()).filter((u) => u.role === 'admin').length;
+        if (adminCount <= 1) {
+          return res.status(409).json({
+            success: false,
+            message: 'At least one administrator account must remain active.',
+          });
+        }
+      }
+      userObj.role = nextRole;
+      updatedUser = userObj;
+    }
+
+    if (req.app.get('io')) {
+      req.app.get('io').emit('users_changed', {
+        action: 'updated',
+        userId: updatedUser._id,
+        role: nextRole,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Updated ${updatedUser.name} role to ${nextRole}.`,
+      user: serializeUser(updatedUser),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// @desc    Admin: Delete a user account (and clean up linked exhibitor/booths)
+// @route   DELETE /api/auth/users/:id
+// @access  Private/Admin
+export const adminDeleteUser = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    const io = req.app.get('io');
+
+    let deletedUser = null;
+    if (isDBConnected()) {
+      const target = await User.findById(id).catch(() => null);
+      if (!target) {
+        return res.status(404).json({ success: false, message: 'User account not found.' });
+      }
+      if (String(target._id) === String(req.user._id)) {
+        return res.status(409).json({
+          success: false,
+          message: 'You cannot delete your own active administrator account.',
+        });
+      }
+      if (target.role === 'admin') {
+        const adminCount = await User.countDocuments({ role: 'admin' });
+        if (adminCount <= 1) {
+          return res.status(409).json({
+            success: false,
+            message: 'At least one administrator account must remain active.',
+          });
+        }
+      }
+      deletedUser = target.toObject();
+      await User.deleteOne({ _id: target._id });
+    } else {
+      const found = findFallbackUserEntryById(id);
+      if (!found) {
+        return res.status(404).json({ success: false, message: 'User account not found.' });
+      }
+      const { emailKey, userObj } = found;
+      if (String(userObj._id) === String(req.user._id)) {
+        return res.status(409).json({
+          success: false,
+          message: 'You cannot delete your own active administrator account.',
+        });
+      }
+      if (userObj.role === 'admin') {
+        const adminCount = Array.from(fallbackUserStore.values()).filter((u) => u.role === 'admin').length;
+        if (adminCount <= 1) {
+          return res.status(409).json({
+            success: false,
+            message: 'At least one administrator account must remain active.',
+          });
+        }
+      }
+      deletedUser = userObj;
+      fallbackUserStore.delete(emailKey);
+      deletedFallbackEmails.add(emailKey);
+    }
+
+    await releaseExhibitorAndBoothsForUser(io, deletedUser);
+
+    if (io) {
+      io.emit('users_changed', {
+        action: 'deleted',
+        userId: deletedUser._id,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Account for ${deletedUser.email} deleted.`,
+    });
+  } catch (err) {
+    next(err);
+  }
 };

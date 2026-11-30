@@ -1,5 +1,9 @@
 import express from 'express';
 import {
+  adminCreateUser,
+  adminDeleteUser,
+  adminListUsers,
+  adminUpdateUserRole,
   demoLogin,
   disableMfa,
   forgotPassword,
@@ -16,6 +20,7 @@ import {
   verifyMfaSetup,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/authMiddleware.js';
+import { authorize } from '../middleware/roleMiddleware.js';
 import { authRateLimiter } from '../middleware/securityMiddleware.js';
 
 const router = express.Router();
@@ -36,5 +41,10 @@ router.post('/mfa/disable', protect, disableMfa);
 
 router.get('/me', protect, getMe);
 router.patch('/profile', protect, updateProfile);
+
+router.get('/users', protect, authorize('admin'), adminListUsers);
+router.post('/users', protect, authorize('admin'), adminCreateUser);
+router.patch('/users/:id/role', protect, authorize('admin'), adminUpdateUserRole);
+router.delete('/users/:id', protect, authorize('admin'), adminDeleteUser);
 
 export default router;

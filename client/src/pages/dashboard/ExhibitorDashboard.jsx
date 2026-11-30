@@ -595,26 +595,30 @@ export default function ExhibitorDashboard() {
     };
 
     try {
-      const res = await api.exhibitors.create(payload);
+      if (!exhibitorRecordId) {
+        showToast('New exhibitor records can only be provisioned by an Administrator.');
+        return;
+      }
+      const res = await api.exhibitors.update(exhibitorRecordId, payload);
       if (res?.success && res.data) {
-        const created = res.data;
-        setExhibitorRecordId(created._id || created.id);
-        setApplicationStatus(created.status || 'pending');
+        const updated = res.data;
+        setExhibitorRecordId(updated._id || updated.id);
+        setApplicationStatus(updated.status || applicationStatus);
         setProfile((prev) => ({
           ...prev,
-          company: created.company,
-          tagline: created.tagline || created.description,
-          email: created.email,
-          logoText: created.logoText || created.company.slice(0, 2).toUpperCase(),
-          products: created.products || payload.products,
+          company: updated.company,
+          tagline: updated.tagline || updated.description,
+          email: updated.email,
+          logoText: updated.logoText || updated.company.slice(0, 2).toUpperCase(),
+          products: updated.products || payload.products,
         }));
-        if (Array.isArray(created.documents)) {
-          setDocuments(created.documents.map((d, i) => ({ ...d, id: d._id || `doc-${i}` })));
+        if (Array.isArray(updated.documents)) {
+          setDocuments(updated.documents.map((d, i) => ({ ...d, id: d._id || `doc-${i}` })));
         }
         closeModal();
-        showToast('Expo application submitted! Pending Organizer approval and booth assignment.');
+        showToast('Exhibitor application details updated and synced to Organizer review.');
       } else {
-        showToast(res?.message || 'Unable to submit expo application.');
+        showToast(res?.message || 'Unable to update expo application.');
       }
     } catch {
       showToast('Failed to reach server for expo application.');
