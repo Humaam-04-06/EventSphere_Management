@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { HeroHighlight, Highlight } from '@/components/ui/hero-highlight';
 import { FocusCards } from '@/components/ui/focus-cards';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
@@ -9,15 +9,9 @@ import {
   faShieldHalved,
   faChartLine,
   faCircleCheck,
-  faArrowRight,
-  faLock,
-  faTowerBroadcast,
-  faQrcode,
-  faWifi,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 

@@ -390,6 +390,18 @@ export default function FloorPlanPage() {
   const navigate = useNavigate();
   const { authenticated, user } = useAuthSession();
   const activeCompanyName = user?.company || user?.name || 'Your Company';
+  const [bookingContact, setBookingContact] = useState({
+    company: user?.company || user?.name || '',
+    email: user?.email || '',
+  });
+
+  const openBookingModal = (booth) => {
+    setBookingContact({
+      company: user?.company || user?.name || '',
+      email: user?.email || '',
+    });
+    bookingModal.open(booth);
+  };
 
   const handleHoldBooth = async (booth) => {
     if (booth.status !== 'available') return;
@@ -437,11 +449,14 @@ export default function FloorPlanPage() {
       return;
     }
     if (bookingSubmitting || bookedSuccess) return;
+    const submittedCompany = bookingContact.company.trim() || activeCompanyName;
     bookingModal.submit();
 
+    let allocatedCompany = submittedCompany;
     try {
       const res = await api.booths.reserve(selectedBooth.backendId || selectedBooth.id, {
-        company: activeCompanyName,
+        company: submittedCompany,
+        email: bookingContact.email.trim() || user?.email,
         hall: activeHall,
       });
       if (!res?.success) {
@@ -449,6 +464,7 @@ export default function FloorPlanPage() {
         showToast(res?.message || 'Unable to confirm booth reservation.');
         return;
       }
+      allocatedCompany = res.data?.bookedCompany || submittedCompany;
     } catch {
       bookingModal.fail('Reservation failed. Please verify connection.');
       showToast('Reservation failed. Please verify connection.');
@@ -460,7 +476,7 @@ export default function FloorPlanPage() {
     setBooths((prev) =>
       prev.map((b) =>
         b.id === selectedBooth.id
-          ? { ...b, status: 'booked', bookedCompany: activeCompanyName, holdRemainingSeconds: 0 }
+          ? { ...b, status: 'booked', bookedCompany: allocatedCompany, holdRemainingSeconds: 0 }
           : b
       )
     );
@@ -471,7 +487,7 @@ export default function FloorPlanPage() {
       setSelectedBooth((prev) => ({
         ...prev,
         status: 'booked',
-        bookedCompany: activeCompanyName,
+        bookedCompany: allocatedCompany,
         holdRemainingSeconds: 0,
       }));
       showToast(`Booth ${confirmedNumber} successfully confirmed and allocated!`);
@@ -784,7 +800,7 @@ export default function FloorPlanPage() {
                     Hold for 10 Min
                   </button>
                   <button
-                    onClick={() => bookingModal.open(selectedBooth)}
+                    onClick={() => openBookingModal(selectedBooth)}
                     className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm active:scale-95 cursor-pointer"
                   >
                     Reserve {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
@@ -794,7 +810,7 @@ export default function FloorPlanPage() {
 
               {selectedBooth.status === 'held' && (
                 <button
-                  onClick={() => bookingModal.open(selectedBooth)}
+                  onClick={() => openBookingModal(selectedBooth)}
                   className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-on-camel font-sans font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
                 >
                   Checkout Booth ({selectedBooth.number}) →
@@ -891,7 +907,10 @@ export default function FloorPlanPage() {
                     <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
                     <input
                       type="text"
-                      defaultValue="Tesla Robotics Division"
+                      value={bookingContact.company}
+                      onChange={(e) => setBookingContact((prev) => ({ ...prev, company: e.target.value }))}
+                      readOnly={user?.role && user.role !== 'admin'}
+                      placeholder="Enter organization name"
                       className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
                     />
                   </div>
@@ -899,7 +918,9 @@ export default function FloorPlanPage() {
                     <label className="block text-ink-secondary font-medium mb-1">Contact Email</label>
                     <input
                       type="email"
-                      defaultValue="expo-lead@tesla.com"
+                      value={bookingContact.email}
+                      onChange={(e) => setBookingContact((prev) => ({ ...prev, email: e.target.value }))}
+                      placeholder="you@company.com"
                       className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
                     />
                   </div>

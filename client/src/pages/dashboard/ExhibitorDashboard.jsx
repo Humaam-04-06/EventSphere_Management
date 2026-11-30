@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -192,6 +193,7 @@ export default function ExhibitorDashboard() {
   const [staff, setStaff] = useState(isDemoExhibitor ? INITIAL_STAFF : []);
   const [meetings, setMeetings] = useState(isDemoExhibitor ? INITIAL_MEETINGS : []);
   const [booths, setBooths] = useState(INITIAL_BOOTHS);
+  const [boothHallFilter, setBoothHallFilter] = useState('All');
   const [documents, setDocuments] = useState(INITIAL_DOCUMENTS);
   const [neighbors, setNeighbors] = useState(NEIGHBORS);
   const [inquiries, setInquiries] = useState(isDemoExhibitor ? INITIAL_INQUIRIES : []);
@@ -210,7 +212,7 @@ export default function ExhibitorDashboard() {
     company: userCompany,
     contact: userName,
     email: userEmail,
-    category: 'Robotics & AI',
+    category: 'Humanoid & Quadruped Robotics',
     tier: 'Corner Pavilion - 15x15',
     power: '50A 208V Dual Drop',
     city: 'San Francisco, CA',
@@ -304,6 +306,32 @@ export default function ExhibitorDashboard() {
             setExhibitorRecordId(null);
             setApplicationStatus(null);
           }
+
+          const mineCompanyLower = (mine?.company || userCompany || '').toLowerCase();
+          const mineHallPrefix = (mine?.hall || '').split(' (')[0].toLowerCase();
+          const dynamicNeighbors = exhRes.data
+            .filter(
+              (ex) =>
+                ex.status !== 'rejected' &&
+                (ex.company || '').toLowerCase() !== mineCompanyLower
+            )
+            .sort((a, b) => {
+              const aSameHall = mineHallPrefix && (a.hall || '').toLowerCase().startsWith(mineHallPrefix) ? 0 : 1;
+              const bSameHall = mineHallPrefix && (b.hall || '').toLowerCase().startsWith(mineHallPrefix) ? 0 : 1;
+              return aSameHall - bSameHall;
+            })
+            .slice(0, 4)
+            .map((ex, i) => ({
+              id: ex._id || ex.id || `nb-dyn-${i}`,
+              company: ex.company || 'Exhibitor Partner',
+              booth: ex.booth || `${ex.hall || 'Hall A'} • Pending`,
+              rep: ex.contact || `${ex.company || 'Partner'} Rep`,
+              contact: ex.email || `ops@${(ex.company || 'partner').toLowerCase().replace(/[^a-z0-9]/g, '')}.io`,
+              shared: false,
+            }));
+          if (dynamicNeighbors.length > 0) {
+            setNeighbors(dynamicNeighbors);
+          }
         }
 
         if (leadRes?.success && Array.isArray(leadRes.data)) {
@@ -337,8 +365,7 @@ export default function ExhibitorDashboard() {
           });
           const statusPriority = { mine: 0, available: 1, held: 2, occupied: 3 };
           mappedBooths.sort((a, b) => statusPriority[a.status] - statusPriority[b.status]);
-          const subset = mappedBooths.slice(0, 8);
-          if (subset.length > 0) setBooths(subset);
+          setBooths(mappedBooths);
         }
 
         if (meetRes?.success && Array.isArray(meetRes.data)) {
@@ -965,7 +992,7 @@ export default function ExhibitorDashboard() {
                     : applicationStatus === 'pending'
                     ? 'Application Pending Review'
                     : 'Draft Exhibitor Profile'}{' '}
-                  • Booth <span className="font-mono">{exhibitorRecordId ? activeBooth.id : 'TBD'}</span>
+                  • Booth <span className="font-mono">{activeBooth.id !== 'TBD' ? activeBooth.id : 'TBD'}</span>
                 </span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary flex items-center gap-2.5 flex-wrap">
@@ -1223,20 +1250,57 @@ export default function ExhibitorDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Interactive Floor Plan Booth Picker */}
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base font-bold font-display text-ink-primary flex items-center gap-2">
                   <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
                   <span>Booth Selection</span>
                 </h3>
                 <p className="text-xs text-ink-secondary font-sans">
-                  Switch or reserve an open booth on the floor.
+                  Switch halls or reserve an open booth directly.
                 </p>
               </div>
+              <Link
+                to={`/floor-plan${
+                  boothHallFilter !== 'All'
+                    ? `?hall=${encodeURIComponent(
+                        boothHallFilter === 'Hall B'
+                          ? 'Hall B (Autonomous Mobility)'
+                          : boothHallFilter === 'Hall C'
+                          ? 'Hall C (Edge AI)'
+                          : 'Hall A (Robotics)'
+                      )}`
+                    : ''
+                }`}
+                className="text-xs font-sans font-semibold text-brand-deep hover:underline"
+              >
+                Full 2D Map →
+              </Link>
+            </div>
+
+            {/* Hall Switcher Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 mb-4 bg-app p-1 rounded-xl border border-subtle w-fit">
+              {['All', 'Hall A', 'Hall B', 'Hall C'].map((hallKey) => (
+                <button
+                  key={hallKey}
+                  type="button"
+                  onClick={() => setBoothHallFilter(hallKey)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-sans font-medium transition-all cursor-pointer ${
+                    boothHallFilter === hallKey
+                      ? 'bg-brand text-on-brand font-semibold shadow-sm'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  }`}
+                >
+                  {hallKey}
+                </button>
+              ))}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {booths.map((b) => (
+              {booths
+                .filter((b) => boothHallFilter === 'All' || b.hall === boothHallFilter)
+                .slice(0, 8)
+                .map((b) => (
                 <EntityModalCard
                   key={b.id}
                   title={`Booth ${b.id}`}
@@ -1653,9 +1717,11 @@ export default function ExhibitorDashboard() {
                     className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-xs text-ink-primary focus:border-sage focus:outline-none"
                   >
                     <option value="Organizer Command">Organizer Desk (Power, Freight & IT)</option>
-                    <option value="Neighbor • Unitree Robotics Inc.">Unitree Robotics Inc. (A-12)</option>
-                    <option value="Neighbor • Boston Dynamics">Boston Dynamics (A-15)</option>
-                    <option value="Neighbor • Figure AI Corporation">Figure AI Corporation (A-07)</option>
+                    {neighbors.map((nb) => (
+                      <option key={nb.id} value={`Neighbor • ${nb.company}`}>
+                        {nb.company} ({nb.booth.split('•').pop()?.trim() || nb.booth})
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -2032,10 +2098,12 @@ export default function ExhibitorDashboard() {
                     onChange={(e) => setApplyForm({ ...applyForm, category: e.target.value })}
                     className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
                   >
-                    <option value="Robotics & AI">Robotics & AI</option>
-                    <option value="Autonomous Systems">Autonomous Systems</option>
+                    <option value="Humanoid & Quadruped Robotics">Humanoid & Quadruped Robotics</option>
+                    <option value="Autonomous AI Workers">Autonomous AI Workers</option>
                     <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
-                    <option value="Industrial Automation">Industrial Automation</option>
+                    <option value="Heavy Industrial & Automotive">Heavy Industrial & Automotive</option>
+                    <option value="Warehouse Bipedal Systems">Warehouse Bipedal Systems</option>
+                    <option value="Robotics & AI">Robotics & AI</option>
                     <option value="BioTech & Diagnostics">BioTech & Diagnostics</option>
                   </select>
                 </div>

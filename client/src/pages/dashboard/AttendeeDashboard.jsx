@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faQrcode,
   faClock,
   faLocationDot,
   faDownload,
@@ -24,6 +23,7 @@ import {
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
+import { buildQrMatrix } from '../../lib/downloads';
 import { useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
@@ -197,6 +197,7 @@ export default function AttendeeDashboard() {
   const [directoryExhibitors, setDirectoryExhibitors] = useState(DIRECTORY_EXHIBITORS);
   const [meetings, setMeetings] = useState(isDemoAttendee ? INITIAL_MEETINGS : []);
   const [qrToken, setQrToken] = useState(user?.badgePassId || '0x9E7F4A2B7C1D88E3');
+  const qrCells = useMemo(() => buildQrMatrix(qrToken, 7), [qrToken]);
   const [activePassTier, setActivePassTier] = useState(isDemoAttendee ? 'VIP Platinum' : 'Summit Delegate');
   const [countdown, setCountdown] = useState(30);
   const [toastMessage, setToastMessage] = useState(null);
@@ -744,9 +745,16 @@ GENERATED: ${new Date().toISOString()}
 
             {/* Rotating TOTP QR Code Container */}
             <div className="my-6 flex flex-col items-center">
-              <div className="relative p-4 rounded-2xl bg-white border-2 border-brand shadow-xl">
-                <div className="w-36 h-36 flex flex-col items-center justify-center bg-white text-black font-mono select-none">
-                  <FontAwesomeIcon icon={faQrcode} className="w-32 h-32 text-[#3f4739]" />
+              <div className="relative p-3.5 rounded-2xl bg-white border-2 border-brand shadow-xl">
+                <div className="w-36 h-36 grid grid-cols-7 grid-rows-7 gap-1 p-2 bg-[#1b1e15] rounded-xl select-none">
+                  {qrCells.map((isLit, i) => (
+                    <div
+                      key={i}
+                      className={`rounded-[2px] transition-colors duration-300 ${
+                        isLit ? 'bg-white' : 'bg-[#343a26]'
+                      }`}
+                    />
+                  ))}
                 </div>
                 <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-status-available border-2 border-app animate-ping" />
               </div>
@@ -1183,7 +1191,16 @@ GENERATED: ${new Date().toISOString()}
                   <div>
                     <div className="flex items-center justify-between text-xs font-sans mb-2">
                       <span className="text-brand-deep font-semibold">{ex.category}</span>
-                      <Link to="/floor-plan" className="font-mono text-bronze-ink hover:underline">
+                      <Link
+                        to={`/floor-plan?hall=${encodeURIComponent(
+                          /hall\s*b|B-\d+/i.test(ex.booth || '')
+                            ? 'Hall B (Autonomous Mobility)'
+                            : /hall\s*c|C-\d+/i.test(ex.booth || '')
+                            ? 'Hall C (Edge AI)'
+                            : 'Hall A (Robotics)'
+                        )}`}
+                        className="font-mono text-bronze-ink hover:underline"
+                      >
                         {ex.booth} →
                       </Link>
                     </div>

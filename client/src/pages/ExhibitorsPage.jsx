@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
+import { downloadPdfDocument } from '../lib/downloads';
 import { useAuthSession } from '../lib/auth';
 import { useRequestModalMachine } from '../lib/stateMachines';
 import { onExhibitorChanged } from '../lib/socket';
@@ -82,7 +83,7 @@ const LIVE_DEMOS = [
     time: '01:45 PM',
     company: 'Unitree Robotics',
     rig: 'Unitree H1 & Go2',
-    location: 'Obstacle Course (Hall B)',
+    location: 'Demo Cage Alpha (Hall A)',
     topic: 'Extreme terrain navigation, 3.3m/s sprint & dynamic balance',
   },
   {
@@ -182,8 +183,8 @@ const EXHIBITORS_DATA = [
     tier: 'Gold Pavilion',
     pavilionId: 'pav-sv',
     pavilionName: 'Silicon Valley AI Vanguard',
-    booth: 'Hall A • Booth A-31 (Standard Inline)',
-    floorPlanId: 'A-31',
+    booth: 'Hall A • Booth A-05 (Corner Pavilion)',
+    floorPlanId: 'A-05',
     city: 'Corvallis, OR',
     country: 'United States',
     description:
@@ -202,8 +203,8 @@ const EXHIBITORS_DATA = [
     tier: 'Gold Pavilion',
     pavilionId: 'pav-sv',
     pavilionName: 'Silicon Valley AI Vanguard',
-    booth: 'Hall A • Booth A-44 (Corner Pavilion)',
-    floorPlanId: 'A-44',
+    booth: 'Hall B • Booth B-22 (Standard Inline)',
+    floorPlanId: 'B-22',
     city: 'Vancouver, Canada',
     country: 'Canada',
     description:
@@ -359,7 +360,7 @@ export default function ExhibitorsPage() {
   const [meetingForm, setMeetingForm] = useState({
     attendeeName: user?.name || 'Delegate Inquiry',
     company: user?.company || 'Partner Organization',
-    time: 'Day 1 (Oct 14): 02:00 PM - 02:30 PM (Private Hospitality Suite)',
+    time: 'Day 1 (Oct 14): 02:00 PM - 02:30 PM (Hospitality Suite)',
     topic: 'Fleet procurement inquiry for bipedal manipulation units.',
   });
 
@@ -383,50 +384,67 @@ export default function ExhibitorsPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (user) {
-      setMeetingForm((prev) => ({
-        ...prev,
-        attendeeName: user.name || prev.attendeeName,
-        company: user.company || prev.company,
-      }));
-      setRfpOfficer(`${user.name} (${user.email})`);
-    }
-  }, [user]);
-
   // Details & Spec Sheet download status
   const [downloadSuccessMessage, setDownloadSuccessMessage] = useState('');
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  const loadExhibitors = useCallback(async () => {
-    try {
-      const res = await api.exhibitors.getAll();
-      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-        const normalized = res.data
-          .filter((ex) => ex.status !== 'rejected')
-          .map((ex) => ({
-            ...ex,
-            id: ex._id || ex.id,
-            name: ex.company || ex.name,
-            products: ex.products || [],
-            certifications: ex.certifications || ['ISO 10218 Verified'],
-            pavilionName: ex.pavilionName || 'Silicon Valley AI Vanguard',
-            pavilionId: ex.pavilionId || 'pav-sv',
-          }));
-        if (normalized.length > 0) setExhibitors(normalized);
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchExhibitors = async () => {
+      try {
+        const res = await api.exhibitors.getAll();
+        if (isMounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const normalized = res.data
+            .filter((ex) => ex.status !== 'rejected')
+            .map((ex) => ({
+              ...ex,
+              id: ex._id || ex.id,
+              name: ex.company || ex.name,
+              products: ex.products || [],
+              certifications: ex.certifications || ['ISO 10218 Verified'],
+              pavilionName: ex.pavilionName || 'Silicon Valley AI Vanguard',
+              pavilionId: ex.pavilionId || 'pav-sv',
+            }));
+          if (normalized.length > 0) setExhibitors(normalized);
+        }
+      } catch {
+      } finally {
+        if (isMounted) setDataLoaded(true);
       }
-    } catch {
-    } finally {
-      setDataLoaded(true);
-    }
+    };
+
+    void fetchExhibitors();
+    const unsubscribe = onExhibitorChanged(() => {
+      void fetchExhibitors();
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
-  useEffect(() => {
-    loadExhibitors();
-    return onExhibitorChanged(() => loadExhibitors());
-  }, [loadExhibitors]);
+  const categoryOptions = [
+    'All Categories',
+    ...new Set([
+      ...CATEGORIES.slice(1),
+      ...exhibitors.map((ex) => ex.category).filter(Boolean),
+    ]),
+  ];
+
+  const resolveExhibitorHallUrl = (ex) => {
+    const hallSrc = `${ex?.hall || ''} ${ex?.booth || ''} ${ex?.floorPlanId || ''}`;
+    if (/hall\s*b|B-\d+/i.test(hallSrc)) {
+      return `/floor-plan?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`;
+    }
+    if (/hall\s*c|C-\d+/i.test(hallSrc)) {
+      return `/floor-plan?hall=${encodeURIComponent('Hall C (Edge AI)')}`;
+    }
+    return `/floor-plan?hall=${encodeURIComponent('Hall A (Robotics)')}`;
+  };
 
   const filteredExhibitors = exhibitors.filter((ex) => {
     const matchesPavilion = selectedPavilion === 'pav-all' || ex.pavilionId === selectedPavilion;
@@ -468,7 +486,8 @@ export default function ExhibitorsPage() {
       return;
     }
 
-    meetingModal.succeed();
+    const ref = `B2B-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    meetingModal.succeed({ ref });
     modalTimerRef.current = setTimeout(() => {
       meetingModal.close();
     }, 2000);
@@ -506,51 +525,33 @@ export default function ExhibitorsPage() {
       return;
     }
 
-    rfpModal.succeed();
+    const ref = `RFP-2026-${Math.floor(10000 + Math.random() * 90000)}`;
+    rfpModal.succeed({ ref });
     modalTimerRef.current = setTimeout(() => {
       rfpModal.close();
     }, 2200);
   };
 
   const handleDownloadSpecSheet = (exhibitor) => {
-    // Generate simulated PDF file download
-    const dummyContent = `EVENTSPHERE MANAGEMENT - TECHNICAL SPECIFICATION SHEET
-================================================================================
-EXHIBITOR: ${exhibitor.name}
-LOCATION: ${exhibitor.booth} (${exhibitor.city})
-DELEGATION: ${exhibitor.pavilionName}
-TIER: ${exhibitor.tier}
+    downloadPdfDocument({
+      filename: exhibitor.specSheetFile || `${exhibitor.name.replace(/\s+/g, '_')}_SpecSheet.pdf`,
+      title: `EventSphere Exhibitor Technical Spec - ${exhibitor.name}`,
+      subtitle: `${exhibitor.booth || 'Booth TBD'} | ${exhibitor.pavilionName || 'Expo Delegation'} | ${exhibitor.tier || 'Exhibitor'}`,
+      lines: [
+        exhibitor.description || '',
+        '',
+        'PRODUCTS & HARDWARE SYSTEMS:',
+        ...(exhibitor.products || []).map((p, i) => `  ${i + 1}. ${p}`),
+        '',
+        'CERTIFICATIONS & COMPLIANCE:',
+        ...(exhibitor.certifications || []).map((c) => `  - ${c}`),
+        '',
+        `LIVE DEMO SCHEDULE: ${exhibitor.demoSlot || 'Daily Pavilion Demo'}`,
+        'LEAD RETRIEVAL: NFC ISO/IEC 14443 Type A | Revolving TOTP QR | Sub-180ms Handshake',
+      ],
+    });
 
-PRODUCTS & ROBOTIC RIGS:
-${exhibitor.products.map((p, i) => `  ${i + 1}. ${p}`).join('\n')}
-
-CERTIFICATIONS & INDUSTRIAL COMPLIANCE:
-${exhibitor.certifications.map((c) => `  * ${c}`).join('\n')}
-
-LIVE DEMO SCHEDULE:
-  Daily Slot: ${exhibitor.demoSlot}
-
-LEAD RETRIEVAL COMPATIBILITY:
-  * NFC ISO/IEC 14443 Type A
-  * QR Code TOTP Revolving Tokens
-  * Sub-180ms Handshake
-
-CONFIDENTIALITY NOTICE:
-This technical prospectus is released strictly under World Robotics Summit 2026
-Accreditation and B2B Trade Agreement NDA.
-================================================================================`;
-
-    const blob = new Blob([dummyContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = exhibitor.specSheetFile || `${exhibitor.name.replace(/\s+/g, '_')}_SpecSheet.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setDownloadSuccessMessage(`Downloaded official spec package for ${exhibitor.name}`);
+    setDownloadSuccessMessage(`Downloaded official PDF spec sheet for ${exhibitor.name}`);
     setTimeout(() => setDownloadSuccessMessage(''), 3500);
   };
 
@@ -663,20 +664,26 @@ Accreditation and B2B Trade Agreement NDA.
         {/* Compact Pavilion Filter Chips */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            {PAVILIONS_DATA.map((pav) => (
-              <button
-                key={pav.id}
-                onClick={() => setSelectedPavilion(pav.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-medium transition-all border cursor-pointer flex items-center gap-2 ${
-                  selectedPavilion === pav.id
-                    ? 'bg-brand text-on-brand border-brand font-semibold shadow-sm'
-                    : 'bg-sidebar border-subtle/70 text-ink-secondary hover:text-ink-primary hover:border-brand/40'
-                }`}
-              >
-                <span>{pav.name}</span>
-                <span className="text-[10px] font-mono opacity-80">{pav.boothCount.split(' ')[0]}</span>
-              </button>
-            ))}
+            {PAVILIONS_DATA.map((pav) => {
+              const pavCount =
+                pav.id === 'pav-all'
+                  ? exhibitors.length
+                  : exhibitors.filter((ex) => ex.pavilionId === pav.id).length;
+              return (
+                <button
+                  key={pav.id}
+                  onClick={() => setSelectedPavilion(pav.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-sans font-medium transition-all border cursor-pointer flex items-center gap-2 ${
+                    selectedPavilion === pav.id
+                      ? 'bg-brand text-on-brand border-brand font-semibold shadow-sm'
+                      : 'bg-sidebar border-subtle/70 text-ink-secondary hover:text-ink-primary hover:border-brand/40'
+                  }`}
+                >
+                  <span>{pav.name}</span>
+                  <span className="text-[10px] font-mono opacity-80">{pavCount}</span>
+                </button>
+              );
+            })}
           </div>
           <span className="text-xs font-sans text-ink-secondary">
             Showing <strong className="font-mono text-ink-primary">{filteredExhibitors.length}</strong> exhibitors
@@ -697,7 +704,7 @@ Accreditation and B2B Trade Agreement NDA.
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar pb-1 md:pb-0">
-            {CATEGORIES.map((cat) => (
+            {categoryOptions.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
@@ -808,6 +815,11 @@ Accreditation and B2B Trade Agreement NDA.
                     type="button"
                     onClick={() => {
                       close();
+                      if (user?.name) {
+                        setRfpOfficer((prev) =>
+                          prev === 'Procurement Representative' ? `${user.name} (${user.email})` : prev
+                        );
+                      }
                       rfpModal.open(ex);
                     }}
                     className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-bronze-ink flex items-center gap-1.5 cursor-pointer"
@@ -817,7 +829,7 @@ Accreditation and B2B Trade Agreement NDA.
                   </button>
 
                   <Link
-                    to="/floor-plan"
+                    to={resolveExhibitorHallUrl(ex)}
                     onClick={close}
                     className="py-2 px-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary text-xs font-sans font-medium flex items-center gap-1.5"
                   >
@@ -829,6 +841,19 @@ Accreditation and B2B Trade Agreement NDA.
                     type="button"
                     onClick={() => {
                       close();
+                      if (user) {
+                        setMeetingForm((prev) => ({
+                          ...prev,
+                          attendeeName:
+                            prev.attendeeName === 'Delegate Inquiry'
+                              ? user.name || prev.attendeeName
+                              : prev.attendeeName,
+                          company:
+                            prev.company === 'Partner Organization'
+                              ? user.company || prev.company
+                              : prev.company,
+                        }));
+                      }
                       meetingModal.open(ex);
                     }}
                     className="py-2 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-sans font-semibold flex items-center gap-1.5 cursor-pointer"
@@ -885,7 +910,7 @@ Accreditation and B2B Trade Agreement NDA.
                   Your B2B briefing with {activeMeetingExhibitor.name} is saved to your schedule.
                 </p>
                 <div className="mt-4 px-3 py-1.5 rounded bg-app text-xs font-mono text-bronze-ink border border-subtle/75">
-                  Ref: B2B-2026-{Math.floor(1000 + Math.random() * 9000)}
+                  Ref: {meetingModal.state.meta?.ref || 'B2B-2026-CONFIRMED'}
                 </div>
               </div>
             ) : (
@@ -995,7 +1020,7 @@ Accreditation and B2B Trade Agreement NDA.
                   Your proposal request has been sent to {activeRfpExhibitor.name}.
                 </p>
                 <div className="mt-4 px-3 py-1.5 rounded bg-app text-xs font-mono text-brand-deep border border-subtle/75">
-                  Ref: RFP-2026-{Math.floor(10000 + Math.random() * 90000)}
+                  Ref: {rfpModal.state.meta?.ref || 'RFP-2026-CONFIRMED'}
                 </div>
               </div>
             ) : (

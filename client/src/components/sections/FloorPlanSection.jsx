@@ -23,39 +23,61 @@ import { cn } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Booth Initial Dataset across 3 Premier Halls
+// Booth Preview Dataset aligned with the 3 Live Moscone Expo Halls
 const HALL_DATA = {
   'hall-a': {
-    name: 'Hall A • AI & Robotics Arena',
+    name: 'Hall A • Robotics',
+    queryHall: 'Hall A (Robotics)',
     capacity: '88% Allocated',
     booths: [
       {
         id: 'A-01',
-        title: 'Corner Booth A-01',
-        dimensions: '20 x 20 ft',
-        sqft: 400,
-        tier: 'Corner Island',
+        title: 'Corner Pavilion A-01',
+        dimensions: '15 x 15 ft',
+        sqft: 225,
+        tier: 'Corner Pavilion',
         status: 'available',
-        amenities: ['3-Phase 60A Power Rig', '10Gbps Dedicated Fiber', 'Overhead Truss Mount'],
-      },
-      {
-        id: 'A-02',
-        title: 'Main Pavilion A-02',
-        dimensions: '30 x 30 ft',
-        sqft: 900,
-        tier: 'Centerpiece Pavilion',
-        status: 'booked',
-        company: 'NVIDIA Robotics Labs',
-        amenities: ['Dedicated Fiber Core', 'VIP Hospitality Lounge', 'Keynote Video Wall Rig'],
+        amenities: ['50A 208V Dual Drop + Fiber', '10Gbps Dedicated Fiber', 'Corner Aisle Exposure'],
       },
       {
         id: 'A-03',
-        title: 'Inline Booth A-03',
-        dimensions: '10 x 10 ft',
-        sqft: 100,
-        tier: 'Standard Inline',
-        status: 'available',
-        amenities: ['Standard 20A Power', 'Gigabit WiFi Drop', 'Standard Fascia Signboard'],
+        title: 'Unitree Showcase A-03',
+        dimensions: '20 x 20 ft',
+        sqft: 400,
+        tier: 'Grand Island',
+        status: 'booked',
+        company: 'Unitree Robotics Inc.',
+        amenities: ['100A 3-Phase Power Rig', 'Live Quadruped Demo Cage', 'Overhead Truss Mount'],
+      },
+      {
+        id: 'A-05',
+        title: 'Corner Pavilion A-05',
+        dimensions: '15 x 15 ft',
+        sqft: 225,
+        tier: 'Corner Pavilion',
+        status: 'held',
+        company: 'Agility Robotics',
+        amenities: ['50A 208V Dual Drop', 'Dual GigE Telemetry'],
+      },
+      {
+        id: 'A-14',
+        title: 'Centerpiece Island A-14',
+        dimensions: '20 x 20 ft',
+        sqft: 400,
+        tier: 'Grand Island',
+        status: 'held',
+        company: 'NVIDIA Robotics Labs',
+        amenities: ['100A 3-Phase + Dedicated Fiber', 'Jetson Thor Demo Spine'],
+      },
+      {
+        id: 'A-22',
+        title: 'Island Pavilion A-22',
+        dimensions: '20 x 20 ft',
+        sqft: 400,
+        tier: 'Grand Island',
+        status: 'booked',
+        company: 'Boston Dynamics',
+        amenities: ['100A 3-Phase Power Rig', 'Acoustic Safety Perimeter', 'Arena Floor Access'],
       },
       {
         id: 'A-04',
@@ -63,154 +85,128 @@ const HALL_DATA = {
         dimensions: '10 x 10 ft',
         sqft: 100,
         tier: 'Standard Inline',
-        status: 'held',
-        company: 'Boston Dynamics Partner',
-        amenities: ['Standard 20A Power', 'Gigabit WiFi Drop'],
-      },
-      {
-        id: 'A-05',
-        title: 'Executive Pod A-05',
-        dimensions: '15 x 15 ft',
-        sqft: 225,
-        tier: 'Executive Pod',
-        status: 'booked',
-        company: 'DeepMind Robotics',
-        amenities: ['Private Meeting Pod', '2x 30A Power Drops', 'Acoustic Wall Panels'],
-      },
-      {
-        id: 'A-06',
-        title: 'Corner Booth A-06',
-        dimensions: '20 x 20 ft',
-        sqft: 400,
-        tier: 'Corner Island',
         status: 'available',
-        amenities: ['3-Phase 60A Power Rig', '10Gbps Dedicated Fiber', 'Dual Aisle Access'],
-      },
-      {
-        id: 'A-07',
-        title: 'Inline Booth A-07',
-        dimensions: '10 x 10 ft',
-        sqft: 100,
-        tier: 'Standard Inline',
-        status: 'available',
-        amenities: ['Standard 20A Power', 'Gigabit WiFi Drop'],
-      },
-      {
-        id: 'A-08',
-        title: 'Inline Booth A-08',
-        dimensions: '10 x 10 ft',
-        sqft: 100,
-        tier: 'Standard Inline',
-        status: 'booked',
-        company: 'Agility Robotics',
-        amenities: ['Standard 20A Power', 'Gigabit WiFi Drop'],
+        amenities: ['30A 120V Power Drop', 'Dual GigE Drops'],
       },
     ],
   },
   'hall-b': {
-    name: 'Hall B • Cloud & Enterprise FinTech',
+    name: 'Hall B • Autonomous Mobility',
+    queryHall: 'Hall B (Autonomous Mobility)',
     capacity: '74% Allocated',
     booths: [
       {
-        id: 'B-01',
-        title: 'Cloud Pavilion B-01',
-        dimensions: '25 x 25 ft',
-        sqft: 625,
-        tier: 'Centerpiece Pavilion',
-        status: 'booked',
-        company: 'Amazon Web Services',
-        amenities: ['Redundant Dual Fiber', 'Server Rack Demo Feed', 'Executive Lounge'],
-      },
-      {
-        id: 'B-02',
-        title: 'Corner Booth B-02',
+        id: 'B-04',
+        title: 'Heavy Industrial B-04',
         dimensions: '20 x 20 ft',
         sqft: 400,
-        tier: 'Corner Island',
+        tier: 'Grand Island',
+        status: 'booked',
+        company: 'KUKA Robotics AG',
+        amenities: ['150A 480V Industrial Power', '12-Ton Gantry Crane Zone', 'Dedicated Fiber'],
+      },
+      {
+        id: 'B-01',
+        title: 'Corner Pavilion B-01',
+        dimensions: '15 x 15 ft',
+        sqft: 225,
+        tier: 'Corner Pavilion',
         status: 'available',
-        amenities: ['3-Phase 50A Power', 'Dedicated Fiber', 'Aisle-Front Position'],
+        amenities: ['60A 208V Drop', 'Fleet Telemetry Drop', 'Wide Freight Aisle'],
+      },
+      {
+        id: 'B-11',
+        title: 'Mobility Island B-11',
+        dimensions: '20 x 20 ft',
+        sqft: 400,
+        tier: 'Grand Island',
+        status: 'held',
+        company: 'Zoox Mobility',
+        amenities: ['150A 480V Charging Bay', 'Direct Proving Track Access'],
+      },
+      {
+        id: 'B-12',
+        title: 'Corner Pavilion B-12',
+        dimensions: '15 x 15 ft',
+        sqft: 225,
+        tier: 'Corner Pavilion',
+        status: 'booked',
+        company: '1X Technologies',
+        amenities: ['60A Clean Power', 'Bio-Inspired Actuation Rig'],
       },
       {
         id: 'B-03',
-        title: 'Standard Booth B-03',
+        title: 'Inline Booth B-03',
         dimensions: '10 x 10 ft',
         sqft: 100,
         tier: 'Standard Inline',
         status: 'available',
-        amenities: ['Standard 20A Power', 'WiFi Drop'],
+        amenities: ['50A 208V Dual Drop', 'Telemetry Fiber Feed'],
       },
       {
-        id: 'B-04',
-        title: 'FinTech Hub B-04',
-        dimensions: '20 x 20 ft',
-        sqft: 400,
-        tier: 'Corner Island',
-        status: 'held',
-        company: 'Stripe Global Enterprise',
-        amenities: ['Dedicated Fiber Line', 'Secure Card Terminal Feed'],
-      },
-      {
-        id: 'B-05',
-        title: 'Standard Booth B-05',
-        dimensions: '10 x 10 ft',
-        sqft: 100,
-        tier: 'Standard Inline',
-        status: 'available',
-        amenities: ['Standard 20A Power', 'WiFi Drop'],
-      },
-      {
-        id: 'B-06',
-        title: 'Standard Booth B-06',
+        id: 'B-22',
+        title: 'Standard Booth B-22',
         dimensions: '10 x 10 ft',
         sqft: 100,
         tier: 'Standard Inline',
         status: 'booked',
-        company: 'Snowflake Data Cloud',
-        amenities: ['Standard 20A Power', 'WiFi Drop'],
+        company: 'Sanctuary Cognitive Systems',
+        amenities: ['50A Clean Power', 'Sub-15ms Haptics Link'],
       },
     ],
   },
   'hall-c': {
-    name: 'Hall C • Global Startups & Innovation Alley',
+    name: 'Hall C • Edge AI',
+    queryHall: 'Hall C (Edge AI)',
     capacity: '62% Allocated',
     booths: [
       {
         id: 'C-01',
-        title: 'Startup Pod C-01',
-        dimensions: '10 x 10 ft',
-        sqft: 100,
-        tier: 'Turnkey Pod',
+        title: 'Corner Pavilion C-01',
+        dimensions: '15 x 15 ft',
+        sqft: 225,
+        tier: 'Corner Pavilion',
         status: 'available',
-        amenities: ['Plug & Play Monitor Rig', '10A Power', 'Shared Pitch Lounge'],
+        amenities: ['50A Clean UPS Power', 'Dual 10GbE Fiber', 'South Atrium Access'],
       },
       {
         id: 'C-02',
-        title: 'Startup Pod C-02',
+        title: 'Silicon Inline C-02',
         dimensions: '10 x 10 ft',
         sqft: 100,
-        tier: 'Turnkey Pod',
+        tier: 'Standard Inline',
         status: 'booked',
-        company: 'Krea AI Studio',
-        amenities: ['Plug & Play Monitor Rig', '10A Power'],
+        company: 'Tenstorrent Silicon',
+        amenities: ['30A Clean UPS Drop', '10Gbps Optical Spine'],
       },
       {
-        id: 'C-03',
-        title: 'Innovation Island C-03',
+        id: 'C-10',
+        title: 'Compute Pod C-10',
+        dimensions: '10 x 10 ft',
+        sqft: 100,
+        tier: 'Standard Inline',
+        status: 'held',
+        company: 'SiFive Compute',
+        amenities: ['30A Clean UPS Drop', 'Acoustic Demo Enclosure'],
+      },
+      {
+        id: 'C-13',
+        title: 'Inference Island C-13',
         dimensions: '20 x 20 ft',
         sqft: 400,
-        tier: 'Accelerator Pavilion',
-        status: 'available',
-        amenities: ['Central Display Rig', 'Dual 30A Power Drops', 'Private Demo Room'],
+        tier: 'Grand Island',
+        status: 'booked',
+        company: 'Groq Inference Labs',
+        amenities: ['Liquid-Cooled 100A CDU', '10Gbps Dark Fiber Vault'],
       },
       {
         id: 'C-04',
-        title: 'Startup Pod C-04',
+        title: 'Edge Booth C-04',
         dimensions: '10 x 10 ft',
         sqft: 100,
-        tier: 'Turnkey Pod',
-        status: 'held',
-        company: 'Cognition AI Labs',
-        amenities: ['Plug & Play Monitor Rig', '10A Power'],
+        tier: 'Standard Inline',
+        status: 'available',
+        amenities: ['30A Clean UPS Drop', 'Dual 10GbE Links'],
       },
     ],
   },
@@ -235,40 +231,38 @@ export default function FloorPlanSection() {
   const heldBoothId = holdState.status === 'held' && holdState.hallKey === activeHallKey ? holdState.boothId : null;
   const countdown = holdState.secondsRemaining;
 
-  // Countdown Timer for Active Session Mutex Hold (pure state updates; expiry releases hall booth via effect)
+  // Countdown Timer for Active Session Mutex Hold
   useEffect(() => {
     if (holdState.status !== 'held' || !holdState.boothId || !holdState.hallKey) return;
+
+    const expiredHall = holdState.hallKey;
+    const expiredBooth = holdState.boothId;
 
     const timer = setInterval(() => {
       setHoldState((prev) => {
         if (prev.status !== 'held') return prev;
         if (prev.secondsRemaining <= 1) {
-          return { ...prev, status: 'expired', secondsRemaining: 0 };
+          queueMicrotask(() => {
+            setHallsState((state) => {
+              const hall = state[expiredHall];
+              if (!hall) return state;
+              return {
+                ...state,
+                [expiredHall]: {
+                  ...hall,
+                  booths: hall.booths.map((b) =>
+                    b.id === expiredBooth ? { ...b, status: 'available', company: undefined } : b
+                  ),
+                },
+              };
+            });
+          });
+          return { status: 'idle', boothId: null, hallKey: null, secondsRemaining: 120 };
         }
         return { ...prev, secondsRemaining: prev.secondsRemaining - 1 };
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [holdState.status, holdState.boothId, holdState.hallKey]);
-
-  useEffect(() => {
-    if (holdState.status !== 'expired' || !holdState.boothId || !holdState.hallKey) return;
-    const expiredHall = holdState.hallKey;
-    const expiredBooth = holdState.boothId;
-    setHallsState((state) => {
-      const hall = state[expiredHall];
-      if (!hall) return state;
-      return {
-        ...state,
-        [expiredHall]: {
-          ...hall,
-          booths: hall.booths.map((b) =>
-            b.id === expiredBooth ? { ...b, status: 'available', company: undefined } : b
-          ),
-        },
-      };
-    });
-    setHoldState({ status: 'idle', boothId: null, hallKey: null, secondsRemaining: 120 });
   }, [holdState.status, holdState.boothId, holdState.hallKey]);
 
   const handleHoldBooth = (boothId) => {
@@ -362,9 +356,9 @@ export default function FloorPlanSection() {
   const currentHall = hallsState[activeHallKey];
 
   const hallTabs = [
-    { title: 'Hall A • AI & Robotics', value: 'hall-a', badge: '88% Full' },
-    { title: 'Hall B • Cloud & FinTech', value: 'hall-b', badge: '74% Full' },
-    { title: 'Hall C • Global Startups', value: 'hall-c', badge: '62% Full' },
+    { title: 'Hall A • Robotics', value: 'hall-a', badge: '88% Full' },
+    { title: 'Hall B • Autonomous Mobility', value: 'hall-b', badge: '74% Full' },
+    { title: 'Hall C • Edge AI', value: 'hall-c', badge: '62% Full' },
   ];
 
   const formatTimer = (secs) => {
@@ -458,7 +452,7 @@ export default function FloorPlanSection() {
                 Booked
               </span>
               <Link
-                to="/floor-plan"
+                to={`/floor-plan?hall=${encodeURIComponent(currentHall.queryHall)}`}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/90 hover:border-brand border border-subtle text-xs font-semibold text-ink-primary hover:text-brand-deep transition-colors"
               >
                 <FontAwesomeIcon icon={faMapLocationDot} className="w-3 h-3 text-brand-deep" />
@@ -605,7 +599,7 @@ export default function FloorPlanSection() {
                       )}
 
                       <Link
-                        to="/floor-plan"
+                        to={`/floor-plan?hall=${encodeURIComponent(currentHall.queryHall)}`}
                         onClick={close}
                         className="px-4 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status text-xs font-sans font-semibold transition-colors flex items-center gap-1.5"
                       >

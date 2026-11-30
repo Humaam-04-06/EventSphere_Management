@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
+import { downloadPdfDocument } from '../lib/downloads';
 import { useAuthSession } from '../lib/auth';
 import { useRequestModalMachine } from '../lib/stateMachines';
 import { onExpoChanged } from '../lib/socket';
@@ -229,53 +230,94 @@ export default function ExposPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (user) {
-      setRegForm((prev) => ({
-        ...prev,
-        fullName: prev.fullName || user.name || '',
-        organization: prev.organization || user.company || '',
-      }));
-    }
-  }, [user]);
-
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  const loadExpos = useCallback(async () => {
-    try {
-      const res = await api.expos.getAll();
-      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-        const normalized = res.data.map((e) => ({
-          ...e,
-          id: e._id || e.id,
-          date:
-            e.date ||
-            (e.startDate
-              ? `${new Date(e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit' }).toUpperCase()} - ${new Date(e.endDate || e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}`
-              : 'OCTOBER 2026'),
-          attendees: e.attendees || '48,000+',
-          badgeType: e.badgeType || 'Enterprise Tier',
-          accentColor: e.accentColor || 'var(--color-primary)',
-          halls: e.halls || ['Hall A (Main)', 'Hall B (Partner)'],
-        }));
-        setExposList(normalized);
-      }
-    } catch {
-    } finally {
-      setDataLoaded(true);
-    }
-  }, []);
-
   useEffect(() => {
-    loadExpos();
-    return onExpoChanged(() => loadExpos());
-  }, [loadExpos]);
+    let isMounted = true;
+
+    const fetchExpos = async () => {
+      try {
+        const res = await api.expos.getAll();
+        if (isMounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const normalized = res.data.map((e) => ({
+            ...e,
+            id: e._id || e.id,
+            date:
+              e.date ||
+              (e.startDate
+                ? `${new Date(e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit' }).toUpperCase()} - ${new Date(e.endDate || e.startDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}`
+                : 'OCTOBER 2026'),
+            attendees: e.attendees || '48,000+',
+            badgeType: e.badgeType || 'Enterprise Tier',
+            accentColor: e.accentColor || 'var(--color-primary)',
+            halls: e.halls || ['Hall A (Main)', 'Hall B (Partner)'],
+          }));
+          setExposList(normalized);
+        }
+      } catch {
+      } finally {
+        if (isMounted) setDataLoaded(true);
+      }
+    };
+
+    void fetchExpos();
+    const unsubscribe = onExpoChanged(() => {
+      void fetchExpos();
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, []);
 
   const showToast = (msg) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToastMessage(msg);
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const industryOptions = [
+    'All',
+    ...new Set([
+      ...INDUSTRIES.slice(1),
+      ...exposList.map((e) => e.industry).filter(Boolean),
+    ]),
+  ];
+
+  const resolveExpoFloorPlanUrl = (expo) => {
+    const firstHall = expo?.halls?.[0] || '';
+    if (/hall\s*b/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`;
+    if (/hall\s*c/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall C (Edge AI)')}`;
+    return `/floor-plan?hall=${encodeURIComponent('Hall A (Robotics)')}`;
+  };
+
+  const featuredExpo = exposList.find((e) => e.status === 'active') || exposList[0] || EXPOS_DATA[0];
+
+  const handleDownloadProspectus = () => {
+    downloadPdfDocument({
+      filename: `${featuredExpo.slug || featuredExpo.id || 'EventSphere-Summit'}-Prospectus.pdf`,
+      title: `Summit Prospectus - ${featuredExpo.title}`,
+      subtitle: `${featuredExpo.venue} | ${featuredExpo.city} | ${featuredExpo.date}`,
+      lines: [
+        featuredExpo.description || '',
+        '',
+        `EXPECTED ATTENDANCE: ${featuredExpo.attendees || '48,000+'} Delegates`,
+        `FLOOR INVENTORY: ${featuredExpo.totalBooths || 340} Total Booths (${featuredExpo.availableBooths ?? 42} Available)`,
+        `ALLOCATED HALLS: ${(featuredExpo.halls || []).join(', ')}`,
+        '',
+        'EXHIBITOR PACKAGE TIERS:',
+        '  - Grand Island (20ft x 20ft): 100A 3-Phase + 10Gbps Fiber Drop',
+        '  - Corner Pavilion (15ft x 15ft): 50A 208V Dual Drop + Telemetry',
+        '  - Standard Inline (10ft x 10ft): 30A 120V + Dual GigE Drops',
+        '',
+        'DIGITAL ACCESS & CONCURRENCY:',
+        '  - Distributed 10-minute mutex hold during floor booth checkout',
+        '  - Revolving 30-second QR & DESFire EV3 NFC badge credentials',
+      ],
+    });
+    showToast(`Downloaded Prospectus PDF for "${featuredExpo.title}".`);
   };
 
   const filteredExpos = exposList.filter((expo) => {
@@ -288,6 +330,13 @@ export default function ExposPage() {
   });
 
   const handleRegister = (expo) => {
+    if (user) {
+      setRegForm((prev) => ({
+        ...prev,
+        fullName: prev.fullName || user.name || '',
+        organization: prev.organization || user.company || '',
+      }));
+    }
     regModal.open(expo);
   };
 
@@ -421,7 +470,7 @@ export default function ExposPage() {
 
           {/* Industry Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto no-scrollbar pb-1 md:pb-0">
-            {INDUSTRIES.map((ind) => (
+            {industryOptions.map((ind) => (
               <button
                 key={ind}
                 onClick={() => setSelectedIndustry(ind)}
@@ -484,7 +533,7 @@ export default function ExposPage() {
               renderFooter={(close) => (
                 <>
                   <Link
-                    to="/floor-plan"
+                    to={resolveExpoFloorPlanUrl(expo)}
                     onClick={close}
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary transition-colors"
                   >
@@ -524,32 +573,36 @@ export default function ExposPage() {
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-xs font-sans font-semibold mb-3">
                 <FontAwesomeIcon icon={faBolt} />
-                <span>Featured Summit • San Francisco</span>
+                <span>Featured Summit • {featuredExpo.city}</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mb-3">
-                World Robotics & Autonomous Systems 2026
+                {featuredExpo.title}
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed mb-6 font-sans">
-                48,000+ engineers and AI founders across 3 halls at Moscone Center with live robotics demos and keynotes.
+                {featuredExpo.description}
               </p>
 
               {/* Pavilion Pills */}
               <div className="flex flex-wrap items-center gap-2 mb-6">
-                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary">
-                  Hall A: Humanoid AI
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary">
-                  Hall B: Autonomous Freight
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-app border border-subtle text-xs font-sans text-ink-primary">
-                  Hall C: Edge Silicon
-                </span>
+                {[
+                  { hall: 'Hall A (Robotics)', label: 'Hall A: Robotics' },
+                  { hall: 'Hall B (Autonomous Mobility)', label: 'Hall B: Autonomous Mobility' },
+                  { hall: 'Hall C (Edge AI)', label: 'Hall C: Edge AI' },
+                ].map((item) => (
+                  <Link
+                    key={item.hall}
+                    to={`/floor-plan?hall=${encodeURIComponent(item.hall)}`}
+                    className="px-3 py-1.5 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand text-xs font-sans text-ink-primary transition-colors"
+                  >
+                    {item.label} →
+                  </Link>
+                ))}
               </div>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-4">
                 <Link
-                  to="/floor-plan"
+                  to={resolveExpoFloorPlanUrl(featuredExpo)}
                   className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center gap-2"
                 >
                   <FontAwesomeIcon icon={faLayerGroup} />
@@ -558,7 +611,7 @@ export default function ExposPage() {
 
                 <button
                   type="button"
-                  onClick={() => showToast('Downloading Summit Prospectus (PDF)...')}
+                  onClick={handleDownloadProspectus}
                   className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle font-sans font-medium text-xs transition-colors flex items-center gap-2 cursor-pointer"
                 >
                   <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep" />
@@ -570,20 +623,20 @@ export default function ExposPage() {
             {/* Quick Summit Stats Capsule */}
             <div className="grid grid-cols-2 gap-3 w-full lg:w-80 shrink-0">
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-ink-primary block">340+</span>
-                <span className="text-xs font-sans text-ink-secondary">Exhibitors</span>
+                <span className="text-2xl font-bold font-mono text-ink-primary block">{featuredExpo.totalBooths || 340}+</span>
+                <span className="text-xs font-sans text-ink-secondary">Total Booths</span>
               </div>
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-brand-deep block">42</span>
+                <span className="text-2xl font-bold font-mono text-brand-deep block">{featuredExpo.availableBooths ?? 42}</span>
                 <span className="text-xs font-sans text-ink-secondary">Booths Left</span>
               </div>
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-bronze-ink block">180+</span>
-                <span className="text-xs font-sans text-ink-secondary">Speakers</span>
+                <span className="text-2xl font-bold font-mono text-bronze-ink block">{featuredExpo.attendees || '48,000+'}</span>
+                <span className="text-xs font-sans text-ink-secondary">Delegates</span>
               </div>
               <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-coral-ink block">4 Days</span>
-                <span className="text-xs font-sans text-ink-secondary">Oct 14–17</span>
+                <span className="text-2xl font-bold font-mono text-coral-ink block">{(featuredExpo.halls || []).length || 3} Halls</span>
+                <span className="text-xs font-sans text-ink-secondary">{featuredExpo.date?.split(',')[0] || 'Oct 14–17'}</span>
               </div>
             </div>
           </div>

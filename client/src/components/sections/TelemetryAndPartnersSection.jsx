@@ -12,7 +12,6 @@ import {
   faLandmark,
   faCity,
   faGlobe,
-  faLayerGroup,
   faCircleCheck,
   faQrcode,
   faBolt,

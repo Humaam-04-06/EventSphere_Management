@@ -2,8 +2,6 @@ import React, { useRef } from 'react';
 import { MacbookScroll } from '@/components/ui/macbook-scroll';
 import { GoogleGeminiEffect } from '@/components/ui/google-gemini-effect';
 import { useScroll, useTransform } from 'motion/react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLayerGroup } from '@fortawesome/free-solid-svg-icons';
 
 export default function ShowcaseAndCtaSection() {
   const geminiRef = useRef(null);

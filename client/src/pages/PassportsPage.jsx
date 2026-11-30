@@ -1,23 +1,20 @@
-import React, { useEffect, useReducer, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import api from '../lib/api';
+import { buildQrMatrix, downloadJsonDocument } from '../lib/downloads';
 import { usePageSkeleton } from '../lib/skeleton';
 import { TURNSTILE_GATE_INITIAL, turnstileGateReducer } from '../lib/stateMachines';
 import { PassportsPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faIdBadge,
-  faQrcode,
   faWifi,
   faShieldHalved,
   faCircleCheck,
   faBolt,
-  faLock,
   faRotate,
   faDownload,
-  faShareNodes,
   faPrint,
   faUserCheck,
-  faKey,
   faBan,
   faMobileScreenButton,
   faFileShield,
@@ -28,6 +25,7 @@ import {
 const TIERS = [
   {
     id: 'vip',
+    badgeId: '#8492-VIP',
     name: 'VIP Platinum All-Access',
     tag: 'EXECUTIVE SUITE • FRONT ROW',
     attendee: 'Dr. Elena Vance',
@@ -46,6 +44,7 @@ const TIERS = [
   },
   {
     id: 'exhibitor',
+    badgeId: '#4108-EXH',
     name: 'Exhibitor Lead-Capture Pass',
     tag: 'BOOTH STAFF & PAVILION LEAD',
     attendee: 'Marcus Sterling',
@@ -63,6 +62,7 @@ const TIERS = [
   },
   {
     id: 'speaker',
+    badgeId: '#2049-SPK',
     name: 'Keynote & Media Pass',
     tag: 'FRONTIER SPEAKER & BROADCAST',
     attendee: 'Aria Chen',
@@ -112,7 +112,15 @@ export default function PassportsPage() {
   const [currentToken, setCurrentToken] = useState('0x9E7F4A2B');
   // Explicit Gate Simulator FSM: 'idle' | 'verifying' | 'authorized' | 'anti_passback_blocked'
   const [gateFsm, dispatchGate] = useReducer(turnstileGateReducer, TURNSTILE_GATE_INITIAL);
-  const [biometricsOptIn, setBiometricsOptIn] = useState(true);
+  const [biometricsOptIn, setBiometricsOptIn] = useState(() => {
+    try {
+      const saved = localStorage.getItem('eventsphere_biometric_optin');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const qrCells = useMemo(() => buildQrMatrix(currentToken, 7), [currentToken]);
   const [toastMessage, setToastMessage] = useState(null);
   const gateTimerRef = useRef(null);
   const verifyTimerRef = useRef(null);
@@ -154,21 +162,38 @@ export default function PassportsPage() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('eventsphere_biometric_optin', String(biometricsOptIn));
+    } catch {}
+  }, [biometricsOptIn]);
+
   const simulateTurnstileTap = async () => {
     if (gateFsm.status === 'verifying') return;
     if (gateTimerRef.current) clearTimeout(gateTimerRef.current);
     if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current);
 
     dispatchGate({ type: 'START_VERIFY' });
+    let latency = '12.4ms';
     try {
-      await api.registrations.verifyTurnstile({
+      const res = await api.registrations.verifyTurnstile({
         passId: currentToken,
         gate: 'Gate 04 (North Concourse)',
       });
-    } catch {}
+      if (res && res.success === false) {
+        dispatchGate({ type: 'RESET' });
+        showToast(res.message || 'Gate rejected turnstile verification.');
+        return;
+      }
+      if (res?.data?.latency) latency = res.data.latency;
+    } catch {
+      dispatchGate({ type: 'RESET' });
+      showToast('Gate edge verification unreachable.');
+      return;
+    }
     verifyTimerRef.current = setTimeout(() => {
       dispatchGate({ type: 'GRANT_ACCESS' });
-      showToast(`Gate 04: ACCESS GRANTED (12.4ms P99 • Anti-Passback Verified)`);
+      showToast(`Gate 04: ACCESS GRANTED (${latency} • Anti-Passback Verified)`);
       gateTimerRef.current = setTimeout(() => dispatchGate({ type: 'RESET' }), 3000);
     }, 140);
   };
@@ -180,12 +205,21 @@ export default function PassportsPage() {
 
     dispatchGate({ type: 'TRIGGER_PASSBACK_LOCK' });
     try {
-      await api.registrations.verifyTurnstile({
+      const res = await api.registrations.verifyTurnstile({
         passId: currentToken,
         gate: 'Gate 04 (North Concourse)',
         simulateAttack: 'ANTI_PASSBACK',
       });
-    } catch {}
+      if (res && res.success === false) {
+        dispatchGate({ type: 'RESET' });
+        showToast(res.message || 'Could not log passback lock.');
+        return;
+      }
+    } catch {
+      dispatchGate({ type: 'RESET' });
+      showToast('Unable to reach edge gateway to log passback event.');
+      return;
+    }
     showToast(`ALERT: Anti-Passback Lock Triggered! Badge reused within 60s cooldown.`);
     gateTimerRef.current = setTimeout(() => {
       dispatchGate({ type: 'RESET' });
@@ -193,7 +227,21 @@ export default function PassportsPage() {
   };
 
   const handleWalletDownload = (walletType) => {
-    showToast(`Generated & downloaded ${walletType} Pass (.pkpass) for ${selectedTier.attendee}!`);
+    const slug = walletType.toLowerCase().replace(/\s+/g, '-');
+    downloadJsonDocument(`EventSphere-${selectedTier.id}-${slug}-pass.json`, {
+      provider: walletType,
+      badgeId: selectedTier.badgeId,
+      tier: selectedTier.name,
+      attendee: selectedTier.attendee,
+      role: selectedTier.role,
+      organization: selectedTier.company,
+      nfcSpec: selectedTier.nfcSpec,
+      rotatingToken: currentToken,
+      clearances: selectedTier.zones,
+      biometricFastTrack: biometricsOptIn,
+      issuedAt: new Date().toISOString(),
+    });
+    showToast(`Downloaded ${walletType} Credential Bundle for ${selectedTier.attendee}!`);
   };
 
   if (showSkeleton) {
@@ -286,15 +334,13 @@ export default function PassportsPage() {
               {/* Dynamic Rotating QR Code */}
               <div className="relative z-10 bg-white p-4 rounded-2xl flex flex-col items-center justify-center shadow-lg">
                 <div className="w-40 h-40 flex items-center justify-center relative">
-                  {/* QR SVG Pattern Mock with center cryptographic logo */}
-                  <div className="w-full h-full grid grid-cols-6 grid-rows-6 gap-1.5 p-2 bg-neutral-900 rounded-xl">
-                    {Array.from({ length: 36 }).map((_, i) => (
+                  {/* Rotating Dynamic QR Matrix synced to 30s token */}
+                  <div className="w-full h-full grid grid-cols-7 grid-rows-7 gap-1 p-2 bg-neutral-900 rounded-xl">
+                    {qrCells.map((isLit, i) => (
                       <div
                         key={i}
-                        className={`rounded-sm ${
-                          (i % 2 === 0 && i % 3 === 0) || i === 0 || i === 5 || i === 30 || i === 35
-                            ? 'bg-white'
-                            : 'bg-neutral-800'
+                        className={`rounded-[2px] transition-colors duration-300 ${
+                          isLit ? 'bg-white' : 'bg-neutral-800'
                         }`}
                       />
                     ))}
@@ -325,7 +371,7 @@ export default function PassportsPage() {
 
               {/* Micro Barcode / NFC footer */}
               <div className="mt-6 pt-4 border-t border-subtle/50 text-center text-[11px] font-mono text-ink-secondary flex items-center justify-between">
-                <span>ID: #8492-VIP</span>
+                <span>ID: {selectedTier.badgeId}</span>
                 <span className="text-brand-deep font-sans font-medium flex items-center gap-1">
                   <FontAwesomeIcon icon={faShieldHalved} />
                   Vault Signed

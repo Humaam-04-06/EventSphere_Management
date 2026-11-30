@@ -598,6 +598,14 @@ export default function OrganizerDashboard() {
       'Application reopened to Pending Review. Ready for approval decision.'
     );
 
+  const getBoothTierLabel = (b) => {
+    if (!b) return 'Standard Inline - 10x10';
+    if (b.tier) return b.tier;
+    if (b.type === 'island') return 'Grand Island - 20x20';
+    if (b.type === 'corner') return 'Corner Pavilion - 15x15';
+    return 'Standard Inline - 10x10';
+  };
+
   const liveAssignableBooths =
     boothsCatalog.length > 0
       ? boothsCatalog.filter(
@@ -620,7 +628,7 @@ export default function OrganizerDashboard() {
         : [];
     if (assignable.length > 0) {
       const first = assignable[0];
-      setSelectedNewBooth(`${first.boothNumber} (${first.tier || 'Standard Pavilion'})`);
+      setSelectedNewBooth(`${first.boothNumber} (${getBoothTierLabel(first)})`);
     } else {
       setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
     }
@@ -633,9 +641,13 @@ export default function OrganizerDashboard() {
     if (submittingActionsRef.current.has('assign_booth')) return;
     submittingActionsRef.current.add('assign_booth');
 
-    const [boothCode, tierLabel] = selectedNewBooth.split(' (');
+    const firstParenIdx = selectedNewBooth.indexOf(' (');
+    const boothCode =
+      firstParenIdx === -1 ? selectedNewBooth.trim() : selectedNewBooth.slice(0, firstParenIdx);
+    const tierLabel =
+      firstParenIdx === -1 ? '' : selectedNewBooth.slice(firstParenIdx + 2, -1);
     const matchedBooth = boothsCatalog.find((b) => b.boothNumber === boothCode);
-    const cleanedTier = tierLabel ? tierLabel.replace(')', '') : matchedBooth?.tier || assignBoothApp.tier;
+    const cleanedTier = tierLabel || getBoothTierLabel(matchedBooth) || assignBoothApp.tier;
     const nextStatus = canExhibitorTransitionTo(assignBoothApp.status, 'approved')
       ? 'approved'
       : assignBoothApp.status;
@@ -1018,6 +1030,7 @@ export default function OrganizerDashboard() {
       ? applications
       : applications.filter((a) => a.status === filterStatus);
 
+  const primaryExpo = expos.find((e) => e.status === 'active') || expos[0] || null;
   const showSection = (sectionId) => activeTab === 'overview' || activeTab === sectionId;
 
   if (showSkeleton) {
@@ -1042,10 +1055,10 @@ export default function OrganizerDashboard() {
             <span>Root Executive • Command Center</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
-            World Robotics & Autonomous Systems 2026
+            {primaryExpo?.title || 'EventSphere Command Center'}
           </h1>
           <p className="text-xs sm:text-sm text-ink-secondary font-sans mt-1">
-            Moscone Convention Center • <span className="font-mono">{expos.length}</span> Active Summits
+            {primaryExpo?.venue || 'Convention Venue'} • <span className="font-mono">{expos.length}</span> Active Summits
           </p>
         </div>
 
@@ -1956,10 +1969,12 @@ export default function OrganizerDashboard() {
                     className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
                   >
                     <option value="Robotics & AI">Robotics & AI</option>
+                    <option value="Artificial Intelligence">Artificial Intelligence</option>
+                    <option value="Healthcare & BioTech">Healthcare & BioTech</option>
+                    <option value="Automotive & EV">Automotive & EV</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                    <option value="Energy & Climate">Energy & Climate</option>
                     <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
-                    <option value="BioTech & Health">BioTech & Health</option>
-                    <option value="Clean Mobility">Clean Mobility</option>
-                    <option value="Cyber Defense">Cyber Defense</option>
                   </select>
                 </div>
                 <div>
@@ -2092,6 +2107,7 @@ export default function OrganizerDashboard() {
                     <option value="Robotics & AI">Robotics & AI</option>
                     <option value="AI Infrastructure">AI Infrastructure</option>
                     <option value="Silicon & Hardware">Silicon & Hardware</option>
+                    <option value="Executive & B2B">Executive & B2B</option>
                     <option value="Cybersecurity">Cybersecurity</option>
                   </select>
                 </div>
@@ -2131,9 +2147,10 @@ export default function OrganizerDashboard() {
                     className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-sage focus:outline-none"
                   >
                     <option value="Grand Arena Stage (Hall A)">Grand Arena Stage (Hall A)</option>
-                    <option value="Neural Compute Hub (Hall B)">Neural Compute Hub (Hall B)</option>
+                    <option value="Stage 2: Neural Compute Hub (Hall B)">Stage 2: Neural Compute Hub (Hall B)</option>
+                    <option value="Stage 3: Autonomous Robotics (Hall A)">Stage 3: Autonomous Robotics (Hall A)</option>
                     <option value="Autonomous Enclave (Hall C)">Autonomous Enclave (Hall C)</option>
-                    <option value="Executive Suite (Mezzanine)">Executive Suite (Mezzanine)</option>
+                    <option value="Executive B2B Suite (Mezzanine)">Executive B2B Suite (Mezzanine)</option>
                   </select>
                 </div>
                 <div>
@@ -2200,7 +2217,7 @@ export default function OrganizerDashboard() {
                   className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-sage focus:outline-none"
                 >
                   {(liveAssignableBooths.length > 0
-                    ? liveAssignableBooths.map((b) => `${b.boothNumber} (${b.tier || 'Standard Pavilion'})`)
+                    ? liveAssignableBooths.map((b) => `${b.boothNumber} (${getBoothTierLabel(b)})`)
                     : AVAILABLE_BOOTH_SLOTS
                   ).map((slot) => (
                     <option key={slot} value={slot}>

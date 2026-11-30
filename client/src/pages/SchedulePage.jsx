@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../lib/api';
 import { useAuthSession } from '../lib/auth';
@@ -260,9 +260,9 @@ export default function SchedulePage() {
   const [bookmarkedIds, setBookmarkedIds] = useState(() => {
     try {
       const saved = localStorage.getItem('eventsphere_bookmarks');
-      return saved ? JSON.parse(saved) : ['sess-01', 'sess-03', 'sess-07'];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return ['sess-01', 'sess-03', 'sess-07'];
+      return [];
     }
   });
   const [onlyMyAgenda, setOnlyMyAgenda] = useState(false);
@@ -287,39 +287,64 @@ export default function SchedulePage() {
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  const loadSchedules = useCallback(async () => {
-    try {
-      const res = await api.schedules.getAll();
-      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
-        const normalized = res.data.map((s) => ({
-          id: s._id || s.id,
-          day: s.day,
-          time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
-          stage: s.stage,
-          format: s.format || 'Keynote',
-          track: s.track,
-          title: s.title,
-          speaker: typeof s.speaker === 'object' ? s.speaker.name : s.speaker,
-          role: typeof s.speaker === 'object' ? s.speaker.role : s.role || 'Summit Speaker',
-          company: typeof s.speaker === 'object' ? s.speaker.company : s.company || '',
-          bio: s.bio || 'Distinguished Summit Speaker.',
-          description: s.description || '',
-          capacity: `${s.capacity || 500} Seats`,
-          tags: s.tags || [s.track],
-          happeningNow: Boolean(s.happeningNow),
-        }));
-        setSessions(normalized);
-      }
-    } catch {
-    } finally {
-      setDataLoaded(true);
-    }
-  }, []);
-
   useEffect(() => {
-    loadSchedules();
-    return onScheduleChanged(() => loadSchedules());
-  }, [loadSchedules]);
+    let isMounted = true;
+
+    const fetchSchedules = async () => {
+      try {
+        const res = await api.schedules.getAll();
+        if (isMounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          const normalized = res.data.map((s) => ({
+            id: s._id || s.id,
+            day: s.day,
+            time: s.time || `${s.startTime || '09:00 AM'} - ${s.endTime || '10:00 AM'}`,
+            stage: s.stage,
+            format: s.format || 'Keynote',
+            track: s.track,
+            title: s.title,
+            speaker: typeof s.speaker === 'object' ? s.speaker.name : s.speaker,
+            role: typeof s.speaker === 'object' ? s.speaker.role : s.role || 'Summit Speaker',
+            company: typeof s.speaker === 'object' ? s.speaker.company : s.company || '',
+            bio: s.bio || 'Distinguished Summit Speaker.',
+            description: s.description || '',
+            capacity: `${s.capacity || 500} Seats`,
+            tags: s.tags || [s.track],
+            happeningNow: Boolean(s.happeningNow),
+            registeredAttendees: Array.isArray(s.registeredAttendees) ? s.registeredAttendees : [],
+          }));
+          setSessions(normalized);
+
+          const validIds = new Set(normalized.map((item) => item.id));
+          const userEmailLower = (user?.email || '').toLowerCase();
+          const serverMineIds = userEmailLower
+            ? normalized
+                .filter((item) =>
+                  item.registeredAttendees.some((e) => String(e).toLowerCase() === userEmailLower)
+                )
+                .map((item) => item.id)
+            : [];
+
+          setBookmarkedIds((prev) => {
+            const validLocal = prev.filter((id) => validIds.has(id));
+            return Array.from(new Set([...validLocal, ...serverMineIds]));
+          });
+        }
+      } catch {
+      } finally {
+        if (isMounted) setDataLoaded(true);
+      }
+    };
+
+    void fetchSchedules();
+    const unsubscribe = onScheduleChanged(() => {
+      void fetchSchedules();
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [user]);
 
   useEffect(() => {
     try {
@@ -370,7 +395,32 @@ export default function SchedulePage() {
       return;
     }
 
-    let icsContent = [
+    const escapeIcs = (str) =>
+      String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+
+    const resolveIcsDate = (dayText = '') => {
+      if (dayText.includes('Oct 15') || dayText.includes('Day 2')) return '20261015';
+      if (dayText.includes('Oct 16') || dayText.includes('Day 3')) return '20261016';
+      return '20261014';
+    };
+
+    const parseIcsTime = (part = '', fallback = '090000') => {
+      const match = /(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(part);
+      if (!match) return fallback;
+      let hour = parseInt(match[1], 10);
+      const mins = match[2];
+      const meridiem = match[3].toUpperCase();
+      if (meridiem === 'PM' && hour < 12) hour += 12;
+      if (meridiem === 'AM' && hour === 12) hour = 0;
+      return `${String(hour).padStart(2, '0')}${mins}00`;
+    };
+
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//EventSphere Management OS//Conference Agenda//EN',
@@ -379,12 +429,20 @@ export default function SchedulePage() {
     ];
 
     bookmarkedSessions.forEach((s) => {
+      const yyyymmdd = resolveIcsDate(s.day);
+      const [startPart = '', endPart = ''] = String(s.time || '').split('-');
+      const dtStart = `${yyyymmdd}T${parseIcsTime(startPart, '090000')}`;
+      const dtEnd = `${yyyymmdd}T${parseIcsTime(endPart, '103000')}`;
       icsContent.push(
         'BEGIN:VEVENT',
-        `SUMMARY:${s.title}`,
-        `DESCRIPTION:${s.description} - Speaker: ${s.speaker} (${s.company})`,
-        `LOCATION:${s.stage} - Moscone Center`,
-        `STATUS:CONFIRMED`,
+        `UID:${s.id}@eventsphere.io`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;TZID=America/Los_Angeles:${dtStart}`,
+        `DTEND;TZID=America/Los_Angeles:${dtEnd}`,
+        `SUMMARY:${escapeIcs(s.title)}`,
+        `DESCRIPTION:${escapeIcs(`${s.description} - Speaker: ${s.speaker}${s.company ? ` (${s.company})` : ''}`)}`,
+        `LOCATION:${escapeIcs(`${s.stage} - Moscone Center`)}`,
+        'STATUS:CONFIRMED',
         'END:VEVENT'
       );
     });
@@ -399,6 +457,14 @@ export default function SchedulePage() {
     setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     showToast('Downloaded .ICS Calendar File! Compatible with Google & Apple Calendar.');
   };
+
+  const trackOptions = [
+    'All Tracks',
+    ...new Set([
+      ...TRACKS.slice(1),
+      ...sessions.map((s) => s.track).filter(Boolean),
+    ]),
+  ];
 
   const filteredSessions = sessions.filter((s) => {
     const matchesDay = selectedDay === 'All Days' || s.day === selectedDay;
@@ -532,7 +598,7 @@ export default function SchedulePage() {
 
             {/* Track Filter Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto w-full lg:w-auto no-scrollbar">
-              {TRACKS.map((t) => (
+              {trackOptions.map((t) => (
                 <button
                   key={t}
                   onClick={() => setSelectedTrack(t)}

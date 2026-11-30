@@ -35,6 +35,7 @@ import {
   validateSixDigitCode,
   validateStrongPassword,
 } from '../src/lib/validators.js';
+import { buildQrMatrix, buildValidPdfBytes } from '../src/lib/downloads.js';
 
 describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
   it('enforces valid exhibitor UI state transitions and blocks rejected -> approved jumps', () => {
@@ -163,5 +164,29 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
     assert.equal(validateSixDigitCode('123456'), '');
     assert.notEqual(validateSixDigitCode('12ab56'), '');
     assert.notEqual(validateSixDigitCode('12345'), '');
+  });
+
+  it('builds valid single-page PDF 1.4 documents and rotating deterministic QR matrices', () => {
+    const pdfBytes = buildValidPdfBytes({
+      title: 'Unitree H1 Spec Sheet',
+      subtitle: 'Hall A • Booth A-03',
+      lines: ['Item 1', 'Item 2'],
+    });
+    const pdfText = new TextDecoder().decode(pdfBytes);
+    assert.ok(pdfText.startsWith('%PDF-1.4\n'));
+    assert.ok(pdfText.endsWith('%%EOF\n'));
+    const startXrefMatch = /startxref\n(\d+)\n%%EOF/.exec(pdfText);
+    assert.ok(startXrefMatch);
+    const xrefPos = Number(startXrefMatch[1]);
+    assert.equal(pdfText.slice(xrefPos, xrefPos + 4), 'xref');
+
+    const m1 = buildQrMatrix('0x9E7F4A2B', 7);
+    const m2 = buildQrMatrix('0x1C9955E4', 7);
+    assert.equal(m1.length, 49);
+    assert.equal(m2.length, 49);
+    assert.equal(m1[0], true);
+    assert.equal(m1[6], true);
+    assert.equal(m1[42], true);
+    assert.notDeepEqual(m1, m2);
   });
 });

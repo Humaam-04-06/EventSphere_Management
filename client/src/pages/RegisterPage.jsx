@@ -36,17 +36,17 @@ import AuthShell, {
 import SocialAuthSection from '@/components/auth/SocialAuthSection';
 
 const evaluatePasswordStrength = (pw) => {
-  if (!pw) return { score: 0, label: 'Min 8 characters', color: 'bg-neutral-300 dark:bg-zinc-700' };
+  if (!pw) return { score: 0, label: 'Min 8 characters', color: 'bg-surface' };
   let score = 0;
   if (pw.length >= 8) score += 1;
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
   if (/[0-9]/.test(pw)) score += 1;
   if (/[^A-Za-z0-9]/.test(pw)) score += 1;
 
-  if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-red-500' };
-  if (score === 2) return { score: 50, label: 'Fair', color: 'bg-amber-500' };
-  if (score === 3) return { score: 75, label: 'Strong', color: 'bg-emerald-500' };
-  return { score: 100, label: 'Enterprise Safe', color: 'bg-cyan-500' };
+  if (score <= 1) return { score: 25, label: 'Weak', color: 'bg-status-danger' };
+  if (score === 2) return { score: 50, label: 'Fair', color: 'bg-camel' };
+  if (score === 3) return { score: 75, label: 'Strong', color: 'bg-sage' };
+  return { score: 100, label: 'Enterprise Safe', color: 'bg-brand' };
 };
 
 export default function RegisterPage() {
@@ -344,7 +344,7 @@ export default function RegisterPage() {
           <LabelInputContainer className="mb-4">
             <div className="flex items-center justify-between">
               <Label htmlFor="password">Password</Label>
-              <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+              <span className="text-[11px] font-medium text-ink-muted">
                 {strength.label}
               </span>
             </div>
@@ -362,13 +362,13 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white cursor-pointer z-10"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-brand-deep cursor-pointer z-10"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
               </button>
             </div>
-            <div className="w-full h-1 bg-neutral-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+            <div className="w-full h-1 bg-app border border-subtle/60 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-300 rounded-full ${strength.color}`}
                 style={{ width: `${strength.score}%` }}

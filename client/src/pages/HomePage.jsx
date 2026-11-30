@@ -19,7 +19,6 @@ import OrganizerCommandSectionSkeleton from '../components/skeletons/OrganizerCo
 import { BackgroundCubesGrid } from '../components/ui/background-cubes-grid';
 import { LayoutTextFlip } from '../components/ui/layout-text-flip';
 import { PointerHighlight } from '../components/ui/pointer-highlight';
-import VenomButton from '../components/originkit/ui/venom-button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faCalendarDays,

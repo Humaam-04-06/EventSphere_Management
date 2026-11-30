@@ -19,6 +19,7 @@ import {
   faCertificate,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
+import { downloadPdfDocument } from '../lib/downloads';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
 import { PIPELINE_INITIAL, pipelineReducer } from '../lib/stateMachines';
@@ -93,6 +94,8 @@ const attackSimReducer = (state, action) => {
 export default function SecurityPage() {
   const [logs, setLogs] = useState(INITIAL_LOG_ENTRIES);
   const [serverHealth, setServerHealth] = useState({ status: 'checking...', uptime: '0s' });
+  const [heldBoothsCount, setHeldBoothsCount] = useState(0);
+  const [edgeLatencyMs, setEdgeLatencyMs] = useState(11.8);
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [isPaused, setIsPaused] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState('');
@@ -121,14 +124,17 @@ export default function SecurityPage() {
     };
   }, []);
 
-  // Query Backend Server Health & Initial Telemetry Audit Logs
+  // Query Backend Server Health, Booth Mutex Locks & Initial Telemetry Audit Logs
   useEffect(() => {
     let isMounted = true;
     const checkStatus = async () => {
+      const start = performance.now();
       try {
         const health = await api.checkHealth();
+        const elapsed = Number(Math.max(1, performance.now() - start).toFixed(1));
         if (isMounted) {
           setServerHealth(health);
+          if (health?.status === 'online') setEdgeLatencyMs(elapsed);
         }
       } catch {
         if (isMounted) {
@@ -138,9 +144,16 @@ export default function SecurityPage() {
     };
     const loadTelemetry = async () => {
       try {
-        const res = await api.registrations.getTelemetry();
-        if (isMounted && res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        const [res, boothRes] = await Promise.all([
+          api.registrations.getTelemetry(),
+          api.booths.getAll(),
+        ]);
+        if (!isMounted) return;
+        if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
           setLogs(res.data);
+        }
+        if (boothRes?.success && Array.isArray(boothRes.data)) {
+          setHeldBoothsCount(boothRes.data.filter((b) => b.status === 'held').length);
         }
       } catch {}
     };
@@ -340,39 +353,27 @@ export default function SecurityPage() {
 
   // Download Compliance Spec Handler
   const handleDownloadComplianceDoc = (doc) => {
-    const dummyContent = `EVENTSPHERE MANAGEMENT - COMPLIANCE AUDIT CERTIFICATE
-================================================================================
-DOCUMENT: ${doc.title}
-REFERENCE CODE: ${doc.code}
-AUDITING BODY: ${doc.auditor}
-PAGINATION: ${doc.pages}
-DATE OF ATTESTATION: OCTOBER 2026
-
-REGULATORY SCOPE & AUDIT ASSURANCE:
-${doc.scope}
-
-CRYPTOGRAPHIC BOUNDARY VERIFICATION:
-  * AES-256-GCM authenticated payload encryption across all edge nodes.
-  * SHA-256 HMAC for anti-tamper message authentication.
-  * RSA-4096 / Ed25519 asymmetric root key pair stored inside hardware enclave.
-  * Zero PII written to persistent edge disk (ephemeral memory scrubbing).
-  * FIPS 140-3 Level 3 hardware security boundary compliant.
-
-STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
-================================================================================`;
-
-    const blob = new Blob([dummyContent], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = doc.fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadPdfDocument({
+      filename: doc.fileName,
+      title: `EventSphere Compliance Attestation - ${doc.title}`,
+      subtitle: `Reference: ${doc.code} | Auditor: ${doc.auditor} | ${doc.pages}`,
+      lines: [
+        'REGULATORY SCOPE & AUDIT ASSURANCE:',
+        doc.scope,
+        '',
+        'CRYPTOGRAPHIC BOUNDARY VERIFICATION:',
+        '  - AES-256-GCM authenticated payload encryption across all edge nodes.',
+        '  - SHA-256 HMAC for anti-tamper message authentication.',
+        '  - RSA-4096 / Ed25519 asymmetric root key pair inside hardware enclave.',
+        '  - Zero PII written to persistent edge disk (ephemeral memory scrubbing).',
+        '  - FIPS 140-3 Level 3 hardware security boundary compliant.',
+        '',
+        'STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.',
+      ],
+    });
 
     if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
-    setDownloadNotice(`Downloaded: ${doc.title}`);
+    setDownloadNotice(`Downloaded PDF: ${doc.title}`);
     downloadTimerRef.current = setTimeout(() => setDownloadNotice(''), 3500);
   };
 
@@ -443,7 +444,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               <span>Edge Latency</span>
               <FontAwesomeIcon icon={faBolt} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">11.8 ms</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{edgeLatencyMs} ms</span>
             <span className="block text-xs font-sans text-brand-deep mt-1">Under 180ms SLA</span>
           </div>
 
@@ -452,7 +453,7 @@ STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.
               <span>Mutex Locks</span>
               <FontAwesomeIcon icon={faLock} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">4 Held</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{heldBoothsCount} Held</span>
             <span className="block text-xs font-sans text-ink-secondary mt-1">Zero collisions</span>
           </div>
 

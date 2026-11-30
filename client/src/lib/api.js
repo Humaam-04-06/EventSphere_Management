@@ -6,7 +6,6 @@
 const API_BASE =
   import.meta.env?.VITE_API_URL || (import.meta.env?.DEV ? 'http://localhost:5000/api' : '/api');
 
-let cachedCsrfToken = '';
 let inFlightCsrfPromise = null;
 
 const readCookie = (name) => {
@@ -141,13 +140,7 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
-    logout: async () => {
-      try {
-        return await requestJson('/auth/logout', { method: 'POST' });
-      } finally {
-        cachedCsrfToken = '';
-      }
-    },
+    logout: async () => requestJson('/auth/logout', { method: 'POST' }),
     getMe: async () => requestJson('/auth/me'),
     updateProfile: async (payload) =>
       requestJson('/auth/profile', {
