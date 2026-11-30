@@ -36,6 +36,7 @@ import {
   validateStrongPassword,
 } from '../src/lib/validators.js';
 import { buildQrMatrix, buildValidPdfBytes } from '../src/lib/downloads.js';
+import api from '../src/lib/api.js';
 
 describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
   it('enforces valid exhibitor UI state transitions and blocks rejected -> approved jumps', () => {
@@ -188,5 +189,42 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
     assert.equal(m1[6], true);
     assert.equal(m1[42], true);
     assert.notDeepEqual(m1, m2);
+  });
+
+  it('executes auth.login and CSRF token prefetch cleanly without undeclared variable errors', async () => {
+    const originalFetch = globalThis.fetch;
+    const calls = [];
+    globalThis.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method || 'GET', headers: init.headers || {} });
+      if (String(url).endsWith('/auth/csrf-token')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ success: true, csrfToken: 'test-csrf-123' }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            success: true,
+            user: { id: 'u1', email: 'marcus@nvidia-robotics.com', role: 'exhibitor' },
+          }),
+      };
+    };
+
+    try {
+      const res = await api.auth.login({
+        email: 'marcus@nvidia-robotics.com',
+        password: 'EsExh!2026#Vault4kP',
+      });
+      assert.equal(res.success, true);
+      assert.equal(res.user.role, 'exhibitor');
+      assert.equal(calls.length, 2);
+      assert.equal(calls[1].headers['X-CSRF-Token'], 'test-csrf-123');
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

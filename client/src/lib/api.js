@@ -28,11 +28,9 @@ const fetchFreshCsrfToken = async () => {
         });
         const data = await res.json();
         if (data?.csrfToken) {
-          cachedCsrfToken = data.csrfToken;
           return data.csrfToken;
         }
       } catch {}
-      cachedCsrfToken = '';
       return '';
     })().finally(() => {
       inFlightCsrfPromise = null;
@@ -45,12 +43,9 @@ const ensureCsrfToken = async ({ forceRefresh = false } = {}) => {
   if (!forceRefresh) {
     const fromCookie = readCookie('eventsphere_csrf');
     if (fromCookie) {
-      cachedCsrfToken = fromCookie;
       return fromCookie;
     }
   }
-  // Never reuse cachedCsrfToken when the CSRF cookie itself is absent or invalidated
-  cachedCsrfToken = '';
   return fetchFreshCsrfToken();
 };
 
@@ -97,13 +92,9 @@ const requestJson = async (path, options = {}, { csrfRetried = false } = {}) => 
     typeof data?.message === 'string' &&
     /csrf/i.test(data.message)
   ) {
-    cachedCsrfToken = '';
     return requestJson(path, options, { csrfRetried: true });
   }
 
-  if (data?.csrfToken) {
-    cachedCsrfToken = data.csrfToken;
-  }
   return data;
 };
 
