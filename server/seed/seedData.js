@@ -23,6 +23,38 @@ import {
 
 dotenv.config();
 
+const upgradeLegacyDuplicateHallBooths = async () => {
+  const legacyChecks = [
+    { hall: 'Hall B (Autonomous Mobility)', probeNumber: 'B-03', siblingNumber: 'B-07' },
+    { hall: 'Hall C (Edge AI)', probeNumber: 'C-03', siblingNumber: 'C-07' },
+  ];
+
+  let upgraded = 0;
+  for (const check of legacyChecks) {
+    const [probe, sibling] = await Promise.all([
+      Booth.findOne({ hall: check.hall, boothNumber: check.probeNumber }).lean(),
+      Booth.findOne({ hall: check.hall, boothNumber: check.siblingNumber }).lean(),
+    ]);
+    if (
+      probe &&
+      sibling &&
+      probe.bookedCompany === 'Unitree Robotics' &&
+      sibling.bookedCompany === 'Figure AI'
+    ) {
+      const targetExpoId = probe.expoId || 'expo-robotics-2026';
+      const replacementBooths = buildHallBooths(targetExpoId).filter(
+        (b) => b.hall === check.hall
+      );
+      await Booth.deleteMany({ hall: check.hall });
+      await Booth.insertMany(replacementBooths);
+      upgraded += replacementBooths.length;
+    }
+  }
+  if (upgraded > 0) {
+    console.log(`[Seed] Upgraded ${upgraded} legacy duplicate Hall B/C booths`);
+  }
+};
+
 /**
  * Populates MongoDB with complete EventSphere baseline records.
  * @param {boolean} resetExisting - When true, clears collections before seeding.
@@ -45,6 +77,7 @@ export const seedDatabase = async (resetExisting = false) => {
     const existingExpos = await Expo.countDocuments();
     const existingUsers = await User.countDocuments();
     if (existingExpos > 0 && existingUsers > 0) {
+      await upgradeLegacyDuplicateHallBooths();
       return { skipped: true };
     }
   }

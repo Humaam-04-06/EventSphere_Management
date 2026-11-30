@@ -1038,4 +1038,27 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       }
     }
   });
+
+  it('serves distinct floor plans, prefixes, pricing, and bookings across Halls A, B, and C', async () => {
+    const hallA = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall A (Robotics)')}`);
+    const hallB = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`);
+    const hallC = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall C (Edge AI)')}`);
+
+    assert.equal(hallA.status, 200);
+    assert.equal(hallB.status, 200);
+    assert.equal(hallC.status, 200);
+    assert.equal(hallA.data.count, 48);
+    assert.equal(hallB.data.count, 48);
+    assert.equal(hallC.data.count, 48);
+
+    assert.ok(hallA.data.data.every((b) => b.boothNumber.startsWith('A-')));
+    assert.ok(hallB.data.data.every((b) => b.boothNumber.startsWith('B-')));
+    assert.ok(hallC.data.data.every((b) => b.boothNumber.startsWith('C-')));
+
+    const b04 = hallB.data.data.find((b) => b.boothNumber === 'B-04');
+    const c02 = hallC.data.data.find((b) => b.boothNumber === 'C-02');
+    assert.equal(b04.bookedCompany, 'KUKA Robotics AG');
+    assert.equal(c02.bookedCompany, 'Tenstorrent Silicon');
+    assert.notEqual(b04.price, c02.price);
+  });
 });

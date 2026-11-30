@@ -79,7 +79,10 @@ export const getBooths = async (req, res, next) => {
     }
 
     sweepExpiredMemoryHolds();
-    const booths = memoryStore.booths.filter((b) => !hall || b.hall === hall);
+    const booths = memoryStore.booths
+      .filter((b) => !hall || b.hall === hall)
+      .slice()
+      .sort((a, b) => String(a.boothNumber).localeCompare(String(b.boothNumber)));
     res.status(200).json({ success: true, count: booths.length, data: booths });
   } catch (err) {
     next(err);
@@ -186,6 +189,7 @@ export const holdBooth = async (req, res, next) => {
     if (req.app.get('io')) {
       req.app.get('io').emit('booth_locked', {
         boothId: booth._id,
+        hall: booth.hall,
         boothNumber: booth.boothNumber,
         heldBy: companyName,
         holdExpiresAt,
@@ -318,6 +322,7 @@ export const reserveBooth = async (req, res, next) => {
     if (req.app.get('io')) {
       req.app.get('io').emit('booth_booked', {
         boothId: booth._id,
+        hall: booth.hall,
         boothNumber: booth.boothNumber,
         bookedCompany: finalCompany,
       });
@@ -399,6 +404,7 @@ export const assignBooth = async (req, res, next) => {
           if (req.app.get('io')) {
             req.app.get('io').emit('booth_released', {
               boothId: prev._id,
+              hall: prev.hall,
               boothNumber: prev.boothNumber,
             });
           }
@@ -419,6 +425,7 @@ export const assignBooth = async (req, res, next) => {
       if (req.app.get('io')) {
         req.app.get('io').emit('booth_booked', {
           boothId: targetBooth._id,
+          hall: targetBooth.hall,
           boothNumber: targetBooth.boothNumber,
           bookedCompany: finalCompany,
         });
@@ -474,6 +481,7 @@ export const assignBooth = async (req, res, next) => {
     if (req.app.get('io')) {
       req.app.get('io').emit('booth_booked', {
         boothId: updatedBooth._id,
+        hall: updatedBooth.hall,
         boothNumber: updatedBooth.boothNumber,
         bookedCompany: finalCompany,
       });
@@ -578,6 +586,7 @@ export const releaseBooth = async (req, res, next) => {
     if (req.app.get('io')) {
       req.app.get('io').emit('booth_released', {
         boothId: released._id,
+        hall: released.hall,
         boothNumber: released.boothNumber,
       });
     }

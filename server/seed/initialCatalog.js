@@ -164,19 +164,94 @@ export const INITIAL_EXPOS = [
 
 export const buildHallBooths = (expoId = 'expo-robotics-2026') => {
   const hallsConfig = [
-    { hall: 'Hall A (Robotics)', prefix: 'A' },
-    { hall: 'Hall B (Autonomous Mobility)', prefix: 'B' },
-    { hall: 'Hall C (Edge AI)', prefix: 'C' },
+    {
+      hall: 'Hall A (Robotics)',
+      prefix: 'A',
+      islands: new Set([14, 15, 34, 35]),
+      corners: new Set([1, 8, 41, 48]),
+      prices: { island: 12500, corner: 6800, standard: 4200 },
+      power: {
+        island: '100A 3-Phase + Dedicated Fiber',
+        corner: '50A 208V Dual Drop + Fiber',
+        standard: '30A 120V + Dual GigE Drops',
+      },
+      bookedCompanies: {
+        3: 'Unitree Robotics Inc.',
+        7: 'Figure AI Corporation',
+        18: 'Tesla Optimus Rig',
+        22: 'Boston Dynamics',
+        29: 'Fanuc Automation',
+        40: 'ABB Robotics',
+      },
+      heldCompanies: {
+        5: { email: 'damion@agilityrobotics.com', company: 'Agility Robotics' },
+        14: { email: 'marcus@nvidia-robotics.com', company: 'NVIDIA Robotics Labs' },
+        27: { email: 'ops@apptronik.com', company: 'Apptronik Systems' },
+      },
+    },
+    {
+      hall: 'Hall B (Autonomous Mobility)',
+      prefix: 'B',
+      islands: new Set([11, 12, 27, 28, 43, 44]),
+      corners: new Set([1, 8, 9, 16, 41, 48]),
+      prices: { island: 14000, corner: 7200, standard: 4600 },
+      power: {
+        island: '150A 480V Industrial + Fiber',
+        corner: '60A 208V + Fleet Telemetry Drop',
+        standard: '50A 208V Dual Drop + Telemetry',
+      },
+      bookedCompanies: {
+        4: 'KUKA Robotics AG',
+        8: 'Waymo Via Freight',
+        12: '1X Technologies',
+        19: 'Aurora Innovation',
+        22: 'Sanctuary Cognitive Systems',
+        31: 'Kodiak Robotics',
+        38: 'Gatik Autonomy',
+        46: 'Waabi Freight Labs',
+      },
+      heldCompanies: {
+        11: { email: 'fleet@zoox.com', company: 'Zoox Mobility' },
+        33: { email: 'infra@torc.ai', company: 'Torc Robotics' },
+      },
+    },
+    {
+      hall: 'Hall C (Edge AI)',
+      prefix: 'C',
+      islands: new Set([13, 21, 22, 30]),
+      corners: new Set([1, 8, 17, 24, 41, 48]),
+      prices: { island: 11800, corner: 6400, standard: 3900 },
+      power: {
+        island: 'Liquid-Cooled 100A + 10Gbps Optical',
+        corner: '50A Clean UPS + Dual 10GbE',
+        standard: '30A Clean UPS + Dual 10GbE',
+      },
+      bookedCompanies: {
+        2: 'Tenstorrent Silicon',
+        6: 'Cerebras Systems',
+        13: 'Groq Inference Labs',
+        21: 'Qualcomm AI Stack',
+        28: 'Hailo Edge Vision',
+        36: 'Axelera AI',
+        42: 'Etched Transformer ASIC',
+      },
+      heldCompanies: {
+        10: { email: 'silicon@sifive.com', company: 'SiFive Compute' },
+        22: { email: 'edge@sambanova.ai', company: 'SambaNova Edge' },
+        39: { email: 'optics@d-matrix.ai', company: 'd-Matrix Photonics' },
+      },
+    },
   ];
 
   const allBooths = [];
   for (const cfg of hallsConfig) {
     for (let i = 0; i < 48; i++) {
       const num = i + 1;
-      const isIsland = num === 14 || num === 15 || num === 34 || num === 35;
-      const isCorner = num === 1 || num === 8 || num === 41 || num === 48;
-      const isBooked = [3, 7, 18, 22, 29, 40].includes(num);
-      const isHeld = [5, 14, 27].includes(num);
+      const isIsland = cfg.islands.has(num);
+      const isCorner = !isIsland && cfg.corners.has(num);
+      const boothKind = isIsland ? 'island' : isCorner ? 'corner' : 'standard';
+      const bookedCompany = cfg.bookedCompanies[num] || null;
+      const heldEntry = bookedCompany ? null : cfg.heldCompanies[num] || null;
       const padded = num < 10 ? `0${num}` : `${num}`;
       const boothNumber = `${cfg.prefix}-${padded}`;
 
@@ -184,25 +259,19 @@ export const buildHallBooths = (expoId = 'expo-robotics-2026') => {
         expoId,
         hall: cfg.hall,
         boothNumber,
-        type: isIsland ? 'island' : isCorner ? 'corner' : 'standard',
+        type: boothKind,
         dimensions: isIsland
           ? '20ft × 20ft (400 sq ft)'
           : isCorner
           ? '15ft × 15ft (225 sq ft)'
           : '10ft × 10ft (100 sq ft)',
-        power: isIsland ? '100A 3-Phase + Dedicated Fiber' : '30A 120V + Dual GigE Drops',
-        price: isIsland ? 12500 : isCorner ? 6800 : 4200,
-        status: isBooked ? 'booked' : isHeld ? 'held' : 'available',
-        heldBy: isHeld ? 'marcus@nvidia-robotics.com' : null,
-        heldCompanyName: isHeld ? 'NVIDIA Robotics Labs' : null,
-        holdExpiresAt: isHeld ? new Date(Date.now() + 580 * 1000) : null,
-        bookedCompany: isBooked
-          ? num === 3
-            ? 'Unitree Robotics'
-            : num === 7
-            ? 'Figure AI'
-            : 'Tesla Optimus Rig'
-          : null,
+        power: cfg.power[boothKind],
+        price: cfg.prices[boothKind],
+        status: bookedCompany ? 'booked' : heldEntry ? 'held' : 'available',
+        heldBy: heldEntry ? heldEntry.email : null,
+        heldCompanyName: heldEntry ? heldEntry.company : null,
+        holdExpiresAt: heldEntry ? new Date(Date.now() + 580 * 1000) : null,
+        bookedCompany,
       });
     }
   }

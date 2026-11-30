@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useAuthSession } from '../lib/auth';
 import { useRequestModalMachine } from '../lib/stateMachines';
@@ -8,13 +8,8 @@ import {
   faLock,
   faCircleCheck,
   faClock,
-  faBolt,
   faShieldHalved,
-  faCheck,
   faXmark,
-  faMaximize,
-  faRotateRight,
-  faEye,
   faRestroom,
   faTruck,
   faMugHot,
@@ -22,48 +17,195 @@ import {
   faMicrophone,
   faHeartPulse,
   faElevator,
-  faWifi,
   faSliders,
-  faCalculator,
-  faBoxesPacking,
+  faBolt,
+  faMicrochip,
+  faRoute,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
-import socketHelper, { getSocket, joinExpoFloor, onBoothLocked, onBoothReleased, onBoothBooked } from '../lib/socket';
+import { getSocket, joinExpoFloor, onBoothLocked, onBoothReleased, onBoothBooked } from '../lib/socket';
 import { usePageSkeleton } from '../lib/skeleton';
 import { FloorPlanPageSkeleton } from '../components/skeletons/PageSkeletons';
 
-// 48 Booth Grid per Hall with realistic dimensions, pricing, and live status
-const INITIAL_BOOTHS = Array.from({ length: 48 }, (_, i) => {
-  const num = i + 1;
-  const isIsland = num === 14 || num === 15 || num === 34 || num === 35;
-  const isCorner = num === 1 || num === 8 || num === 41 || num === 48;
-  const isBooked = [3, 7, 12, 18, 22, 29, 31, 40, 44].includes(num);
-  const isHeld = [5, 14, 27, 38].includes(num);
-
-  return {
-    id: `A-${num < 10 ? '0' + num : num}`,
-    number: `A-${num < 10 ? '0' + num : num}`,
-    type: isIsland ? 'Grand Island (20x20)' : isCorner ? 'Corner Pavilion (15x15)' : 'Standard Inline (10x10)',
-    dimensions: isIsland ? '20ft × 20ft (400 sq ft)' : isCorner ? '15ft × 15ft (225 sq ft)' : '10ft × 10ft (100 sq ft)',
-    power: isIsland ? '100A 3-Phase + Dedicated Fiber' : '30A 120V + Dual GigE Drops',
-    price: isIsland ? 12500 : isCorner ? 6800 : 4200,
-    status: isBooked ? 'booked' : isHeld ? 'held' : 'available',
-    heldBy: isHeld ? (num === 14 ? 'Boston Dynamics' : 'Agility Robotics') : null,
-    holdRemainingSeconds: isHeld ? 480 : 0,
-    bookedCompany: isBooked ? (num === 3 ? 'Unitree Robotics' : num === 7 ? 'Figure AI' : 'Tesla Optimus Rig') : null,
-  };
-});
-
-const HALL_AMENITIES = [
-  { icon: faMicrophone, name: 'Keynote Stage A', desc: 'Main Theater & AV Truss', color: 'var(--color-primary)' },
-  { icon: faTruck, name: 'Freight Docks 01-08', desc: 'Direct Marshalling Ramp', color: 'var(--color-sage)' },
-  { icon: faMugHot, name: 'VIP Lounge', desc: 'Hosted Barista & Meeting Pods', color: 'var(--color-camel)' },
-  { icon: faRestroom, name: 'Restroom Concourse', desc: 'North & South Clusters', color: 'var(--text-secondary)' },
-  { icon: faUtensils, name: 'Food Court Pavilion', desc: 'Executive Catering Bar', color: 'var(--status-available)' },
-  { icon: faHeartPulse, name: 'Paramedic Station', desc: '24/7 First Aid Post', color: 'var(--status-danger)' },
-  { icon: faElevator, name: 'Heavy Freight Lifts', desc: '5,000kg Capacity', color: 'var(--text-secondary)' },
-  { icon: faShieldHalved, name: 'Enclave Turnstiles', desc: 'DESFire EV3 Gates', color: 'var(--status-available)' },
+const HALL_KEYS = [
+  'Hall A (Robotics)',
+  'Hall B (Autonomous Mobility)',
+  'Hall C (Edge AI)',
 ];
+
+const HALL_CONFIG = {
+  'Hall A (Robotics)': {
+    prefix: 'A',
+    concourse: 'Moscone Center North • Level 2 Concourse',
+    northHeader: 'Main Stage & Keynote Arena (North)',
+    stageBanner: '▲ Main Stage & Keynote Auditorium ▲',
+    southDock: '▼ Freight Dock 02 & Main Turnstiles ▼',
+    floorLoad: '350 lbs/sq ft',
+    marshallingGate: 'Gate 04',
+    islands: [14, 15, 34, 35],
+    corners: [1, 8, 41, 48],
+    prices: { island: 12500, corner: 6800, standard: 4200 },
+    power: {
+      island: '100A 3-Phase + Dedicated Fiber',
+      corner: '50A 208V Dual Drop + Fiber',
+      standard: '30A 120V + Dual GigE Drops',
+    },
+    booked: {
+      3: 'Unitree Robotics Inc.',
+      7: 'Figure AI Corporation',
+      18: 'Tesla Optimus Rig',
+      22: 'Boston Dynamics',
+      29: 'Fanuc Automation',
+      40: 'ABB Robotics',
+    },
+    held: {
+      5: 'Agility Robotics',
+      14: 'NVIDIA Robotics Labs',
+      27: 'Apptronik Systems',
+    },
+    amenities: [
+      { icon: faMicrophone, name: 'Keynote Stage A', desc: 'Main Theater & AV Truss', color: 'var(--color-primary)' },
+      { icon: faTruck, name: 'Freight Docks 01-08', desc: 'Direct Marshalling Ramp', color: 'var(--color-sage)' },
+      { icon: faMugHot, name: 'VIP Lounge', desc: 'Hosted Barista & Meeting Pods', color: 'var(--color-camel)' },
+      { icon: faRestroom, name: 'Restroom Concourse', desc: 'North & South Clusters', color: 'var(--text-secondary)' },
+      { icon: faUtensils, name: 'Food Court Pavilion', desc: 'Executive Catering Bar', color: 'var(--status-available)' },
+      { icon: faHeartPulse, name: 'Paramedic Station', desc: '24/7 First Aid Post', color: 'var(--status-danger)' },
+      { icon: faElevator, name: 'Heavy Freight Lifts', desc: '5,000kg Capacity', color: 'var(--text-secondary)' },
+      { icon: faShieldHalved, name: 'Enclave Turnstiles', desc: 'DESFire EV3 Gates', color: 'var(--status-available)' },
+    ],
+    moveInSchedule: [
+      { phase: 'Heavy Machinery & Rigs', time: 'Day -3 (06:00 - 20:00)', rules: 'Crane & forklift marshalling via Gate 04' },
+      { phase: 'Island Stand Builders', time: 'Day -2 (08:00 - 22:00)', rules: 'Contractor badge & truss load check' },
+      { phase: 'In-Line Booth Setup', time: 'Day -1 (08:00 - 18:00)', rules: 'Final actuator cage safety check' },
+      { phase: 'Safety Sign-off', time: 'Day -1 (19:00)', rules: 'Required before public doors open' },
+    ],
+  },
+  'Hall B (Autonomous Mobility)': {
+    prefix: 'B',
+    concourse: 'Moscone Center West • Heavy Bay & Track Deck',
+    northHeader: 'Autonomous Track & Fleet Telemetry Deck (West)',
+    stageBanner: '▲ Live Autonomous Vehicle & Drone Arena ▲',
+    southDock: '▼ Heavy Marshalling Apron B1-B6 & EV Charging ▼',
+    floorLoad: '650 lbs/sq ft',
+    marshallingGate: 'Freight Gate 11',
+    islands: [11, 12, 27, 28, 43, 44],
+    corners: [1, 8, 9, 16, 41, 48],
+    prices: { island: 14000, corner: 7200, standard: 4600 },
+    power: {
+      island: '150A 480V Industrial + Fiber',
+      corner: '60A 208V + Fleet Telemetry Drop',
+      standard: '50A 208V Dual Drop + Telemetry',
+    },
+    booked: {
+      4: 'KUKA Robotics AG',
+      8: 'Waymo Via Freight',
+      12: '1X Technologies',
+      19: 'Aurora Innovation',
+      22: 'Sanctuary Cognitive Systems',
+      31: 'Kodiak Robotics',
+      38: 'Gatik Autonomy',
+      46: 'Waabi Freight Labs',
+    },
+    held: {
+      11: 'Zoox Mobility',
+      33: 'Torc Robotics',
+    },
+    amenities: [
+      { icon: faRoute, name: 'Autonomous Track B', desc: 'Live Lidar & Fleet Proving Loop', color: 'var(--color-primary)' },
+      { icon: faBolt, name: '480V EV Charging Bay', desc: 'High-Voltage Breaker Spine', color: 'var(--color-camel)' },
+      { icon: faTruck, name: 'Cargo Apron B1-B6', desc: '18-Wheeler Drive-In Access', color: 'var(--color-sage)' },
+      { icon: faMicrophone, name: 'Telemetry Control', desc: 'V2X Fleet Dispatch Desk', color: 'var(--status-available)' },
+      { icon: faElevator, name: 'Dual Gantry Cranes', desc: '12-Ton Overhead Hoists', color: 'var(--text-secondary)' },
+      { icon: faHeartPulse, name: 'Hazmat & Safety Post', desc: 'Battery Thermal Response Team', color: 'var(--status-danger)' },
+      { icon: faRestroom, name: 'West Concourse Facilities', desc: 'Driver & Exhibitor Restrooms', color: 'var(--text-secondary)' },
+      { icon: faShieldHalved, name: 'Dock Security Gate', desc: 'Plate Recognition Ingress', color: 'var(--status-available)' },
+    ],
+    moveInSchedule: [
+      { phase: 'Autonomous Fleet Roll-In', time: 'Day -3 (05:00 - 18:00)', rules: 'Escorted flatbeds via Freight Gate 11' },
+      { phase: '480V Breaker Energizing', time: 'Day -2 (07:00 - 19:00)', rules: 'Master electrician lockout sign-off' },
+      { phase: 'Track Boundary Calibration', time: 'Day -1 (09:00 - 17:00)', rules: 'RF spectrum & RTK GPS lock test' },
+      { phase: 'Dynamic Perimeter Audit', time: 'Day -1 (20:00)', rules: 'Required before live track runs' },
+    ],
+  },
+  'Hall C (Edge AI)': {
+    prefix: 'C',
+    concourse: 'Moscone Center South • Silicon & Compute Enclave',
+    northHeader: 'Neural Silicon Theater & Clean Compute Spine (South)',
+    stageBanner: '▲ Neural Inference Theater & Photonics Lab ▲',
+    southDock: '▼ South Express Loading Dock & Fiber Vault ▼',
+    floorLoad: '250 lbs/sq ft',
+    marshallingGate: 'South Dock 02',
+    islands: [13, 21, 22, 30],
+    corners: [1, 8, 17, 24, 41, 48],
+    prices: { island: 11800, corner: 6400, standard: 3900 },
+    power: {
+      island: 'Liquid-Cooled 100A + 10Gbps Optical',
+      corner: '50A Clean UPS + Dual 10GbE',
+      standard: '30A Clean UPS + Dual 10GbE',
+    },
+    booked: {
+      2: 'Tenstorrent Silicon',
+      6: 'Cerebras Systems',
+      13: 'Groq Inference Labs',
+      21: 'Qualcomm AI Stack',
+      28: 'Hailo Edge Vision',
+      36: 'Axelera AI',
+      42: 'Etched Transformer ASIC',
+    },
+    held: {
+      10: 'SiFive Compute',
+      22: 'SambaNova Edge',
+      39: 'd-Matrix Photonics',
+    },
+    amenities: [
+      { icon: faMicrochip, name: 'Silicon Theater C', desc: 'Architecture & Benchmark Stage', color: 'var(--color-primary)' },
+      { icon: faBolt, name: 'Liquid Cooling Spine', desc: 'CDU Loops & Clean UPS Feeds', color: 'var(--color-sage)' },
+      { icon: faMugHot, name: 'Founders Briefing Lounge', desc: 'VC & OEM Deal Rooms', color: 'var(--color-camel)' },
+      { icon: faShieldHalved, name: '10Gbps Fiber Vault', desc: 'Redundant Dark Fiber Uplinks', color: 'var(--status-available)' },
+      { icon: faUtensils, name: 'South Mezzanine Bistro', desc: 'All-Day Espresso & Dining', color: 'var(--status-available)' },
+      { icon: faHeartPulse, name: 'First Aid Desk', desc: 'South Atrium Medical Post', color: 'var(--status-danger)' },
+      { icon: faElevator, name: 'ESD-Safe Freight Lifts', desc: 'Clean Rack Delivery Only', color: 'var(--text-secondary)' },
+      { icon: faRestroom, name: 'South Atrium Restrooms', desc: 'Accessible Express Concourse', color: 'var(--text-secondary)' },
+    ],
+    moveInSchedule: [
+      { phase: 'Server Rack & CDU Drop', time: 'Day -3 (08:00 - 20:00)', rules: 'ESD-protected elevator via South Dock 02' },
+      { phase: 'Optical Fiber Patching', time: 'Day -2 (08:00 - 20:00)', rules: '10GbE patch & clean UPS load test' },
+      { phase: 'Acoustic Pod Staging', time: 'Day -1 (09:00 - 18:00)', rules: 'Live cluster thermal check' },
+      { phase: 'Network Failover Sign-off', time: 'Day -1 (18:30)', rules: 'NOC verification before keynote' },
+    ],
+  },
+};
+
+function buildFallbackBooths(hallKey) {
+  const cfg = HALL_CONFIG[hallKey] || HALL_CONFIG['Hall A (Robotics)'];
+  const islandSet = new Set(cfg.islands);
+  const cornerSet = new Set(cfg.corners);
+
+  return Array.from({ length: 48 }, (_, i) => {
+    const num = i + 1;
+    const isIsland = islandSet.has(num);
+    const isCorner = !isIsland && cornerSet.has(num);
+    const kind = isIsland ? 'island' : isCorner ? 'corner' : 'standard';
+    const bookedCompany = cfg.booked[num] || null;
+    const heldBy = bookedCompany ? null : cfg.held[num] || null;
+    const padded = num < 10 ? `0${num}` : `${num}`;
+    const boothCode = `${cfg.prefix}-${padded}`;
+
+    return {
+      id: boothCode,
+      number: boothCode,
+      hall: hallKey,
+      type: isIsland ? 'Grand Island (20x20)' : isCorner ? 'Corner Pavilion (15x15)' : 'Standard Inline (10x10)',
+      dimensions: isIsland ? '20ft × 20ft (400 sq ft)' : isCorner ? '15ft × 15ft (225 sq ft)' : '10ft × 10ft (100 sq ft)',
+      power: cfg.power[kind],
+      price: cfg.prices[kind],
+      status: bookedCompany ? 'booked' : heldBy ? 'held' : 'available',
+      heldBy,
+      holdRemainingSeconds: heldBy ? 480 : 0,
+      bookedCompany,
+    };
+  });
+}
 
 const UTILITY_ADDONS = [
   { id: 'power-100a', name: '100A 3-Phase Power Drop', price: 1850, default: false },
@@ -73,23 +215,33 @@ const UTILITY_ADDONS = [
   { id: 'furniture-pack', name: 'Executive Furniture Pack', price: 1200, default: false },
 ];
 
-const MOVE_IN_SCHEDULE = [
-  { phase: 'Heavy Machinery & Rigs', time: 'Day -3 (06:00 - 20:00)', rules: 'Crane & forklift marshalling' },
-  { phase: 'Island Stand Builders', time: 'Day -2 (08:00 - 22:00)', rules: 'Contractor badge check' },
-  { phase: 'In-Line Booth Setup', time: 'Day -1 (08:00 - 18:00)', rules: 'Final stand inspection' },
-  { phase: 'Safety Sign-off', time: 'Day -1 (19:00)', rules: 'Required before opening' },
-];
-
 export default function FloorPlanPage() {
-  const [activeHall, setActiveHall] = useState('Hall A (Robotics)');
-  const [booths, setBooths] = useState(INITIAL_BOOTHS);
-  const [selectedBooth, setSelectedBooth] = useState(INITIAL_BOOTHS[0]);
+  const [searchParams] = useSearchParams();
+  const initialHallParam = searchParams.get('hall');
+  const startingHall = HALL_KEYS.includes(initialHallParam) ? initialHallParam : HALL_KEYS[0];
+
+  const [activeHall, setActiveHall] = useState(startingHall);
+  const currentHallConfig = useMemo(
+    () => HALL_CONFIG[activeHall] || HALL_CONFIG[HALL_KEYS[0]],
+    [activeHall]
+  );
+  const [booths, setBooths] = useState(() => buildFallbackBooths(startingHall));
+  const [selectedBooth, setSelectedBooth] = useState(() => buildFallbackBooths(startingHall)[0]);
   const [filterType, setFilterType] = useState('all');
   const bookingModal = useRequestModalMachine();
   const bookingTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [showMoveIn, setShowMoveIn] = useState(false);
+
+  const handleSelectHall = (hall) => {
+    if (hall === activeHall) return;
+    const nextFallback = buildFallbackBooths(hall);
+    setActiveHall(hall);
+    setFilterType('all');
+    setBooths(nextFallback);
+    setSelectedBooth(nextFallback[0]);
+  };
 
   const bookingModalOpen = bookingModal.state.status !== 'closed';
   const bookedSuccess = bookingModal.state.status === 'succeeded';
@@ -137,6 +289,7 @@ export default function FloorPlanPage() {
           const mapped = res.data.map((b) => ({
             id: b.boothNumber,
             backendId: b._id,
+            hall: b.hall || activeHall,
             number: b.boothNumber,
             type:
               b.type === 'island'
@@ -161,7 +314,7 @@ export default function FloorPlanPage() {
           setSelectedBooth((prev) => mapped.find((m) => m.id === prev?.id) || mapped[0]);
         }
       } catch {
-        // Keeps initial fallback booths if backend unreachable
+        // Keeps current hall fallback booths if backend unreachable
       } finally {
         if (isMounted) setDataLoaded(true);
       }
@@ -176,40 +329,43 @@ export default function FloorPlanPage() {
   useEffect(() => {
     joinExpoFloor('default', activeHall);
 
+    const matchesCurrentHall = (data) => !data?.hall || data.hall === activeHall;
+
     const unsubLock = onBoothLocked((data) => {
-      setBooths((prev) =>
-        prev.map((b) =>
-          b.number === data.boothNumber || b.id === data.boothNumber
-            ? { ...b, status: 'held', heldBy: data.heldBy, holdRemainingSeconds: 600 }
-            : b
-        )
-      );
+      if (!matchesCurrentHall(data)) return;
+      const applyLock = (b) =>
+        b.number === data.boothNumber || b.id === data.boothNumber
+          ? { ...b, status: 'held', heldBy: data.heldBy, holdRemainingSeconds: 600 }
+          : b;
+      setBooths((prev) => prev.map(applyLock));
+      setSelectedBooth((prev) => (prev ? applyLock(prev) : prev));
     });
 
     const unsubRelease = onBoothReleased((data) => {
-      setBooths((prev) =>
-        prev.map((b) =>
-          b.number === data.boothNumber || b.id === data.boothNumber
-            ? { ...b, status: 'available', heldBy: null, holdRemainingSeconds: 0 }
-            : b
-        )
-      );
+      if (!matchesCurrentHall(data)) return;
+      const applyRelease = (b) =>
+        b.number === data.boothNumber || b.id === data.boothNumber
+          ? { ...b, status: 'available', heldBy: null, holdRemainingSeconds: 0, bookedCompany: null }
+          : b;
+      setBooths((prev) => prev.map(applyRelease));
+      setSelectedBooth((prev) => (prev ? applyRelease(prev) : prev));
     });
 
     const unsubBook = onBoothBooked((data) => {
-      setBooths((prev) =>
-        prev.map((b) =>
-          b.number === data.boothNumber || b.id === data.boothNumber
-            ? { ...b, status: 'booked', bookedCompany: data.bookedCompany, holdRemainingSeconds: 0 }
-            : b
-        )
-      );
+      if (!matchesCurrentHall(data)) return;
+      const applyBook = (b) =>
+        b.number === data.boothNumber || b.id === data.boothNumber
+          ? { ...b, status: 'booked', bookedCompany: data.bookedCompany, heldBy: null, holdRemainingSeconds: 0 }
+          : b;
+      setBooths((prev) => prev.map(applyBook));
+      setSelectedBooth((prev) => (prev ? applyBook(prev) : prev));
     });
 
     return () => {
       unsubLock();
       unsubRelease();
       unsubBook();
+      getSocket().emit('leave_expo_floor', { expoId: 'default', hall: activeHall });
     };
   }, [activeHall]);
 
@@ -357,16 +513,17 @@ export default function FloorPlanPage() {
               {activeHall}
             </h1>
             <p className="text-sm text-ink-secondary mt-1 font-sans">
-              Moscone Center North • Level 2 Concourse
+              {currentHallConfig.concourse}
             </p>
           </div>
 
           {/* Hall Switcher Tabs */}
-          <div className="flex items-center gap-2 bg-sidebar p-1.5 rounded-xl border border-subtle">
-            {['Hall A (Robotics)', 'Hall B (AI Cloud)', 'Hall C (Biotech)'].map((hall) => (
+          <div className="flex flex-wrap items-center gap-2 bg-sidebar p-1.5 rounded-xl border border-subtle">
+            {HALL_KEYS.map((hall) => (
               <button
                 key={hall}
-                onClick={() => setActiveHall(hall)}
+                type="button"
+                onClick={() => handleSelectHall(hall)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-sans font-medium transition-all cursor-pointer ${
                   activeHall === hall
                     ? 'bg-brand text-on-brand shadow-sm font-semibold'
@@ -385,7 +542,7 @@ export default function FloorPlanPage() {
             Hall Landmarks:
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {HALL_AMENITIES.map((amenity, idx) => (
+            {currentHallConfig.amenities.map((amenity, idx) => (
               <span
                 key={idx}
                 title={amenity.desc}
@@ -449,14 +606,14 @@ export default function FloorPlanPage() {
               <div className="flex items-center justify-between pb-4 mb-6 border-b border-subtle/50 text-xs font-sans text-ink-secondary">
                 <span className="flex items-center gap-2 font-medium">
                   <span className="w-2 h-2 rounded-full bg-status-available" />
-                  Main Stage & Keynote Arena (North)
+                  {currentHallConfig.northHeader}
                 </span>
                 <span className="font-mono">{filteredBooths.length} Booths</span>
               </div>
 
               {/* Stage Rig Bar */}
               <div className="w-full h-8 rounded-lg bg-gradient-to-r from-surface via-surface-hover to-surface border border-subtle/75 flex items-center justify-center text-[11px] font-sans font-semibold tracking-wider uppercase text-ink-secondary mb-6 select-none">
-                ▲ Main Stage & Keynote Auditorium ▲
+                {currentHallConfig.stageBanner}
               </div>
 
               {/* Booths Matrix (6 rows x 8 cols) */}
@@ -498,7 +655,7 @@ export default function FloorPlanPage() {
 
             {/* South Entrance Freight Dock Bar */}
             <div className="w-full h-8 rounded-lg bg-sidebar border border-dashed border-subtle flex items-center justify-center text-[11px] font-sans uppercase tracking-wide text-ink-secondary/75 mt-6 select-none">
-              ▼ Freight Dock 02 & Main Turnstiles ▼
+              {currentHallConfig.southDock}
             </div>
           </div>
 
@@ -550,17 +707,21 @@ export default function FloorPlanPage() {
 
               {/* Base Specifications */}
               <div className="space-y-2 text-xs font-sans pb-4 border-b border-subtle/50 mb-4">
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span className="text-ink-secondary">Category</span>
-                  <span className="text-ink-primary font-medium">{selectedBooth.type}</span>
+                  <span className="text-ink-primary font-medium text-right">{selectedBooth.type}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span className="text-ink-secondary">Size</span>
-                  <span className="text-ink-primary font-mono font-medium">{selectedBooth.dimensions}</span>
+                  <span className="text-ink-primary font-mono font-medium text-right">{selectedBooth.dimensions}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
+                  <span className="text-ink-secondary">Power Feed</span>
+                  <span className="text-ink-primary font-mono font-medium text-right">{selectedBooth.power}</span>
+                </div>
+                <div className="flex justify-between gap-2">
                   <span className="text-ink-secondary">Floor Load</span>
-                  <span className="text-brand-deep font-mono font-medium">350 lbs/sq ft</span>
+                  <span className="text-brand-deep font-mono font-medium text-right">{currentHallConfig.floorLoad}</span>
                 </div>
               </div>
 
@@ -660,7 +821,7 @@ export default function FloorPlanPage() {
                 Freight & Move-in Schedule
               </h2>
               <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                Max floor load: <span className="font-mono text-ink-primary font-medium">350 lbs/sq ft</span> • Marshalling via <span className="text-bronze-ink font-medium">Gate 04</span>
+                Max floor load: <span className="font-mono text-ink-primary font-medium">{currentHallConfig.floorLoad}</span> • Marshalling via <span className="text-bronze-ink font-medium">{currentHallConfig.marshallingGate}</span>
               </p>
             </div>
             <button
@@ -674,7 +835,7 @@ export default function FloorPlanPage() {
 
           {showMoveIn && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 pt-5 border-t border-subtle/50">
-              {MOVE_IN_SCHEDULE.map((item, idx) => (
+              {currentHallConfig.moveInSchedule.map((item, idx) => (
                 <div key={idx} className="p-4 rounded-xl bg-app border border-subtle">
                   <div className="flex items-center gap-2 text-xs font-mono text-brand-deep mb-1.5 font-bold">
                     <FontAwesomeIcon icon={faClock} />
