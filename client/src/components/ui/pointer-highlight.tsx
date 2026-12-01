@@ -14,14 +14,15 @@ export function PointerHighlight({
   pointerClassName?: string;
   containerClassName?: string;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLSpanElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    if (containerRef.current) {
-      const { width, height } = containerRef.current.getBoundingClientRect();
-      setDimensions({ width, height });
-    }
+    const el = containerRef.current;
+    if (!el) return undefined;
+
+    const { width, height } = el.getBoundingClientRect();
+    setDimensions({ width, height });
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -30,33 +31,30 @@ export function PointerHighlight({
       }
     });
 
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
-    }
+    resizeObserver.observe(el);
 
     return () => {
-      if (containerRef.current) {
-        resizeObserver.unobserve(containerRef.current);
-      }
+      resizeObserver.disconnect();
     };
   }, []);
 
   return (
-    <div
-      className={cn("relative w-fit", containerClassName)}
+    <span
+      className={cn("relative inline-block w-fit", containerClassName)}
       ref={containerRef}
     >
       {children}
       {dimensions.width > 0 && dimensions.height > 0 && (
-        <motion.div
-          className="pointer-events-none absolute inset-0 z-0"
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none block absolute inset-0 z-0"
           initial={{ opacity: 0, scale: 0.95, originX: 0, originY: 0 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <motion.div
+          <motion.span
             className={cn(
-              "absolute inset-0 border border-neutral-800 dark:border-neutral-200",
+              "block absolute inset-0 border border-neutral-800 dark:border-neutral-200",
               rectangleClassName,
             )}
             initial={{
@@ -72,8 +70,8 @@ export function PointerHighlight({
               ease: "easeInOut",
             }}
           />
-          <motion.div
-            className="pointer-events-none absolute"
+          <motion.span
+            className="pointer-events-none block absolute"
             initial={{ opacity: 0 }}
             whileInView={{
               opacity: 1,
@@ -92,10 +90,10 @@ export function PointerHighlight({
             <Pointer
               className={cn("h-5 w-5 text-blue-500", pointerClassName)}
             />
-          </motion.div>
-        </motion.div>
+          </motion.span>
+        </motion.span>
       )}
-    </div>
+    </span>
   );
 }
 
