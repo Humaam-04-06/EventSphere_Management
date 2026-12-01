@@ -325,7 +325,7 @@ describe('adaptive device performance profiling', () => {
       assert.equal(highProfile.isLowSpec, false);
       assert.equal(highProfile.enableWebGL, true);
       assert.equal(highProfile.enableParticles, true);
-      assert.equal(highProfile.cubeGridSize, 42);
+      assert.equal(highProfile.cubeGridSize, 49);
       assert.equal(highProfile.maxDpr, 1.5);
     } finally {
       resetDevicePerformanceCache();

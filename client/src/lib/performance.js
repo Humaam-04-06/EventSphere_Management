@@ -72,7 +72,7 @@ export const getDevicePerformanceProfile = ({ resetCache = false } = {}) => {
     enableWebGL: tier !== 'low',
     enableParticles: tier !== 'low',
     maxDpr: tier === 'high' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1,
-    cubeGridSize: tier === 'high' ? 42 : tier === 'balanced' ? 24 : 0,
+    cubeGridSize: tier === 'high' ? 49 : tier === 'balanced' ? 29 : 0,
     enableShadows: false,
     targetFps: tier === 'high' ? 60 : 30,
   };

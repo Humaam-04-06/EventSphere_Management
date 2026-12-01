@@ -925,6 +925,12 @@ function PerspectiveCubes({
   const perf = getDevicePerformanceProfile();
   const enableWebGL = perf.enableWebGL && !reduceMotion;
   const effectiveGridSize = perf.cubeGridSize > 0 ? Math.min(gridSize, perf.cubeGridSize) : 0;
+  // Preserve full 100% viewport span when reducing instance count for performance
+  const targetSpan = Math.max(gridSize * (cubeSize + gap), 34);
+  const cellSpan = effectiveGridSize > 0 ? targetSpan / effectiveGridSize : cubeSize + gap;
+  const gapRatio = cubeSize + gap > 0 ? gap / (cubeSize + gap) : 0.1;
+  const effectiveGap = cellSpan * gapRatio;
+  const effectiveCubeSize = cellSpan - effectiveGap;
   const idle = idleRipples && !reduceMotion;
   const { theme } = useTheme();
 
@@ -944,8 +950,8 @@ function PerspectiveCubes({
 
     const { update, dispose } = createPerspectiveScene(canvasRef.current, containerRef.current, {
       gridSize: effectiveGridSize,
-      cubeSize,
-      gap,
+      cubeSize: effectiveCubeSize,
+      gap: effectiveGap,
       baseColor,
       waveColor,
       backgroundColor,
@@ -960,7 +966,7 @@ function PerspectiveCubes({
       io?.disconnect();
       dispose();
     };
-  }, [enableWebGL, effectiveGridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle, theme]);
+  }, [enableWebGL, effectiveGridSize, effectiveCubeSize, effectiveGap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle, theme]);
 
   useAnimationFrame((time, delta) => {
     if (!enableWebGL || !inViewRef.current || document.hidden) return;
