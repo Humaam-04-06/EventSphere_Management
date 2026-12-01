@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import api from '../../lib/api';
 import UserAvatarMenu, { AvatarUploadModal, UserAvatarBadge } from '../common/UserAvatarMenu';
 import { clearAuthSession, useAuthSession } from '../../lib/auth';
+import { getDevicePerformanceProfile } from '../../lib/performance';
 
 const ROLE_META = {
   organizer: {
@@ -226,9 +227,10 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
   ];
 
   const currentRoleMeta = ROLE_META[activeRole] || ROLE_META.organizer;
+  const perf = getDevicePerformanceProfile();
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={perf.isLowSpec ? 'always' : 'user'}>
       <div
         className={cn(
           'mx-auto flex w-full flex-1 flex-col overflow-hidden bg-sidebar md:flex-row',

@@ -2,6 +2,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { useMotionValue, motion, useMotionTemplate } from "motion/react";
+import { getDevicePerformanceProfile } from "@/lib/performance";
 
 export const HeroHighlight = ({
   children,
@@ -12,15 +13,25 @@ export const HeroHighlight = ({
   className?: string;
   containerClassName?: string;
 }) => {
+  const perf = getDevicePerformanceProfile();
+  const enableSpotlight =
+    !perf.isLowSpec && !perf.isCoarsePointer && !perf.prefersReducedMotion;
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+  const maskGradient = useMotionTemplate`
+    radial-gradient(
+      320px circle at ${mouseX}px ${mouseY}px,
+      black 0%,
+      transparent 100%
+    )
+  `;
 
   function handleMouseMove({
     currentTarget,
     clientX,
     clientY,
   }: React.MouseEvent<HTMLDivElement>) {
-    if (!currentTarget) return;
+    if (!enableSpotlight || !currentTarget) return;
     const { left, top } = currentTarget.getBoundingClientRect();
     mouseX.set(clientX - left);
     mouseY.set(clientY - top);
@@ -32,7 +43,7 @@ export const HeroHighlight = ({
         "relative flex flex-col items-center justify-center w-full group overflow-hidden bg-surface-deep",
         containerClassName
       )}
-      onMouseMove={handleMouseMove}
+      onMouseMove={enableSpotlight ? handleMouseMove : undefined}
     >
       {/* 1. Base Static Dot Grid Pattern */}
       <div
@@ -44,27 +55,17 @@ export const HeroHighlight = ({
       />
 
       {/* 2. Interactive Cursor-Tracking Glowing Radial Spotlight Dot Grid */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
-        style={{
-          backgroundImage: `radial-gradient(var(--color-primary) 1.8px, transparent 1.8px)`,
-          backgroundSize: "24px 24px",
-          WebkitMaskImage: useMotionTemplate`
-            radial-gradient(
-              320px circle at ${mouseX}px ${mouseY}px,
-              black 0%,
-              transparent 100%
-            )
-          `,
-          maskImage: useMotionTemplate`
-            radial-gradient(
-              320px circle at ${mouseX}px ${mouseY}px,
-              black 0%,
-              transparent 100%
-            )
-          `,
-        }}
-      />
+      {enableSpotlight && (
+        <motion.div
+          className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
+          style={{
+            backgroundImage: `radial-gradient(var(--color-primary) 1.8px, transparent 1.8px)`,
+            backgroundSize: "24px 24px",
+            WebkitMaskImage: maskGradient,
+            maskImage: maskGradient,
+          }}
+        />
+      )}
 
       <div className={cn("relative z-10 w-full", className)}>{children}</div>
     </div>

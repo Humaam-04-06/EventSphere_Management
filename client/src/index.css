@@ -139,4 +139,45 @@
     content-visibility: auto;
     contain-intrinsic-size: 1px 760px;
   }
+  .perf-card-grid > * {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 260px;
+  }
+}
+
+/* Restrict layout-thrashing transition-all on low-spec/touch devices to composited/color properties */
+html.perf-low [class*="transition-all"],
+html.perf-touch [class*="transition-all"] {
+  transition-property: color, background-color, border-color, opacity, transform !important;
+}
+
+/* Whole-site GPU & compositor relief for mobile devices and low-spec PCs/laptops */
+html.perf-low [class*="backdrop-blur"],
+html.perf-balanced [class*="backdrop-blur"],
+html.perf-touch [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.perf-low [class*="bg-sidebar/"],
+html.perf-balanced [class*="bg-sidebar/"],
+html.perf-touch [class*="bg-sidebar/"] {
+  background-color: rgb(var(--rgb-bg-sidebar) / 0.96) !important;
+}
+
+html.perf-low [class*="bg-app/"],
+html.perf-balanced [class*="bg-app/"],
+html.perf-touch [class*="bg-app/"] {
+  background-color: rgb(var(--rgb-bg-app) / 0.96) !important;
+}
+
+html.perf-low [class*="blur-3xl"],
+html.perf-low [class*="blur-2xl"],
+html.perf-touch [class*="blur-3xl"] {
+  filter: none !important;
+}
+
+html.perf-low .animate-pulse,
+html.perf-low .animate-ping {
+  animation: none !important;
 }

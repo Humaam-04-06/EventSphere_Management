@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import api from '../lib/api';
 import { buildQrMatrix, downloadJsonDocument } from '../lib/downloads';
-import { usePageSkeleton } from '../lib/skeleton';
 import { TURNSTILE_GATE_INITIAL, turnstileGateReducer } from '../lib/stateMachines';
-import { PassportsPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faIdBadge,
@@ -144,8 +142,6 @@ export default function PassportsPage() {
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const showSkeleton = usePageSkeleton(true, 360);
-
   // 30-Second Revolving Cryptographic Token simulation
   useEffect(() => {
     const timer = setInterval(() => {
@@ -243,10 +239,6 @@ export default function PassportsPage() {
     });
     showToast(`Downloaded ${walletType} Credential Bundle for ${selectedTier.attendee}!`);
   };
-
-  if (showSkeleton) {
-    return <PassportsPageSkeleton />;
-  }
 
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">

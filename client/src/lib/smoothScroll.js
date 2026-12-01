@@ -1,12 +1,17 @@
-import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { getDevicePerformanceProfile } from './performance.js';
 
 let activeLenis = null;
+const scrollSyncListeners = new Set();
 
 export const getLenisInstance = () => activeLenis;
+
+export const registerScrollSync = (listener) => {
+  if (typeof listener !== 'function') return () => {};
+  scrollSyncListeners.add(listener);
+  return () => {
+    scrollSyncListeners.delete(listener);
+  };
+};
 
 export const shouldPreventLenisScroll = (node) => {
   if (typeof window === 'undefined' || !node) return false;
@@ -23,12 +28,17 @@ export const shouldPreventLenisScroll = (node) => {
       if (tag === 'TEXTAREA' || tag === 'SELECT') {
         return true;
       }
-      const style = window.getComputedStyle(current);
-      const isScrollableY =
-        (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
-        current.scrollHeight > current.clientHeight + 1;
-      if (isScrollableY) {
-        return true;
+      const scrollHeight = current.scrollHeight || 0;
+      const clientHeight = current.clientHeight || 0;
+      if (scrollHeight > clientHeight + 1) {
+        const cls = typeof current.className === 'string' ? current.className : '';
+        if (/(?:^|\s)overflow-(?:y-)?(?:auto|scroll)(?:\s|$)/.test(cls)) {
+          return true;
+        }
+        const style = window.getComputedStyle?.(current);
+        if (style && (style.overflowY === 'auto' || style.overflowY === 'scroll')) {
+          return true;
+        }
       }
     }
     current = current.parentElement;
@@ -38,40 +48,58 @@ export const shouldPreventLenisScroll = (node) => {
 
 export const initLenisSmoothScroll = () => {
   if (typeof window === 'undefined') return () => {};
-  const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  if (reducedMotionQuery?.matches) {
+
+  // Use native GPU hardware touch/scroll on mobile & low-spec hardware
+  const perf = getDevicePerformanceProfile();
+  if (perf.isLowSpec || perf.isCoarsePointer || perf.prefersReducedMotion) {
     return () => {};
   }
 
-  const lenis = new Lenis({
-    lerp: 0.085,
-    smoothWheel: true,
-    wheelMultiplier: 0.95,
-    touchMultiplier: 1.4,
-    anchors: true,
-    autoRaf: false,
-    prevent: shouldPreventLenisScroll,
-  });
+  let disposed = false;
+  let teardown = () => {};
 
-  activeLenis = lenis;
+  Promise.all([import('lenis'), import('lenis/dist/lenis.css')])
+    .then(([{ default: Lenis }]) => {
+      if (disposed) return;
 
-  const onLenisScroll = () => {
-    ScrollTrigger.update();
-  };
-  lenis.on('scroll', onLenisScroll);
+      const lenis = new Lenis({
+        lerp: 0.09,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        anchors: true,
+        autoRaf: true,
+        prevent: shouldPreventLenisScroll,
+      });
 
-  const updateTicker = (time) => {
-    lenis.raf(time * 1000);
-  };
-  gsap.ticker.add(updateTicker);
-  gsap.ticker.lagSmoothing(0);
+      activeLenis = lenis;
+
+      const onLenisScroll = () => {
+        scrollSyncListeners.forEach((listener) => listener());
+      };
+      lenis.on('scroll', onLenisScroll);
+
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          lenis.stop();
+        } else {
+          lenis.start();
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      teardown = () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        lenis.off('scroll', onLenisScroll);
+        lenis.destroy();
+        if (activeLenis === lenis) {
+          activeLenis = null;
+        }
+      };
+    })
+    .catch(() => {});
 
   return () => {
-    gsap.ticker.remove(updateTicker);
-    lenis.off('scroll', onLenisScroll);
-    lenis.destroy();
-    if (activeLenis === lenis) {
-      activeLenis = null;
-    }
+    disposed = true;
+    teardown();
   };
 };

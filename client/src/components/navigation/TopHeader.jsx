@@ -7,7 +7,7 @@ export default function TopHeader() {
   const { authenticated } = useAuthSession();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-3.5 pointer-events-none bg-transparent transition-all">
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 md:px-12 py-2.5 sm:py-3.5 pointer-events-none bg-transparent transition-colors">
       {/* Top Left: Website Name / Brand */}
       <Link
         to="/"
@@ -43,7 +43,7 @@ export default function TopHeader() {
         {/* Zero-overhead GPU-composited CTA Pill */}
         <Link
           to="/floor-plan"
-          className="inline-flex items-center justify-center px-3.5 sm:px-5 h-9 sm:h-10 rounded-full bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs sm:text-[13px] tracking-tight shadow-sm hover:shadow-[0_0_22px_rgba(210,255,0,0.3)] transition-all duration-200 hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-brand/60"
+          className="inline-flex items-center justify-center px-3.5 sm:px-5 h-9 sm:h-10 rounded-full bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs sm:text-[13px] tracking-tight shadow-sm hover:shadow-[0_0_22px_rgba(210,255,0,0.3)] transition-[transform,background-color] duration-200 hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-brand/60"
         >
           Book a Booth →
         </Link>

@@ -55,7 +55,7 @@ export default function DockNavbar() {
     >
       <div className="pointer-events-auto max-w-[98vw] overflow-x-auto no-scrollbar">
         <Dock
-          className="bg-app/65 backdrop-blur-2xl border border-subtle hover:border-subtle p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-[0_16px_48px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] flex items-center gap-1 sm:gap-1.5 transition-all duration-300"
+          className="bg-app/65 backdrop-blur-2xl border border-subtle hover:border-subtle p-1.5 sm:p-2 rounded-xl sm:rounded-2xl shadow-[0_16px_48px_rgb(var(--rgb-text-primary)/0.09),inset_0_1px_0_0_var(--glass-specular)] flex items-center gap-1 sm:gap-1.5 transition-colors duration-300"
           panelHeight={48}
           magnification={60}
           distance={100}

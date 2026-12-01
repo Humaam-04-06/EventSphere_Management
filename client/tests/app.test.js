@@ -37,8 +37,14 @@ import {
 } from '../src/lib/validators.js';
 import { buildQrMatrix, buildValidPdfBytes } from '../src/lib/downloads.js';
 import api from '../src/lib/api.js';
-import { getLenisInstance, shouldPreventLenisScroll } from '../src/lib/smoothScroll.js';
 import {
+  getLenisInstance,
+  initLenisSmoothScroll,
+  registerScrollSync,
+  shouldPreventLenisScroll,
+} from '../src/lib/smoothScroll.js';
+import {
+  applyPerformanceDocumentClasses,
   getDevicePerformanceProfile,
   resetDevicePerformanceCache,
 } from '../src/lib/performance.js';
@@ -267,7 +273,28 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
         hasAttribute: () => false,
       };
       assert.equal(shouldPreventLenisScroll(innerMsg), true);
+
+      let syncCount = 0;
+      const unsubscribe = registerScrollSync(() => {
+        syncCount += 1;
+      });
+      assert.equal(typeof unsubscribe, 'function');
+      unsubscribe();
+      assert.equal(syncCount, 0);
+
+      // Should cleanly return a no-op cleanup on low-spec / coarse pointer environments without loading Lenis
+      resetDevicePerformanceCache();
+      globalThis.window = {
+        innerWidth: 390,
+        devicePixelRatio: 1,
+        matchMedia: (q) => ({ matches: q.includes('coarse') }),
+      };
+      const stop = initLenisSmoothScroll();
+      assert.equal(typeof stop, 'function');
+      stop();
+      assert.equal(getLenisInstance(), null);
     } finally {
+      resetDevicePerformanceCache();
       globalThis.window = prevWindow;
       globalThis.document = prevDocument;
     }
@@ -325,8 +352,37 @@ describe('adaptive device performance profiling', () => {
       assert.equal(highProfile.isLowSpec, false);
       assert.equal(highProfile.enableWebGL, true);
       assert.equal(highProfile.enableParticles, true);
+      assert.equal(highProfile.enableBackdropBlur, true);
       assert.equal(highProfile.cubeGridSize, 49);
       assert.equal(highProfile.maxDpr, 1.5);
+
+      const classes = new Set();
+      globalThis.document = {
+        documentElement: {
+          classList: {
+            add: (...names) => names.forEach((n) => classes.add(n)),
+            remove: (...names) => names.forEach((n) => classes.delete(n)),
+          },
+        },
+        createElement: () => ({
+          getContext: () => ({
+            getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }),
+            getParameter: () => 'Apple GPU',
+          }),
+        }),
+      };
+      globalThis.window = {
+        innerWidth: 390,
+        devicePixelRatio: 2,
+        matchMedia: (query) => ({ matches: query.includes('coarse') }),
+      };
+      resetDevicePerformanceCache();
+      const mobileProfile = applyPerformanceDocumentClasses();
+      assert.equal(mobileProfile.tier, 'balanced');
+      assert.equal(mobileProfile.isCoarsePointer, true);
+      assert.equal(mobileProfile.enableBackdropBlur, false);
+      assert.equal(classes.has('perf-balanced'), true);
+      assert.equal(classes.has('perf-touch'), true);
     } finally {
       resetDevicePerformanceCache();
       globalThis.window = prevWindow;

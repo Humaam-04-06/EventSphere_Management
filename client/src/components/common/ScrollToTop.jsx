@@ -24,8 +24,8 @@ export default function ScrollToTop() {
       };
 
       if (!scrollToTarget()) {
-        // Retry once after page skeleton finishes mounting on route navigation
-        const timer = setTimeout(scrollToTarget, 780);
+        // Retry briefly for lazy route chunks without blocking responsive navigation
+        const timer = setTimeout(scrollToTarget, 180);
         return () => clearTimeout(timer);
       }
       return undefined;

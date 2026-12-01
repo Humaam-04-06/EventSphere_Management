@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useEffect } from 'react';
-import 'lenis/dist/lenis.css';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import TopHeader from './components/navigation/TopHeader';
@@ -8,6 +7,7 @@ import ScrollToTop from './components/common/ScrollToTop';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import { getDashboardPathForRole, useAuthSession } from './lib/auth';
 import { initLenisSmoothScroll } from './lib/smoothScroll';
+import { getDevicePerformanceProfile } from './lib/performance';
 
 // Route-level code splitting so low-spec PCs, laptops, and phones never parse 2.4MB upfront
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -61,13 +61,14 @@ function DashboardRedirect() {
 export default function App() {
   const location = useLocation();
   const isDashboard = location.pathname.startsWith('/dashboard');
+  const perf = getDevicePerformanceProfile();
 
   useEffect(() => {
     return initLenisSmoothScroll();
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={perf.isLowSpec ? 'always' : 'user'}>
       <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-clip selection:bg-brand selection:text-on-brand">
         {/* Skip to Main Content (WCAG 2.4.1 Bypass Blocks) */}
         <a

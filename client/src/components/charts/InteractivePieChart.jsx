@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { getDevicePerformanceProfile } from '@/lib/performance';
 
 function ChartTooltip({ active, payload, total, unitLabel }) {
   if (!active || !payload || payload.length === 0) return null;
@@ -42,6 +43,7 @@ export default function InteractivePieChart({
   unitLabel = '',
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const perf = getDevicePerformanceProfile();
   const [hoveredKey, setHoveredKey] = useState(null);
 
   const nonZeroData = useMemo(
@@ -115,7 +117,7 @@ export default function InteractivePieChart({
                   paddingAngle={nonZeroData.length > 1 ? 3 : 0}
                   stroke="#1f2319"
                   strokeWidth={2}
-                  isAnimationActive={!shouldReduceMotion}
+                  isAnimationActive={!shouldReduceMotion && !perf.isLowSpec}
                   animationDuration={450}
                   onMouseLeave={() => setHoveredKey(null)}
                 >
@@ -168,7 +170,7 @@ export default function InteractivePieChart({
                   onFocus={() => setHoveredKey(item.key)}
                   onBlur={() => setHoveredKey(null)}
                   onClick={() => handleItemClick(item)}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left text-xs font-sans transition-all ${
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border text-left text-xs font-sans transition-colors ${
                     isInteractive ? 'cursor-pointer' : 'cursor-default'
                   } ${
                     isActive

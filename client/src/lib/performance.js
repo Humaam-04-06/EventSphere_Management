@@ -32,11 +32,13 @@ export const getDevicePerformanceProfile = ({ resetCache = false } = {}) => {
     return {
       tier: 'balanced',
       isLowSpec: false,
+      isCoarsePointer: false,
       prefersReducedMotion: false,
       enableWebGL: true,
       enableParticles: true,
+      enableBackdropBlur: false,
       maxDpr: 1,
-      cubeGridSize: 28,
+      cubeGridSize: 29,
       enableShadows: false,
       targetFps: 30,
     };
@@ -68,9 +70,11 @@ export const getDevicePerformanceProfile = ({ resetCache = false } = {}) => {
   const profile = {
     tier,
     isLowSpec: tier === 'low',
+    isCoarsePointer,
     prefersReducedMotion,
     enableWebGL: tier !== 'low',
     enableParticles: tier !== 'low',
+    enableBackdropBlur: tier === 'high' && !isCoarsePointer,
     maxDpr: tier === 'high' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1,
     cubeGridSize: tier === 'high' ? 49 : tier === 'balanced' ? 29 : 0,
     enableShadows: false,
@@ -78,6 +82,18 @@ export const getDevicePerformanceProfile = ({ resetCache = false } = {}) => {
   };
 
   cachedProfile = profile;
+  return profile;
+};
+
+export const applyPerformanceDocumentClasses = () => {
+  if (typeof document === 'undefined') return null;
+  const profile = getDevicePerformanceProfile();
+  const root = document.documentElement;
+  root.classList.remove('perf-low', 'perf-balanced', 'perf-high', 'perf-touch');
+  root.classList.add(`perf-${profile.tier}`);
+  if (profile.isCoarsePointer) {
+    root.classList.add('perf-touch');
+  }
   return profile;
 };
 

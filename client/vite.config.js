@@ -19,7 +19,9 @@ export default defineConfig({
           if (!id.includes('node_modules')) return undefined;
           if (id.includes('three')) return 'vendor-three';
           if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts';
-          if (id.includes('gsap') || id.includes('motion') || id.includes('framer-motion') || id.includes('lenis')) {
+          if (id.includes('lenis')) return 'vendor-lenis';
+          if (id.includes('gsap')) return 'vendor-gsap';
+          if (id.includes('motion') || id.includes('framer-motion')) {
             return 'vendor-motion';
           }
           if (id.includes('@fortawesome') || id.includes('@tabler') || id.includes('lucide-react')) {

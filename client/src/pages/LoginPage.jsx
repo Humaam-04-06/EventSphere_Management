@@ -16,8 +16,6 @@ import {
   validateSixDigitCode,
   validateStrongPassword,
 } from '../lib/validators';
-import { usePageSkeleton } from '../lib/skeleton';
-import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import AuthShell, {
@@ -113,7 +111,6 @@ export default function LoginPage() {
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const showSkeleton = usePageSkeleton(true, 320);
 
   useEffect(() => {
     return () => {
@@ -310,10 +307,6 @@ export default function LoginPage() {
     setEmail(resetEmail.trim());
     setPassword(newPassword);
   };
-
-  if (showSkeleton) {
-    return <AuthPageSkeleton />;
-  }
 
   const roleLabel =
     resolvedRole === 'admin'

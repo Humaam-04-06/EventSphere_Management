@@ -24,8 +24,6 @@ import {
   validateStrongPassword,
 } from '../lib/validators';
 import { SUBMISSION_INITIAL, submissionReducer } from '../lib/stateMachines';
-import { usePageSkeleton } from '../lib/skeleton';
-import { AuthPageSkeleton } from '../components/skeletons/PageSkeletons';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import AuthShell, {
@@ -64,7 +62,6 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [gdprConsent, setGdprConsent] = useState(true);
   const [submitState, dispatchSubmit] = useReducer(submissionReducer, SUBMISSION_INITIAL);
-  const showSkeleton = usePageSkeleton(true, 320);
 
   useEffect(() => {
     return () => {
@@ -172,10 +169,6 @@ export default function RegisterPage() {
       });
     }
   };
-
-  if (showSkeleton) {
-    return <AuthPageSkeleton isRegister />;
-  }
 
   const roleLabel = 'Attendee';
 

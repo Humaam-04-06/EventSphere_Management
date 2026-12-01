@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -24,7 +24,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
-import InteractivePieChart from '../../components/charts/InteractivePieChart';
+
+const InteractivePieChart = lazy(() => import('../../components/charts/InteractivePieChart'));
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
 import { updateStoredUser, useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
@@ -1113,31 +1114,44 @@ export default function ExhibitorDashboard() {
       {/* 2. Live Lead Analytics & CRM Table */}
       {showSection('crm') && (
         <>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <InteractivePieChart
-              title="Lead Qualification Breakdown"
-              subtitle="Click any tier slice to filter the Captured Leads CRM table"
-              data={leadScorePieData}
-              activeKey={filterScore === 'all' ? null : filterScore}
-              onSelectSlice={(entry) =>
-                setFilterScore((prev) => (prev === entry.key ? 'all' : entry.key))
-              }
-              unitLabel="leads"
-              emptyMessage="Capture or scan your first booth lead to see qualification distribution."
-            />
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div className="h-[290px] rounded-3xl bg-sidebar border border-subtle p-6 flex items-center justify-center text-xs text-ink-secondary">
+                  Loading telemetry chart...
+                </div>
+                <div className="h-[290px] rounded-3xl bg-sidebar border border-subtle p-6 flex items-center justify-center text-xs text-ink-secondary">
+                  Loading pipeline chart...
+                </div>
+              </div>
+            }
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <InteractivePieChart
+                title="Lead Qualification Breakdown"
+                subtitle="Click any tier slice to filter the Captured Leads CRM table"
+                data={leadScorePieData}
+                activeKey={filterScore === 'all' ? null : filterScore}
+                onSelectSlice={(entry) =>
+                  setFilterScore((prev) => (prev === entry.key ? 'all' : entry.key))
+                }
+                unitLabel="leads"
+                emptyMessage="Capture or scan your first booth lead to see qualification distribution."
+              />
 
-            <InteractivePieChart
-              title="B2B Meeting Pipeline"
-              subtitle="Confirmed appointments vs pending attendee inquiries"
-              data={meetingStatusPieData}
-              activeKey={selectedMeetingSlice}
-              onSelectSlice={(entry) =>
-                setSelectedMeetingSlice((prev) => (prev === entry.key ? null : entry.key))
-              }
-              unitLabel="meetings"
-              emptyMessage="No attendee B2B meeting bookings recorded yet."
-            />
-          </div>
+              <InteractivePieChart
+                title="B2B Meeting Pipeline"
+                subtitle="Confirmed appointments vs pending attendee inquiries"
+                data={meetingStatusPieData}
+                activeKey={selectedMeetingSlice}
+                onSelectSlice={(entry) =>
+                  setSelectedMeetingSlice((prev) => (prev === entry.key ? null : entry.key))
+                }
+                unitLabel="meetings"
+                emptyMessage="No attendee B2B meeting bookings recorded yet."
+              />
+            </div>
+          </Suspense>
 
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 mb-8 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

@@ -13,6 +13,11 @@ import {
   faCompass,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getDevicePerformanceProfile } from '../lib/performance';
+import { registerScrollSync } from '../lib/smoothScroll';
+
+gsap.registerPlugin(ScrollTrigger);
 
 // Lazy-load heavy below-the-fold sections so the Hero renders & responds immediately on low-end hardware
 const TelemetryAndPartnersSection = lazy(() => import('../components/sections/TelemetryAndPartnersSection'));
@@ -35,7 +40,14 @@ export default function HomePage() {
 
   // GSAP Entrance Timeline for the Hero Section (zero artificial blocking delay)
   useEffect(() => {
-    if (!heroRef.current) return;
+    const unregisterSync = registerScrollSync(() => {
+      ScrollTrigger.update();
+    });
+
+    const perf = getDevicePerformanceProfile();
+    if (!heroRef.current || perf.isLowSpec || perf.prefersReducedMotion) {
+      return unregisterSync;
+    }
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -70,7 +82,10 @@ export default function HomePage() {
         );
     }, heroRef);
 
-    return () => ctx.revert();
+    return () => {
+      unregisterSync();
+      ctx.revert();
+    };
   }, []);
 
   return (
