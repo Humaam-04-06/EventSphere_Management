@@ -970,16 +970,9 @@ export default function ExhibitorDashboard() {
               Complete Your Expo Exhibitor Registration
             </h2>
             <p className="text-xs text-ink-secondary mt-0.5">
-              Submit your company details, showcased products/services, and required compliance documents for Organizer review.
+              Use the <strong className="text-ink-primary">Apply to Expo</strong> action below to submit your company profile and documents for review.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={openApplyModal}
-            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs font-semibold cursor-pointer shrink-0 shadow-sm"
-          >
-            Apply to Expo →
-          </button>
         </div>
       )}
 

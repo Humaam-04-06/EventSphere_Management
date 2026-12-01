@@ -45,36 +45,36 @@ const EDGE_NODES = [
 
 const COMPLIANCE_DOCS = [
   {
-    title: 'SOC 2 Type II Independent Audit Report',
-    code: 'SOC2-TYPE-II-2026',
-    auditor: 'PwC Enterprise Security Assurance',
-    pages: '64 Pages',
-    scope: 'Trust Services Criteria: Security, Availability, and Confidentiality of Event OS Edge Mesh.',
-    fileName: 'EventSphere_SOC2_TypeII_Report_2026.pdf',
+    title: 'EventSphere Platform Security Overview',
+    code: 'ES-SEC-OVERVIEW-2026',
+    auditor: 'Internal Application Security Specification',
+    pages: 'Summary Brief',
+    scope: 'Session cookie controls, CSRF verification, role-based access rules, and booth reservation locking.',
+    fileName: 'EventSphere_Platform_Security_Overview.pdf',
   },
   {
-    title: 'ISO/IEC 27001:2022 ISMS Certificate',
-    code: 'ISO-27001-ISMS-VERIFIED',
-    auditor: 'BSI Group Global Assurance',
-    pages: '28 Pages',
-    scope: 'Information Security Management System covering edge cryptographic key lifecycles.',
-    fileName: 'EventSphere_ISO27001_Certificate.pdf',
+    title: 'Access Control & Role Isolation Guide',
+    code: 'ES-RBAC-SPEC',
+    auditor: 'EventSphere Engineering Documentation',
+    pages: 'Architecture Brief',
+    scope: 'Separation between Attendee, Exhibitor, and Organizer routes with object-level tenant authorization.',
+    fileName: 'EventSphere_Access_Control_Spec.pdf',
   },
   {
-    title: 'GDPR / CCPA Zero-Knowledge Cryptographic Spec',
-    code: 'ZKP-PRIVACY-ARCH-v4',
-    auditor: 'European Data Protection Board Guidelines',
-    pages: '42 Pages',
-    scope: 'Zero-Knowledge biometric hash verification without on-disk facial template persistence.',
-    fileName: 'EventSphere_ZKP_Privacy_Architecture.pdf',
+    title: 'Attendee Data Privacy & Retention Policy',
+    code: 'ES-PRIVACY-POLICY',
+    auditor: 'EventSphere Trust & Compliance Policy',
+    pages: 'Policy Brief',
+    scope: 'Data handling standards for digital badges, schedule registrations, and account security.',
+    fileName: 'EventSphere_Privacy_Retention_Policy.pdf',
   },
   {
-    title: 'FIPS 140-3 Hardware Enclave Security Policy',
-    code: 'FIPS-140-3-LEVEL-3',
-    auditor: 'NIST Cryptographic Module Validation Program',
-    pages: '36 Pages',
-    scope: 'Hardware security boundary validation for sub-180ms DESFire EV3 contactless readers.',
-    fileName: 'EventSphere_FIPS_140_3_Security_Policy.pdf',
+    title: 'Turnstile & Booth Concurrency Architecture',
+    code: 'ES-LOCK-ENGINE',
+    auditor: 'EventSphere Floor Systems Spec',
+    pages: 'Technical Brief',
+    scope: 'Real-time Socket.IO room synchronization and exclusive booth hold handling across expo halls.',
+    fileName: 'EventSphere_Floor_Concurrency_Spec.pdf',
   },
 ];
 
@@ -201,62 +201,7 @@ export default function SecurityPage() {
     };
   }, [isPaused]);
 
-  // Live streaming log simulation
-  useEffect(() => {
-    if (isPaused) return;
-
-    const timer = setInterval(() => {
-      const now = new Date();
-      const timeStr = now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
-      const rand = Math.random();
-
-      let newLog;
-      if (rand > 0.45) {
-        newLog = {
-          time: timeStr,
-          event: 'TURNSTILE_INGRESS_OK',
-          gate: `Gate-0${Math.floor(Math.random() * 6 + 1)} (${['North', 'South', 'West Arena', 'VIP East'][Math.floor(Math.random() * 4)]})`,
-          passId: '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase(),
-          ms: Math.floor(Math.random() * 14 + 7),
-          status: 'AUTHORIZED',
-        };
-      } else if (rand > 0.15) {
-        newLog = {
-          time: timeStr,
-          event: 'REVOLVING_TOKEN_ROTATE',
-          attendee: `Delegate 0x${Math.floor(Math.random() * 0xffff).toString(16).toUpperCase()} (TOTP Re-seeded)`,
-          hash: '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase(),
-          ms: Math.floor(Math.random() * 4 + 1),
-          status: 'ROTATED',
-        };
-      } else if (rand > 0.05) {
-        newLog = {
-          time: timeStr,
-          event: 'MUTEX_BOOTH_HOLD',
-          booth: `Booth ${['A-03', 'A-14', 'B-04', 'B-12', 'A-22'][Math.floor(Math.random() * 5)]}`,
-          user: `Client Session 0x${Math.floor(Math.random() * 0xffff).toString(16).toUpperCase()}`,
-          ms: Math.floor(Math.random() * 6 + 4),
-          status: 'LOCKED_10MIN',
-        };
-      } else {
-        newLog = {
-          time: timeStr,
-          event: 'ANTI_PASSBACK_BLOCK',
-          gate: `Gate-0${Math.floor(Math.random() * 6 + 1)}`,
-          passId: '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase(),
-          reason: '300s cooldown active (violator turned away)',
-          ms: Math.floor(Math.random() * 8 + 3),
-          status: 'DENIED',
-        };
-      }
-
-      setLogs((prev) => [newLog, ...prev.slice(0, 39)]);
-    }, 2400);
-
-    return () => clearInterval(timer);
-  }, [isPaused]);
-
-  // Run Sub-180ms Pipeline Step Simulation using Explicit Pipeline FSM
+  // Run Handshake Pipeline Step Simulation using Explicit Pipeline FSM
   const handleRunPipelineSimulation = () => {
     if (pipeline.phase !== 'idle') return;
     pipelineTimersRef.current.forEach(clearTimeout);
@@ -403,12 +348,6 @@ export default function SecurityPage() {
         {/* Header & Badges */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-subtle backdrop-blur-md shadow-lg shadow-ink-primary/10">
-              <FontAwesomeIcon icon={faShieldHalved} className="w-3.5 h-3.5 text-brand-deep" />
-              <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
-                Zero-Trust Security Mesh
-              </span>
-            </div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sidebar border border-subtle backdrop-blur-md shadow-lg shadow-ink-primary/10">
               <span className={`w-2 h-2 rounded-full ${serverHealth.status === 'online' ? 'bg-status-available animate-pulse' : 'bg-camel'}`} />
               <span className="text-xs font-sans text-ink-primary">
@@ -426,53 +365,53 @@ export default function SecurityPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
-            Security &{' '}
+            Security &amp;{' '}
             <span className="text-brand-deep">
-              Edge Telemetry
+              Access Telemetry
             </span>
           </h1>
 
           <p className="mt-3 text-sm md:text-base text-ink-secondary max-w-xl mx-auto font-sans leading-relaxed">
-            Live audit streams, anti-passback gates, and sub-180ms badge verification.
+            Real-time audit stream, gate verification checks, and session security controls.
           </p>
         </div>
 
-        {/* Global Macro Telemetry Counters Grid */}
+        {/* Global Telemetry Counters Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Edge Latency</span>
+              <span>API Response</span>
               <FontAwesomeIcon icon={faBolt} className="text-brand-deep" />
             </div>
             <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{edgeLatencyMs} ms</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">Under 180ms SLA</span>
+            <span className="block text-xs font-sans text-brand-deep mt-1">Measured Ping</span>
           </div>
 
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Mutex Locks</span>
+              <span>Booth Holds</span>
               <FontAwesomeIcon icon={faLock} className="text-brand-deep" />
             </div>
             <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{heldBoothsCount} Held</span>
-            <span className="block text-xs font-sans text-ink-secondary mt-1">Zero collisions</span>
+            <span className="block text-xs font-sans text-ink-secondary mt-1">Active Floor Locks</span>
           </div>
 
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Edge Nodes</span>
+              <span>Live Sync</span>
               <FontAwesomeIcon icon={faServer} className="text-bronze-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">6 Active</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">24 gates synced</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">Socket.IO</span>
+            <span className="block text-xs font-sans text-brand-deep mt-1">Hall &amp; Gate Events</span>
           </div>
 
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Compliance</span>
+              <span>Auth Controls</span>
               <FontAwesomeIcon icon={faCertificate} className="text-coral-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">SOC 2 / ISO</span>
-            <span className="block text-xs font-sans text-bronze-ink mt-1">FIPS 140-3 Safe</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">RBAC + MFA</span>
+            <span className="block text-xs font-sans text-bronze-ink mt-1">Encrypted Sessions</span>
           </div>
         </div>
 
@@ -732,7 +671,7 @@ export default function SecurityPage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-subtle/50 mb-4">
             <div className="flex items-center gap-2 text-xs font-mono text-ink-secondary">
               <FontAwesomeIcon icon={faTerminal} className="text-brand-deep" />
-              <span>LIVE EDGE AUDIT STREAM • DISTRIBUTED WEBSOCKET PROTOCOL</span>
+              <span>REAL-TIME SECURITY AUDIT LOG</span>
             </div>
 
             {/* Filter buttons & Controls */}

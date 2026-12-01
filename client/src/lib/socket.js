@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { clearApiGetCache } from './api';
 
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
@@ -49,6 +50,24 @@ export const getSocket = () => {
 
     socket.on('connect_error', (error) => {
       console.warn('[Socket] Connection warning (using offline fallback simulation):', error.message);
+    });
+
+    [
+      'booth_locked',
+      'booth_released',
+      'booth_booked',
+      'booths_changed',
+      'schedule_created',
+      'schedule_updated',
+      'schedule_deleted',
+      'expo_created',
+      'expo_updated',
+      'expo_deleted',
+      'exhibitor_created',
+      'exhibitor_updated',
+      'exhibitor_deleted',
+    ].forEach((eventName) => {
+      socket.on(eventName, clearApiGetCache);
     });
   }
   return socket;

@@ -260,7 +260,7 @@ const INITIAL_TICKETS = [
 
 const WORKSPACE_TABS = [
   { id: 'overview', label: 'All Overview' },
-  { id: 'expos', label: 'Expo Events (CRUD)' },
+  { id: 'expos', label: 'Expo Events' },
   { id: 'contracts', label: 'Contracts & Exhibitors' },
   { id: 'accounts', label: 'Admins & Accounts' },
   { id: 'inventory', label: 'Booth Inventory' },
@@ -1534,7 +1534,7 @@ export default function OrganizerDashboard() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-sans font-medium text-ink-secondary mb-2">
             <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
-            <span>Root Executive • Command Center</span>
+            <span>Organizer Workspace</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary">
             {primaryExpo?.title || 'EventSphere Command Center'}
@@ -1544,33 +1544,15 @@ export default function OrganizerDashboard() {
           </p>
         </div>
 
-        {/* Action Buttons */}
+        {/* Top Header Export Action */}
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleExportAnalyticsReport}
-            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-sans transition-all flex items-center gap-2 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-sans transition-colors flex items-center gap-2 cursor-pointer"
           >
             <FontAwesomeIcon icon={faFileCsv} className="w-3.5 h-3.5 text-brand-deep" />
             <span>Export CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openCreateSessionModal}
-            className="px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-medium text-xs font-sans transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <FontAwesomeIcon icon={faCalendarDays} className="w-3.5 h-3.5 text-bronze-ink" />
-            <span>Add Session</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={openCreateExpoModal}
-            className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-medium text-xs font-sans transition-all flex items-center gap-2 shadow-sm cursor-pointer"
-          >
-            <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
-            <span>New Expo</span>
           </button>
         </div>
       </div>
@@ -1959,7 +1941,7 @@ export default function OrganizerDashboard() {
                 Admins &amp; Team Accounts
               </h2>
               <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                Only Administrators can mint new Admin or Exhibitor login accounts and manage access roles
+                Create admin and exhibitor accounts or update member roles.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -2084,7 +2066,7 @@ export default function OrganizerDashboard() {
                 Floor Booth Inventory
               </h2>
               <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                Add new booths, update pricing or power drops, release locked booths, or remove open slots
+                Manage floor booth pricing, power specs, and availability.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">

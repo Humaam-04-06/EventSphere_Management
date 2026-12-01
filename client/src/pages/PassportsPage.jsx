@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import api from '../lib/api';
 import { buildQrMatrix, downloadJsonDocument } from '../lib/downloads';
 import { TURNSTILE_GATE_INITIAL, turnstileGateReducer } from '../lib/stateMachines';
+import TokenCountdownBar from '../components/common/TokenCountdownBar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faIdBadge,
@@ -106,7 +107,6 @@ const KIOSK_STEPS = [
 
 export default function PassportsPage() {
   const [selectedTier, setSelectedTier] = useState(TIERS[0]);
-  const [secondsRemaining, setSecondsRemaining] = useState(24);
   const [currentToken, setCurrentToken] = useState('0x9E7F4A2B');
   // Explicit Gate Simulator FSM: 'idle' | 'verifying' | 'authorized' | 'anti_passback_blocked'
   const [gateFsm, dispatchGate] = useReducer(turnstileGateReducer, TURNSTILE_GATE_INITIAL);
@@ -142,20 +142,10 @@ export default function PassportsPage() {
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // 30-Second Revolving Cryptographic Token simulation
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 1) {
-          const randomHash =
-            '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase().padStart(8, '0');
-          setCurrentToken(randomHash);
-          return 30;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+  const handleRotateToken = useCallback(() => {
+    const randomHash =
+      '0x' + Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase().padStart(8, '0');
+    setCurrentToken(randomHash);
   }, []);
 
   useEffect(() => {
@@ -302,12 +292,12 @@ export default function PassportsPage() {
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-brand animate-pulse" />
                   <span className="text-sm font-bold font-display tracking-tight text-ink-primary">
-                    EventSphere<span className="text-brand-deep">OS</span>
+                    Event<span className="text-brand-deep">Sphere</span>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[10px] font-mono text-ink-secondary">
                   <FontAwesomeIcon icon={faWifi} className="text-brand-deep" />
-                  <span>{selectedTier.id === 'vip' ? 'DESFire EV3' : 'NFC-216'}</span>
+                  <span>{selectedTier.id === 'vip' ? 'VIP NFC' : 'NFC Pass'}</span>
                 </div>
               </div>
 
@@ -346,18 +336,19 @@ export default function PassportsPage() {
                   </div>
                 </div>
 
-                {/* Token Countdown Bar */}
+                {/* Isolated Token Countdown Bar (prevents full-page 1s re-renders) */}
                 <div className="w-full mt-3">
-                  <div className="flex items-center justify-between text-[10px] font-mono text-neutral-800 mb-1">
-                    <span>Token: <strong>{currentToken}</strong></span>
-                    <span>{secondsRemaining}s</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-neutral-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-brand transition-all duration-1000 ease-linear rounded-full"
-                      style={{ width: `${(secondsRemaining / 30) * 100}%` }}
-                    />
-                  </div>
+                  <TokenCountdownBar
+                    initialSeconds={24}
+                    onRotate={handleRotateToken}
+                    showTokenInline
+                    tokenPrefix="Token: "
+                    token={currentToken}
+                    barBgClass="bg-neutral-200"
+                    textClass="text-neutral-800"
+                    accentClass="text-neutral-800 font-semibold"
+                    heightClass="h-1.5"
+                  />
                 </div>
               </div>
 
@@ -472,10 +463,10 @@ export default function PassportsPage() {
                   <FontAwesomeIcon icon={faBolt} className="w-4 h-4" />
                 </div>
                 <h4 className="text-sm font-bold font-display text-ink-primary mb-1">
-                  Sub-180ms Edge Checks
+                  Fast Gate Entry
                 </h4>
                 <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-sans">
-                  Local gate key caches prevent rush-hour entry queues.
+                  Cached gate keys keep entry lines moving smoothly at peak arrival times.
                 </p>
               </div>
             </div>
@@ -566,12 +557,12 @@ export default function PassportsPage() {
 
           <div className="flex items-center gap-3 shrink-0">
             <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-              <span className="text-2xl font-bold font-mono text-brand-deep block">99.999%</span>
-              <span className="text-xs font-sans text-ink-secondary">Uptime SLA</span>
+              <span className="text-xl font-bold font-mono text-brand-deep block">Always Ready</span>
+              <span className="text-xs font-sans text-ink-secondary">Offline Sync</span>
             </div>
             <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-              <span className="text-2xl font-bold font-mono text-bronze-ink block">&lt; 14 ms</span>
-              <span className="text-xs font-sans text-ink-secondary">Tap Latency</span>
+              <span className="text-xl font-bold font-mono text-bronze-ink block">Instant</span>
+              <span className="text-xs font-sans text-ink-secondary">Gate Tap</span>
             </div>
           </div>
         </div>

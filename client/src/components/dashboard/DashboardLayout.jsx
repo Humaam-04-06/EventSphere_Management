@@ -303,9 +303,8 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                         serverOnline ? 'bg-status-available animate-pulse' : 'bg-camel'
                       }`}
                     />
-                    {serverOnline ? 'Node API Online' : 'Edge Fallback'}
+                    {serverOnline ? 'Live Sync Active' : 'Offline Mode'}
                   </span>
-                  <span className="text-brand-deep">OS v4.8</span>
                 </motion.div>
               )}
 
@@ -358,11 +357,7 @@ export default function DashboardLayout({ activeRole = 'organizer', children }) 
                       serverOnline ? 'bg-status-available animate-pulse' : 'bg-camel'
                     }`}
                   />
-                  <span>{serverOnline ? 'API Online' : 'Offline'}</span>
-                  <span className="text-ink-muted">•</span>
-                  <span className={dbConnected ? 'text-brand-deep font-medium' : 'text-bronze-ink font-medium'}>
-                    {dbConnected ? 'Atlas DB' : 'Fallback'}
-                  </span>
+                  <span>{serverOnline ? 'Online' : 'Offline'}</span>
                 </div>
 
                 <Link
@@ -407,9 +402,6 @@ const DashboardLogo = ({ onClick }) => {
         className="font-bold font-display whitespace-pre text-ink-primary flex items-center gap-1.5"
       >
         EventSphere
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand/20 text-brand-deep border border-brand/30">
-          OS
-        </span>
       </motion.span>
     </a>
   );

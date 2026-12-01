@@ -408,7 +408,7 @@ export const demoLogin = async (req, res, next) => {
   }
 };
 
-// @desc    Continue / Sign in or Register with social provider (Google, GitHub, OnlyFans)
+// @desc    Continue / Sign in or Register with social provider (Google, GitHub)
 // @route   POST /api/auth/oauth
 // @access  Public (Simulated OAuth restricted when demo auth disabled in production; blocks existing account takeover)
 export const oauthContinue = async (req, res, next) => {
@@ -426,12 +426,12 @@ export const oauthContinue = async (req, res, next) => {
 
     const { provider, email, name, role, company, profileImage } = req.body;
     const normalizedProvider = typeof provider === 'string' ? provider.toLowerCase().trim() : '';
-    const allowedProviders = ['google', 'github', 'onlyfans'];
+    const allowedProviders = ['google', 'github'];
 
     if (!allowedProviders.includes(normalizedProvider)) {
       return res.status(400).json({
         success: false,
-        message: 'Unsupported social login provider. Use Google, GitHub, or OnlyFans.',
+        message: 'Unsupported social login provider. Use Google or GitHub.',
       });
     }
 
@@ -440,22 +440,15 @@ export const oauthContinue = async (req, res, next) => {
       return res.status(403).json({ success: false, message: roleCheck.message });
     }
     const safeRole = roleCheck.role;
-    const providerTitle =
-      normalizedProvider === 'github'
-        ? 'GitHub'
-        : normalizedProvider === 'onlyfans'
-        ? 'OnlyFans'
-        : 'Google';
+    const providerTitle = normalizedProvider === 'github' ? 'GitHub' : 'Google';
 
     const defaultEmails = {
       google: 'alex.morgan@gmail.com',
       github: 'dev.jordan@github.users.io',
-      onlyfans: 'creator.sam@onlyfans.social',
     };
     const defaultNames = {
       google: 'Alex Morgan',
       github: 'Jordan Rivera',
-      onlyfans: 'Sam Carter',
     };
 
     const normalizedEmail = (typeof email === 'string' && email.trim() ? email : defaultEmails[normalizedProvider])

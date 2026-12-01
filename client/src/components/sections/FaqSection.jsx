@@ -10,29 +10,29 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FAQ_ITEMS = [
   {
-    question: 'How does EventSphereOS prevent double-booking on popular corner booths?',
+    question: 'How does EventSphere prevent double-booking on popular booths?',
     answer:
-      'When an exhibitor holds a booth, a distributed Redis mutex locks that coordinate and broadcasts the state change to active floor plans within 4.2ms. The booth stays reserved for 120 seconds during checkout; if abandoned, the lock expires automatically.',
+      'When an exhibitor holds a booth, that slot is locked exclusively for their checkout session and updated live on active floor plans. If checkout is not completed in time, the booth automatically returns to available status.',
   },
   {
-    question: 'Can venue turnstiles still verify badges if internet fiber goes down?',
+    question: 'Can venue gates still verify badges if internet connectivity drops?',
     answer:
-      'Yes. Each turnstile node runs an edge SQLite replica that validates revolving HMAC-SHA256 signatures locally in under 18ms. Offline entry logs sync automatically once WAN connectivity returns.',
+      'Yes. Entry scanners validate digital credentials offline using cached event keys and synchronize scan logs automatically once connectivity returns.',
   },
   {
-    question: 'What hardware works with the sub-180ms NFC turnstile gates?',
+    question: 'What hardware works with EventSphere turnstile gates?',
     answer:
-      'EventSphereOS connects with standard turnstiles (Gunnebo, Boon Edam, Alvarado) over Ethernet or RS-485 relays, or via pre-configured RFID/NFC-424 edge readers.',
+      'EventSphere connects with standard venue turnstiles (Gunnebo, Boon Edam, Alvarado) as well as handheld QR and contactless NFC badge scanners.',
   },
   {
-    question: 'How does 1-Tap Lead Retrieval sync with Salesforce and HubSpot?',
+    question: 'How does lead capture sync with Salesforce and HubSpot?',
     answer:
-      'Exhibitors scan an attendee badge to capture verified contact details and qualification notes, which push into Salesforce, HubSpot, or Marketo via webhook in under 500ms.',
+      'Exhibitors scan an attendee badge to save verified contact details and qualification notes, which export via CSV or push directly to CRM integrations.',
   },
   {
-    question: 'Is attendee credential data compliant with GDPR, CCPA, and SOC 2?',
+    question: 'Is attendee badge data protected and privacy-compliant?',
     answer:
-      'Yes. Pass data is isolated with AES-GCM encryption at rest and in transit, shared only on explicit badge scan consent, and compliant with ISO-27001 and GDPR controls.',
+      'Yes. Attendee data is encrypted in transit and at rest, shared only when badges are scanned, and aligned with GDPR and enterprise privacy controls.',
   },
 ];
 

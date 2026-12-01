@@ -173,11 +173,17 @@ html.perf-touch [class*="bg-app/"] {
 
 html.perf-low [class*="blur-3xl"],
 html.perf-low [class*="blur-2xl"],
-html.perf-touch [class*="blur-3xl"] {
+html.perf-low [class*="blur-["],
+html.perf-balanced [class*="blur-["],
+html.perf-touch [class*="blur-3xl"],
+html.perf-touch [class*="blur-["] {
   filter: none !important;
 }
 
 html.perf-low .animate-pulse,
-html.perf-low .animate-ping {
+html.perf-low .animate-ping,
+html.perf-balanced .animate-ping,
+html.perf-touch .animate-pulse,
+html.perf-touch .animate-ping {
   animation: none !important;
 }

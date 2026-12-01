@@ -403,7 +403,7 @@ export default function FloorPlanSection() {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
               <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
               <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
-                Live Floor Allocation • Atomic Locks
+                Live Floor Allocation
               </span>
             </div>
 
@@ -413,7 +413,7 @@ export default function FloorPlanSection() {
             </h2>
 
             <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl leading-relaxed font-sans">
-              Select any booth card to inspect power feeds, dimensions, and engage a mutex hold.
+              Select any booth card to inspect power feeds, dimensions, and hold a slot.
             </p>
           </div>
         </LampContainer>
@@ -537,7 +537,7 @@ export default function FloorPlanSection() {
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-bold flex items-center gap-1.5 text-brand-deep">
                               <FontAwesomeIcon icon={faLock} />
-                              Active Session Mutex Lock
+                              Active Session Hold
                             </span>
                             <span className="font-mono font-bold text-sm">
                               {formatTimer(countdown)}

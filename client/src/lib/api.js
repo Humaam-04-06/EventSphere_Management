@@ -8,6 +8,19 @@ const API_BASE =
 
 let inFlightCsrfPromise = null;
 
+const GET_CACHE_TTL_MS = 15000;
+const CACHEABLE_GET_PREFIXES = ['/expos', '/booths', '/schedules', '/exhibitors'];
+const inFlightGets = new Map();
+const getResponseCache = new Map();
+
+const isCacheableGetPath = (path) =>
+  CACHEABLE_GET_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}?`) || path.startsWith(`${prefix}/`));
+
+export const clearApiGetCache = () => {
+  getResponseCache.clear();
+  inFlightGets.clear();
+};
+
 const readCookie = (name) => {
   if (typeof document === 'undefined') return '';
   const prefix = `${name}=`;
@@ -64,38 +77,69 @@ const parseResponsePayload = async (res) => {
 const requestJson = async (path, options = {}, { csrfRetried = false } = {}) => {
   const method = (options.method || 'GET').toUpperCase();
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
+  const canCacheGet = method === 'GET' && !options.skipCache && isCacheableGetPath(path);
 
-  const headers = {
-    'Content-Type': 'application/json',
-    ...(options.headers || {}),
-  };
-
-  if (isMutation) {
-    const csrf = await ensureCsrfToken({ forceRefresh: csrfRetried });
-    if (csrf) {
-      headers['X-CSRF-Token'] = csrf;
+  if (canCacheGet) {
+    const cached = getResponseCache.get(path);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    if (inFlightGets.has(path)) {
+      return inFlightGets.get(path);
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: 'include',
-  });
+  const execute = async () => {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    };
 
-  const data = await parseResponsePayload(res);
-  if (
-    isMutation &&
-    !csrfRetried &&
-    res.status === 403 &&
-    typeof data?.message === 'string' &&
-    /csrf/i.test(data.message)
-  ) {
-    return requestJson(path, options, { csrfRetried: true });
+    if (isMutation) {
+      getResponseCache.clear();
+      const csrf = await ensureCsrfToken({ forceRefresh: csrfRetried });
+      if (csrf) {
+        headers['X-CSRF-Token'] = csrf;
+      }
+    }
+
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      method,
+      headers,
+      credentials: 'include',
+    });
+
+    const data = await parseResponsePayload(res);
+    if (
+      isMutation &&
+      !csrfRetried &&
+      res.status === 403 &&
+      typeof data?.message === 'string' &&
+      /csrf/i.test(data.message)
+    ) {
+      return requestJson(path, options, { csrfRetried: true });
+    }
+
+    if (canCacheGet && res.ok && data?.success !== false) {
+      getResponseCache.set(path, {
+        data,
+        expiresAt: Date.now() + GET_CACHE_TTL_MS,
+      });
+    }
+
+    return data;
+  };
+
+  if (canCacheGet) {
+    const pending = execute().finally(() => {
+      inFlightGets.delete(path);
+    });
+    inFlightGets.set(path, pending);
+    return pending;
   }
 
-  return data;
+  return execute();
 };
 
 export const api = {

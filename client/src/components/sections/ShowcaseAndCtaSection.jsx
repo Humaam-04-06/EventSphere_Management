@@ -65,11 +65,11 @@ export default function ShowcaseAndCtaSection() {
             <span>
               Synthesizing Every Event Signal <br />
               <span className="text-brand-deep">
-                At Warp Speed
+                In Real Time
               </span>
             </span>
           }
-          description="48,000+ attendee sockets, zero double-booking mutexes, and sub-180ms turnstile verification converging in real-time."
+          description="Live floor reservations, badge check-in, and multi-track agendas synchronized across every hall."
         />
       </section>
 

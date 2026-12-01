@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema(
     },
     authProvider: {
       type: String,
-      enum: ['local', 'google', 'github', 'onlyfans'],
+      enum: ['local', 'google', 'github'],
       default: 'local',
     },
     company: {

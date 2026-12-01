@@ -397,13 +397,13 @@ export default function ExhibitorHubSection() {
               
               <div className="flex flex-wrap gap-2 text-xs font-sans">
                 <span className="px-2.5 py-1 rounded-lg bg-app/80 border border-subtle/75 text-brand-deep font-semibold">
-                  <span className="font-mono">&lt;180ms</span> Scan
+                  Instant Scan
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-app/80 border border-subtle/75 text-brand-deep font-semibold">
                   Offline Cache
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-app/80 border border-subtle/75 text-ink-primary font-semibold">
-                  Instant Sync
+                  CRM Sync
                 </span>
               </div>
             </div>
@@ -441,7 +441,7 @@ export default function ExhibitorHubSection() {
               <div className="max-w-xl">
                 <div className="inline-flex items-center gap-2 text-xs font-sans font-semibold text-bronze-ink mb-2">
                   <FontAwesomeIcon icon={faBolt} />
-                  <span>99.999% Uptime SLA</span>
+                  <span>Always-On Venue Infrastructure</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold font-display text-ink-primary mb-2">
                   10Gbps Fiber & 3-Phase Power
@@ -461,8 +461,8 @@ export default function ExhibitorHubSection() {
                   <div className="text-[11px] font-sans text-ink-secondary">Power Feed</div>
                 </div>
                 <div className="p-3 rounded-xl bg-app/80 border border-subtle/75 text-center col-span-2 sm:col-span-1">
-                  <div className="text-base font-bold font-mono text-ink-primary">0ms</div>
-                  <div className="text-[11px] font-sans text-ink-secondary">Failover</div>
+                  <div className="text-base font-bold font-mono text-ink-primary">Dual</div>
+                  <div className="text-[11px] font-sans text-ink-secondary">Backup Feed</div>
                 </div>
               </div>
             </div>

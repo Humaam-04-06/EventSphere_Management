@@ -5,7 +5,6 @@ import {
   IconAlertTriangle,
   IconBrandGithub,
   IconBrandGoogle,
-  IconBrandOnlyfans,
   IconCheck,
   IconX,
 } from '@tabler/icons-react';
@@ -34,15 +33,6 @@ const OAUTH_PROVIDERS = [
     defaultName: 'Jordan Rivera',
     defaultEmail: 'dev.jordan@github.users.io',
     defaultCompany: 'Open Robotics Labs',
-  },
-  {
-    id: 'onlyfans',
-    name: 'OnlyFans',
-    buttonLabel: 'Continue with OnlyFans',
-    Icon: IconBrandOnlyfans,
-    defaultName: 'Sam Carter',
-    defaultEmail: 'creator.sam@onlyfans.social',
-    defaultCompany: 'Creator Media Studio',
   },
 ];
 

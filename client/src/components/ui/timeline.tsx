@@ -47,14 +47,7 @@ export const Timeline = ({
       className={cn("w-full bg-app font-sans md:px-10", className)}
       ref={containerRef}
     >
-      {/* Header section matching Aceternity Timeline Demo */}
       <div className="max-w-7xl mx-auto py-16 sm:py-20 px-4 md:px-8 lg:px-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
-          <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
-          <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
-            Synchronized Timeline • Zero Overlap Conflicts
-          </span>
-        </div>
         <h2 className="text-2xl sm:text-4xl md:text-5xl mb-4 font-bold font-display text-ink-primary max-w-4xl tracking-tight">
           {title}
         </h2>

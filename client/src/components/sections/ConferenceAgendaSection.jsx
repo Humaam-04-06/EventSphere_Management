@@ -86,18 +86,18 @@ const TIMELINE_DATA = [
       },
       {
         url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80',
-        caption: 'Distributed Mutex Cluster',
+        caption: 'Live Floor Sync Infrastructure',
       },
       {
         url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80',
-        caption: 'Edge Verification Node',
+        caption: 'Venue Gate Scanner',
       },
     ],
     session: {
       type: 'Engineering Deep Dive',
-      title: 'Distributed Mutexes for High-Volume Expos',
+      title: 'Zero-Conflict Floor Booking at Scale',
       abstract:
-        'How EventSphereOS guarantees zero booth double-booking and sub-180ms turnstile clearance across 50,000+ simultaneous attendees using Redis Cluster, SQLite edge replicas, and WebSocket consensus.',
+        'How EventSphere prevents booth double-booking and manages fast turnstile check-ins across 50,000+ simultaneous expo attendees.',
       location: 'Hall B • Cloud Stage',
       hallCode: 'B-04 Stage',
       status: 'STARTS IN 25M',
@@ -118,7 +118,7 @@ const TIMELINE_DATA = [
           image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
         },
       ],
-      tags: ['Distributed Mutex', 'Sub-180ms Turnstiles', 'Redis Consensus', 'Fault Tolerance'],
+      tags: ['Floor Sync', 'Fast Check-In', 'Live Events', 'Reliability'],
     },
   },
   {

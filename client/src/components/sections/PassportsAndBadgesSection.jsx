@@ -4,7 +4,6 @@ import { FocusCards } from '@/components/ui/focus-cards';
 import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faFingerprint,
   faBolt,
   faShieldHalved,
   faChartLine,
@@ -132,17 +131,8 @@ export default function PassportsAndBadgesSection() {
       <HeroHighlight containerClassName="w-full py-16 sm:py-24 border-t border-subtle/40 bg-surface-deep">
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6">
           
-          {/* 1. Section Header: Eyebrow + Hero Highlight Heading + Paragraph */}
+          {/* 1. Section Header: Hero Highlight Heading + Paragraph */}
           <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-12 sm:mb-16">
-            
-            {/* Eyebrow Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-5 shadow-lg shadow-ink-primary/10">
-              <FontAwesomeIcon icon={faFingerprint} className="w-3.5 h-3.5 text-brand-deep" />
-              <span className="text-xs font-sans font-medium tracking-wide text-ink-secondary">
-                NFC Passports • Sub-180ms Turnstiles
-              </span>
-            </div>
-
             {/* Section Main Heading with Aceternity Highlight */}
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight font-display text-center leading-[1.18] sm:leading-[1.15] text-ink-primary">
               Multi-Tier Smart Passports &{' '}
@@ -193,7 +183,7 @@ export default function PassportsAndBadgesSection() {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs shrink-0" />
-                    <span>Sub-180ms NFC handshake</span>
+                    <span>Fast contactless gate scan</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs shrink-0" />
@@ -257,7 +247,7 @@ export default function PassportsAndBadgesSection() {
                 </div>
 
                 <h4 className="text-lg font-bold font-display text-ink-primary mb-3">
-                  1-Tap CRM Lead Capture
+                  Instant Lead Retrieval
                 </h4>
 
                 <ul className="space-y-2.5 text-sm text-ink-secondary font-sans">

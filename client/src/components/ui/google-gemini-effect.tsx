@@ -3,7 +3,7 @@ import { useScroll, useTransform, motion, MotionValue } from "motion/react";
 import React, { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faBolt, faLayerGroup } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
 export const GoogleGeminiEffect = ({
   pathLengths,
@@ -19,24 +19,17 @@ export const GoogleGeminiEffect = ({
   return (
     <div
       className={cn(
-        "relative w-full py-24 sm:py-36 overflow-hidden flex flex-col items-center justify-center bg-app",
+        "relative w-full py-20 sm:py-28 overflow-hidden flex flex-col items-center justify-center bg-app",
         className
       )}
     >
-      <div className="max-w-4xl mx-auto text-center px-4 mb-8 sm:mb-14 relative z-20">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle/75 backdrop-blur-md mb-4 shadow-lg shadow-ink-primary/10">
-          <FontAwesomeIcon icon={faBolt} className="w-3.5 h-3.5 text-brand-deep" />
-          <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-ink-secondary">
-            Unified Event Intelligence • Real-Time Concurrency
-          </span>
-        </div>
-
+      <div className="max-w-4xl mx-auto text-center px-4 mb-8 sm:mb-12 relative z-20">
         <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight leading-[1.16]">
-          {title || "Synthesizing Every Event Signal at Warp Speed"}
+          {title || "Run Every Expo From One Place"}
         </h2>
         <p className="mt-4 text-xs sm:text-sm md:text-base text-ink-secondary max-w-2xl mx-auto leading-relaxed font-normal">
           {description ||
-            "Scroll to watch the real-time event signal streams converge into EventSphereOS. 48,000+ attendee sockets, zero double-booking mutexes, and sub-180ms turnstile verification."}
+            "Real-time floor booking, attendee check-in, and schedule sync in one unified workspace."}
         </p>
       </div>
 
@@ -111,7 +104,7 @@ export const GoogleGeminiEffect = ({
             className="group px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-sidebar/90 hover:bg-surface border-2 border-subtle hover:border-brand text-ink-primary font-mono text-xs sm:text-sm font-bold shadow-[0_0_50px_rgb(var(--rgb-color-primary)/0.35)] transition-all duration-300 flex items-center gap-3 backdrop-blur-xl active:scale-95"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-status-available animate-pulse" />
-            <span>eventsphere.os/live</span>
+            <span>Explore Live Floor Plan</span>
             <FontAwesomeIcon icon={faArrowRight} className="text-xs text-brand-deep group-hover:translate-x-1 transition-transform" />
           </a>
         </div>

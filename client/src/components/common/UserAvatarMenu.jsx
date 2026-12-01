@@ -395,7 +395,7 @@ function MfaSettingsModal({ open, onClose, user }) {
           <div>
             <h3 className="text-base font-bold text-ink-primary">Two-Factor Authentication</h3>
             <p className="text-xs text-ink-secondary">
-              RFC-6238 TOTP protection for your EventSphere account
+              Authenticator code protection for your EventSphere account
             </p>
           </div>
         </div>
@@ -471,8 +471,7 @@ function MfaSettingsModal({ open, onClose, user }) {
         ) : !showingSetupForm ? (
           <div className="mt-4 space-y-4">
             <p className="text-xs text-ink-secondary leading-relaxed">
-              Add a 6-digit verification step with Google Authenticator, Authy, or 1Password before
-              issuing session cookies.
+              Add a 6-digit verification step with Google Authenticator, Authy, or 1Password when signing in.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button

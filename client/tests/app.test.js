@@ -36,7 +36,7 @@ import {
   validateStrongPassword,
 } from '../src/lib/validators.js';
 import { buildQrMatrix, buildValidPdfBytes } from '../src/lib/downloads.js';
-import api from '../src/lib/api.js';
+import api, { clearApiGetCache } from '../src/lib/api.js';
 import {
   getLenisInstance,
   initLenisSmoothScroll,
@@ -241,6 +241,39 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
       });
       assert.equal(chatRes.success, true);
       assert.equal(calls.at(-1).url.endsWith('/chat'), true);
+
+      // Verify GET deduplication, caching, and mutation invalidation
+      clearApiGetCache();
+      let catalogHits = 0;
+      globalThis.fetch = async (url) => {
+        if (String(url).includes('/expos')) {
+          catalogHits += 1;
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({ success: true, data: [{ id: 'e1' }] }),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ success: true }),
+        };
+      };
+
+      const [firstGet, secondGet] = await Promise.all([api.expos.getAll(), api.expos.getAll()]);
+      assert.equal(firstGet.data.length, 1);
+      assert.equal(secondGet.data.length, 1);
+      assert.equal(catalogHits, 1);
+
+      const thirdCachedGet = await api.expos.getAll();
+      assert.equal(thirdCachedGet.data.length, 1);
+      assert.equal(catalogHits, 1);
+
+      await api.booths.release('b-1');
+      await api.expos.getAll();
+      assert.equal(catalogHits, 2);
+      clearApiGetCache();
     } finally {
       globalThis.fetch = originalFetch;
     }

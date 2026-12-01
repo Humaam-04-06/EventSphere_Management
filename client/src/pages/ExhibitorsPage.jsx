@@ -64,37 +64,6 @@ const PAVILIONS_DATA = [
   },
 ];
 
-const LIVE_DEMOS = [
-  {
-    time: '10:00 AM',
-    company: 'Figure AI',
-    rig: 'Figure 02 Bipedal',
-    location: 'Demo Cage Alpha (Hall A)',
-    topic: 'Sub-millimeter sheet metal pick & assembly cycle',
-  },
-  {
-    time: '11:30 AM',
-    company: 'Boston Dynamics',
-    rig: 'Electric Atlas',
-    location: 'Main Arena Ring (Hall A)',
-    topic: 'Full 360-degree high-torque torso rotation & heavy crate stacking',
-  },
-  {
-    time: '01:45 PM',
-    company: 'Unitree Robotics',
-    rig: 'Unitree H1 & Go2',
-    location: 'Demo Cage Alpha (Hall A)',
-    topic: 'Extreme terrain navigation, 3.3m/s sprint & dynamic balance',
-  },
-  {
-    time: '03:15 PM',
-    company: 'KUKA Robotics AG',
-    rig: 'KR QUANTEC Cell',
-    location: 'Heavy Cage Beta (Hall B)',
-    topic: 'Synchronized multi-arm automotive chassis spot-welding',
-  },
-];
-
 const EXHIBITORS_DATA = [
   {
     id: 'ex-01',
@@ -587,78 +556,8 @@ export default function ExhibitorsPage() {
           </h1>
 
           <p className="mt-3 text-sm md:text-base text-ink-secondary max-w-xl mx-auto font-sans leading-relaxed">
-            Connect with 340+ robotics and AI companies. View specs, request proposals, or book meetings.
+            Connect with approved robotics and AI exhibitors. View profiles, download briefs, or request meetings.
           </p>
-        </div>
-
-        {/* Global Macro Telemetry Counters */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
-          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Exhibitors</span>
-              <FontAwesomeIcon icon={faBuilding} className="text-brand-deep" />
-            </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">340+</div>
-            <div className="text-xs font-sans text-brand-deep mt-1">100% Allocated</div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Pavilions</span>
-              <FontAwesomeIcon icon={faGlobe} className="text-bronze-ink" />
-            </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">4 Zones</div>
-            <div className="text-xs font-sans text-ink-secondary mt-1">US, JP, DE & UK</div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>B2B Pipeline</span>
-              <FontAwesomeIcon icon={faChartLine} className="text-brand-deep" />
-            </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">$1.42B</div>
-            <div className="text-xs font-sans text-brand-deep mt-1">Estimated Deals</div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Lead Scan</span>
-              <FontAwesomeIcon icon={faBolt} className="text-coral-ink" />
-            </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">&lt; 1.0s</div>
-            <div className="text-xs font-sans text-bronze-ink mt-1">1-Tap NFC Sync</div>
-          </div>
-        </div>
-
-        {/* Live Hardware Demo Schedule Ribbon */}
-        <div className="mb-6 p-4 rounded-2xl bg-sidebar/90 border border-subtle/80 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between gap-3 mb-3 border-b border-subtle/50 pb-2">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
-              <span className="text-xs font-sans uppercase tracking-wider text-ink-primary font-bold">
-                Today's Live Demos
-              </span>
-            </div>
-            <span className="text-xs font-sans text-brand-deep font-medium">4 Scheduled</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {LIVE_DEMOS.map((demo, idx) => (
-              <div
-                key={idx}
-                className="p-3 rounded-xl bg-app border border-subtle/60 hover:border-brand/50 transition-colors"
-              >
-                <div className="flex items-center justify-between text-[11px] text-ink-secondary mb-1">
-                  <span className="font-mono text-brand-deep font-bold">{demo.time}</span>
-                  <span className="text-[10px] font-sans bg-surface px-1.5 py-0.5 rounded text-bronze-ink">
-                    {demo.location.split('(')[0].trim()}
-                  </span>
-                </div>
-                <div className="text-sm font-bold text-ink-primary font-display">{demo.company}</div>
-                <div className="text-xs font-sans text-ink-secondary truncate">{demo.rig}</div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Compact Pavilion Filter Chips */}

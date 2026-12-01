@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -22,6 +22,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import TokenCountdownBar from '../../components/common/TokenCountdownBar';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
 import { buildQrMatrix } from '../../lib/downloads';
 import { useAuthSession } from '../../lib/auth';
@@ -199,9 +200,7 @@ export default function AttendeeDashboard() {
   const [qrToken, setQrToken] = useState(user?.badgePassId || '0x9E7F4A2B7C1D88E3');
   const qrCells = useMemo(() => buildQrMatrix(qrToken, 7), [qrToken]);
   const [activePassTier, setActivePassTier] = useState(isDemoAttendee ? 'VIP Platinum' : 'Summit Delegate');
-  const [countdown, setCountdown] = useState(30);
   const [toastMessage, setToastMessage] = useState(null);
-  const [nfcTapped, setNfcTapped] = useState(false);
 
   // Live notification banner (triggered by reminder or socket)
   const [liveAlert, setLiveAlert] = useState(
@@ -241,13 +240,11 @@ export default function AttendeeDashboard() {
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
   const toastTimerRef = useRef(null);
-  const nfcTimerRef = useRef(null);
   const submittingActionsRef = useRef(new Set());
 
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      if (nfcTimerRef.current) clearTimeout(nfcTimerRef.current);
     };
   }, []);
 
@@ -399,22 +396,12 @@ export default function AttendeeDashboard() {
     };
   }, [attendeeEmail, attendeeName, isDemoAttendee]);
 
-  // Revolving TOTP Cryptography Timer
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          setQrToken(
-            '0x' +
-              Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase() +
-              Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase()
-          );
-          return 30;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+  const handleRotateToken = useCallback(() => {
+    setQrToken(
+      '0x' +
+        Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase() +
+        Math.floor(Math.random() * 0xffffffff).toString(16).toUpperCase()
+    );
   }, []);
 
   const showToast = (msg) => {
@@ -518,28 +505,6 @@ export default function AttendeeDashboard() {
       showToast('Unable to reach server to unregister from session.');
     } finally {
       submittingActionsRef.current.delete(lockKey);
-    }
-  };
-
-  const handleSimulateNfcTap = async () => {
-    if (nfcTapped) return;
-    if (nfcTimerRef.current) clearTimeout(nfcTimerRef.current);
-    setNfcTapped(true);
-    try {
-      const res = await api.registrations.verifyTurnstile({
-        passId: qrToken,
-        gate: 'Gate-02 (VIP FastTrack)',
-      });
-      if (!res || res.success === false) {
-        setNfcTapped(false);
-        showToast(res?.message || 'Gate verification rejected. Please try again.');
-        return;
-      }
-      showToast(res.message || 'Turnstile Access Granted! Ingress verified (Anti-Passback OK)');
-      nfcTimerRef.current = setTimeout(() => setNfcTapped(false), 2500);
-    } catch {
-      setNfcTapped(false);
-      showToast('Unable to reach turnstile gateway. Please verify connection.');
     }
   };
 
@@ -725,7 +690,7 @@ GENERATED: ${new Date().toISOString()}
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs uppercase font-sans font-semibold tracking-wider text-ink-secondary">
-                  PassOS
+                  Digital Pass
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-[11px] font-sans font-bold uppercase tracking-wide">
                   {activePassTier}
@@ -760,34 +725,12 @@ GENERATED: ${new Date().toISOString()}
               </div>
 
               <div className="w-48 mt-4">
-                <div className="flex items-center justify-between text-[11px] font-mono text-ink-secondary mb-1">
-                  <span className="font-sans">Dynamic Token</span>
-                  <span className="text-brand-deep font-semibold">{countdown}s</span>
-                </div>
-                <div className="w-full bg-surface h-1 rounded-full overflow-hidden">
-                  <div
-                    className="bg-brand h-full transition-all duration-1000 ease-linear rounded-full"
-                    style={{ width: `${(countdown / 30) * 100}%` }}
-                  />
-                </div>
+                <TokenCountdownBar initialSeconds={30} onRotate={handleRotateToken} />
                 <span className="block text-[10px] font-mono text-center text-ink-muted mt-1.5 truncate">
                   {qrToken}
                 </span>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={handleSimulateNfcTap}
-              className={`w-full py-2.5 rounded-xl text-xs font-sans font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 border ${
-                nfcTapped
-                  ? 'bg-status-available text-on-status border-status-available'
-                  : 'bg-surface hover:bg-surface-hover text-ink-primary border-subtle'
-              }`}
-            >
-              <FontAwesomeIcon icon={nfcTapped ? faCircleCheck : faBolt} className="text-coral-ink" />
-              <span>{nfcTapped ? 'Cleared (14ms)' : 'Simulate Gate Tap'}</span>
-            </button>
           </div>
 
           {/* Right 2 Columns: Summit Telemetry, Materials & Exhibitor Meetings */}

@@ -180,16 +180,8 @@ export default function TelemetryAndPartnersSection() {
           </div>
         </div>
 
-        {/* 2. Section Header: Eyebrow + Aceternity Cover + Typewriter Paragraph */}
+        {/* 2. Section Header: Aceternity Cover + Typewriter Paragraph */}
         <div ref={headerRef} className="flex flex-col items-center text-center max-w-4xl mx-auto mb-12 sm:mb-16">
-          {/* Eyebrow Status Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-subtle backdrop-blur-md mb-6 shadow-lg shadow-ink-primary/10">
-            <FontAwesomeIcon icon={faBolt} className="w-3 h-3 text-brand-deep" />
-            <span className="text-xs font-sans font-medium uppercase tracking-wider text-ink-secondary">
-              High-Concurrency Telemetry
-            </span>
-          </div>
-
           {/* Section Heading with Aceternity Cover Component */}
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-ink-primary text-center font-display leading-[1.15] max-w-4xl px-2">
             Enterprise Scale for Global Expos at{' '}
@@ -208,9 +200,6 @@ export default function TelemetryAndPartnersSection() {
               className="text-base sm:text-lg md:text-xl text-ink-primary font-normal leading-relaxed text-center"
               cursorClassName="bg-brand h-4 sm:h-5 md:h-6"
             />
-            <p className="mt-2 text-sm text-ink-secondary text-center max-w-xl leading-relaxed font-sans">
-              Zero allocation latency across 32 international convention halls.
-            </p>
           </div>
         </div>
 
@@ -281,7 +270,7 @@ export default function TelemetryAndPartnersSection() {
               title={
                 <div className="flex items-center gap-1.5 font-sans text-xs">
                   <span className="w-2 h-2 rounded-full bg-status-available animate-ping" />
-                  <span>ACID Mutex Lock</span>
+                  <span>Exclusive Hold</span>
                 </div>
               }
               className="h-full w-full"
@@ -295,9 +284,6 @@ export default function TelemetryAndPartnersSection() {
                     <div className="w-10 h-10 rounded-xl bg-surface/60 border border-subtle/75 backdrop-blur-md flex items-center justify-center text-brand-deep">
                       <FontAwesomeIcon icon={faCircleCheck} className="w-4 h-4" />
                     </div>
-                    <span className="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
-                      ACID Lock
-                    </span>
                   </div>
 
                   <div className="text-4xl sm:text-5xl font-bold font-display text-brand-deep tracking-tight flex items-baseline gap-1">
@@ -326,7 +312,7 @@ export default function TelemetryAndPartnersSection() {
               title={
                 <div className="flex items-center gap-1.5 font-sans text-xs">
                   <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
-                  <span>Sub-180ms Check-in</span>
+                  <span>Fast Gate Check-In</span>
                 </div>
               }
               className="h-full w-full"
@@ -352,13 +338,13 @@ export default function TelemetryAndPartnersSection() {
                       Digital Passes Scanned Live
                     </h3>
                     <p className="text-sm text-ink-secondary mt-2 leading-relaxed max-w-lg font-sans">
-                      Blocks counterfeit tickets and clears rush-hour entry queues in under 180ms.
+                      Blocks counterfeit tickets and clears rush-hour entry queues at venue gates.
                     </p>
 
                     <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-sans text-ink-secondary">
                       <span className="inline-flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
-                        HMAC-SHA256
+                        Signed Tokens
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faFingerprint} className="text-brand-deep" />
@@ -366,7 +352,7 @@ export default function TelemetryAndPartnersSection() {
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <FontAwesomeIcon icon={faBolt} className="text-bronze-ink" />
-                        <span className="font-mono">&lt; 180ms</span> Scan
+                        Instant Scan
                       </span>
                     </div>
                   </div>

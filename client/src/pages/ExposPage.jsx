@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../lib/api';
-import { downloadPdfDocument } from '../lib/downloads';
 import { useAuthSession } from '../lib/auth';
 import { useRequestModalMachine } from '../lib/stateMachines';
 import { onExpoChanged } from '../lib/socket';
@@ -18,14 +17,10 @@ import {
   faFilter,
   faSearch,
   faCircleCheck,
-  faBolt,
   faTicket,
   faXmark,
-  faCoins,
   faPlane,
   faBuilding,
-  faChevronDown,
-  faFilePdf,
   faCar,
   faHotel,
 } from '@fortawesome/free-solid-svg-icons';
@@ -173,34 +168,6 @@ const VENUE_LOGISTICS = [
   },
 ];
 
-const FAQS = [
-  {
-    question: 'How are attendee digital badges issued and verified at turnstiles?',
-    answer:
-      'Upon registration, your digital badge is provisioned in the PassOS hub with a 30-second revolving cryptographic TOTP QR code and simulated NFC DESFire EV3 payload. When scanned at venue gates, our distributed edge enclaves authenticate your credentials in under 180ms, enforcing anti-passback security.',
-  },
-  {
-    question: 'Can international delegates request official visa invitation letters?',
-    answer:
-      'Yes. Once your registration is confirmed, your account portal generates an authorized, cryptographically stamped Visa Support Letter compliant with consular requirements.',
-  },
-  {
-    question: 'Can a teammate use or transfer my registration badge?',
-    answer:
-      'All passes can be transferred to a colleague within your organization up to 48 hours before the summit opening day directly from your dashboard.',
-  },
-  {
-    question: 'How do exhibitors reserve booths and request 3-phase power drops?',
-    answer:
-      'Exhibitors can view the interactive 2D Vector Floor Plan, place a 10-minute mutex hold on an available booth, and configure power drops (e.g., 100A 3-Phase, clean AV drops) during the checkout process.',
-  },
-  {
-    question: 'Is on-site WiFi included for all attendees and booth staff?',
-    answer:
-      'Yes. High-density WiFi 6 coverage is provided throughout all halls. Verified exhibitors also receive dedicated 1Gbps hardwired fiber Ethernet drops inside island and corner pavilions.',
-  },
-];
-
 export default function ExposPage() {
   const navigate = useNavigate();
   const { authenticated, user } = useAuthSession();
@@ -210,7 +177,6 @@ export default function ExposPage() {
   const regModal = useRequestModalMachine();
   const regTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const [activeFaq, setActiveFaq] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [activeVenueTab, setActiveVenueTab] = useState(0);
   const [regForm, setRegForm] = useState({
@@ -291,33 +257,6 @@ export default function ExposPage() {
     if (/hall\s*b/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`;
     if (/hall\s*c/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall C (Edge AI)')}`;
     return `/floor-plan?hall=${encodeURIComponent('Hall A (Robotics)')}`;
-  };
-
-  const featuredExpo = exposList.find((e) => e.status === 'active') || exposList[0] || EXPOS_DATA[0];
-
-  const handleDownloadProspectus = () => {
-    downloadPdfDocument({
-      filename: `${featuredExpo.slug || featuredExpo.id || 'EventSphere-Summit'}-Prospectus.pdf`,
-      title: `Summit Prospectus - ${featuredExpo.title}`,
-      subtitle: `${featuredExpo.venue} | ${featuredExpo.city} | ${featuredExpo.date}`,
-      lines: [
-        featuredExpo.description || '',
-        '',
-        `EXPECTED ATTENDANCE: ${featuredExpo.attendees || '48,000+'} Delegates`,
-        `FLOOR INVENTORY: ${featuredExpo.totalBooths || 340} Total Booths (${featuredExpo.availableBooths ?? 42} Available)`,
-        `ALLOCATED HALLS: ${(featuredExpo.halls || []).join(', ')}`,
-        '',
-        'EXHIBITOR PACKAGE TIERS:',
-        '  - Grand Island (20ft x 20ft): 100A 3-Phase + 10Gbps Fiber Drop',
-        '  - Corner Pavilion (15ft x 15ft): 50A 208V Dual Drop + Telemetry',
-        '  - Standard Inline (10ft x 10ft): 30A 120V + Dual GigE Drops',
-        '',
-        'DIGITAL ACCESS & CONCURRENCY:',
-        '  - Distributed 10-minute mutex hold during floor booth checkout',
-        '  - Revolving 30-second QR & DESFire EV3 NFC badge credentials',
-      ],
-    });
-    showToast(`Downloaded Prospectus PDF for "${featuredExpo.title}".`);
   };
 
   const filteredExpos = exposList.filter((expo) => {
@@ -410,45 +349,6 @@ export default function ExposPage() {
           <p className="mt-4 text-sm md:text-base text-ink-secondary max-w-xl mx-auto font-sans">
             Browse expos, inspect floor maps, and register passes in seconds.
           </p>
-        </div>
-
-        {/* 1. Global Summit Macro Telemetry Banner */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-              <span>Annual Visitors</span>
-              <FontAwesomeIcon icon={faUsers} className="text-bronze-ink" />
-            </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">280K+</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">Verified Delegates</span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-              <span>B2B Contracts</span>
-              <FontAwesomeIcon icon={faCoins} className="text-brand-deep" />
-            </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">$1.84B</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">Floor Pipeline</span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-              <span>Hardware Rigs</span>
-              <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
-            </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">1,420</span>
-            <span className="block text-xs font-sans text-ink-secondary mt-1">18 Expo Halls</span>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-sidebar border border-subtle shadow-lg">
-            <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-2">
-              <span>Countries</span>
-              <FontAwesomeIcon icon={faPlane} className="text-coral-ink" />
-            </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">64</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">Global Teams</span>
-          </div>
         </div>
 
         {/* 2. Search & Filter Controls */}
@@ -566,82 +466,6 @@ export default function ExposPage() {
           </div>
         )}
 
-        {/* 4. Flagship Summit Deep-Dive Showcase (World Robotics 2026) */}
-        <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-10 mb-16 shadow-sm relative overflow-hidden">
-
-          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/20 border border-brand/40 text-brand-deep text-xs font-sans font-semibold mb-3">
-                <FontAwesomeIcon icon={faBolt} />
-                <span>Featured Summit • {featuredExpo.city}</span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mb-3">
-                {featuredExpo.title}
-              </h2>
-              <p className="text-sm text-ink-secondary leading-relaxed mb-6 font-sans">
-                {featuredExpo.description}
-              </p>
-
-              {/* Pavilion Pills */}
-              <div className="flex flex-wrap items-center gap-2 mb-6">
-                {[
-                  { hall: 'Hall A (Robotics)', label: 'Hall A: Robotics' },
-                  { hall: 'Hall B (Autonomous Mobility)', label: 'Hall B: Autonomous Mobility' },
-                  { hall: 'Hall C (Edge AI)', label: 'Hall C: Edge AI' },
-                ].map((item) => (
-                  <Link
-                    key={item.hall}
-                    to={`/floor-plan?hall=${encodeURIComponent(item.hall)}`}
-                    className="px-3 py-1.5 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand text-xs font-sans text-ink-primary transition-colors"
-                  >
-                    {item.label} →
-                  </Link>
-                ))}
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-4">
-                <Link
-                  to={resolveExpoFloorPlanUrl(featuredExpo)}
-                  className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center gap-2"
-                >
-                  <FontAwesomeIcon icon={faLayerGroup} />
-                  <span>Reserve Booth</span>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadProspectus}
-                  className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-ink-primary border border-subtle font-sans font-medium text-xs transition-colors flex items-center gap-2 cursor-pointer"
-                >
-                  <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep" />
-                  <span>Prospectus (PDF)</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Summit Stats Capsule */}
-            <div className="grid grid-cols-2 gap-3 w-full lg:w-80 shrink-0">
-              <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-ink-primary block">{featuredExpo.totalBooths || 340}+</span>
-                <span className="text-xs font-sans text-ink-secondary">Total Booths</span>
-              </div>
-              <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-brand-deep block">{featuredExpo.availableBooths ?? 42}</span>
-                <span className="text-xs font-sans text-ink-secondary">Booths Left</span>
-              </div>
-              <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-bronze-ink block">{featuredExpo.attendees || '48,000+'}</span>
-                <span className="text-xs font-sans text-ink-secondary">Delegates</span>
-              </div>
-              <div className="p-4 rounded-2xl bg-app border border-subtle text-center">
-                <span className="text-2xl font-bold font-mono text-coral-ink block">{(featuredExpo.halls || []).length || 3} Halls</span>
-                <span className="text-xs font-sans text-ink-secondary">{featuredExpo.date?.split(',')[0] || 'Oct 14–17'}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* 5. Venue Transit & Logistics Information */}
         <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 mb-16 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -714,46 +538,6 @@ export default function ExposPage() {
                 <span className="text-ink-primary block font-medium">{VENUE_LOGISTICS[activeVenueTab].hotelRates}</span>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* 7. Summit FAQ Accordion */}
-        <div className="rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-xl">
-          <div className="text-center mb-8">
-            <h2 className="text-xl sm:text-3xl font-bold font-display text-ink-primary">
-              Common Questions
-            </h2>
-            <p className="text-sm text-ink-secondary font-sans mt-1">
-              Registration, badge security, and booth reservations
-            </p>
-          </div>
-
-          <div className="space-y-3 max-w-3xl mx-auto">
-            {FAQS.map((faq, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl bg-app border border-subtle overflow-hidden transition-all"
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                  className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-sidebar transition-colors"
-                >
-                  <span className="text-sm font-semibold text-ink-primary font-sans">{faq.question}</span>
-                  <FontAwesomeIcon
-                    icon={faChevronDown}
-                    className={`w-3 h-3 text-ink-secondary transition-transform duration-300 ${
-                      activeFaq === idx ? 'rotate-180 text-brand-deep' : ''
-                    }`}
-                  />
-                </button>
-                {activeFaq === idx && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-sm text-ink-secondary font-sans leading-relaxed border-t border-subtle/40 pt-3">
-                    {faq.answer}
-                  </div>
-                )}
-              </div>
-            ))}
           </div>
         </div>
       </div>

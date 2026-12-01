@@ -408,11 +408,13 @@ export default function FloorPlanPage() {
     };
   }, [activeHall]);
 
-  // Live Mutex Hold Countdown
+  // Live Mutex Hold Countdown (no-op return prev when no booth is currently held)
   useEffect(() => {
     const timer = setInterval(() => {
-      setBooths((prev) =>
-        prev.map((b) => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setBooths((prev) => {
+        if (!prev.some((b) => b.status === 'held')) return prev;
+        return prev.map((b) => {
           if (b.status === 'held' && b.holdRemainingSeconds > 0) {
             return { ...b, holdRemainingSeconds: b.holdRemainingSeconds - 1 };
           }
@@ -420,8 +422,8 @@ export default function FloorPlanPage() {
             return { ...b, status: 'available', heldBy: null, holdRemainingSeconds: 0 };
           }
           return b;
-        })
-      );
+        });
+      });
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -636,7 +638,7 @@ export default function FloorPlanPage() {
       heldBy: activeCompanyName,
       holdRemainingSeconds: 600,
     }));
-    showToast(`10-Minute Mutex Lock engaged on Booth ${booth.number}!`);
+    showToast(`10-Minute Hold engaged on Booth ${booth.number}!`);
   };
 
   const handleConfirmReservation = async () => {
@@ -721,7 +723,7 @@ export default function FloorPlanPage() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-sans font-medium text-ink-secondary mb-3">
               <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
-              <span>Floor Plan Simulator • 10-Min Lock</span>
+              <span>Live Floor Plan • 10-Min Hold</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-ink-primary">
               {activeHall}

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { useTheme } from '@/lib/theme';
+import { getDevicePerformanceProfile } from '@/lib/performance';
 
 const SHOWCASE_TILES = {
   keynote: {
@@ -68,6 +69,7 @@ function PhotoTile({
           src={image}
           alt={caption}
           loading="lazy"
+          decoding="async"
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = FALLBACK_IMAGE;
@@ -92,6 +94,8 @@ export default function HorizontalShowcaseSection() {
   const trackRef = useRef(null);
   const { isDark } = useTheme();
   const shouldReduceMotion = useReducedMotion();
+  const perf = getDevicePerformanceProfile();
+  const useCompactCarousel = shouldReduceMotion || perf.isLowSpec || perf.isCoarsePointer;
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -117,15 +121,15 @@ export default function HorizontalShowcaseSection() {
       : ['#282c20', '#282c20', '#f4f4ed', '#f4f4ed']
   );
 
-  if (shouldReduceMotion) {
+  if (useCompactCarousel) {
     return (
-      <section className="relative z-10 w-full bg-surface-deep text-ink-primary py-16 px-5 border-t border-subtle/30">
-        <div className="max-w-7xl mx-auto flex flex-col gap-8">
+      <section className="relative z-10 w-full bg-surface-deep text-ink-primary py-14 px-4 sm:px-5 border-t border-subtle/30">
+        <div className="max-w-7xl mx-auto flex flex-col gap-6">
           <div className="max-w-xl">
             <p className="font-mona font-bold text-2xl sm:text-3xl leading-[1.1] tracking-tight">
-              It doesn’t matter{' '}
-              <span className="font-brier text-[#b2c73a] font-bold">where</span> your expo starts, it’s{' '}
-              <span className="font-brier text-[#b2c73a] font-bold">how</span> every hall connects.
+              Every{' '}
+              <span className="font-brier text-[#b2c73a] font-bold">hall</span>,{' '}
+              <span className="font-brier text-[#b2c73a] font-bold">stage</span>, and exhibitor zone connected live.
             </p>
           </div>
           <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory">
@@ -159,7 +163,7 @@ export default function HorizontalShowcaseSection() {
         <div className="w-full max-w-7xl mx-auto px-8 mb-6 flex items-center justify-between gap-4">
           <div className="inline-flex items-center gap-2.5 text-[11px] font-mona font-bold uppercase tracking-[0.18em] opacity-80">
             <span className="w-2 h-2 rounded-full bg-[#d2ff00] ring-2 ring-[#282c20]/20" />
-            <span>Global Venue Circuit • Scroll to Scrub</span>
+            <span>Expo Venue Showcase</span>
           </div>
           <div className="w-40 h-[3px] rounded-full bg-current/15 overflow-hidden">
             <motion.div
@@ -195,9 +199,9 @@ export default function HorizontalShowcaseSection() {
           <div className="flex flex-col justify-between h-full py-4">
             <div className="max-w-[22rem] flex flex-col gap-3">
               <p className="font-mona font-bold text-2xl lg:text-[2.1rem] leading-[1.06] tracking-tight">
-                It doesn’t matter{' '}
-                <span className="font-brier text-[#b2c73a] font-bold">where</span> your expo starts, it’s{' '}
-                <span className="font-brier text-[#b2c73a] font-bold">how</span> every hall connects.
+                Every{' '}
+                <span className="font-brier text-[#b2c73a] font-bold">hall</span>,{' '}
+                <span className="font-brier text-[#b2c73a] font-bold">stage</span>, and exhibitor zone connected live.
               </p>
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] opacity-65">
                 EventSphere Architecture
@@ -252,13 +256,10 @@ export default function HorizontalShowcaseSection() {
             />
             <div className="max-w-[27rem] flex flex-col gap-3 pb-4">
               <p className="font-mona font-bold text-xl lg:text-[1.75rem] leading-[1.12] tracking-tight">
-                Sub-{' '}
-                <span className="font-brier text-[#b2c73a] font-bold">180ms</span> edge turnstiles and{' '}
-                <span className="font-brier text-[#b2c73a] font-bold">zero</span> booth lock collisions across every convention hall.
+                Seamless{' '}
+                <span className="font-brier text-[#b2c73a] font-bold">badge check-in</span> and{' '}
+                <span className="font-brier text-[#b2c73a] font-bold">conflict-free</span> booth management across every floor.
               </p>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] opacity-65">
-                99.999% Realtime SLA
-              </span>
             </div>
           </div>
 

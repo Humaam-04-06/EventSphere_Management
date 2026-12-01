@@ -570,14 +570,14 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.ok(freshSession.cookies.has('eventsphere_session'));
   });
 
-  it('authenticates via social providers (Google, GitHub, OnlyFans), rejects unsupported providers, and clears cookies on logout', async () => {
+  it('authenticates via social providers (Google, GitHub), rejects unsupported providers, and clears cookies on logout', async () => {
     const invalidProvider = await anonClient.request('/api/auth/oauth', {
       method: 'POST',
-      body: { provider: 'myspace', email: 'test@myspace.io' },
+      body: { provider: 'onlyfans', email: 'test@example.com' },
     });
     assert.equal(invalidProvider.status, 400);
 
-    for (const provider of ['google', 'github', 'onlyfans']) {
+    for (const provider of ['google', 'github']) {
       const oauthClient = createSessionClient();
       const oauthRes = await oauthClient.request('/api/auth/oauth', {
         method: 'POST',

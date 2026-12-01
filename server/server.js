@@ -1,5 +1,6 @@
 import express from 'express';
-import http from 'http';
+import http from 'node:http';
+import zlib from 'node:zlib';
 import { Server } from 'socket.io';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -118,6 +119,30 @@ app.use(
   })
 );
 app.use(cookieParser());
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) return next();
+
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    if (res.headersSent) return origJson(body);
+    try {
+      const payload = Buffer.from(JSON.stringify(body));
+      if (payload.length < 1024) {
+        return origJson(body);
+      }
+      const compressed = zlib.gzipSync(payload, { level: zlib.constants.Z_BEST_SPEED });
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Length', String(compressed.length));
+      return res.send(compressed);
+    } catch {
+      return origJson(body);
+    }
+  };
+  return next();
+});
 app.use(
   express.json({
     limit: '3mb',

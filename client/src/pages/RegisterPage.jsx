@@ -188,11 +188,6 @@ export default function RegisterPage() {
         </p>
 
         <form className="my-6" onSubmit={handleRegister}>
-          <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-app border border-subtle text-[11px] text-ink-secondary flex items-center justify-between gap-2">
-            <span className="font-semibold text-brand-deep uppercase tracking-wider">Attendee Self-Signup</span>
-            <span>Admin-managed roles on Dashboard</span>
-          </div>
-
           {/* Optional Profile Avatar Upload */}
           <div className="mb-5 flex items-center gap-3.5 p-3 rounded-xl bg-app border border-subtle">
             <div className="relative w-12 h-12 rounded-full overflow-hidden bg-surface text-brand-deep font-mono font-bold text-sm flex items-center justify-center shrink-0 border border-subtle">

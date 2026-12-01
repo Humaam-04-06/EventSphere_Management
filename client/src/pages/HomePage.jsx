@@ -5,10 +5,7 @@ import { LayoutTextFlip } from '../components/ui/layout-text-flip';
 import { PointerHighlight } from '../components/ui/pointer-highlight';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faCalendarDays,
   faLayerGroup,
-  faCircleCheck,
-  faShieldHalved,
   faArrowRight,
   faCompass,
 } from '@fortawesome/free-solid-svg-icons';
@@ -32,11 +29,9 @@ const FaqSection = lazy(() => import('../components/sections/FaqSection'));
 
 export default function HomePage() {
   const heroRef = useRef(null);
-  const heroEyebrowRef = useRef(null);
   const heroTitleRef = useRef(null);
   const heroSubtitleRef = useRef(null);
   const heroCtaRef = useRef(null);
-  const heroBadgesRef = useRef(null);
 
   // GSAP Entrance Timeline for the Hero Section (zero artificial blocking delay)
   useEffect(() => {
@@ -52,33 +47,21 @@ export default function HomePage() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.fromTo(
-        heroEyebrowRef.current,
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45 }
+        heroTitleRef.current,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55 }
       )
         .fromTo(
-          heroTitleRef.current,
-          { y: 28, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6 },
-          '-=0.25'
-        )
-        .fromTo(
           heroSubtitleRef.current,
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55 },
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5 },
           '-=0.3'
         )
         .fromTo(
           heroCtaRef.current,
-          { y: 22, opacity: 0, scale: 0.97 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.5 },
+          { y: 18, opacity: 0, scale: 0.97 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.45 },
           '-=0.25'
-        )
-        .fromTo(
-          heroBadgesRef.current?.children || [],
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 },
-          '-=0.2'
         );
     }, heroRef);
 
@@ -117,17 +100,6 @@ export default function HomePage() {
 
             {/* Hero Content (Centered, 100% responsive on all screen sizes) */}
             <div className="relative z-20 max-w-5xl mx-auto text-center flex flex-col items-center w-full px-2 sm:px-4">
-              {/* Eyebrow Status Pill */}
-              <div
-                ref={heroEyebrowRef}
-                className="inline-flex items-center gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-surface/85 border border-subtle backdrop-blur-md mb-4 sm:mb-6 shadow-lg shadow-black/30 max-w-[92vw]"
-              >
-                <span className="inline-block w-2 h-2 rounded-full bg-status-available animate-pulse shrink-0" />
-                <span className="text-xs font-sans font-medium text-ink-secondary truncate">
-                  Real-Time Concurrency OS • Live Floor Sync
-                </span>
-              </div>
-
               {/* Main Headline with Aceternity Layout Text Flip */}
               <h1
                 ref={heroTitleRef}
@@ -185,25 +157,6 @@ export default function HomePage() {
                   <span>Interactive Floor Plan</span>
                   <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-ink-secondary ml-1" />
                 </Link>
-              </div>
-
-              {/* Feature Micro-Badges */}
-              <div
-                ref={heroBadgesRef}
-                className="relative z-10 mt-12 sm:mt-16 md:mt-20 flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 text-xs text-ink-secondary font-sans font-medium px-2"
-              >
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep" />
-                  Zero Double-Booking
-                </span>
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep" />
-                  Edge Security Hardened
-                </span>
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-sidebar/60 border border-subtle/50 sm:bg-transparent sm:border-transparent sm:px-0 sm:py-0">
-                  <FontAwesomeIcon icon={faCalendarDays} className="text-bronze-ink" />
-                  QR Smart Badges
-                </span>
               </div>
             </div>
           </section>

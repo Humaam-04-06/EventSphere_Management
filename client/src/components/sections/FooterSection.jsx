@@ -61,7 +61,7 @@ export default function FooterSection() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-app border border-subtle/70 text-xs font-sans text-ink-secondary">
                 <FontAwesomeIcon icon={faServer} className="text-brand-deep w-3 h-3" />
                 <span>
-                  Region: <strong className="font-mono text-ink-primary">iad1 • us-east</strong>
+                  Network: <strong className="font-mono text-ink-primary">Global Cloud</strong>
                 </span>
               </div>
               <Link
@@ -92,7 +92,7 @@ export default function FooterSection() {
               </li>
               <li>
                 <Link to="/security" className="hover:text-brand-deep transition-colors">
-                  Distributed Mutex Engine
+                  Conflict-Free Floor Booking
                 </Link>
               </li>
               <li>
@@ -184,7 +184,7 @@ export default function FooterSection() {
               <li>
                 <Link to="/passports" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
                   <FontAwesomeIcon icon={faBarcode} className="text-brand-deep w-3 h-3" />
-                  <span>AES-256 Badging Enclave</span>
+                  <span>Encrypted Digital Badges</span>
                 </Link>
               </li>
               <li>
@@ -202,12 +202,12 @@ export default function FooterSection() {
           <div className="flex items-center gap-3">
             <span className={`w-2 h-2 rounded-full ${apiOnline ? 'bg-status-available' : 'bg-camel'}`} />
             <span>
-              {apiOnline ? 'All Systems Operational • 99.999% Uptime' : 'API Health Check Degraded • Check Telemetry'}
+              {apiOnline ? 'All Systems Operational' : 'API Health Check Degraded'}
             </span>
           </div>
 
           <div className="flex items-center gap-6">
-            <span>© 2026 EventSphere Management OS. All rights reserved.</span>
+            <span>© 2026 EventSphere Management. All rights reserved.</span>
           </div>
         </div>
 

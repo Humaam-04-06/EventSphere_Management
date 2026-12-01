@@ -97,7 +97,7 @@ export const MacbookScroll = ({
       >
         {title || (
           <span>
-            This Macbook is built with Tailwindcss. <br /> No kidding.
+            EventSphere Management. <br /> Built for Every Expo Floor.
           </span>
         )}
       </motion.h2>
@@ -177,8 +177,8 @@ export const Lid = ({
           }}
           className="absolute inset-0 flex items-center justify-center rounded-lg bg-surface-deep"
         >
-          <span className="text-white">
-            <AceternityLogo />
+          <span className="text-brand">
+            <EventSphereLidLogo />
           </span>
         </div>
       </div>
@@ -663,23 +663,10 @@ export const OptionKey = ({ className }: { className: string }) => {
   );
 };
 
-const AceternityLogo = () => {
+const EventSphereLidLogo = () => {
   return (
-    <svg
-      width="66"
-      height="65"
-      viewBox="0 0 66 65"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-3 w-3 text-white"
-    >
-      <path
-        d="M8 8.05571C8 8.05571 54.9009 18.1782 57.8687 30.062C60.8365 41.9458 9.05432 57.4696 9.05432 57.4696"
-        stroke="currentColor"
-        strokeWidth="15"
-        strokeMiterlimit="3.86874"
-        strokeLinecap="round"
-      />
-    </svg>
+    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-current font-mono text-[10px] font-bold leading-none">
+      E
+    </span>
   );
 };
