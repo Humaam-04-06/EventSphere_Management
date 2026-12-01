@@ -377,6 +377,15 @@ export const api = {
         body: JSON.stringify(payload),
       }),
   },
+
+  // Groq-Backed EventSphere AI Concierge
+  chat: {
+    send: async (payload) =>
+      requestJson('/chat', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+  },
 };
 
 export default api;

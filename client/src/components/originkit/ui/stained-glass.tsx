@@ -4,6 +4,7 @@
 import * as React from "react"
 import { useEffect, useRef } from "react"
 import * as THREE from "three"
+import { getDevicePerformanceProfile } from "@/lib/performance"
 
 /**
  * Stained Glass — leaded panes with the light coming through them.
@@ -358,8 +359,9 @@ class GlassScene {
         this.cfg = cfg
         const S = settingsFor(cfg)
 
-        this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true })
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
+        this.renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" })
+        const perf = getDevicePerformanceProfile()
+        this.renderer.setPixelRatio(Math.min(perf.maxDpr, 1.25))
         this.renderer.outputColorSpace = THREE.SRGBColorSpace
         this.renderer.setClearColor(0x000000, 0)
         const el = this.renderer.domElement
@@ -453,9 +455,15 @@ class GlassScene {
     private unbind = () => {}
 
     start() {
+        const perf = getDevicePerformanceProfile()
+        const minFrameMs = 1000 / perf.targetFps
+        let lastDrawn = 0
         this.lastT = performance.now()
-        const loop = () => {
+        const loop = (now = performance.now()) => {
             this.frameId = requestAnimationFrame(loop)
+            if (document.hidden) return
+            if (now - lastDrawn < minFrameMs) return
+            lastDrawn = now
             this.step()
         }
         loop()
@@ -604,7 +612,10 @@ export default function StainedGlass(props: StainedGlassProps) {
         contrast,
     }
 
+    const perf = getDevicePerformanceProfile()
+
     useEffect(() => {
+        if (!perf.enableWebGL) return
         const container = containerRef.current
         if (!container) return
         let scene: GlassScene
@@ -627,7 +638,7 @@ export default function StainedGlass(props: StainedGlassProps) {
             scene.dispose()
             sceneRef.current = null
         }
-    }, [])
+    }, [perf.enableWebGL])
 
     useEffect(() => {
         sceneRef.current?.updateConfig(cfgRef.current)
@@ -661,6 +672,12 @@ export default function StainedGlass(props: StainedGlassProps) {
                 minWidth: 120,
                 minHeight: 120,
                 overflow: "hidden",
+                ...(!perf.enableWebGL
+                    ? {
+                          backgroundImage:
+                              "radial-gradient(circle at 20% 25%, rgba(210, 255, 0, 0.18), transparent 48%), radial-gradient(circle at 80% 75%, rgba(255, 107, 0, 0.2), transparent 52%), linear-gradient(135deg, #1f2319 0%, #282c20 55%, #111112 100%)",
+                      }
+                    : {}),
                 ...style,
             }}
         />

@@ -3,6 +3,7 @@
 
 import { useRef, useEffect, type CSSProperties } from "react"
 import { resolveCssColor, useTheme } from "@/lib/theme"
+import { getDevicePerformanceProfile } from "@/lib/performance"
 const useIsStaticRenderer = () => false
 
 interface KineticGridProps {
@@ -162,28 +163,40 @@ export default function KineticGrid(props: KineticGridProps) {
                 : null
         ro?.observe(host)
 
-        // Static renderer: draw once, skip interaction + animation loop.
-        if (isStatic) {
+        // Static or low-spec device: draw once cleanly and avoid continuous RAF/pointer loops
+        const perf = getDevicePerformanceProfile()
+        if (isStatic || perf.isLowSpec) {
             drawStatic()
             return () => ro?.disconnect()
         }
 
+        let cachedRect = canvas.getBoundingClientRect()
+        let isVisible = true
+        let raf = 0
+
         const setMouse = (clientX: number, clientY: number) => {
-            const r = canvas.getBoundingClientRect()
+            const r = cachedRect
             const mx = clientX - r.left
             const my = clientY - r.top
             mouseRef.current.x = mx
             mouseRef.current.y = my
             mouseRef.current.active = true
             const now = performance.now()
-            const trail = trailRef.current
-            trail.push({ x: mx, y: my, t: now })
-            if (trail.length > 80) trail.shift()
+            const tr = trailRef.current
+            tr.push({ x: mx, y: my, t: now })
+            if (tr.length > 80) tr.shift()
+            if (!raf && isVisible && !document.hidden) {
+                raf = requestAnimationFrame(frame)
+            }
         }
 
-        const onMove = (e: MouseEvent) => setMouse(e.clientX, e.clientY)
+        const onMove = (e: MouseEvent) => {
+            cachedRect = canvas.getBoundingClientRect()
+            setMouse(e.clientX, e.clientY)
+        }
         const onWindowMove = (e: MouseEvent) => {
-            const r = canvas.getBoundingClientRect()
+            if (!isVisible) return
+            const r = cachedRect
             if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
                 setMouse(e.clientX, e.clientY)
             } else if (mouseRef.current.active) {
@@ -197,20 +210,46 @@ export default function KineticGrid(props: KineticGridProps) {
         }
         const onTouch = (e: TouchEvent) => {
             const t = e.touches[0]
-            if (t) setMouse(t.clientX, t.clientY)
+            if (t) {
+                cachedRect = canvas.getBoundingClientRect()
+                setMouse(t.clientX, t.clientY)
+            }
         }
 
-        host.addEventListener("mousemove", onMove)
+        const onScrollOrResize = () => {
+            cachedRect = canvas.getBoundingClientRect()
+        }
+
+        const io =
+            typeof IntersectionObserver !== "undefined"
+                ? new IntersectionObserver(
+                      (entries) => {
+                          isVisible = Boolean(entries[0]?.isIntersecting)
+                          if (isVisible) {
+                              cachedRect = canvas.getBoundingClientRect()
+                              if (!raf && !document.hidden) raf = requestAnimationFrame(frame)
+                          }
+                      },
+                      { threshold: 0.01 }
+                  )
+                : null
+        io?.observe(host)
+
+        host.addEventListener("mousemove", onMove, { passive: true })
         host.addEventListener("mouseleave", onLeave)
         host.addEventListener("touchmove", onTouch, { passive: true })
         host.addEventListener("touchend", onLeave)
         window.addEventListener("mousemove", onWindowMove, { passive: true })
+        window.addEventListener("scroll", onScrollOrResize, { passive: true })
 
-        let raf = 0
-        const frame = () => {
+        function frame() {
+            raf = 0
+            if (!isVisible || document.hidden) return
+
             const m = mouseRef.current
             ctx.clearRect(0, 0, W, H)
 
+            let moving = m.active
             // Update dot physics: spring home + attraction toward cursor.
             for (const d of dots) {
                 let ax = (d.hx - d.x) * 0.08
@@ -229,6 +268,9 @@ export default function KineticGrid(props: KineticGridProps) {
                 d.vy = (d.vy + ay) * 0.82
                 d.x += d.vx
                 d.y += d.vy
+                if (!moving && (Math.abs(d.vx) > 0.02 || Math.abs(d.vy) > 0.02)) {
+                    moving = true
+                }
             }
 
             // Grid mesh lines (brighten near the cursor).
@@ -284,7 +326,7 @@ export default function KineticGrid(props: KineticGridProps) {
             }
 
             // Cursor trail line — visible on plain mouse move, fades out.
-            if (trail) {
+            if (trail && trailRef.current.length > 1) {
                 const now = performance.now()
                 const tr = trailRef.current
                 ctx.lineCap = "round"
@@ -294,6 +336,7 @@ export default function KineticGrid(props: KineticGridProps) {
                     const b = tr[i]
                     const age = now - b.t
                     if (age > 260) continue
+                    moving = true
                     ctx.globalAlpha = Math.max(0, 1 - age / 260) * 0.85
                     ctx.strokeStyle = resolvedTrail
                     ctx.lineWidth = 2
@@ -305,18 +348,22 @@ export default function KineticGrid(props: KineticGridProps) {
             }
 
             ctx.globalAlpha = 1
-            raf = requestAnimationFrame(frame)
+            if (moving) {
+                raf = requestAnimationFrame(frame)
+            }
         }
-        raf = requestAnimationFrame(frame)
+        drawStatic()
 
         return () => {
-            cancelAnimationFrame(raf)
+            if (raf) cancelAnimationFrame(raf)
+            io?.disconnect()
             ro?.disconnect()
             host.removeEventListener("mousemove", onMove)
             host.removeEventListener("mouseleave", onLeave)
             host.removeEventListener("touchmove", onTouch)
             host.removeEventListener("touchend", onLeave)
             window.removeEventListener("mousemove", onWindowMove)
+            window.removeEventListener("scroll", onScrollOrResize)
         }
     }, [
         background,

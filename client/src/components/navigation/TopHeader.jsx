@@ -1,11 +1,9 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import VenomButton from '../originkit/ui/venom-button';
+import { Link } from 'react-router-dom';
 import UserAvatarMenu from '../common/UserAvatarMenu';
 import { useAuthSession } from '../../lib/auth';
 
 export default function TopHeader() {
-  const navigate = useNavigate();
   const { authenticated } = useAuthSession();
 
   return (
@@ -42,38 +40,13 @@ export default function TopHeader() {
           </Link>
         )}
 
-        {/* Originkit Venom Button for 'Book a Booth' (Terracotta Symbiote Liquid Pill) */}
-        <div className="relative inline-flex items-center justify-center w-[125px] xs:w-[135px] sm:w-[155px] h-[36px] sm:h-[40px]">
-          <VenomButton
-            label="Book a Booth →"
-            size={36}
-            font={{ fontSize: 12, fontWeight: 600, letterSpacing: '-0.01em' }}
-            gooColor="var(--color-primary)"
-            textColor="var(--text-on-brand)"
-            background="transparent"
-            cursor="glove"
-            reach={65}
-            strands={6}
-            autoplay={false}
-            advanced={{ sense: 95, reach: 65 }}
-            onClick={() => {
-              navigate('/floor-plan');
-            }}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              width: '210px',
-              height: '120px',
-              minWidth: 0,
-              minHeight: 0,
-              background: 'transparent',
-              overflow: 'visible',
-              pointerEvents: 'auto',
-            }}
-          />
-        </div>
+        {/* Zero-overhead GPU-composited CTA Pill */}
+        <Link
+          to="/floor-plan"
+          className="inline-flex items-center justify-center px-3.5 sm:px-5 h-9 sm:h-10 rounded-full bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs sm:text-[13px] tracking-tight shadow-sm hover:shadow-[0_0_22px_rgba(210,255,0,0.3)] transition-all duration-200 hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-brand/60"
+        >
+          Book a Booth →
+        </Link>
       </div>
     </header>
   );

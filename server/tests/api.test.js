@@ -7,6 +7,7 @@ process.env.ALLOW_DEMO_LOGIN = 'true';
 
 const { server } = await import('../server.js');
 const { generateTotpToken, getWebhookSecret } = await import('../config/security.js');
+const { resetGroqKeyCooldowns, sendWithGroqFailover } = await import('../controllers/chatController.js');
 
 let baseUrl = '';
 
@@ -1266,5 +1267,86 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       method: 'DELETE',
     });
     assert.equal(delRes.status, 200);
+  });
+
+  it('rotates Groq API keys automatically when earlier keys are exhausted or invalid, and serves /api/chat', async () => {
+    resetGroqKeyCooldowns();
+
+    // Unit-level multi-key exhaustion failover test (Key 1 -> 429, Key 2 -> 401, Key 3 -> 200)
+    const attemptedAuthHeaders = [];
+    const mockFetch = async (_url, init = {}) => {
+      const auth = init.headers?.Authorization || '';
+      attemptedAuthHeaders.push(auth);
+      if (auth.includes('key_1')) {
+        return {
+          ok: false,
+          status: 429,
+          headers: new Map([['retry-after', '60']]),
+          text: async () => JSON.stringify({ error: { message: 'Rate limit exceeded' } }),
+        };
+      }
+      if (auth.includes('key_2')) {
+        return {
+          ok: false,
+          status: 401,
+          headers: new Map(),
+          text: async () => JSON.stringify({ error: { message: 'Invalid API Key' } }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: new Map(),
+        text: async () =>
+          JSON.stringify({
+            model: 'openai/gpt-oss-20b',
+            choices: [{ message: { role: 'assistant', content: 'Hall A, Hall B, and Hall C have booths.' } }],
+          }),
+      };
+    };
+
+    const failoverResult = await sendWithGroqFailover({
+      messages: [{ role: 'user', content: 'Which halls are available?' }],
+      keys: ['gsk_test_key_1', 'gsk_test_key_2', 'gsk_test_key_3'],
+      models: ['openai/gpt-oss-20b'],
+      fetchImpl: mockFetch,
+    });
+    assert.equal(failoverResult.ok, true);
+    assert.equal(failoverResult.keySlot, 3);
+    assert.equal(failoverResult.failovers, 2);
+    assert.equal(attemptedAuthHeaders.length, 3);
+    assert.ok(failoverResult.reply.includes('Hall A'));
+
+    // Next call immediately skips cooled-down keys 1 & 2 and hits key 3 first
+    attemptedAuthHeaders.length = 0;
+    const cachedSkipResult = await sendWithGroqFailover({
+      messages: [{ role: 'user', content: 'Check Booth pricing' }],
+      keys: ['gsk_test_key_1', 'gsk_test_key_2', 'gsk_test_key_3'],
+      models: ['openai/gpt-oss-20b'],
+      fetchImpl: mockFetch,
+    });
+    assert.equal(cachedSkipResult.ok, true);
+    assert.equal(cachedSkipResult.keySlot, 3);
+    assert.equal(attemptedAuthHeaders.length, 1);
+
+    resetGroqKeyCooldowns();
+
+    // API validation + response test on /api/chat
+    const emptyChatRes = await anonClient.request('/api/chat', {
+      method: 'POST',
+      body: { messages: [] },
+    });
+    assert.equal(emptyChatRes.status, 400);
+
+    const chatRes = await anonClient.request('/api/chat', {
+      method: 'POST',
+      body: {
+        messages: [{ role: 'user', content: 'What halls have booths in EventSphere?' }],
+        currentPath: '/floor-plan',
+      },
+    });
+    assert.equal(chatRes.status, 200);
+    assert.equal(chatRes.data.success, true);
+    assert.ok(typeof chatRes.data.reply === 'string' && chatRes.data.reply.length > 10);
   });
 });

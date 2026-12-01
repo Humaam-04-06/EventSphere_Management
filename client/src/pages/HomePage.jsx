@@ -1,21 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import TelemetryAndPartnersSection from '../components/sections/TelemetryAndPartnersSection';
-import HorizontalShowcaseSection from '../components/sections/HorizontalShowcaseSection';
-import FloorPlanSection from '../components/sections/FloorPlanSection';
-import PassportsAndBadgesSection from '../components/sections/PassportsAndBadgesSection';
-import ConferenceAgendaSection from '../components/sections/ConferenceAgendaSection';
-import ExhibitorHubSection from '../components/sections/ExhibitorHubSection';
-import OrganizerCommandCenterSection from '../components/sections/OrganizerCommandCenterSection';
-import ShowcaseAndCtaSection from '../components/sections/ShowcaseAndCtaSection';
-import FaqSection from '../components/sections/FaqSection';
-import HeroSectionSkeleton from '../components/skeletons/HeroSectionSkeleton';
-import TelemetrySectionSkeleton from '../components/skeletons/TelemetrySectionSkeleton';
-import FloorPlanSectionSkeleton from '../components/skeletons/FloorPlanSectionSkeleton';
-import PassportsSectionSkeleton from '../components/skeletons/PassportsSectionSkeleton';
-import AgendaSectionSkeleton from '../components/skeletons/AgendaSectionSkeleton';
-import ExhibitorHubSectionSkeleton from '../components/skeletons/ExhibitorHubSectionSkeleton';
-import OrganizerCommandSectionSkeleton from '../components/skeletons/OrganizerCommandSectionSkeleton';
 import { BackgroundCubesGrid } from '../components/ui/background-cubes-grid';
 import { LayoutTextFlip } from '../components/ui/layout-text-flip';
 import { PointerHighlight } from '../components/ui/pointer-highlight';
@@ -29,11 +13,19 @@ import {
   faCompass,
 } from '@fortawesome/free-solid-svg-icons';
 import { gsap } from 'gsap';
-import { usePageSkeleton } from '../lib/skeleton';
+
+// Lazy-load heavy below-the-fold sections so the Hero renders & responds immediately on low-end hardware
+const TelemetryAndPartnersSection = lazy(() => import('../components/sections/TelemetryAndPartnersSection'));
+const HorizontalShowcaseSection = lazy(() => import('../components/sections/HorizontalShowcaseSection'));
+const FloorPlanSection = lazy(() => import('../components/sections/FloorPlanSection'));
+const PassportsAndBadgesSection = lazy(() => import('../components/sections/PassportsAndBadgesSection'));
+const ConferenceAgendaSection = lazy(() => import('../components/sections/ConferenceAgendaSection'));
+const ExhibitorHubSection = lazy(() => import('../components/sections/ExhibitorHubSection'));
+const OrganizerCommandCenterSection = lazy(() => import('../components/sections/OrganizerCommandCenterSection'));
+const ShowcaseAndCtaSection = lazy(() => import('../components/sections/ShowcaseAndCtaSection'));
+const FaqSection = lazy(() => import('../components/sections/FaqSection'));
 
 export default function HomePage() {
-  const isLoading = usePageSkeleton(true, 700);
-
   const heroRef = useRef(null);
   const heroEyebrowRef = useRef(null);
   const heroTitleRef = useRef(null);
@@ -41,68 +33,54 @@ export default function HomePage() {
   const heroCtaRef = useRef(null);
   const heroBadgesRef = useRef(null);
 
-  // GSAP Entrance Timeline for the Hero Section when loaded
+  // GSAP Entrance Timeline for the Hero Section (zero artificial blocking delay)
   useEffect(() => {
-    if (isLoading || !heroRef.current) return;
+    if (!heroRef.current) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.fromTo(
         heroEyebrowRef.current,
-        { y: 25, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6 }
+        { y: 20, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.45 }
       )
         .fromTo(
           heroTitleRef.current,
-          { y: 35, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.8 },
-          '-=0.3'
+          { y: 28, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6 },
+          '-=0.25'
         )
         .fromTo(
           heroSubtitleRef.current,
-          { y: 25, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7 },
-          '-=0.4'
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.55 },
+          '-=0.3'
         )
         .fromTo(
           heroCtaRef.current,
-          { y: 30, opacity: 0, scale: 0.96 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.7 },
-          '-=0.3'
+          { y: 22, opacity: 0, scale: 0.97 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.5 },
+          '-=0.25'
         )
         .fromTo(
           heroBadgesRef.current?.children || [],
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.5, stagger: 0.1 },
-          '-=0.3'
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.4, stagger: 0.08 },
+          '-=0.2'
         );
     }, heroRef);
 
     return () => ctx.revert();
-  }, [isLoading]);
+  }, []);
 
   return (
     <div className="relative w-full">
-      {isLoading ? (
-        /* SKELETON SCREENS WHEN LOADING / SLOW NETWORK */
-        <div className="w-full">
-          <HeroSectionSkeleton />
-          <TelemetrySectionSkeleton />
-          <FloorPlanSectionSkeleton />
-          <PassportsSectionSkeleton />
-          <AgendaSectionSkeleton />
-          <ExhibitorHubSectionSkeleton />
-          <OrganizerCommandSectionSkeleton />
-        </div>
-      ) : (
-        /* LIVE APP SECTIONS WITH GSAP & INTERACTIVE PARTICLES */
-        <>
-          {/* 1. Full-Screen Responsive Hero Section */}
-          <section
-            id="home"
-            ref={heroRef}
-            className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6"
-          >
+      {/* 1. Full-Screen Responsive Hero Section (Immediate First Paint) */}
+      <section
+        id="home"
+        ref={heroRef}
+        className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6"
+      >
             {/* Aceternity 3D Perspective Cubes Grid (Pitch Black base with Deep Moss ambient wave) */}
             <BackgroundCubesGrid
               variant="perspective"
@@ -215,34 +193,36 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* 2. Live Platform Telemetry & Partner Marquee */}
+      {/* Below-the-fold Lazy Sections with Offscreen Content-Visibility Optimization */}
+      <Suspense fallback={<div className="min-h-[420px] w-full bg-app" />}>
+        <div className="perf-section">
           <TelemetryAndPartnersSection />
-
-          {/* 3. Pinned Horizontal Scroll Gallery & Scroll Color Inversion */}
+        </div>
+        <div className="perf-section">
           <HorizontalShowcaseSection />
-
-          {/* 4. Interactive 2D Visual Floor Plan Simulator */}
+        </div>
+        <div className="perf-section">
           <FloorPlanSection />
-
-          {/* 4. Multi-Tier Smart Passports & Turnstiles */}
+        </div>
+        <div className="perf-section">
           <PassportsAndBadgesSection />
-
-          {/* 5. Synchronized Multi-Track Conference Agenda & Speaker Engine */}
+        </div>
+        <div className="perf-section">
           <ConferenceAgendaSection />
-
-          {/* 6. Exhibitor Portal & B2B Matchmaking Hub */}
+        </div>
+        <div className="perf-section">
           <ExhibitorHubSection />
-
-          {/* 7. Organizer Command Center & Real-Time Analytics */}
+        </div>
+        <div className="perf-section">
           <OrganizerCommandCenterSection />
-
-          {/* 8. Showcase & Hardware Architecture: Aceternity Macbook Scroll & Google Gemini Effect */}
+        </div>
+        <div className="perf-section">
           <ShowcaseAndCtaSection />
-
-          {/* 9. Frequently Asked Questions */}
+        </div>
+        <div className="perf-section">
           <FaqSection />
-        </>
-      )}
+        </div>
+      </Suspense>
     </div>
   );
 }

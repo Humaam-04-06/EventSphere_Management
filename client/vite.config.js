@@ -7,10 +7,28 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   build: {
     sourcemap: false,
+    chunkSizeWarningLimit: 700,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('three')) return 'vendor-three';
+          if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts';
+          if (id.includes('gsap') || id.includes('motion') || id.includes('framer-motion') || id.includes('lenis')) {
+            return 'vendor-motion';
+          }
+          if (id.includes('@fortawesome') || id.includes('@tabler') || id.includes('lucide-react')) {
+            return 'vendor-icons';
+          }
+          if (id.includes('react') || id.includes('react-router')) return 'vendor-react';
+          return 'vendor-core';
+        },
+      },
+    },
   },
 });

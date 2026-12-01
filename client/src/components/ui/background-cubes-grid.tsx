@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { useAnimationFrame, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { resolveCssColor, useTheme } from "@/lib/theme";
+import { getDevicePerformanceProfile } from "@/lib/performance";
 
 /* -------------------------------------------------------------------------- */
 /* Isometric variant: a flat field of cubes that ripples under the pointer.   */
@@ -617,9 +618,11 @@ function createPerspectiveScene(
   const resolvedBg = resolveCssColor(backgroundColor, "#282c20");
   const cubeWidth = cubeSize || DEFAULT_CUBE_WIDTH;
   const cubeHeight = cubeWidth * 4.4;
+  const perf = getDevicePerformanceProfile();
+  const isHighTier = perf.tier === "high";
   let width = container.clientWidth;
   let height = container.clientHeight;
-  let pixelRatio = Math.min(window.devicePixelRatio, 2);
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, perf.maxDpr);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(resolvedBg);
@@ -641,35 +644,30 @@ function createPerspectiveScene(
   };
   updateCamera(0, 0);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: isHighTier,
+    powerPreference: "high-performance",
+  });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15; // Refined exposure for architectural depth without glare
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = false;
   renderer.setSize(width, height, false);
   renderer.setPixelRatio(pixelRatio);
 
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new ShaderPass(VignetteRGBShiftShader));
-  composer.addPass(new OutputPass());
-  composer.setSize(width, height);
-  composer.setPixelRatio(pixelRatio);
+  const composer = isHighTier ? new EffectComposer(renderer) : null;
+  if (composer) {
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new ShaderPass(VignetteRGBShiftShader));
+    composer.addPass(new OutputPass());
+    composer.setSize(width, height);
+    composer.setPixelRatio(pixelRatio);
+  }
 
-  scene.add(new THREE.AmbientLight("#ffffff", 0.3));
-  // Softened key light to prevent stinging brightness
-  const keyLight = new THREE.DirectionalLight("#ffffff", 1.8);
+  scene.add(new THREE.AmbientLight("#ffffff", 0.38));
+  const keyLight = new THREE.DirectionalLight("#ffffff", 1.7);
   keyLight.position.set(-20, 12, -6);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.radius = 6;
-  keyLight.shadow.camera.near = 0.1;
-  keyLight.shadow.camera.far = 60;
-  keyLight.shadow.camera.left = -22;
-  keyLight.shadow.camera.right = 22;
-  keyLight.shadow.camera.top = 22;
-  keyLight.shadow.camera.bottom = -22;
-  keyLight.shadow.bias = 0.0001;
+  keyLight.castShadow = false;
   scene.add(keyLight);
   // Gentle rim light tuned to the active theme wave color
   const rimLight = new THREE.DirectionalLight(resolvedWave, 0.45);
@@ -725,7 +723,9 @@ function createPerspectiveScene(
   });
 
   const count = gridSize * gridSize;
-  const geometry = new RoundedBoxGeometry(cubeWidth, cubeHeight, cubeWidth, 2, Math.max(0.04, cubeWidth * 0.16));
+  const geometry = isHighTier
+    ? new RoundedBoxGeometry(cubeWidth, cubeHeight, cubeWidth, 1, Math.max(0.04, cubeWidth * 0.16))
+    : new THREE.BoxGeometry(cubeWidth, cubeHeight, cubeWidth);
   const offsetAttribute = new THREE.InstancedBufferAttribute(
     new Float32Array(count * 2),
     2,
@@ -771,9 +771,8 @@ function createPerspectiveScene(
   };
 
   const mesh = new THREE.InstancedMesh(geometry, material, count);
-  mesh.customDepthMaterial = depthMaterial;
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
   scene.add(mesh);
 
   const dummy = new THREE.Object3D();
@@ -793,9 +792,12 @@ function createPerspectiveScene(
   mesh.instanceMatrix.needsUpdate = true;
   offsetAttribute.needsUpdate = true;
 
+  let cachedRect = container.getBoundingClientRect();
+
   // Listen on window so content placed above the canvas does not block waves.
   const onPointerMove = (e: PointerEvent) => {
-    const rect = container.getBoundingClientRect();
+    const rect = cachedRect;
+    if (!rect.width || !rect.height) return;
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     if (Math.abs(nx) > 1 || Math.abs(ny) > 1) return;
@@ -820,18 +822,22 @@ function createPerspectiveScene(
   };
 
   const resizeObserver = new ResizeObserver(() => {
+    cachedRect = container.getBoundingClientRect();
     width = container.clientWidth;
     height = container.clientHeight;
-    pixelRatio = Math.min(window.devicePixelRatio, 2);
+    if (!width || !height) return;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, perf.maxDpr);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(pixelRatio);
-    composer.setSize(width, height);
-    composer.setPixelRatio(pixelRatio);
+    if (composer) {
+      composer.setSize(width, height);
+      composer.setPixelRatio(pixelRatio);
+    }
   });
   resizeObserver.observe(container);
-  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
 
   const update = (delta: number) => {
     lerpedMouse.x += (mouse.x - lerpedMouse.x) * 0.04;
@@ -874,7 +880,11 @@ function createPerspectiveScene(
       trailUniforms.uTrailCount.value = live;
     }
 
-    composer.render();
+    if (composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
   };
 
   const dispose = () => {
@@ -886,7 +896,7 @@ function createPerspectiveScene(
     rayPlane.geometry.dispose();
     rayPlane.material.dispose();
     trailTexture.dispose();
-    composer.dispose();
+    composer?.dispose();
     renderer.dispose();
   };
 
@@ -909,14 +919,31 @@ function PerspectiveCubes({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const updateRef = useRef<((delta: number) => void) | null>(null);
+  const inViewRef = useRef(true);
+  const lastFrameTimeRef = useRef(0);
   const reduceMotion = useReducedMotion();
+  const perf = getDevicePerformanceProfile();
+  const enableWebGL = perf.enableWebGL && !reduceMotion;
+  const effectiveGridSize = perf.cubeGridSize > 0 ? Math.min(gridSize, perf.cubeGridSize) : 0;
   const idle = idleRipples && !reduceMotion;
   const { theme } = useTheme();
 
   useEffect(() => {
-    if (!canvasRef.current || !containerRef.current) return;
+    if (!enableWebGL || !canvasRef.current || !containerRef.current || effectiveGridSize <= 0) return;
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inViewRef.current = Boolean(entries[0]?.isIntersecting);
+            },
+            { threshold: 0.01 },
+          )
+        : null;
+    io?.observe(containerRef.current);
+
     const { update, dispose } = createPerspectiveScene(canvasRef.current, containerRef.current, {
-      gridSize,
+      gridSize: effectiveGridSize,
       cubeSize,
       gap,
       baseColor,
@@ -930,13 +957,34 @@ function PerspectiveCubes({
     updateRef.current = update;
     return () => {
       updateRef.current = null;
+      io?.disconnect();
       dispose();
     };
-  }, [gridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle, theme]);
+  }, [enableWebGL, effectiveGridSize, cubeSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle, theme]);
 
-  useAnimationFrame((_, delta) => {
+  useAnimationFrame((time, delta) => {
+    if (!enableWebGL || !inViewRef.current || document.hidden) return;
+    const minInterval = 1000 / perf.targetFps;
+    if (time - lastFrameTimeRef.current < minInterval) return;
+    lastFrameTimeRef.current = time;
     updateRef.current?.(Math.min(delta / 1000, 0.1));
   });
+
+  if (!enableWebGL) {
+    return (
+      <div
+        ref={containerRef}
+        aria-hidden
+        className={cn("absolute inset-0 overflow-hidden", className)}
+        style={{
+          backgroundColor,
+          backgroundImage:
+            "radial-gradient(circle at 50% 42%, rgba(210, 255, 0, 0.14), transparent 60%), linear-gradient(to right, rgba(221, 225, 210, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(221, 225, 210, 0.05) 1px, transparent 1px)",
+          backgroundSize: "100% 100%, 44px 44px, 44px 44px",
+        }}
+      />
+    );
+  }
 
   return (
     <div

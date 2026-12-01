@@ -37,6 +37,11 @@ import {
 } from '../src/lib/validators.js';
 import { buildQrMatrix, buildValidPdfBytes } from '../src/lib/downloads.js';
 import api from '../src/lib/api.js';
+import { getLenisInstance, shouldPreventLenisScroll } from '../src/lib/smoothScroll.js';
+import {
+  getDevicePerformanceProfile,
+  resetDevicePerformanceCache,
+} from '../src/lib/performance.js';
 
 describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
   it('enforces valid exhibitor UI state transitions and blocks rejected -> approved jumps', () => {
@@ -223,8 +228,114 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
       assert.equal(res.user.role, 'exhibitor');
       assert.equal(calls.length, 2);
       assert.equal(calls[1].headers['X-CSRF-Token'], 'test-csrf-123');
+
+      const chatRes = await api.chat.send({
+        messages: [{ role: 'user', content: 'Which halls have open booths?' }],
+        currentPath: '/floor-plan',
+      });
+      assert.equal(chatRes.success, true);
+      assert.equal(calls.at(-1).url.endsWith('/chat'), true);
     } finally {
       globalThis.fetch = originalFetch;
+    }
+  });
+
+  it('prevents Lenis from hijacking nested scrollable regions safely', () => {
+    assert.equal(getLenisInstance(), null);
+    assert.equal(shouldPreventLenisScroll(null), false);
+
+    const prevWindow = globalThis.window;
+    const prevDocument = globalThis.document;
+    globalThis.window = { getComputedStyle: () => ({ overflowY: 'visible' }) };
+    globalThis.document = { body: { id: 'body' }, documentElement: { id: 'html' } };
+
+    try {
+      const chatList = {
+        nodeType: 1,
+        tagName: 'DIV',
+        scrollHeight: 600,
+        clientHeight: 300,
+        parentElement: globalThis.document.body,
+        hasAttribute: (attr) => attr === 'data-lenis-prevent',
+      };
+      const innerMsg = {
+        nodeType: 1,
+        tagName: 'P',
+        scrollHeight: 20,
+        clientHeight: 20,
+        parentElement: chatList,
+        hasAttribute: () => false,
+      };
+      assert.equal(shouldPreventLenisScroll(innerMsg), true);
+    } finally {
+      globalThis.window = prevWindow;
+      globalThis.document = prevDocument;
+    }
+  });
+});
+
+describe('adaptive device performance profiling', () => {
+  it('classifies low-spec hardware as low tier and disables WebGL/particles', () => {
+    const prevWindow = globalThis.window;
+    const prevDocument = globalThis.document;
+    const prevNavigatorDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+
+    try {
+      resetDevicePerformanceCache();
+      globalThis.window = {
+        innerWidth: 1024,
+        devicePixelRatio: 1,
+        matchMedia: () => ({ matches: false }),
+      };
+      globalThis.document = undefined;
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        writable: true,
+        value: {
+          hardwareConcurrency: 2,
+          deviceMemory: 1,
+          connection: { saveData: false },
+        },
+      });
+
+      const lowProfile = getDevicePerformanceProfile({ resetCache: true });
+      assert.equal(lowProfile.tier, 'low');
+      assert.equal(lowProfile.isLowSpec, true);
+      assert.equal(lowProfile.enableWebGL, false);
+      assert.equal(lowProfile.enableParticles, false);
+      assert.equal(lowProfile.cubeGridSize, 0);
+
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        writable: true,
+        value: {
+          hardwareConcurrency: 8,
+          deviceMemory: 8,
+          connection: { saveData: false },
+        },
+      });
+      globalThis.window = {
+        innerWidth: 1440,
+        devicePixelRatio: 2,
+        matchMedia: () => ({ matches: false }),
+      };
+
+      const highProfile = getDevicePerformanceProfile({ resetCache: true });
+      assert.equal(highProfile.tier, 'high');
+      assert.equal(highProfile.isLowSpec, false);
+      assert.equal(highProfile.enableWebGL, true);
+      assert.equal(highProfile.enableParticles, true);
+      assert.equal(highProfile.cubeGridSize, 42);
+      assert.equal(highProfile.maxDpr, 1.5);
+    } finally {
+      resetDevicePerformanceCache();
+      globalThis.window = prevWindow;
+      globalThis.document = prevDocument;
+      if (prevNavigatorDesc) {
+        Object.defineProperty(globalThis, 'navigator', prevNavigatorDesc);
+      } else {
+        delete globalThis.navigator;
+      }
     }
   });
 });

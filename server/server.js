@@ -28,6 +28,7 @@ import leadRoutes from './routes/leadRoutes.js';
 import exhibitorRoutes from './routes/exhibitorRoutes.js';
 import meetingRoutes from './routes/meetingRoutes.js';
 import ticketRoutes from './routes/ticketRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -183,6 +184,7 @@ app.use('/api/leads', leadRoutes);
 app.use('/api/exhibitors', exhibitorRoutes);
 app.use('/api/meetings', meetingRoutes);
 app.use('/api/tickets', ticketRoutes);
+app.use('/api/chat', chatRoutes);
 
 // 404 Handler for undefined API routes
 app.use('/api/*', (req, res) => {
