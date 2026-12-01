@@ -38,43 +38,62 @@ export const MacbookScroll = ({
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start start", "end start"],
+    offset: ["start end", "end start"],
   });
 
-  const [isMobile, setIsMobile] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1280
+  );
 
   useEffect(() => {
-    if (window && window.innerWidth < 768) {
-      setIsMobile(true);
-    }
+    const updateWidth = () => {
+      setViewportWidth(window.innerWidth);
+    };
+    updateWidth();
+    window.addEventListener("resize", updateWidth, { passive: true });
+    return () => window.removeEventListener("resize", updateWidth);
   }, []);
+
+  const isMobile = viewportWidth < 640;
+  const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
+  const maxLidScaleX = isMobile ? 1.04 : isTablet ? 1.18 : 1.42;
+  const maxLidScaleY = isMobile ? 1.04 : isTablet ? 1.16 : 1.38;
+  const hardwareScale = isMobile
+    ? Math.max(0.52, Math.min(1, (viewportWidth - 24) / (512 * maxLidScaleX)))
+    : isTablet
+      ? Math.min(1, (viewportWidth - 48) / (512 * maxLidScaleX))
+      : 1;
+  const maxTranslate = isMobile ? 220 : isTablet ? 340 : 460;
+  const scaledHardwareHeight = Math.round(
+    Math.max(560, maxTranslate + 384 * maxLidScaleY) * hardwareScale
+  );
 
   const scaleX = useTransform(
     scrollYProgress,
-    [0, 0.3],
-    [1.2, isMobile ? 1 : 1.5],
+    [0.15, 0.55],
+    [1.06, maxLidScaleX],
   );
   const scaleY = useTransform(
     scrollYProgress,
-    [0, 0.3],
-    [0.6, isMobile ? 1 : 1.5],
+    [0.15, 0.55],
+    [0.72, maxLidScaleY],
   );
-  const translate = useTransform(scrollYProgress, [0, 1], [0, 1500]);
-  const rotate = useTransform(scrollYProgress, [0.1, 0.12, 0.3], [-28, -28, 0]);
-  const textTransform = useTransform(scrollYProgress, [0, 0.3], [0, 100]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const translate = useTransform(scrollYProgress, [0.15, 0.85], [0, maxTranslate]);
+  const rotate = useTransform(scrollYProgress, [0.18, 0.28, 0.52], [-28, -28, 0]);
+  const textTransform = useTransform(scrollYProgress, [0.1, 0.55], [0, 48]);
+  const textOpacity = useTransform(scrollYProgress, [0.1, 0.45, 0.78], [1, 1, 0.25]);
 
   return (
     <div
       ref={ref}
-      className="flex min-h-[200vh] shrink-0 scale-[0.35] transform flex-col items-center justify-start py-0 [perspective:800px] sm:scale-50 md:scale-100 md:py-80"
+      className="relative flex w-full flex-col items-center justify-start px-3 sm:px-6 pt-16 pb-16 sm:pt-24 sm:pb-24 lg:pt-28 lg:pb-28 [perspective:800px] overflow-hidden"
     >
       <motion.h2
         style={{
           translateY: textTransform,
           opacity: textOpacity,
         }}
-        className="mb-20 text-center text-3xl font-bold text-neutral-800 dark:text-white"
+        className="mb-10 sm:mb-14 lg:mb-16 max-w-4xl text-center text-2xl sm:text-4xl lg:text-5xl font-bold text-ink-primary tracking-tight leading-[1.15]"
       >
         {title || (
           <span>
@@ -82,37 +101,48 @@ export const MacbookScroll = ({
           </span>
         )}
       </motion.h2>
-      {/* Lid */}
-      <Lid
-        src={src}
-        scaleX={scaleX}
-        scaleY={scaleY}
-        rotate={rotate}
-        translate={translate}
-      />
-      {/* Base area */}
-      <div className="relative -z-10 h-[22rem] w-[32rem] overflow-hidden rounded-2xl bg-gray-200 dark:bg-surface-hover">
-        {/* above keyboard bar */}
-        <div className="relative h-10 w-full">
-          <div className="absolute inset-x-0 mx-auto h-4 w-[80%] bg-surface-deep" />
+
+      <div
+        className="relative w-full flex justify-center"
+        style={{ height: `${scaledHardwareHeight}px` }}
+      >
+        <div
+          className="flex flex-col items-center origin-top [perspective:800px]"
+          style={{ transform: `scale(${hardwareScale})` }}
+        >
+          {/* Lid */}
+          <Lid
+            src={src}
+            scaleX={scaleX}
+            scaleY={scaleY}
+            rotate={rotate}
+            translate={translate}
+          />
+          {/* Base area */}
+          <div className="relative -z-10 h-[22rem] w-[32rem] overflow-hidden rounded-2xl bg-gray-200 dark:bg-surface-hover">
+            {/* above keyboard bar */}
+            <div className="relative h-10 w-full">
+              <div className="absolute inset-x-0 mx-auto h-4 w-[80%] bg-surface-deep" />
+            </div>
+            <div className="relative flex">
+              <div className="mx-auto h-full w-[10%] overflow-hidden">
+                <SpeakerGrid />
+              </div>
+              <div className="mx-auto h-full w-[80%]">
+                <Keypad />
+              </div>
+              <div className="mx-auto h-full w-[10%] overflow-hidden">
+                <SpeakerGrid />
+              </div>
+            </div>
+            <Trackpad />
+            <div className="absolute inset-x-0 bottom-0 mx-auto h-2 w-20 rounded-tl-3xl rounded-tr-3xl bg-gradient-to-t from-surface-hover to-surface-deep" />
+            {showGradient && (
+              <div className="absolute inset-x-0 bottom-0 z-50 h-40 w-full bg-gradient-to-t from-white via-white to-transparent dark:from-black dark:via-black"></div>
+            )}
+            {badge && <div className="absolute bottom-4 left-4">{badge}</div>}
+          </div>
         </div>
-        <div className="relative flex">
-          <div className="mx-auto h-full w-[10%] overflow-hidden">
-            <SpeakerGrid />
-          </div>
-          <div className="mx-auto h-full w-[80%]">
-            <Keypad />
-          </div>
-          <div className="mx-auto h-full w-[10%] overflow-hidden">
-            <SpeakerGrid />
-          </div>
-        </div>
-        <Trackpad />
-        <div className="absolute inset-x-0 bottom-0 mx-auto h-2 w-20 rounded-tl-3xl rounded-tr-3xl bg-gradient-to-t from-surface-hover to-surface-deep" />
-        {showGradient && (
-          <div className="absolute inset-x-0 bottom-0 z-50 h-40 w-full bg-gradient-to-t from-white via-white to-transparent dark:from-black dark:via-black"></div>
-        )}
-        {badge && <div className="absolute bottom-4 left-4">{badge}</div>}
       </div>
     </div>
   );
@@ -166,7 +196,8 @@ export const Lid = ({
         <div className="absolute inset-0 rounded-lg bg-surface-hover" />
         <img
           src={src as string}
-          alt="aceternity logo"
+          alt="EventSphere Live Floor Plan interface preview"
+          loading="lazy"
           className="absolute inset-0 h-full w-full rounded-lg object-cover object-left-top"
         />
       </motion.div>
