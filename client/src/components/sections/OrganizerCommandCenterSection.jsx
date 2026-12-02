@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { SparklesCore } from '@/components/ui/sparkles';
 import { Highlight } from '@/components/ui/hero-highlight';
@@ -253,11 +254,12 @@ export default function OrganizerCommandCenterSection() {
       </div>
 
       {/* Inline Feedback Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-24 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl backdrop-blur-xl">
+      {toastMessage && typeof document !== 'undefined' && createPortal(
+        <div className="fixed bottom-24 right-6 z-[80] flex items-center gap-2 px-4 py-3 rounded-2xl bg-sidebar border border-status-available text-ink-primary text-xs font-mono shadow-2xl backdrop-blur-xl">
           <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-4 h-4 shrink-0" />
           <span>{toastMessage}</span>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
