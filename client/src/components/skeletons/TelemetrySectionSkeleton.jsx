@@ -32,7 +32,7 @@ export default function TelemetrySectionSkeleton() {
 
         {/* Typewriter Paragraph Skeleton */}
         <div className="w-full flex flex-col items-center gap-2 mb-10 max-w-xl">
-          <Skeleton className="w-full h-5 rounded" />
+          <Skeleton className="w-full h-5 rounded" />``
           <Skeleton className="w-2/3 h-4 rounded" />
         </div>
       </div>
