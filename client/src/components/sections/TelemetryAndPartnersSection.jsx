@@ -59,7 +59,7 @@ export default function TelemetryAndPartnersSection() {
     { text: "zero.", className: "text-brand-deep font-bold" },
   ];
 
-  // GSAP ScrollTrigger Integration: Animate when entering Section 2, and re-trigger on entry
+  // GSAP ScrollTrigger Integration: Animate once when entering Section 2 cleanly
   useEffect(() => {
     if (!sectionRef.current) return;
 
@@ -67,7 +67,7 @@ export default function TelemetryAndPartnersSection() {
       ScrollTrigger.create({
         trigger: sectionRef.current,
         start: "top 78%",
-        end: "bottom 15%",
+        once: true,
         onEnter: () => {
           setIsSectionActive(true);
           setScrollTriggerKey((prev) => prev + 1);
@@ -103,15 +103,6 @@ export default function TelemetryAndPartnersSection() {
               }
             );
           }
-        },
-        onEnterBack: () => {
-          // Re-trigger animations when user scrolls back down into Section 2
-          setIsSectionActive(true);
-          setScrollTriggerKey((prev) => prev + 1);
-        },
-        onLeaveBack: () => {
-          // Reset so scrolling back down triggers the animation again
-          setIsSectionActive(false);
         },
       });
     }, sectionRef);

@@ -1,5 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
+import { acquirePageScrollLock, releasePageScrollLock } from "@/lib/smoothScroll";
 import { AnimatePresence, motion } from "motion/react";
 import React, {
   ReactNode,
@@ -70,12 +71,12 @@ export const ModalBody = ({
   className?: string;
 }) => {
   const { open, setOpen } = useModal();
+  const backdropPressRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    acquirePageScrollLock();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -85,71 +86,71 @@ export const ModalBody = ({
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releasePageScrollLock();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, setOpen]);
 
-  const modalRef = useRef<HTMLDivElement>(null);
-  useOutsideClick(modalRef, () => {
-    if (open) setOpen(false);
-  });
-
   const modalTree = (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          data-lenis-prevent
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-            backdropFilter: "blur(10px)",
-          }}
-          exit={{
-            opacity: 0,
-            backdropFilter: "blur(0px)",
-          }}
-          className="fixed [perspective:800px] [transform-style:preserve-3d] inset-0 h-full w-full flex items-center justify-center z-[90]"
-        >
-          <Overlay />
-
-          <motion.div
-            ref={modalRef}
-            className={cn(
-              "min-h-[50%] max-h-[90%] md:max-w-[40%] bg-white dark:bg-neutral-950 border border-transparent dark:border-neutral-800 md:rounded-2xl relative z-50 flex flex-col flex-1 overflow-hidden",
-              className
-            )}
-            initial={{
-              opacity: 0,
-              scale: 0.5,
-              rotateX: 40,
-              y: 40,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              rotateX: 0,
-              y: 0,
-            }}
-            exit={{
-              opacity: 0,
-              scale: 0.8,
-              rotateX: 10,
-            }}
-            transition={{
-              type: "spring",
-              stiffness: 260,
-              damping: 15,
-            }}
-          >
-            <CloseIcon />
-            {children}
-          </motion.div>
-        </motion.div>
+    <div
+      data-lenis-prevent={open ? "" : undefined}
+      className={cn(
+        "fixed [perspective:800px] [transform-style:preserve-3d] inset-0 h-full w-full flex items-center justify-center z-[90]",
+        !open && "pointer-events-none"
       )}
-    </AnimatePresence>
+    >
+      <AnimatePresence>
+        {open && (
+          <>
+            <Overlay
+              onPointerDown={() => {
+                backdropPressRef.current = true;
+              }}
+              onClick={() => {
+                if (backdropPressRef.current) {
+                  backdropPressRef.current = false;
+                  setOpen(false);
+                }
+              }}
+            />
+
+            <motion.div
+              className={cn(
+                "min-h-[50%] max-h-[90%] md:max-w-[40%] bg-white dark:bg-neutral-950 border border-transparent dark:border-neutral-800 md:rounded-2xl relative z-50 flex flex-col flex-1 overflow-hidden",
+                className
+              )}
+              onPointerDown={() => {
+                backdropPressRef.current = false;
+              }}
+              initial={{
+                opacity: 0,
+                scale: 0.92,
+                y: 18,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+                y: 0,
+              }}
+              exit={{
+                opacity: 0,
+                scale: 0.96,
+                y: 8,
+                transition: { duration: 0.14, ease: "easeOut" },
+              }}
+              transition={{
+                type: "spring",
+                stiffness: 360,
+                damping: 28,
+              }}
+            >
+              <CloseIcon />
+              {children}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
   );
 
   if (typeof document === "undefined") {
@@ -192,21 +193,30 @@ export const ModalFooter = ({
   );
 };
 
-const Overlay = ({ className }: { className?: string }) => {
+const Overlay = ({
+  className,
+  onPointerDown,
+  onClick,
+}: {
+  className?: string;
+  onPointerDown?: () => void;
+  onClick?: () => void;
+}) => {
   return (
     <motion.div
+      onPointerDown={onPointerDown}
+      onClick={onClick}
       initial={{
         opacity: 0,
       }}
       animate={{
         opacity: 1,
-        backdropFilter: "blur(10px)",
       }}
       exit={{
         opacity: 0,
-        backdropFilter: "blur(0px)",
+        transition: { duration: 0.14, ease: "easeOut" },
       }}
-      className={`fixed inset-0 h-full w-full bg-black bg-opacity-50 z-50 ${className || ""}`}
+      className={`fixed inset-0 h-full w-full bg-black/60 backdrop-blur-md z-50 ${className || ""}`}
     ></motion.div>
   );
 };

@@ -2,8 +2,33 @@ import { getDevicePerformanceProfile } from './performance.js';
 
 let activeLenis = null;
 const scrollSyncListeners = new Set();
+let scrollLockCount = 0;
+let prevHtmlOverflow = '';
 
 export const getLenisInstance = () => activeLenis;
+
+export const acquirePageScrollLock = () => {
+  if (typeof document === 'undefined') return;
+  scrollLockCount += 1;
+  if (scrollLockCount === 1) {
+    prevHtmlOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    if (activeLenis) {
+      activeLenis.stop();
+    }
+  }
+};
+
+export const releasePageScrollLock = () => {
+  if (typeof document === 'undefined' || scrollLockCount === 0) return;
+  scrollLockCount -= 1;
+  if (scrollLockCount === 0) {
+    document.documentElement.style.overflow = prevHtmlOverflow;
+    if (activeLenis) {
+      activeLenis.start();
+    }
+  }
+};
 
 export const registerScrollSync = (listener) => {
   if (typeof listener !== 'function') return () => {};
@@ -81,7 +106,7 @@ export const initLenisSmoothScroll = () => {
       const onVisibilityChange = () => {
         if (document.hidden) {
           lenis.stop();
-        } else {
+        } else if (scrollLockCount === 0) {
           lenis.start();
         }
       };

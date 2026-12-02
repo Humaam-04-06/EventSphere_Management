@@ -633,7 +633,7 @@ export default function SchedulePage() {
         </div>
 
         {/* 3. Sessions List (Minimal Title Card -> Click Opens Animated Modal) */}
-        <div className="perf-card-grid grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-16">
           {filteredSessions.map((session) => {
             const isBookmarked = bookmarkedIds.includes(session.id);
 

@@ -19,6 +19,7 @@ import {
   faStore,
 } from "@fortawesome/free-solid-svg-icons";
 import { cn } from "@/lib/utils";
+import { acquirePageScrollLock, releasePageScrollLock } from "@/lib/smoothScroll";
 import { AnimatePresence, motion } from "motion/react";
 
 interface CarouselProps {
@@ -172,8 +173,7 @@ export const AppleCard = ({
   useEffect(() => {
     if (!open) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    acquirePageScrollLock();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -184,7 +184,7 @@ export const AppleCard = ({
 
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releasePageScrollLock();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, index, onCardClose]);
@@ -199,51 +199,56 @@ export const AppleCard = ({
   };
 
   const modalPortal = (
-    <AnimatePresence>
-      {open && (
-        <div
-          data-lenis-prevent
-          className="fixed inset-0 h-screen z-[90] overflow-auto flex items-center justify-center p-4"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={handleClose}
-            className="bg-[#111112]/75 backdrop-blur-xl h-full w-full fixed inset-0 cursor-pointer"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            ref={containerRef}
-            className="max-w-4xl w-full bg-sidebar border border-subtle shadow-2xl z-[60] my-8 p-6 sm:p-10 rounded-3xl font-sans relative max-h-[90vh] overflow-y-auto"
-          >
-            <button
-              className="sticky top-2 ml-auto h-9 w-9 bg-ink-primary/[0.09] hover:bg-ink-primary/[0.09] rounded-full flex items-center justify-center transition-colors cursor-pointer text-ink-primary"
-              onClick={handleClose}
-            >
-              <FontAwesomeIcon icon={faXmark} className="h-4 w-4" />
-            </button>
-
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-brand/20 text-brand-deep border border-brand/30 font-semibold">
-                {card.category}
-              </span>
-              <span className="text-xs font-mono text-ink-secondary">
-                {card.dimensions}
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mt-2 mb-6">
-              {card.title}
-            </h2>
-
-            {typeof card.content === "function" ? card.content(handleClose) : card.content}
-          </motion.div>
-        </div>
+    <div
+      data-lenis-prevent={open ? "" : undefined}
+      className={cn(
+        "fixed inset-0 h-screen z-[90] overflow-auto flex items-center justify-center p-4",
+        !open && "pointer-events-none"
       )}
-    </AnimatePresence>
+    >
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.14, ease: "easeOut" } }}
+              onClick={handleClose}
+              className="bg-[#111112]/75 backdrop-blur-xl h-full w-full fixed inset-0 cursor-pointer"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10, transition: { duration: 0.14, ease: "easeOut" } }}
+              ref={containerRef}
+              className="max-w-4xl w-full bg-sidebar border border-subtle shadow-2xl z-[60] my-8 p-6 sm:p-10 rounded-3xl font-sans relative max-h-[90vh] overflow-y-auto"
+            >
+              <button
+                className="sticky top-2 ml-auto h-9 w-9 bg-ink-primary/[0.09] hover:bg-ink-primary/[0.09] rounded-full flex items-center justify-center transition-colors cursor-pointer text-ink-primary"
+                onClick={handleClose}
+              >
+                <FontAwesomeIcon icon={faXmark} className="h-4 w-4" />
+              </button>
+
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-xs font-mono uppercase px-2.5 py-0.5 rounded-full bg-brand/20 text-brand-deep border border-brand/30 font-semibold">
+                  {card.category}
+                </span>
+                <span className="text-xs font-mono text-ink-secondary">
+                  {card.dimensions}
+                </span>
+              </div>
+
+              <h2 className="text-2xl sm:text-4xl font-bold font-display text-ink-primary mt-2 mb-6">
+                {card.title}
+              </h2>
+
+              {typeof card.content === "function" ? card.content(handleClose) : card.content}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
   );
 
   return (

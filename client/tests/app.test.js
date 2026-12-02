@@ -38,9 +38,11 @@ import {
 import { buildQrMatrix, buildValidPdfBytes } from '../src/lib/downloads.js';
 import api, { clearApiGetCache } from '../src/lib/api.js';
 import {
+  acquirePageScrollLock,
   getLenisInstance,
   initLenisSmoothScroll,
   registerScrollSync,
+  releasePageScrollLock,
   shouldPreventLenisScroll,
 } from '../src/lib/smoothScroll.js';
 import {
@@ -326,6 +328,22 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
       assert.equal(typeof stop, 'function');
       stop();
       assert.equal(getLenisInstance(), null);
+
+      // Reference-counted scroll lock locks documentElement without mutating body overflow
+      const htmlEl = { style: { overflow: '' } };
+      const bodyEl = { style: { overflow: '' } };
+      globalThis.document = { body: bodyEl, documentElement: htmlEl };
+      acquirePageScrollLock();
+      acquirePageScrollLock();
+      assert.equal(htmlEl.style.overflow, 'hidden');
+      assert.equal(bodyEl.style.overflow, '');
+      releasePageScrollLock();
+      assert.equal(htmlEl.style.overflow, 'hidden');
+      releasePageScrollLock();
+      assert.equal(htmlEl.style.overflow, '');
+      // Extra release is safely ignored
+      releasePageScrollLock();
+      assert.equal(htmlEl.style.overflow, '');
     } finally {
       resetDevicePerformanceCache();
       globalThis.window = prevWindow;

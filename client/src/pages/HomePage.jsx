@@ -27,6 +27,16 @@ const OrganizerCommandCenterSection = lazy(() => import('../components/sections/
 const ShowcaseAndCtaSection = lazy(() => import('../components/sections/ShowcaseAndCtaSection'));
 const FaqSection = lazy(() => import('../components/sections/FaqSection'));
 
+function BelowFoldScrollSync() {
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+  return null;
+}
+
 export default function HomePage() {
   const heroRef = useRef(null);
   const heroTitleRef = useRef(null);
@@ -161,35 +171,18 @@ export default function HomePage() {
             </div>
           </section>
 
-      {/* Below-the-fold Lazy Sections with Offscreen Content-Visibility Optimization */}
+      {/* Below-the-fold Lazy Sections (stable layout heights for smooth fast scrolling) */}
       <Suspense fallback={<div className="min-h-[420px] w-full bg-app" />}>
-        <div className="perf-section">
-          <TelemetryAndPartnersSection />
-        </div>
-        <div className="perf-section">
-          <HorizontalShowcaseSection />
-        </div>
-        <div className="perf-section">
-          <FloorPlanSection />
-        </div>
-        <div className="perf-section">
-          <PassportsAndBadgesSection />
-        </div>
-        <div className="perf-section">
-          <ConferenceAgendaSection />
-        </div>
-        <div className="perf-section">
-          <ExhibitorHubSection />
-        </div>
-        <div className="perf-section">
-          <OrganizerCommandCenterSection />
-        </div>
-        <div className="perf-section">
-          <ShowcaseAndCtaSection />
-        </div>
-        <div className="perf-section">
-          <FaqSection />
-        </div>
+        <BelowFoldScrollSync />
+        <TelemetryAndPartnersSection />
+        <HorizontalShowcaseSection />
+        <FloorPlanSection />
+        <PassportsAndBadgesSection />
+        <ConferenceAgendaSection />
+        <ExhibitorHubSection />
+        <OrganizerCommandCenterSection />
+        <ShowcaseAndCtaSection />
+        <FaqSection />
       </Suspense>
     </div>
   );

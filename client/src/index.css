@@ -104,6 +104,8 @@
   html {
     accent-color: var(--color-primary);
     caret-color: var(--border-focus);
+    scrollbar-gutter: stable;
+    overflow-anchor: none;
   }
 
   body {
@@ -134,14 +136,6 @@
   .no-scrollbar {
     -ms-overflow-style: none !important;
     scrollbar-width: none !important;
-  }
-  .perf-section {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 760px;
-  }
-  .perf-card-grid > * {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 260px;
   }
 }
 

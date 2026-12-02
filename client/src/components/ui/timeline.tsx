@@ -28,11 +28,19 @@ export const Timeline = ({
   const [height, setHeight] = useState(0);
 
   useEffect(() => {
-    if (ref.current) {
-      const rect = ref.current.getBoundingClientRect();
-      setHeight(rect.height);
-    }
-  }, [ref, data]);
+    const el = ref.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      setHeight(el.getBoundingClientRect().height);
+    };
+    updateHeight();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [data]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
