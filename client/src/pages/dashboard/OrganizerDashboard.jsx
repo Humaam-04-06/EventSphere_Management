@@ -23,6 +23,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import PortalModal from '../../components/common/PortalModal';
 
 const InteractivePieChart = lazy(() => import('../../components/charts/InteractivePieChart'));
 import { usePageSkeleton } from '../../lib/skeleton';
@@ -2692,9 +2693,7 @@ export default function OrganizerDashboard() {
       )}
 
       {/* Modal: Create or Edit Expo */}
-      {showExpoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+      <PortalModal isOpen={showExpoModal} onClose={closeActiveModal} maxWidthClass="max-w-lg">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-brand/20 border border-brand/40 flex items-center justify-center text-brand-deep">
@@ -2833,14 +2832,10 @@ export default function OrganizerDashboard() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </PortalModal>
 
       {/* Modal: Create or Edit Schedule Session */}
-      {showScheduleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+      <PortalModal isOpen={showScheduleModal} onClose={closeActiveModal} maxWidthClass="max-w-lg">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold font-display text-ink-primary">
                 {editingSessionId ? 'Edit Session' : 'Add Summit Session'}
@@ -2963,14 +2958,12 @@ export default function OrganizerDashboard() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </PortalModal>
 
       {/* Modal: Assign / Re-assign Floor Plan Booth */}
-      {assignBoothApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+      <PortalModal isOpen={Boolean(assignBoothApp)} onClose={closeActiveModal} maxWidthClass="max-w-md">
+        {assignBoothApp && (
+          <>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold font-display text-ink-primary">
                 Assign Booth Space
@@ -3025,14 +3018,12 @@ export default function OrganizerDashboard() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </PortalModal>
 
       {/* Modal: Create or Edit Exhibitor Profile */}
-      {showExhibitorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <PortalModal isOpen={showExhibitorModal} onClose={closeActiveModal} maxWidthClass="max-w-lg">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-deep flex items-center justify-center">
@@ -3261,14 +3252,10 @@ export default function OrganizerDashboard() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </PortalModal>
 
       {/* Modal: Create or Edit Floor Booth Inventory */}
-      {showBoothModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+      <PortalModal isOpen={showBoothModal} onClose={closeActiveModal} maxWidthClass="max-w-md">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-deep flex items-center justify-center">
@@ -3380,14 +3367,10 @@ export default function OrganizerDashboard() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </PortalModal>
 
       {/* Modal: Create Admin / Exhibitor / Attendee Account */}
-      {showAccountModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+      <PortalModal isOpen={showAccountModal} onClose={closeActiveModal} maxWidthClass="max-w-md">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-brand/20 text-brand-deep flex items-center justify-center">
@@ -3491,9 +3474,7 @@ export default function OrganizerDashboard() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </PortalModal>
     </DashboardLayout>
   );
 }
