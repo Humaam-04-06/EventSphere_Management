@@ -47,6 +47,7 @@ import {
 } from '../src/lib/smoothScroll.js';
 import {
   applyPerformanceDocumentClasses,
+  computePreloaderDelay,
   getDevicePerformanceProfile,
   resetDevicePerformanceCache,
 } from '../src/lib/performance.js';
@@ -444,5 +445,11 @@ describe('adaptive device performance profiling', () => {
         delete globalThis.navigator;
       }
     }
+  });
+
+  it('computes site preloader dismissal delay cleanly for fast, slow, and reduced-motion loads', () => {
+    assert.equal(computePreloaderDelay({ elapsedMs: 100, minDurationMs: 420, reducedMotion: true }), 0);
+    assert.equal(computePreloaderDelay({ elapsedMs: 60, minDurationMs: 420, reducedMotion: false }), 360);
+    assert.equal(computePreloaderDelay({ elapsedMs: 600, minDurationMs: 420, reducedMotion: false }), 0);
   });
 });

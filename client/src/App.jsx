@@ -4,6 +4,7 @@ import { MotionConfig } from 'motion/react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import ScrollToTop from './components/common/ScrollToTop';
+import SitePreloader from './components/common/SitePreloader';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import OAuthAvatarChoiceModal from './components/auth/OAuthAvatarChoiceModal';
 import { bootstrapAuthSession, getDashboardPathForRole, useAuthSession } from './lib/auth';
@@ -112,6 +113,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={perf.isLowSpec ? 'always' : 'user'}>
+      <SitePreloader />
       <div className="relative min-h-screen w-full bg-app text-ink-primary overflow-x-clip selection:bg-brand selection:text-on-brand">
         {/* Skip to Main Content (WCAG 2.4.1 Bypass Blocks) */}
         <a

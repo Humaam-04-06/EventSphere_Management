@@ -100,3 +100,16 @@ export const applyPerformanceDocumentClasses = () => {
 export const resetDevicePerformanceCache = () => {
   cachedProfile = null;
 };
+
+/**
+ * Computes remaining minimum display time before dismissing the boot preloader
+ * so fast cached loads never flicker and slow loads dismiss immediately.
+ */
+export const computePreloaderDelay = ({
+  elapsedMs = 0,
+  minDurationMs = 420,
+  reducedMotion = false,
+} = {}) => {
+  if (reducedMotion) return 0;
+  return Math.max(0, minDurationMs - Math.max(0, elapsedMs));
+};
