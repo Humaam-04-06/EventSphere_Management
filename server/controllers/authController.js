@@ -127,7 +127,30 @@ const isStrongPassword = (pw) =>
   /[a-z]/.test(pw) &&
   /([0-9]|[^A-Za-z0-9])/.test(pw);
 
-const generateToken = (user, expiresIn = process.env.JWT_EXPIRE || '7d', type = 'session') =>
+const DEFAULT_JWT_EXPIRE = '30d';
+
+const parseDurationToMs = (value, fallbackMs = 30 * 24 * 60 * 60 * 1000) => {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value * 1000;
+  }
+  const match = String(value || '').trim().match(/^(\d+(?:\.\d+)?)\s*([dhms])?$/i);
+  if (!match) return fallbackMs;
+  const amount = Number(match[1]);
+  const unit = (match[2] || 's').toLowerCase();
+  const multipliers = {
+    s: 1000,
+    m: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+  };
+  return Math.max(1000, Math.round(amount * (multipliers[unit] || 1000)));
+};
+
+const generateToken = (
+  user,
+  expiresIn = process.env.JWT_EXPIRE || DEFAULT_JWT_EXPIRE,
+  type = 'session'
+) =>
   jwt.sign(
     {
       id: user._id || user.id,
@@ -142,10 +165,11 @@ const generateToken = (user, expiresIn = process.env.JWT_EXPIRE || '7d', type = 
   );
 
 const issueSessionResponse = (res, user, statusCode = 200, extra = {}) => {
-  const token = generateToken(user, process.env.JWT_EXPIRE || '7d', 'session');
+  const expiresIn = process.env.JWT_EXPIRE || DEFAULT_JWT_EXPIRE;
+  const token = generateToken(user, expiresIn, 'session');
   res.cookie(SESSION_COOKIE_NAME, token, {
     ...getCookieBaseOptions(true),
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: parseDurationToMs(expiresIn),
   });
   const csrfToken = issueCsrfToken(res);
 
