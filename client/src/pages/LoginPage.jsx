@@ -478,7 +478,9 @@ export default function LoginPage() {
         </h1>
         <p className="mt-2 max-w-sm text-sm text-ink-secondary">
           {mfaRequired
-            ? `Enter the 6-digit authenticator code for ${email}.`
+            ? email
+              ? `Enter the 6-digit authenticator code for ${email}.`
+              : 'Enter the 6-digit code from your authenticator app to complete sign-in.'
             : 'Sign in to manage digital badges, exhibitor booths, and live schedules.'}
         </p>
 

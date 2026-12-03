@@ -12,6 +12,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import api from '../../lib/api';
+import PortalModal from './PortalModal';
 import {
   clearAuthSession,
   getDashboardPathForRole,
@@ -319,20 +320,56 @@ function MfaSettingsModal({ open, onClose, user }) {
   const [mfaFsm, dispatch] = React.useReducer(mfaModalReducer, MFA_MODAL_INITIAL);
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [copiedSecret, setCopiedSecret] = useState(false);
 
   useEffect(() => {
     if (open) {
       dispatch({ type: 'SYNC', enabled: Boolean(user?.mfaEnabled) });
       setCode('');
       setPassword('');
+      setQrDataUrl('');
+      setCopiedSecret(false);
     }
   }, [open, user?.mfaEnabled]);
 
-  if (!open || !user) return null;
+  useEffect(() => {
+    let active = true;
+    if (!open || !mfaFsm.otpauthUrl) {
+      setQrDataUrl('');
+      return undefined;
+    }
+    import('qrcode')
+      .then((QRCode) =>
+        QRCode.toDataURL(mfaFsm.otpauthUrl, {
+          width: 176,
+          margin: 2,
+          color: { dark: '#111112', light: '#f4f4ed' },
+        })
+      )
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, mfaFsm.otpauthUrl]);
 
   const loading = ['initializing', 'verifying', 'disabling'].includes(mfaFsm.phase);
   const showingEnabledView = mfaFsm.phase === 'idle_enabled' || mfaFsm.phase === 'disabling';
   const showingSetupForm = mfaFsm.phase === 'awaiting_code' || mfaFsm.phase === 'verifying';
+
+  const handleCopySecret = async () => {
+    if (!mfaFsm.secret || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(mfaFsm.secret);
+      setCopiedSecret(true);
+      setTimeout(() => setCopiedSecret(false), 1800);
+    } catch {}
+  };
 
   const handleStartSetup = async () => {
     dispatch({ type: 'START_INIT' });
@@ -384,12 +421,12 @@ function MfaSettingsModal({ open, onClose, user }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-      <div className="relative w-full max-w-md rounded-2xl bg-sidebar border border-subtle p-6 shadow-2xl font-sans">
+    <PortalModal isOpen={open && Boolean(user)} onClose={onClose} maxWidthClass="max-w-md">
+      <div className="font-sans">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-ink-secondary hover:text-ink-primary cursor-pointer"
+          className="absolute top-5 right-5 p-1.5 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
           aria-label="Close security modal"
         >
           <IconX className="w-4 h-4" />
@@ -447,7 +484,7 @@ function MfaSettingsModal({ open, onClose, user }) {
 
             <div>
               <label className="block text-[11px] font-semibold text-ink-secondary mb-1">
-                Current Password (if set)
+                Account Password (optional if 6-digit code matches)
               </label>
               <input
                 type="password"
@@ -501,18 +538,41 @@ function MfaSettingsModal({ open, onClose, user }) {
           </div>
         ) : (
           <form onSubmit={handleEnableMfa} className="mt-4 space-y-3">
-            <div className="p-3 rounded-xl bg-surface border border-subtle space-y-1.5">
+            <div className="p-3.5 rounded-xl bg-surface border border-subtle space-y-3">
               <p className="text-[11px] font-semibold text-ink-secondary">
-                1. Add this Base32 key to your authenticator app:
+                1. Scan this QR code in Google Authenticator, Authy, or 1Password:
               </p>
-              <p className="font-mono text-xs font-bold text-ink-primary break-all select-all">
-                {mfaFsm.secret}
-              </p>
-              {mfaFsm.otpauthUrl && (
-                <p className="font-mono text-[10px] text-ink-secondary break-all select-all">
-                  {mfaFsm.otpauthUrl}
-                </p>
+
+              {qrDataUrl && (
+                <div className="flex justify-center">
+                  <div className="p-2.5 rounded-2xl bg-[#f4f4ed] border-2 border-brand shadow-md">
+                    <img
+                      src={qrDataUrl}
+                      alt="Two-factor authenticator QR code"
+                      className="w-40 h-40 block rounded-lg"
+                    />
+                  </div>
+                </div>
               )}
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                    Manual Setup Key (Base32)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopySecret}
+                    className="px-2 py-0.5 rounded-lg bg-app hover:bg-sidebar border border-subtle text-[10px] font-semibold text-brand-deep cursor-pointer inline-flex items-center gap-1"
+                  >
+                    {copiedSecret && <IconCheck className="w-3 h-3" />}
+                    <span>{copiedSecret ? 'Copied' : 'Copy Key'}</span>
+                  </button>
+                </div>
+                <p className="font-mono text-xs font-bold text-ink-primary break-all select-all bg-app px-2.5 py-1.5 rounded-lg border border-subtle/80">
+                  {mfaFsm.secret}
+                </p>
+              </div>
             </div>
 
             <div>
@@ -550,7 +610,7 @@ function MfaSettingsModal({ open, onClose, user }) {
           </form>
         )}
       </div>
-    </div>
+    </PortalModal>
   );
 }
 
