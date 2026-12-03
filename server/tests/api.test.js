@@ -1385,14 +1385,31 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       assert.ok(nonceCookieRaw);
       const nonceValue = nonceCookieRaw.split(';')[0].split('=')[1];
 
-      // Start GitHub OAuth
-      const ghStartRes = await fetch(`${baseUrl}/api/auth/oauth/github/start?role=attendee`, {
-        redirect: 'manual',
-      });
+      // Start GitHub OAuth under simulated Vercel deployment host header -> must resolve to production alias
+      const prevVercel = process.env.VERCEL;
+      const prevProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      process.env.VERCEL = '1';
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = 'eventspheremanagement-iota.vercel.app';
+      const ghStartRes = await fetch(
+        `${baseUrl}/api/auth/oauth/github/start?role=attendee&origin=${encodeURIComponent('https://eventspheremanagement-iota.vercel.app')}`,
+        {
+          redirect: 'manual',
+          headers: { 'x-forwarded-host': 'eventspheremanagement-j0k3pow1u-humaam.vercel.app' },
+        }
+      );
+      if (prevVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = prevVercel;
+      if (prevProdUrl === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevProdUrl;
+
       assert.equal(ghStartRes.status, 302);
       const ghLoc = new URL(ghStartRes.headers.get('location'));
       assert.equal(ghLoc.origin, 'https://github.com');
       assert.equal(ghLoc.searchParams.get('client_id'), process.env.GITHUB_CLIENT_ID);
+      assert.equal(
+        ghLoc.searchParams.get('redirect_uri'),
+        'https://eventspheremanagement-iota.vercel.app/api/auth/oauth/github/callback'
+      );
 
       // Mismatched nonce cookie must fail cleanly with oauth_error redirect
       let redirectedTo = '';

@@ -25,9 +25,40 @@
       }
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/assets/(.*)",
       "destination": {
         "service": "client"
+      }
+    },
+    {
+      "source": "/images/(.*)",
+      "destination": {
+        "service": "client"
+      }
+    },
+    {
+      "source": "/icons/(.*)",
+      "destination": {
+        "service": "client"
+      }
+    },
+    {
+      "source": "/favicon.svg",
+      "destination": {
+        "service": "client"
+      }
+    },
+    {
+      "source": "/icons.svg",
+      "destination": {
+        "service": "client"
+      }
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": {
+        "service": "client",
+        "path": "/index.html"
       }
     }
   ]

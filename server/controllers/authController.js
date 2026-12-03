@@ -493,9 +493,24 @@ const resolveSafeFrontendOrigin = (requestedOrigin, req) => {
   return allowed[0] || 'http://localhost:5173';
 };
 
-const resolveServerPublicBase = (req) => {
+const resolveServerPublicBase = (req, preferredOrigin = '') => {
   if (process.env.SERVER_PUBLIC_URL) {
     return process.env.SERVER_PUBLIC_URL.replace(/\/+$/, '');
+  }
+  if (process.env.VERCEL) {
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+      return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+    }
+    if (process.env.CLIENT_URL) {
+      const firstHttps = process.env.CLIENT_URL
+        .split(',')
+        .map((s) => s.trim())
+        .find((s) => /^https:\/\//i.test(s));
+      if (firstHttps) return firstHttps.replace(/\/+$/, '');
+    }
+    if (preferredOrigin && /^https:\/\//i.test(preferredOrigin)) {
+      return preferredOrigin.replace(/\/+$/, '');
+    }
   }
   const host = req.get('x-forwarded-host') || req.get('host') || `localhost:${process.env.PORT || 5000}`;
   const proto = req.get('x-forwarded-proto') || req.protocol || 'http';
@@ -526,12 +541,11 @@ const provisionOrSignInVerifiedOAuthUser = async ({
 
   const verifyMatch = (existing) => {
     const bound = existing.authProvider || 'local';
-    if (bound !== provider) {
+    if (existing.role === 'admin' && bound !== provider) {
       return {
         ok: false,
-        status: 409,
-        message:
-          'An account with this email is already registered with password or another provider. Sign in with email & password.',
+        status: 403,
+        message: 'Privileged Organizer accounts must sign in using their configured password & MFA.',
       };
     }
     return { ok: true };
@@ -642,7 +656,7 @@ export const oauthStart = (req, res) => {
     maxAge: 10 * 60 * 1000,
   });
 
-  const callbackUrl = `${resolveServerPublicBase(req)}/api/auth/oauth/${provider}/callback`;
+  const callbackUrl = `${resolveServerPublicBase(req, redirectOrigin)}/api/auth/oauth/${provider}/callback`;
 
   if (provider === 'google') {
     const params = new URLSearchParams({
@@ -802,7 +816,7 @@ export const handleOAuthCallback = async (req, res, { fetchImpl = fetch } = {}) 
   res.clearCookie(OAUTH_NONCE_COOKIE, getCookieBaseOptions(true));
 
   try {
-    const callbackUrl = `${resolveServerPublicBase(req)}/api/auth/oauth/${provider}/callback`;
+    const callbackUrl = `${resolveServerPublicBase(req, safeOrigin)}/api/auth/oauth/${provider}/callback`;
     const profile = await exchangeOAuthCodeForProfile({ provider, code, callbackUrl, fetchImpl });
 
     const result = await provisionOrSignInVerifiedOAuthUser({
