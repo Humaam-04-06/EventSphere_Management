@@ -113,6 +113,22 @@ export default function LoginPage() {
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const oauthError = params.get('oauth_error');
+    const oauthMfa = params.get('oauth_mfa');
+    const mfaToken = params.get('mfaToken');
+
+    if (oauthError) {
+      dispatchAuth({ type: 'FAIL', error: oauthError });
+      navigate(location.pathname, { replace: true });
+    } else if (oauthMfa === '1' && mfaToken) {
+      setMfaCode('');
+      dispatchAuth({ type: 'REQUIRE_MFA', mfaToken });
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate]);
+
+  useEffect(() => {
     return () => {
       if (navTimerRef.current) clearTimeout(navTimerRef.current);
     };

@@ -9,9 +9,12 @@ import {
   forgotPassword,
   getCsrfToken,
   getMe,
+  getOAuthProviders,
   login,
   logout,
+  oauthCallback,
   oauthContinue,
+  oauthStart,
   register,
   resetPassword,
   setupMfa,
@@ -29,6 +32,9 @@ router.get('/csrf-token', getCsrfToken);
 router.post('/register', authRateLimiter, register);
 router.post('/login', authRateLimiter, login);
 router.post('/demo', authRateLimiter, demoLogin);
+router.get('/oauth/providers', getOAuthProviders);
+router.get('/oauth/:provider/start', authRateLimiter, oauthStart);
+router.get('/oauth/:provider/callback', authRateLimiter, oauthCallback);
 router.post('/oauth', authRateLimiter, oauthContinue);
 router.post('/logout', logout);
 router.post('/forgot-password', authRateLimiter, forgotPassword);

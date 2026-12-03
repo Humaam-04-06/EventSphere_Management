@@ -8,6 +8,7 @@ process.env.ALLOW_DEMO_LOGIN = 'true';
 const { server } = await import('../server.js');
 const { generateTotpToken, getWebhookSecret } = await import('../config/security.js');
 const { resetGroqKeyCooldowns, sendWithGroqFailover } = await import('../controllers/chatController.js');
+const { handleOAuthCallback } = await import('../controllers/authController.js');
 
 let baseUrl = '';
 
@@ -1348,5 +1349,135 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(chatRes.status, 200);
     assert.equal(chatRes.data.success, true);
     assert.ok(typeof chatRes.data.reply === 'string' && chatRes.data.reply.length > 10);
+  });
+
+  it('initiates real Google/GitHub OAuth 2.0 redirects with anti-CSRF nonce and verifies callback exchange', async () => {
+    const prevGoogleId = process.env.GOOGLE_CLIENT_ID;
+    const prevGoogleSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const prevGithubId = process.env.GITHUB_CLIENT_ID;
+    const prevGithubSecret = process.env.GITHUB_CLIENT_SECRET;
+
+    try {
+      process.env.GOOGLE_CLIENT_ID = 'google-test-client-id.apps.googleusercontent.com';
+      process.env.GOOGLE_CLIENT_SECRET = 'google-test-client-secret';
+      process.env.GITHUB_CLIENT_ID = 'github-test-client-id';
+      process.env.GITHUB_CLIENT_SECRET = 'github-test-client-secret';
+
+      const statusRes = await fetch(`${baseUrl}/api/auth/oauth/providers`);
+      const statusData = await statusRes.json();
+      assert.equal(statusRes.status, 200);
+      assert.equal(statusData.providers.google, true);
+      assert.equal(statusData.providers.github, true);
+
+      // Start Google OAuth with an untrusted origin attempt -> must coerce to allowlisted origin
+      const googleStartRes = await fetch(
+        `${baseUrl}/api/auth/oauth/google/start?role=admin&origin=${encodeURIComponent('https://evil.attacker.test')}`,
+        { redirect: 'manual' }
+      );
+      assert.equal(googleStartRes.status, 302);
+      const googleLoc = new URL(googleStartRes.headers.get('location'));
+      assert.equal(googleLoc.origin, 'https://accounts.google.com');
+      assert.equal(googleLoc.searchParams.get('client_id'), process.env.GOOGLE_CLIENT_ID);
+      assert.ok(googleLoc.searchParams.get('state'));
+
+      const setCookies = googleStartRes.headers.getSetCookie?.() || [];
+      const nonceCookieRaw = setCookies.find((c) => c.startsWith('eventsphere_oauth_nonce='));
+      assert.ok(nonceCookieRaw);
+      const nonceValue = nonceCookieRaw.split(';')[0].split('=')[1];
+
+      // Start GitHub OAuth
+      const ghStartRes = await fetch(`${baseUrl}/api/auth/oauth/github/start?role=attendee`, {
+        redirect: 'manual',
+      });
+      assert.equal(ghStartRes.status, 302);
+      const ghLoc = new URL(ghStartRes.headers.get('location'));
+      assert.equal(ghLoc.origin, 'https://github.com');
+      assert.equal(ghLoc.searchParams.get('client_id'), process.env.GITHUB_CLIENT_ID);
+
+      // Mismatched nonce cookie must fail cleanly with oauth_error redirect
+      let redirectedTo = '';
+      const badReq = {
+        params: { provider: 'google' },
+        query: { code: 'auth_code_123', state: googleLoc.searchParams.get('state') },
+        cookies: { eventsphere_oauth_nonce: 'tampered_nonce' },
+        protocol: 'http',
+        get: (h) => (h.toLowerCase() === 'host' ? new URL(baseUrl).host : ''),
+      };
+      const makeMockRes = () => {
+        const headers = {};
+        const cookies = {};
+        const cleared = [];
+        return {
+          headers,
+          cookies,
+          cleared,
+          redirectUrl: '',
+          statusCode: 200,
+          cookie(name, val, opts) {
+            cookies[name] = { val, opts };
+          },
+          clearCookie(name) {
+            cleared.push(name);
+          },
+          redirect(arg1, arg2) {
+            if (typeof arg1 === 'number') {
+              this.statusCode = arg1;
+              this.redirectUrl = arg2;
+            } else {
+              this.statusCode = 302;
+              this.redirectUrl = arg1;
+            }
+            redirectedTo = this.redirectUrl;
+          },
+        };
+      };
+
+      const badRes = makeMockRes();
+      await handleOAuthCallback(badReq, badRes);
+      assert.ok(badRes.redirectUrl.includes('/login?oauth_error='));
+
+      // Valid Google callback provisions attendee user (never admin even if requested) & issues session cookie
+      const validReq = {
+        params: { provider: 'google' },
+        query: { code: 'google_valid_code', state: googleLoc.searchParams.get('state') },
+        cookies: { eventsphere_oauth_nonce: nonceValue },
+        protocol: 'http',
+        get: (h) => (h.toLowerCase() === 'host' ? new URL(baseUrl).host : ''),
+      };
+      const validRes = makeMockRes();
+      await handleOAuthCallback(validReq, validRes, {
+        fetchImpl: async (url) => {
+          if (String(url).includes('oauth2.googleapis.com/token')) {
+            return { ok: true, json: async () => ({ access_token: 'g_tok_123' }) };
+          }
+          if (String(url).includes('openidconnect.googleapis.com/v1/userinfo')) {
+            return {
+              ok: true,
+              json: async () => ({
+                email: 'oauth.real.user@gmail.com',
+                email_verified: true,
+                name: 'Real Google User',
+                picture: 'https://lh3.googleusercontent.com/a/avatar-test',
+              }),
+            };
+          }
+          return { ok: false, json: async () => ({}) };
+        },
+      });
+      assert.equal(validRes.statusCode, 302);
+      assert.ok(validRes.redirectUrl.startsWith('http://localhost:5173/dashboard/attendee'));
+      assert.ok(validRes.cookies.eventsphere_session?.val);
+      assert.ok(validRes.cookies.eventsphere_csrf?.val);
+      assert.ok(!redirectedTo.includes('evil.attacker.test'));
+    } finally {
+      if (prevGoogleId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevGoogleId;
+      if (prevGoogleSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
+      else process.env.GOOGLE_CLIENT_SECRET = prevGoogleSecret;
+      if (prevGithubId === undefined) delete process.env.GITHUB_CLIENT_ID;
+      else process.env.GITHUB_CLIENT_ID = prevGithubId;
+      if (prevGithubSecret === undefined) delete process.env.GITHUB_CLIENT_SECRET;
+      else process.env.GITHUB_CLIENT_SECRET = prevGithubSecret;
+    }
   });
 });

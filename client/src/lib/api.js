@@ -170,6 +170,16 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(userData),
       }),
+    getOAuthProviders: async () => requestJson('/auth/oauth/providers'),
+    getOAuthStartUrl: (provider, { role = 'attendee', from = '' } = {}) => {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const params = new URLSearchParams({
+        role,
+        ...(from ? { from } : {}),
+        ...(origin ? { origin } : {}),
+      });
+      return `${API_BASE}/auth/oauth/${encodeURIComponent(provider)}/start?${params.toString()}`;
+    },
     oauthLogin: async (payload) =>
       requestJson('/auth/oauth', {
         method: 'POST',

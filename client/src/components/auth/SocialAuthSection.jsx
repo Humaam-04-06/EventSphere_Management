@@ -52,10 +52,34 @@ export default function SocialAuthSection({
   const [oauthName, setOauthName] = useState('');
   const [oauthEmail, setOauthEmail] = useState('');
   const [oauthCompany, setOauthCompany] = useState('');
+  const [providerConfig, setProviderConfig] = useState({
+    providers: { google: false, github: false },
+    simulatedFallback: true,
+    loaded: false,
+  });
+  const [redirectingProvider, setRedirectingProvider] = useState('');
+  const [oauthInlineError, setOauthInlineError] = useState('');
   const navTimerRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
+    api.auth
+      .getOAuthProviders()
+      .then((res) => {
+        if (!active || !res?.providers) return;
+        setProviderConfig({
+          providers: {
+            google: Boolean(res.providers.google),
+            github: Boolean(res.providers.github),
+          },
+          simulatedFallback: Boolean(res.simulatedFallback),
+          loaded: true,
+        });
+      })
+      .catch(() => {});
+
     return () => {
+      active = false;
       if (navTimerRef.current) clearTimeout(navTimerRef.current);
     };
   }, []);
@@ -69,6 +93,23 @@ export default function SocialAuthSection({
     role === 'admin' ? 'Organizer' : role.charAt(0).toUpperCase() + role.slice(1);
 
   const openProviderModal = (provider) => {
+    setOauthInlineError('');
+
+    // When real OAuth keys are configured on the backend, redirect straight to Google / GitHub consent
+    if (providerConfig.providers?.[provider.id]) {
+      setRedirectingProvider(provider.id);
+      const fromPath = location.state?.from || '';
+      window.location.assign(api.auth.getOAuthStartUrl(provider.id, { role, from: fromPath }));
+      return;
+    }
+
+    if (providerConfig.loaded && !providerConfig.simulatedFallback) {
+      setOauthInlineError(
+        `${provider.name} OAuth is not configured on the server yet. Add ${provider.id.toUpperCase()}_CLIENT_ID and ${provider.id.toUpperCase()}_CLIENT_SECRET to enable it.`
+      );
+      return;
+    }
+
     setOauthName(prefillName?.trim() || provider.defaultName);
     setOauthEmail(prefillEmail?.trim() || provider.defaultEmail);
     setOauthCompany(prefillCompany?.trim() || provider.defaultCompany);
@@ -219,20 +260,35 @@ export default function SocialAuthSection({
   return (
     <>
       <div className="flex flex-col space-y-3">
+        {oauthInlineError && (
+          <div className="p-2.5 rounded-xl bg-status-danger/15 border border-status-danger/35 text-coral-ink text-xs flex items-center gap-2 font-sans">
+            <IconAlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{oauthInlineError}</span>
+          </div>
+        )}
         {OAUTH_PROVIDERS.map((provider) => {
           const Icon = provider.Icon;
+          const isRealConfigured = Boolean(providerConfig.providers?.[provider.id]);
+          const isRedirecting = redirectingProvider === provider.id;
           return (
             <button
               key={provider.id}
               type="button"
-              disabled={disabled}
+              disabled={disabled || Boolean(redirectingProvider)}
               onClick={() => openProviderModal(provider)}
-              className="group/btn relative flex h-10 w-full items-center justify-start space-x-2 rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand/50 px-4 font-medium text-ink-primary cursor-pointer disabled:opacity-60 transition-colors"
+              className="group/btn relative flex h-10 w-full items-center justify-between rounded-xl bg-app hover:bg-surface border border-subtle hover:border-brand/50 px-4 font-medium text-ink-primary cursor-pointer disabled:opacity-60 transition-colors"
             >
-              <Icon className="h-4 w-4 text-brand-deep" />
-              <span className="text-sm text-ink-secondary group-hover/btn:text-ink-primary">
-                {provider.buttonLabel}
+              <span className="flex items-center space-x-2">
+                <Icon className="h-4 w-4 text-brand-deep" />
+                <span className="text-sm text-ink-secondary group-hover/btn:text-ink-primary">
+                  {isRedirecting ? `Redirecting to ${provider.name}...` : provider.buttonLabel}
+                </span>
               </span>
+              {providerConfig.loaded && !isRealConfigured && providerConfig.simulatedFallback && (
+                <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  Dev Preview
+                </span>
+              )}
               <BottomGradient />
             </button>
           );

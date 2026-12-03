@@ -432,6 +432,427 @@ export const demoLogin = async (req, res, next) => {
   }
 };
 
+export const getOAuthProviders = (req, res) => {
+  const allowSimulatedOAuth =
+    process.env.ALLOW_DEMO_LOGIN === 'true' ||
+    (process.env.NODE_ENV !== 'production' && process.env.DISABLE_DEMO_LOGIN !== 'true');
+
+  res.status(200).json({
+    success: true,
+    providers: {
+      google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      github: Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
+    },
+    simulatedFallback: allowSimulatedOAuth,
+  });
+};
+
+const OAUTH_NONCE_COOKIE = 'eventsphere_oauth_nonce';
+
+const getOAuthConfig = (provider) => {
+  if (provider === 'google') {
+    return {
+      clientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+      clientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
+    };
+  }
+  if (provider === 'github') {
+    return {
+      clientId: (process.env.GITHUB_CLIENT_ID || '').trim(),
+      clientSecret: (process.env.GITHUB_CLIENT_SECRET || '').trim(),
+    };
+  }
+  return { clientId: '', clientSecret: '' };
+};
+
+const resolveAllowedOriginsList = (req) => {
+  const list = (process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (process.env.NODE_ENV !== 'production') {
+    if (!list.includes('http://localhost:5173')) list.push('http://localhost:5173');
+    if (!list.includes('http://127.0.0.1:5173')) list.push('http://127.0.0.1:5173');
+  }
+  if (process.env.VERCEL_URL) list.push(`https://${process.env.VERCEL_URL}`);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    list.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  const host = req?.get?.('host');
+  if (host) {
+    list.push(`${req.protocol || 'http'}://${host}`);
+  }
+  return Array.from(new Set(list));
+};
+
+const resolveSafeFrontendOrigin = (requestedOrigin, req) => {
+  const allowed = resolveAllowedOriginsList(req);
+  if (typeof requestedOrigin === 'string' && allowed.includes(requestedOrigin.trim())) {
+    return requestedOrigin.trim();
+  }
+  return allowed[0] || 'http://localhost:5173';
+};
+
+const resolveServerPublicBase = (req) => {
+  if (process.env.SERVER_PUBLIC_URL) {
+    return process.env.SERVER_PUBLIC_URL.replace(/\/+$/, '');
+  }
+  const host = req.get('x-forwarded-host') || req.get('host') || `localhost:${process.env.PORT || 5000}`;
+  const proto = req.get('x-forwarded-proto') || req.protocol || 'http';
+  return `${proto}://${host}`;
+};
+
+const provisionOrSignInVerifiedOAuthUser = async ({
+  provider,
+  email,
+  name,
+  company,
+  avatarUrl,
+  requestedRole,
+}) => {
+  const roleCheck = resolvePublicRegistrationRole(requestedRole);
+  if (!roleCheck.allowed) {
+    return { ok: false, status: 403, message: roleCheck.message };
+  }
+  const safeRole = roleCheck.role;
+  const providerTitle = provider === 'github' ? 'GitHub' : 'Google';
+  const normalizedEmail = String(email || '').toLowerCase().trim();
+  const displayName = stripHtmlTags(String(name || '')).trim() || `${providerTitle} User`;
+  const cleanCompany = stripHtmlTags(String(company || '')).trim() || `${providerTitle} Member`;
+  const safeAvatar =
+    typeof avatarUrl === 'string' && /^https:\/\/[a-z0-9.-]+\//i.test(avatarUrl)
+      ? avatarUrl.slice(0, 500)
+      : '';
+
+  const verifyMatch = (existing) => {
+    const bound = existing.authProvider || 'local';
+    if (bound !== provider) {
+      return {
+        ok: false,
+        status: 409,
+        message:
+          'An account with this email is already registered with password or another provider. Sign in with email & password.',
+      };
+    }
+    return { ok: true };
+  };
+
+  if (isDBConnected()) {
+    let user = await User.findOne({ email: normalizedEmail }).select('+mfaSecret');
+    if (user) {
+      const check = verifyMatch(user);
+      if (!check.ok) return check;
+      if (safeAvatar && !user.profileImage) {
+        user.profileImage = safeAvatar;
+        await user.save();
+      }
+      if (user.mfaEnabled && user.mfaSecret) {
+        return { ok: true, mfaRequired: true, mfaToken: generateToken(user, '5m', 'mfa_pending') };
+      }
+    } else {
+      user = await User.create({
+        name: displayName,
+        email: normalizedEmail,
+        password: crypto.randomBytes(24).toString('hex'),
+        role: safeRole,
+        authProvider: provider,
+        company: cleanCompany,
+        profileImage: safeAvatar,
+      });
+    }
+    return { ok: true, user };
+  }
+
+  let fallbackUser = fallbackUserStore.get(normalizedEmail);
+  if (fallbackUser) {
+    const check = verifyMatch(fallbackUser);
+    if (!check.ok) return check;
+    if (safeAvatar && !fallbackUser.profileImage) {
+      fallbackUser.profileImage = safeAvatar;
+    }
+    if (fallbackUser.mfaEnabled && fallbackUser.mfaSecret) {
+      return {
+        ok: true,
+        mfaRequired: true,
+        mfaToken: generateToken(fallbackUser, '5m', 'mfa_pending'),
+      };
+    }
+  } else {
+    fallbackUser = {
+      _id: `usr_oauth_${provider}_${Date.now()}`,
+      name: displayName,
+      email: normalizedEmail,
+      password: crypto.randomBytes(16).toString('hex'),
+      role: safeRole,
+      authProvider: provider,
+      company: cleanCompany,
+      phone: '',
+      profileImage: safeAvatar,
+      badgePassId: 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
+      mfaEnabled: false,
+      mfaSecret: '',
+      mfaTempSecret: '',
+    };
+    fallbackUserStore.set(normalizedEmail, fallbackUser);
+  }
+  return { ok: true, user: fallbackUser };
+};
+
+// @desc    Initiate real Google / GitHub OAuth 2.0 Authorization Code flow
+// @route   GET /api/auth/oauth/:provider/start
+// @access  Public
+export const oauthStart = (req, res) => {
+  const provider = String(req.params.provider || '').toLowerCase().trim();
+  const redirectOrigin = resolveSafeFrontendOrigin(req.query.origin, req);
+
+  if (!['google', 'github'].includes(provider)) {
+    return res.redirect(`${redirectOrigin}/login?oauth_error=${encodeURIComponent('Unsupported OAuth provider.')}`);
+  }
+
+  const { clientId, clientSecret } = getOAuthConfig(provider);
+  if (!clientId || !clientSecret) {
+    return res.redirect(
+      `${redirectOrigin}/login?oauth_error=${encodeURIComponent(`${provider === 'github' ? 'GitHub' : 'Google'} OAuth is not configured on this server yet.`)}`
+    );
+  }
+
+  const nonce = crypto.randomBytes(24).toString('hex');
+  const requestedFrom =
+    typeof req.query.from === 'string' && req.query.from.startsWith('/') && !req.query.from.startsWith('//')
+      ? req.query.from
+      : '';
+  // Public OAuth signups are strictly attendee-scoped (existing users retain their stored role on sign-in)
+  const requestedRole = 'attendee';
+
+  const state = jwt.sign(
+    {
+      type: 'oauth_state',
+      provider,
+      nonce,
+      role: requestedRole,
+      from: requestedFrom,
+      redirectOrigin,
+    },
+    getJwtSecret(),
+    { expiresIn: '10m' }
+  );
+
+  res.cookie(OAUTH_NONCE_COOKIE, nonce, {
+    ...getCookieBaseOptions(true),
+    maxAge: 10 * 60 * 1000,
+  });
+
+  const callbackUrl = `${resolveServerPublicBase(req)}/api/auth/oauth/${provider}/callback`;
+
+  if (provider === 'google') {
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: callbackUrl,
+      response_type: 'code',
+      scope: 'openid email profile',
+      state,
+      prompt: 'select_account',
+    });
+    return res.redirect(302, `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  }
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: callbackUrl,
+    scope: 'read:user user:email',
+    state,
+  });
+  return res.redirect(302, `https://github.com/login/oauth/authorize?${params.toString()}`);
+};
+
+const exchangeOAuthCodeForProfile = async ({ provider, code, callbackUrl, fetchImpl = fetch }) => {
+  const { clientId, clientSecret } = getOAuthConfig(provider);
+
+  if (provider === 'google') {
+    const tokenRes = await fetchImpl('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: callbackUrl,
+        grant_type: 'authorization_code',
+      }),
+    });
+    const tokenData = await tokenRes.json().catch(() => ({}));
+    if (!tokenRes.ok || !tokenData.access_token) {
+      throw new Error(tokenData.error_description || 'Google token exchange failed.');
+    }
+
+    const profileRes = await fetchImpl('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const profile = await profileRes.json().catch(() => ({}));
+    if (!profileRes.ok || !profile.email || !profile.email_verified) {
+      throw new Error('Google account must have a verified email address.');
+    }
+    return {
+      email: profile.email,
+      name: profile.name || profile.given_name || 'Google User',
+      company: profile.hd || '',
+      avatarUrl: profile.picture || '',
+    };
+  }
+
+  const tokenRes = await fetchImpl('https://github.com/login/oauth/access_token', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+      redirect_uri: callbackUrl,
+    }),
+  });
+  const tokenData = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok || !tokenData.access_token) {
+    throw new Error(tokenData.error_description || 'GitHub token exchange failed.');
+  }
+
+  const ghHeaders = {
+    Authorization: `Bearer ${tokenData.access_token}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'EventSphere-Management-OS',
+  };
+
+  const [userRes, emailsRes] = await Promise.all([
+    fetchImpl('https://api.github.com/user', { headers: ghHeaders }),
+    fetchImpl('https://api.github.com/user/emails', { headers: ghHeaders }),
+  ]);
+
+  const ghUser = await userRes.json().catch(() => ({}));
+  const ghEmails = await emailsRes.json().catch(() => []);
+  if (!userRes.ok) {
+    throw new Error('Unable to fetch GitHub profile.');
+  }
+
+  let verifiedEmail = '';
+  if (Array.isArray(ghEmails)) {
+    const primaryVerified = ghEmails.find((e) => e && e.primary && e.verified && e.email);
+    const anyVerified = ghEmails.find((e) => e && e.verified && e.email);
+    verifiedEmail = (primaryVerified || anyVerified)?.email || '';
+  } else if (ghUser.email) {
+    verifiedEmail = ghUser.email;
+  }
+
+  if (!verifiedEmail) {
+    throw new Error('GitHub account must have at least one verified email address.');
+  }
+
+  return {
+    email: verifiedEmail,
+    name: ghUser.name || ghUser.login || 'GitHub Developer',
+    company: ghUser.company || '',
+    avatarUrl: ghUser.avatar_url || '',
+  };
+};
+
+// @desc    Handle Google / GitHub OAuth 2.0 callback & set HttpOnly session cookie
+// @route   GET /api/auth/oauth/:provider/callback
+// @access  Public
+export const handleOAuthCallback = async (req, res, { fetchImpl = fetch } = {}) => {
+  const provider = String(req.params.provider || '').toLowerCase().trim();
+  const fallbackOrigin = resolveSafeFrontendOrigin('', req);
+
+  const redirectError = (origin, message) => {
+    res.clearCookie(OAUTH_NONCE_COOKIE, getCookieBaseOptions(true));
+    return res.redirect(`${origin}/login?oauth_error=${encodeURIComponent(message)}`);
+  };
+
+  if (req.query.error) {
+    return redirectError(fallbackOrigin, 'Social sign-in was cancelled or denied.');
+  }
+
+  const rawState = typeof req.query.state === 'string' ? req.query.state : '';
+  const code = typeof req.query.code === 'string' ? req.query.code : '';
+  const cookieNonce = req.cookies?.[OAUTH_NONCE_COOKIE] || '';
+
+  if (!rawState || !code || !cookieNonce) {
+    return redirectError(fallbackOrigin, 'Invalid or expired OAuth session state.');
+  }
+
+  let decodedState;
+  try {
+    decodedState = jwt.verify(rawState, getJwtSecret());
+  } catch {
+    return redirectError(fallbackOrigin, 'OAuth state expired. Please try signing in again.');
+  }
+
+  const safeOrigin = resolveSafeFrontendOrigin(decodedState?.redirectOrigin, req);
+  const expectedNonce = String(decodedState?.nonce || '');
+  const nonceMatch =
+    decodedState?.type === 'oauth_state' &&
+    decodedState?.provider === provider &&
+    expectedNonce.length === cookieNonce.length &&
+    crypto.timingSafeEqual(Buffer.from(expectedNonce), Buffer.from(cookieNonce));
+
+  if (!nonceMatch) {
+    return redirectError(safeOrigin, 'OAuth state verification failed.');
+  }
+
+  res.clearCookie(OAUTH_NONCE_COOKIE, getCookieBaseOptions(true));
+
+  try {
+    const callbackUrl = `${resolveServerPublicBase(req)}/api/auth/oauth/${provider}/callback`;
+    const profile = await exchangeOAuthCodeForProfile({ provider, code, callbackUrl, fetchImpl });
+
+    const result = await provisionOrSignInVerifiedOAuthUser({
+      provider,
+      email: profile.email,
+      name: profile.name,
+      company: profile.company,
+      avatarUrl: profile.avatarUrl,
+      requestedRole: decodedState.role,
+    });
+
+    if (!result.ok) {
+      return redirectError(safeOrigin, result.message);
+    }
+
+    if (result.mfaRequired && result.mfaToken) {
+      return res.redirect(
+        `${safeOrigin}/login?oauth_mfa=1&mfaToken=${encodeURIComponent(result.mfaToken)}`
+      );
+    }
+
+    const expiresIn = process.env.JWT_EXPIRE || DEFAULT_JWT_EXPIRE;
+    const token = generateToken(result.user, expiresIn, 'session');
+    res.cookie(SESSION_COOKIE_NAME, token, {
+      ...getCookieBaseOptions(true),
+      maxAge: parseDurationToMs(expiresIn),
+    });
+    issueCsrfToken(res);
+
+    const rolePath =
+      result.user.role === 'admin'
+        ? '/dashboard/organizer'
+        : result.user.role === 'exhibitor'
+        ? '/dashboard/exhibitor'
+        : '/dashboard/attendee';
+    const fromPath =
+      typeof decodedState.from === 'string' &&
+      decodedState.from.startsWith('/') &&
+      !decodedState.from.startsWith('/dashboard')
+        ? decodedState.from
+        : rolePath;
+
+    return res.redirect(302, `${safeOrigin}${fromPath}`);
+  } catch (err) {
+    return redirectError(safeOrigin, err.message || 'Social authentication failed.');
+  }
+};
+
+export const oauthCallback = (req, res) => handleOAuthCallback(req, res);
+
 // @desc    Continue / Sign in or Register with social provider (Google, GitHub)
 // @route   POST /api/auth/oauth
 // @access  Public (Simulated OAuth restricted when demo auth disabled in production; blocks existing account takeover)
