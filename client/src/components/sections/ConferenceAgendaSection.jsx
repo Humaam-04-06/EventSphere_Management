@@ -290,6 +290,8 @@ export default function ConferenceAgendaSection() {
                   <img
                     src={img.url}
                     alt={img.caption}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80';
@@ -385,6 +387,8 @@ export default function ConferenceAgendaSection() {
                           <img
                             src={speaker.image}
                             alt={speaker.name}
+                            loading="lazy"
+                            decoding="async"
                             className="w-11 h-11 rounded-full object-cover border border-subtle"
                           />
                           <div>

@@ -18,6 +18,7 @@ import {
   faGaugeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { getDashboardPathForRole, useAuthSession } from '@/lib/auth';
+import { prefetchRoute } from '@/lib/prefetch';
 
 export default function DockNavbar() {
   const location = useLocation();
@@ -71,6 +72,7 @@ export default function DockNavbar() {
               <DockItem
                 key={page.id}
                 onClick={() => handlePageClick(page.path)}
+                onPrefetch={() => prefetchRoute(page.path)}
                 ariaLabel={page.label}
                 ariaCurrent={isActive ? 'page' : undefined}
                 className={`group cursor-pointer rounded-lg sm:rounded-xl hover:bg-ink-primary/[0.09] active:bg-ink-primary/[0.09] transition-colors p-1 sm:p-2 ${

@@ -40,6 +40,7 @@ export type DockItemProps = {
   className?: string;
   children: React.ReactNode;
   onClick?: () => void;
+  onPrefetch?: () => void;
   ariaLabel?: string;
   ariaCurrent?: React.AriaAttributes['aria-current'];
 };
@@ -160,7 +161,7 @@ function Dock(props: DockProps) {
   return isInteractive ? <InteractiveDock {...props} /> : <StaticDock {...props} />;
 }
 
-function InteractiveDockItem({ children, className, onClick, ariaLabel, ariaCurrent }: DockItemProps) {
+function InteractiveDockItem({ children, className, onClick, onPrefetch, ariaLabel, ariaCurrent }: DockItemProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const centerXRef = useRef<number | null>(null);
   const { distance, magnification, mouseX, spring } = useDock();
@@ -196,9 +197,13 @@ function InteractiveDockItem({ children, className, onClick, ariaLabel, ariaCurr
       onMouseEnter={() => {
         measureCenter();
         isHovered.set(1);
+        onPrefetch?.();
       }}
       onMouseLeave={() => isHovered.set(0)}
-      onFocus={() => isHovered.set(1)}
+      onFocus={() => {
+        isHovered.set(1);
+        onPrefetch?.();
+      }}
       onBlur={() => isHovered.set(0)}
       className={cn(
         'relative inline-flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
@@ -215,10 +220,12 @@ function InteractiveDockItem({ children, className, onClick, ariaLabel, ariaCurr
   );
 }
 
-function StaticDockItem({ children, className, onClick, ariaLabel, ariaCurrent }: DockItemProps) {
+function StaticDockItem({ children, className, onClick, onPrefetch, ariaLabel, ariaCurrent }: DockItemProps) {
   return (
     <button
       type='button'
+      onMouseEnter={() => onPrefetch?.()}
+      onFocus={() => onPrefetch?.()}
       className={cn(
         'relative inline-flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center active:scale-95 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         className

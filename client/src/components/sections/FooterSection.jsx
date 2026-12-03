@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TextHoverEffect } from '@/components/ui/text-hover-effect';
 import BrandLogoMark from '@/components/common/BrandLogo';
@@ -15,30 +15,55 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 export default function FooterSection() {
+  const footerRef = useRef(null);
   const [latencyMs, setLatencyMs] = useState(null);
   const [apiOnline, setApiOnline] = useState(true);
 
   useEffect(() => {
     let mounted = true;
-    const start = performance.now();
-    api
-      .checkHealth()
-      .then((res) => {
-        if (!mounted) return;
-        const elapsed = Math.max(1, Math.round(performance.now() - start));
-        setApiOnline(res?.status === 'online');
-        if (res?.status === 'online') setLatencyMs(elapsed);
-      })
-      .catch(() => {
-        if (mounted) setApiOnline(false);
-      });
+    let observer = null;
+    let checked = false;
+
+    const runHealthCheck = () => {
+      if (checked || !mounted) return;
+      checked = true;
+      const start = performance.now();
+      api
+        .checkHealth()
+        .then((res) => {
+          if (!mounted) return;
+          const elapsed = Math.max(1, Math.round(performance.now() - start));
+          setApiOnline(res?.status === 'online');
+          if (res?.status === 'online') setLatencyMs(elapsed);
+        })
+        .catch(() => {
+          if (mounted) setApiOnline(false);
+        });
+    };
+
+    if (typeof IntersectionObserver !== 'undefined' && footerRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer?.disconnect();
+            runHealthCheck();
+          }
+        },
+        { rootMargin: '200px' }
+      );
+      observer.observe(footerRef.current);
+    } else {
+      runHealthCheck();
+    }
+
     return () => {
       mounted = false;
+      observer?.disconnect();
     };
   }, []);
 
   return (
-    <footer className="relative w-full bg-surface-deep border-t border-subtle/60 text-ink-primary overflow-hidden pt-14 pb-28 sm:pb-36 z-20">
+    <footer ref={footerRef} className="relative w-full bg-surface-deep border-t border-subtle/60 text-ink-primary overflow-hidden pt-14 pb-28 sm:pb-36 z-20">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* 1. Brand Directory Links Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-10 pb-14 border-b border-subtle/40">

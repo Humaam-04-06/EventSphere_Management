@@ -199,6 +199,7 @@ export const Lid = ({
           src={src as string}
           alt="EventSphere Live Floor Plan interface preview"
           loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full rounded-lg object-cover object-left-top"
         />
       </motion.div>

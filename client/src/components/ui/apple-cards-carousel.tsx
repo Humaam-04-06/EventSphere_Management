@@ -265,6 +265,8 @@ export const AppleCard = ({
           <img
             src={card.src}
             alt={card.title}
+            loading="lazy"
+            decoding="async"
             className="object-cover w-full h-full transition-transform duration-700 ease-out group-hover:scale-108"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-surface-deep via-surface-deep/85 to-surface-deep/65" />

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import UserAvatarMenu from '../common/UserAvatarMenu';
 import BrandLogoMark from '../common/BrandLogo';
 import { useAuthSession } from '../../lib/auth';
+import { prefetchRoute } from '../../lib/prefetch';
 
 export default function TopHeader() {
   const { authenticated } = useAuthSession();
@@ -12,6 +13,8 @@ export default function TopHeader() {
       {/* Top Left: Website Name / Brand */}
       <Link
         to="/"
+        onMouseEnter={() => prefetchRoute('/')}
+        onFocus={() => prefetchRoute('/')}
         className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group"
       >
         <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shadow-md shadow-ink-primary/10 group-hover:scale-[1.03] transition-transform shrink-0 overflow-hidden">
@@ -35,6 +38,8 @@ export default function TopHeader() {
         ) : (
           <Link
             to="/login"
+            onMouseEnter={() => prefetchRoute('/login')}
+            onFocus={() => prefetchRoute('/login')}
             className="text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink-primary px-2 sm:px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none whitespace-nowrap [text-shadow:0_1px_8px_rgba(17,17,18,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Sign In
@@ -44,6 +49,8 @@ export default function TopHeader() {
         {/* Zero-overhead GPU-composited CTA Pill */}
         <Link
           to="/floor-plan"
+          onMouseEnter={() => prefetchRoute('/floor-plan')}
+          onFocus={() => prefetchRoute('/floor-plan')}
           className="inline-flex items-center justify-center px-3.5 sm:px-5 h-9 sm:h-10 rounded-full bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs sm:text-[13px] tracking-tight shadow-sm hover:shadow-[0_0_22px_rgba(210,255,0,0.3)] transition-[transform,background-color] duration-200 hover:scale-[1.02] active:scale-95 whitespace-nowrap border border-brand/60"
         >
           Book a Booth →

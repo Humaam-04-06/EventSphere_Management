@@ -67,6 +67,8 @@ export const FocusCard = React.memo(
           <img
             src={card.src}
             alt={card.title}
+            loading="lazy"
+            decoding="async"
             className={cn(
               "object-cover w-full h-full transition-transform duration-700 ease-out",
               isHovered ? "scale-110" : "scale-100"
@@ -102,6 +104,8 @@ export const FocusCard = React.memo(
               <img
                 src={card.avatar}
                 alt={card.holder}
+                loading="lazy"
+                decoding="async"
                 className="w-12 h-12 rounded-2xl object-cover border-2 border-subtle shadow-xl"
               />
               <span

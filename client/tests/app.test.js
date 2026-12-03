@@ -51,6 +51,11 @@ import {
   getDevicePerformanceProfile,
   resetDevicePerformanceCache,
 } from '../src/lib/performance.js';
+import {
+  normalizePrefetchPath,
+  prefetchRoute,
+  resetPrefetchCache,
+} from '../src/lib/prefetch.js';
 
 describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
   it('enforces valid exhibitor UI state transitions and blocks rejected -> approved jumps', () => {
@@ -451,5 +456,42 @@ describe('adaptive device performance profiling', () => {
     assert.equal(computePreloaderDelay({ elapsedMs: 100, minDurationMs: 420, reducedMotion: true }), 0);
     assert.equal(computePreloaderDelay({ elapsedMs: 60, minDurationMs: 420, reducedMotion: false }), 360);
     assert.equal(computePreloaderDelay({ elapsedMs: 600, minDurationMs: 420, reducedMotion: false }), 0);
+  });
+
+  it('normalizes and deduplicates route chunk prefetching cleanly while respecting saveData', () => {
+    assert.equal(normalizePrefetchPath('/expos/?tab=all#top'), '/expos');
+    assert.equal(normalizePrefetchPath(''), '/');
+
+    resetPrefetchCache();
+    let calls = 0;
+    const loaders = {
+      '/expos': async () => {
+        calls += 1;
+      },
+    };
+
+    const prevNavDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { connection: { saveData: false } },
+      configurable: true,
+    });
+    try {
+      assert.equal(prefetchRoute('/expos?ref=nav', { loaders }), true);
+      assert.equal(prefetchRoute('/expos', { loaders }), false);
+      assert.equal(calls, 1);
+
+      Object.defineProperty(globalThis, 'navigator', {
+        value: { connection: { saveData: true } },
+        configurable: true,
+      });
+      assert.equal(prefetchRoute('/floor-plan', { loaders: { '/floor-plan': async () => {} } }), false);
+    } finally {
+      resetPrefetchCache();
+      if (prevNavDesc) {
+        Object.defineProperty(globalThis, 'navigator', prevNavDesc);
+      } else {
+        delete globalThis.navigator;
+      }
+    }
   });
 });
