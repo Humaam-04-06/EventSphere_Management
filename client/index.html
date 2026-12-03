@@ -14,13 +14,31 @@
     <meta name="color-scheme" content="dark" />
     <title>EventSphere — Premier Trade Show & Expo Management Platform</title>
 
-    <!-- Google Fonts: JetBrains Mono (Telemetry & Codes) -->
+    <!-- Preload critical self-hosted UI fonts for zero-blocking display & body typography -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/assets/fonts/MonaSans-VariableFont_wdth,wght.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/assets/fonts/Brier-Bold.woff2"
+      crossorigin
+    />
+
+    <!-- Preconnect for async telemetry mono font (loaded non-blocking in main.jsx) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <style>
       #es-preloader {
         position: fixed;
