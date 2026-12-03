@@ -1,6 +1,10 @@
-# EventSphere Management OS
-
-A full-stack **MERN (`MongoDB`, `Express`, `React 19`, `Node.js`)** application with **Socket.io** real-time synchronization, atomic booth mutex locking, and adaptive multi-device rendering for managing global expos, trade shows, interactive floor plans, exhibitor booths, digital passports, and multi-track conference schedules.
+<div align="center">
+  <img src="client/public/favicon.svg" alt="EventSphere Management OS Logo" width="84" height="84" />
+  <h1>EventSphere Management OS</h1>
+  <p>
+    A full-stack <strong>MERN (<code>MongoDB</code>, <code>Express</code>, <code>React 19</code>, <code>Node.js</code>)</strong> application with <strong>Socket.io</strong> real-time synchronization, atomic booth mutex locking, and adaptive multi-device rendering for managing global expos, trade shows, interactive floor plans, exhibitor booths, digital passports, and multi-track conference schedules.
+  </p>
+</div>
 
 ---
 
