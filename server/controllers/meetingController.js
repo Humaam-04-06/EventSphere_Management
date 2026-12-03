@@ -52,7 +52,7 @@ export const getMeetings = async (req, res, next) => {
   try {
     let allMeetings = [];
     if (isDBConnected()) {
-      allMeetings = await Meeting.find().sort({ createdAt: -1 });
+      allMeetings = await Meeting.find().sort({ createdAt: -1 }).lean();
     } else {
       allMeetings = memoryStore.meetings;
     }

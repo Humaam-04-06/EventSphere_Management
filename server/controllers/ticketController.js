@@ -29,7 +29,7 @@ export const getTickets = async (req, res, next) => {
   try {
     let allTickets = [];
     if (isDBConnected()) {
-      allTickets = await Ticket.find().sort({ createdAt: -1 });
+      allTickets = await Ticket.find().sort({ createdAt: -1 }).lean();
     } else {
       allTickets = memoryStore.tickets;
     }

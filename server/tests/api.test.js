@@ -1550,4 +1550,26 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(conn3.readyState, 1);
     assert.equal(seedCalls, 1);
   });
+
+  it('declares secondary query indexes on core Mongoose models for fast lookups', async () => {
+    const [
+      { default: Exhibitor },
+      { default: Registration },
+      { default: Ticket },
+      { default: Lead },
+      { default: Meeting },
+      { default: Schedule },
+    ] = await Promise.all([
+      import('../models/Exhibitor.js'),
+      import('../models/Registration.js'),
+      import('../models/Ticket.js'),
+      import('../models/Lead.js'),
+      import('../models/Meeting.js'),
+      import('../models/Schedule.js'),
+    ]);
+
+    for (const Model of [Exhibitor, Registration, Ticket, Lead, Meeting, Schedule]) {
+      assert.ok(Model.schema.indexes().length >= 2, `${Model.modelName} should define query indexes`);
+    }
+  });
 });

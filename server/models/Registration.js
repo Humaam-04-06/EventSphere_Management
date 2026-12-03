@@ -61,4 +61,7 @@ const registrationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+registrationSchema.index({ userId: 1, createdAt: -1 });
+registrationSchema.index({ email: 1, createdAt: -1 });
+
 export default mongoose.models.Registration || mongoose.model('Registration', registrationSchema);

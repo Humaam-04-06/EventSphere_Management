@@ -60,4 +60,8 @@ const leadSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+leadSchema.index({ exhibitorId: 1, createdAt: -1 });
+leadSchema.index({ exhibitorCompany: 1, createdAt: -1 });
+leadSchema.index({ score: 1 });
+
 export default mongoose.models.Lead || mongoose.model('Lead', leadSchema);

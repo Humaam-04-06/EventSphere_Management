@@ -43,12 +43,12 @@ export const getAnalytics = async (req, res, next) => {
 
     if (isDBConnected()) {
       [expos, booths, exhibitors, schedules, registrations, tickets] = await Promise.all([
-        Expo.find().lean(),
-        Booth.find().lean(),
-        Exhibitor.find().lean(),
-        Schedule.find().lean(),
-        Registration.find().lean(),
-        Ticket.find().lean(),
+        Expo.find().select('_id').lean(),
+        Booth.find().select('hall status').lean(),
+        Exhibitor.find().select('status').lean(),
+        Schedule.find().select('capacity registeredCount').lean(),
+        Registration.find().select('checkInStatus').lean(),
+        Ticket.find().select('status').lean(),
       ]);
     } else {
       expos = memoryStore.expos;
@@ -137,7 +137,7 @@ export const getExpos = async (req, res, next) => {
         const rx = new RegExp(escapeRegex(search), 'i');
         query.$or = [{ title: rx }, { venue: rx }, { city: rx }, { theme: rx }];
       }
-      const expos = await Expo.find(query).sort({ startDate: 1 });
+      const expos = await Expo.find(query).sort({ startDate: 1 }).lean();
       return res.status(200).json({ success: true, count: expos.length, data: expos });
     }
 

@@ -22,7 +22,7 @@ export const getRegistrations = async (req, res, next) => {
 
     let allList = [];
     if (isDBConnected()) {
-      allList = await Registration.find().sort({ createdAt: -1 });
+      allList = await Registration.find().sort({ createdAt: -1 }).lean();
     } else {
       allList = memoryStore.registrations;
     }

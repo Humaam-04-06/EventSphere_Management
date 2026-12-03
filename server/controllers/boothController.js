@@ -123,7 +123,7 @@ export const getBooths = async (req, res, next) => {
       const query = {};
       if (expoId && expoId !== 'default') query.expoId = expoId;
       if (hall) query.hall = hall;
-      const booths = await Booth.find(query).sort({ boothNumber: 1 });
+      const booths = await Booth.find(query).sort({ boothNumber: 1 }).lean();
       return res.status(200).json({ success: true, count: booths.length, data: booths });
     }
 

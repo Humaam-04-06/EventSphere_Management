@@ -54,4 +54,9 @@ const exhibitorSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+exhibitorSchema.index({ status: 1, createdAt: 1 });
+exhibitorSchema.index({ userId: 1 });
+exhibitorSchema.index({ email: 1 });
+exhibitorSchema.index({ company: 1 });
+
 export default mongoose.models.Exhibitor || mongoose.model('Exhibitor', exhibitorSchema);

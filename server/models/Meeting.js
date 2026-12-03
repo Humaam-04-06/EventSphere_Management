@@ -27,4 +27,7 @@ const meetingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+meetingSchema.index({ userId: 1, createdAt: -1 });
+meetingSchema.index({ exhibitorName: 1, createdAt: -1 });
+
 export default mongoose.models.Meeting || mongoose.model('Meeting', meetingSchema);

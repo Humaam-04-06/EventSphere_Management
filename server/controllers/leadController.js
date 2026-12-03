@@ -40,7 +40,7 @@ export const getLeads = async (req, res, next) => {
           ...(isSeededNvidia ? [{ exhibitorId: 'exhibitor_nvidia' }] : []),
         ];
       }
-      const leads = await Lead.find(query).sort({ createdAt: -1 });
+      const leads = await Lead.find(query).sort({ createdAt: -1 }).lean();
       return res.status(200).json({ success: true, count: leads.length, data: leads });
     }
 

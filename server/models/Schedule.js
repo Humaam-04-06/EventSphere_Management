@@ -75,4 +75,7 @@ const scheduleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+scheduleSchema.index({ day: 1, startTime: 1 });
+scheduleSchema.index({ track: 1 });
+
 export default mongoose.models.Schedule || mongoose.model('Schedule', scheduleSchema);

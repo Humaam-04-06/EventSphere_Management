@@ -38,7 +38,7 @@ export const getSchedules = async (req, res, next) => {
       if (track && track !== 'All Tracks') query.track = track;
       if (format && format !== 'All Formats') query.format = format;
 
-      const schedules = await Schedule.find(query).sort({ day: 1, startTime: 1 });
+      const schedules = await Schedule.find(query).sort({ day: 1, startTime: 1 }).lean();
       return res.status(200).json({ success: true, count: schedules.length, data: schedules });
     }
 
