@@ -1,6 +1,5 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import nodemailer from 'nodemailer';
 import User from '../models/User.js';
 import Exhibitor from '../models/Exhibitor.js';
 import Booth from '../models/Booth.js';
@@ -21,6 +20,12 @@ import {
   issueCsrfToken,
   SESSION_COOKIE_NAME,
 } from '../middleware/securityMiddleware.js';
+import {
+  isSmtpConfigured,
+  sendPasswordChangedEmail,
+  sendPasswordResetEmail,
+  sendWelcomeEmail,
+} from '../utils/mailer.js';
 
 const fallbackResetStore = new Map();
 
@@ -181,27 +186,14 @@ const issueSessionResponse = (res, user, statusCode = 200, extra = {}) => {
   });
 };
 
-const sendRecoveryEmailIfConfigured = async (toEmail, resetCode) => {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+const dispatchSafeMail = async (promise, label = 'email') => {
+  if (!isSmtpConfigured()) return false;
+  try {
+    return await promise;
+  } catch (mailErr) {
+    console.warn(`[Mail Warning] Failed to send ${label}:`, mailErr.message);
     return false;
   }
-
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT) || 587,
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-
-  await transporter.sendMail({
-    from: SMTP_FROM || `EventSphere Security <${SMTP_USER}>`,
-    to: toEmail,
-    subject: 'EventSphere Password Reset Code',
-    text: `Your EventSphere password recovery code is ${resetCode}. It expires in 15 minutes.`,
-    html: `<p>Your EventSphere password recovery code is <strong>${resetCode}</strong>. It expires in 15 minutes.</p>`,
-  });
-  return true;
 };
 
 // @desc    Issue CSRF double-submit cookie & token
@@ -277,6 +269,7 @@ export const register = async (req, res, next) => {
     const cleanCompany = typeof company === 'string' ? stripHtmlTags(company).trim() : '';
     const cleanPhone = typeof phone === 'string' ? stripHtmlTags(phone).trim() : '';
 
+    let createdUser;
     if (isDBConnected()) {
       const existingUser = await User.findOne({ email: normalizedEmail });
       if (existingUser) {
@@ -286,7 +279,7 @@ export const register = async (req, res, next) => {
         });
       }
 
-      const user = await User.create({
+      createdUser = await User.create({
         name: cleanName,
         email: normalizedEmail,
         password,
@@ -296,35 +289,44 @@ export const register = async (req, res, next) => {
         phone: cleanPhone,
         profileImage: safeAvatar,
       });
+    } else {
+      if (fallbackUserStore.has(normalizedEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: 'An account with this email address already exists.',
+        });
+      }
 
-      return issueSessionResponse(res, user, 201);
+      createdUser = {
+        _id: 'usr_' + Date.now(),
+        name: cleanName,
+        email: normalizedEmail,
+        password,
+        role: safeRole,
+        authProvider: 'local',
+        company: cleanCompany,
+        phone: cleanPhone,
+        profileImage: safeAvatar,
+        badgePassId: 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
+        mfaEnabled: false,
+        mfaSecret: '',
+        mfaTempSecret: '',
+      };
+      fallbackUserStore.set(normalizedEmail, createdUser);
     }
 
-    if (fallbackUserStore.has(normalizedEmail)) {
-      return res.status(400).json({
-        success: false,
-        message: 'An account with this email address already exists.',
-      });
-    }
+    await dispatchSafeMail(
+      sendWelcomeEmail({
+        to: createdUser.email,
+        name: createdUser.name,
+        role: createdUser.role,
+        provider: 'local',
+        badgePassId: createdUser.badgePassId,
+      }),
+      'welcome email'
+    );
 
-    const memUser = {
-      _id: 'usr_' + Date.now(),
-      name: cleanName,
-      email: normalizedEmail,
-      password,
-      role: safeRole,
-      authProvider: 'local',
-      company: cleanCompany,
-      phone: cleanPhone,
-      profileImage: safeAvatar,
-      badgePassId: 'PASS-' + Math.floor(Math.random() * 900000 + 100000),
-      mfaEnabled: false,
-      mfaSecret: '',
-      mfaTempSecret: '',
-    };
-    fallbackUserStore.set(normalizedEmail, memUser);
-
-    return issueSessionResponse(res, memUser, 201);
+    return issueSessionResponse(res, createdUser, 201);
   } catch (err) {
     next(err);
   }
@@ -848,6 +850,19 @@ export const handleOAuthCallback = async (req, res, { fetchImpl = fetch } = {}) 
       );
     }
 
+    if (result.isNewUser && result.user?.email) {
+      await dispatchSafeMail(
+        sendWelcomeEmail({
+          to: result.user.email,
+          name: result.user.name,
+          role: result.user.role,
+          provider,
+          badgePassId: result.user.badgePassId,
+        }),
+        'OAuth welcome email'
+      );
+    }
+
     const expiresIn = process.env.JWT_EXPIRE || DEFAULT_JWT_EXPIRE;
     const token = generateToken(result.user, expiresIn, 'session');
     res.cookie(SESSION_COOKIE_NAME, token, {
@@ -1340,27 +1355,34 @@ export const forgotPassword = async (req, res, next) => {
     const expireAt = new Date(Date.now() + 15 * 60 * 1000);
 
     let dbUpdated = false;
+    let recipientName = '';
     if (isDBConnected()) {
       const user = await User.findOne({ email: normalizedEmail });
       if (user) {
+        recipientName = user.name || '';
         user.resetPasswordToken = hashedToken;
         user.resetPasswordExpire = expireAt;
         await user.save({ validateBeforeSave: false });
         dbUpdated = true;
       }
     } else {
+      const fallbackUser = fallbackUserStore.get(normalizedEmail);
+      recipientName = fallbackUser?.name || '';
       fallbackResetStore.set(normalizedEmail, {
         hashedToken,
         expireAt: expireAt.getTime(),
       });
     }
 
-    let emailDispatched = false;
-    try {
-      emailDispatched = await sendRecoveryEmailIfConfigured(normalizedEmail, resetCode);
-    } catch (mailErr) {
-      console.warn('[Mail Warning] Failed to send SMTP recovery email:', mailErr.message);
-    }
+    const smtpConfigured = isSmtpConfigured();
+    const emailDispatched = await dispatchSafeMail(
+      sendPasswordResetEmail({
+        to: normalizedEmail,
+        name: recipientName,
+        resetCode,
+      }),
+      'password recovery email'
+    );
 
     const includePreview = !emailDispatched && process.env.NODE_ENV !== 'production';
 
@@ -1368,9 +1390,12 @@ export const forgotPassword = async (req, res, next) => {
       success: true,
       message: emailDispatched
         ? 'Recovery code sent to your email address (valid for 15 minutes).'
+        : smtpConfigured
+        ? 'Recovery code created, but email delivery failed. Please retry shortly.'
         : 'Verification recovery code generated (valid for 15 minutes).',
       ...(includePreview ? { previewCode: resetCode } : {}),
       emailDispatched,
+      smtpConfigured,
       persistedToDb: dbUpdated,
     });
   } catch (err) {
@@ -1407,10 +1432,12 @@ export const resetPassword = async (req, res, next) => {
     const hashedToken = crypto.createHash('sha256').update(resetCode.trim()).digest('hex');
 
     let updated = false;
+    let recipientName = '';
     if (isDBConnected()) {
       const user = await User.findOne({ email: normalizedEmail });
       const tokenState = resolveResetTokenState(user, hashedToken);
       if (tokenState === 'valid') {
+        recipientName = user.name || '';
         user.password = newPassword;
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
@@ -1428,6 +1455,7 @@ export const resetPassword = async (req, res, next) => {
       }
       const fallbackUser = fallbackUserStore.get(normalizedEmail);
       if (fallbackUser) {
+        recipientName = fallbackUser.name || '';
         fallbackUser.password = newPassword;
       }
       fallbackResetStore.delete(normalizedEmail);
@@ -1440,6 +1468,11 @@ export const resetPassword = async (req, res, next) => {
         message: 'Invalid or expired recovery code.',
       });
     }
+
+    await dispatchSafeMail(
+      sendPasswordChangedEmail({ to: normalizedEmail, name: recipientName }),
+      'password confirmation email'
+    );
 
     res.status(200).json({
       success: true,
@@ -1695,6 +1728,17 @@ export const adminCreateUser = async (req, res, next) => {
       };
       fallbackUserStore.set(normalizedEmail, createdUser);
     }
+
+    await dispatchSafeMail(
+      sendWelcomeEmail({
+        to: createdUser.email,
+        name: createdUser.name,
+        role: createdUser.role,
+        provider: 'local',
+        badgePassId: createdUser.badgePassId,
+      }),
+      'admin-created welcome email'
+    );
 
     if (req.app.get('io')) {
       req.app.get('io').emit('users_changed', {

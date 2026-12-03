@@ -1588,4 +1588,65 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(adminVipIssue.status, 201);
     assert.equal(adminVipIssue.data.data.passType, 'vip');
   });
+
+  it('builds EventSphere-themed SMTP HTML emails safely and dispatches welcome/recovery mails', async () => {
+    const {
+      buildWelcomeEmail,
+      buildPasswordResetEmail,
+      sendWelcomeEmail,
+      sendPasswordResetEmail,
+      sendPasswordChangedEmail,
+    } = await import('../utils/mailer.js');
+
+    const welcomeTpl = buildWelcomeEmail({
+      name: '<script>alert(1)</script> Kai Ro',
+      role: 'attendee',
+      provider: 'google',
+      badgePassId: 'PASS-461046',
+    });
+    assert.ok(welcomeTpl.html.includes('#1f2319'));
+    assert.ok(welcomeTpl.html.includes('#282c20'));
+    assert.ok(welcomeTpl.html.includes('#d2ff00'));
+    assert.ok(!welcomeTpl.html.includes('<script>'));
+    assert.ok(welcomeTpl.html.includes('&lt;script&gt;'));
+    assert.ok(welcomeTpl.html.includes('#PASS-461046'));
+
+    const resetTpl = buildPasswordResetEmail({ name: 'Kai Ro', resetCode: '482913' });
+    assert.ok(resetTpl.html.includes('482913'));
+    assert.ok(resetTpl.html.includes('#d2ff00'));
+
+    const sent = [];
+    const fakeTransporter = {
+      async sendMail(msg) {
+        sent.push(msg);
+      },
+    };
+    const envStub = { SMTP_USER: 'security@eventsphere.io', SMTP_FROM: 'EventSphere <no-reply@eventsphere.io>' };
+
+    assert.equal(
+      await sendWelcomeEmail(
+        { to: 'kai@example.com', name: 'Kai Ro', role: 'attendee', provider: 'local', badgePassId: 'PASS-99' },
+        { env: envStub, transporter: fakeTransporter }
+      ),
+      true
+    );
+    assert.equal(
+      await sendPasswordResetEmail(
+        { to: 'kai@example.com', name: 'Kai Ro', resetCode: '482913' },
+        { env: envStub, transporter: fakeTransporter }
+      ),
+      true
+    );
+    assert.equal(
+      await sendPasswordChangedEmail(
+        { to: 'kai@example.com', name: 'Kai Ro' },
+        { env: envStub, transporter: fakeTransporter }
+      ),
+      true
+    );
+    assert.equal(sent.length, 3);
+    assert.equal(sent[0].to, 'kai@example.com');
+    assert.ok(sent[1].subject.includes('Password Reset'));
+    assert.ok(sent[2].subject.includes('Password Updated'));
+  });
 });
