@@ -19,12 +19,13 @@ import {
   faStar,
   faXmark,
   faPlus,
+  faShieldHalved,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
 import TokenCountdownBar from '../../components/common/TokenCountdownBar';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
-import { buildQrMatrix } from '../../lib/downloads';
+import { buildQrMatrix, downloadPdfDocument } from '../../lib/downloads';
 import { useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
@@ -200,6 +201,10 @@ export default function AttendeeDashboard() {
   const [qrToken, setQrToken] = useState(user?.badgePassId || '0x9E7F4A2B7C1D88E3');
   const qrCells = useMemo(() => buildQrMatrix(qrToken, 7), [qrToken]);
   const [activePassTier, setActivePassTier] = useState(isDemoAttendee ? 'VIP Platinum' : 'Summit Delegate');
+  const [primaryRegistration, setPrimaryRegistration] = useState(null);
+  const [verifyingPass, setVerifyingPass] = useState(false);
+  const [claimingPass, setClaimingPass] = useState(false);
+  const [lastGateCheck, setLastGateCheck] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
   // Live notification banner (triggered by reminder or socket)
@@ -265,8 +270,12 @@ export default function AttendeeDashboard() {
 
         if (regRes?.success && Array.isArray(regRes.data) && regRes.data.length > 0) {
           const primaryReg = regRes.data[0];
+          setPrimaryRegistration(primaryReg);
           if (primaryReg.passTierName) setActivePassTier(primaryReg.passTierName);
           if (primaryReg.dynamicQrSeed) setQrToken(primaryReg.dynamicQrSeed);
+        } else if (user?.badgePassId) {
+          setPrimaryRegistration(null);
+          setQrToken((prev) => (prev === '0x9E7F4A2B7C1D88E3' ? user.badgePassId : prev));
         }
 
         if (schedRes?.success && Array.isArray(schedRes.data) && schedRes.data.length > 0) {
@@ -508,24 +517,85 @@ export default function AttendeeDashboard() {
     }
   };
 
-  const handleDownloadFile = (fileName, summaryText) => {
-    const content = `EVENTSPHERE MANAGEMENT OS — ATTENDEE DOCUMENT
-================================================================================
-DOCUMENT: ${fileName}
-HOLDER: ${attendeeName} (${activePassTier} • ${qrToken})
-SUMMARY: ${summaryText}
-GENERATED: ${new Date().toISOString()}
-================================================================================`;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast(`Downloaded "${fileName}".`);
+  const handleVerifyGatePass = async () => {
+    if (verifyingPass || submittingActionsRef.current.has('verify_pass')) return;
+    submittingActionsRef.current.add('verify_pass');
+    setVerifyingPass(true);
+    try {
+      const targetGate = /vip|platinum|executive/i.test(activePassTier)
+        ? 'Gate-02 (VIP FastTrack)'
+        : 'Gate-04 (North Entrance)';
+      const res = await api.registrations.verifyTurnstile({
+        passId: qrToken,
+        gate: targetGate,
+      });
+      if (!res || res.success === false || !res.data) {
+        showToast(res?.message || 'Unable to verify digital pass at turnstile.');
+        return;
+      }
+      setLastGateCheck({
+        gate: res.data.gate || targetGate,
+        latency: res.data.latency || '12ms',
+        clearance: res.data.clearance || 'Authorized',
+      });
+      showToast(res.message || `Pass authorized at ${targetGate}.`);
+    } catch {
+      showToast('Unable to reach turnstile verification service.');
+    } finally {
+      setVerifyingPass(false);
+      submittingActionsRef.current.delete('verify_pass');
+    }
+  };
+
+  const handleClaimOrUpgradePass = async () => {
+    if (claimingPass || submittingActionsRef.current.has('claim_pass')) return;
+    submittingActionsRef.current.add('claim_pass');
+    setClaimingPass(true);
+    const nextPassType = primaryRegistration ? 'vip' : 'general';
+    try {
+      const res = await api.registrations.register({
+        expoId: primaryRegistration?.expoId || 'expo-robotics-2026',
+        passType: nextPassType,
+        fullName: attendeeName,
+        organization: attendeeCompany,
+      });
+      if (!res || res.success === false || !res.data) {
+        showToast(res?.message || 'Unable to issue official digital pass.');
+        return;
+      }
+      setPrimaryRegistration(res.data);
+      if (res.data.passTierName) setActivePassTier(res.data.passTierName);
+      if (res.data.dynamicQrSeed) setQrToken(res.data.dynamicQrSeed);
+      showToast(
+        nextPassType === 'vip'
+          ? 'Upgraded pass to VIP Platinum All-Access!'
+          : 'Official digital badge issued and cryptographically signed!'
+      );
+    } catch {
+      showToast('Unable to reach registration service.');
+    } finally {
+      setClaimingPass(false);
+      submittingActionsRef.current.delete('claim_pass');
+    }
+  };
+
+  const handleDownloadFile = (fileName, title, lines = []) => {
+    downloadPdfDocument({
+      filename: fileName,
+      title: title || 'EventSphere Delegate Document',
+      subtitle: `${attendeeName} (${activePassTier} • ${qrToken})`,
+      lines: [
+        `Pass Holder: ${attendeeName}`,
+        `Organization: ${attendeeCompany}`,
+        `Email: ${attendeeEmail}`,
+        `Pass Tier: ${activePassTier}`,
+        `Dynamic Token / Pass ID: ${qrToken}`,
+        `NFC Credential: ${primaryRegistration?.nfcTagId || user?.badgePassId || 'Pending Issuance'}`,
+        '',
+        ...lines,
+      ],
+    });
+    showToast(`Downloaded PDF "${fileName}".`);
   };
 
   const handleOpenInquiry = (ex) => {
@@ -731,6 +801,67 @@ GENERATED: ${new Date().toISOString()}
                 </span>
               </div>
             </div>
+
+            <div className="space-y-2.5 pt-3 border-t border-subtle/60">
+              <div className="flex items-center justify-between text-[11px] font-sans">
+                <span className="text-ink-muted truncate max-w-[55%]">
+                  {primaryRegistration?.nfcTagId || `Badge #${user?.badgePassId || 'UNISSUED'}`}
+                </span>
+                {lastGateCheck ? (
+                  <span className="text-brand-deep font-mono font-semibold truncate">
+                    ✓ {lastGateCheck.latency}
+                  </span>
+                ) : (
+                  <span className="text-ink-secondary font-mono">
+                    {primaryRegistration ? 'Pass Active' : 'Preview Pass'}
+                  </span>
+                )}
+              </div>
+
+              {lastGateCheck && (
+                <div className="px-2.5 py-1.5 rounded-xl bg-status-available/15 border border-status-available/30 text-[11px] font-sans text-brand-deep flex items-center gap-1.5">
+                  <FontAwesomeIcon icon={faCircleCheck} className="w-3 h-3 shrink-0" />
+                  <span className="truncate">Verified at {lastGateCheck.gate}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2 font-sans">
+                <button
+                  type="button"
+                  disabled={verifyingPass}
+                  onClick={handleVerifyGatePass}
+                  className="px-2.5 py-2 rounded-xl bg-app hover:bg-surface border border-subtle text-[11px] font-semibold text-ink-primary flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <FontAwesomeIcon icon={faShieldHalved} className="w-3 h-3 text-brand-deep" />
+                  <span>{verifyingPass ? 'Verifying...' : 'Verify Gate'}</span>
+                </button>
+
+                {primaryRegistration?.passType === 'vip' ? (
+                  <Link
+                    to="/passports"
+                    className="px-2.5 py-2 rounded-xl bg-brand/15 hover:bg-brand/25 border border-brand/40 text-[11px] font-semibold text-brand-deep flex items-center justify-center transition-colors"
+                  >
+                    Pass Details →
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={claimingPass}
+                    onClick={handleClaimOrUpgradePass}
+                    className="px-2.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[11px] font-semibold text-on-brand flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <FontAwesomeIcon icon={faBolt} className="w-3 h-3" />
+                    <span>
+                      {claimingPass
+                        ? 'Issuing...'
+                        : primaryRegistration
+                        ? 'Upgrade VIP'
+                        : 'Claim Pass'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Right 2 Columns: Summit Telemetry, Materials & Exhibitor Meetings */}
@@ -775,8 +906,14 @@ GENERATED: ${new Date().toISOString()}
                   type="button"
                   onClick={() =>
                     handleDownloadFile(
-                      'Official-Keynote-Deck-2026.txt',
-                      'World Robotics 2026 Keynote Presentation Notes & Technical Abstracts'
+                      'Official-Keynote-Deck-2026.pdf',
+                      'World Robotics 2026 - Keynote Abstracts & Agenda',
+                      [
+                        'SUMMIT SESSIONS & KEYNOTE BRIEF',
+                        ...[...sessions, ...workshopsCatalog]
+                          .slice(0, 8)
+                          .map((s) => `- [${s.day} | ${s.time}] ${s.title} (${s.speaker} @ ${s.stage})`),
+                      ]
                     )
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
@@ -785,15 +922,27 @@ GENERATED: ${new Date().toISOString()}
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
                     Keynote Slides
                   </span>
-                  <span className="text-[11px] text-ink-secondary">Technical abstracts</span>
+                  <span className="text-[11px] text-ink-secondary">PDF Abstracts</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() =>
                     handleDownloadFile(
-                      'Moscone-North-Concourse-Map.txt',
-                      'Moscone Level 1-3 Vector Wayfinding Coordinates & Hall A/B Booth Index'
+                      'Moscone-North-Concourse-Map.pdf',
+                      'Moscone North Concourse - Venue Wayfinding & Exhibitor Index',
+                      [
+                        `CLEARANCE LEVEL: ${
+                          /vip|platinum|executive/i.test(activePassTier)
+                            ? 'All Halls, VIP Lounge & Executive Suites'
+                            : 'Main Expo Concourse, Stages & Public Halls'
+                        }`,
+                        '',
+                        'EXHIBITOR BOOTH DIRECTORY',
+                        ...directoryExhibitors
+                          .slice(0, 12)
+                          .map((ex) => `- ${ex.name} | ${ex.booth} (${ex.category})`),
+                      ]
                     )
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
@@ -802,15 +951,28 @@ GENERATED: ${new Date().toISOString()}
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-bronze-ink transition-colors truncate">
                     Venue Map
                   </span>
-                  <span className="text-[11px] text-ink-secondary">Levels 1–3</span>
+                  <span className="text-[11px] text-ink-secondary">PDF Wayfinding</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() =>
                     handleDownloadFile(
-                      'EventSphere-Delegate-Confirmation.txt',
-                      `Official EventSphere Delegate Pass Verification (${activePassTier})`
+                      'EventSphere-Delegate-Confirmation.pdf',
+                      'Official EventSphere Delegate Pass Receipt',
+                      [
+                        `Expo ID: ${primaryRegistration?.expoId || 'expo-robotics-2026'}`,
+                        `Saved Agenda Count: ${sessions.length} Sessions`,
+                        `Scheduled B2B Meetings: ${meetings.length}`,
+                        `Last Gate Verification: ${
+                          lastGateCheck
+                            ? `${lastGateCheck.gate} (${lastGateCheck.latency})`
+                            : 'Ready at Concourse Turnstiles'
+                        }`,
+                        ...(primaryRegistration?.clearanceZones?.length
+                          ? [`Clearance Zones: ${primaryRegistration.clearanceZones.join(', ')}`]
+                          : []),
+                      ]
                     )
                   }
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
@@ -819,7 +981,9 @@ GENERATED: ${new Date().toISOString()}
                   <span className="text-xs font-semibold text-ink-primary block group-hover:text-brand-deep transition-colors truncate">
                     Pass Receipt
                   </span>
-                  <span className="text-[11px] font-mono text-ink-secondary">#{user?.badgePassId || 'PASS-8492'}</span>
+                  <span className="text-[11px] font-mono text-ink-secondary">
+                    #{user?.badgePassId || primaryRegistration?.nfcTagId || 'PASS-8492'}
+                  </span>
                 </button>
               </div>
             </div>
