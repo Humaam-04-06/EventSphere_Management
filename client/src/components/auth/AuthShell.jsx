@@ -1,11 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import {
   IconIdBadge2,
   IconBuildingStore,
   IconShieldCheck,
 } from '@tabler/icons-react';
-import StainedGlass from '@/components/originkit/ui/stained-glass';
 import {
   TextRevealCard,
   TextRevealCardTitle,
@@ -13,6 +12,9 @@ import {
 } from '@/components/ui/text-reveal-card';
 import { cn } from '@/lib/utils';
 import { resolveCssColor, useTheme } from '@/lib/theme';
+import { getDevicePerformanceProfile } from '@/lib/performance';
+
+const StainedGlass = lazy(() => import('@/components/originkit/ui/stained-glass'));
 
 const ROLE_OPTIONS = [
   { id: 'attendee', label: 'Attendee', Icon: IconIdBadge2 },
@@ -79,6 +81,29 @@ export default function AuthShell({
 }) {
   const { isDark } = useTheme();
   const shouldReduceMotion = useReducedMotion();
+  const perf = getDevicePerformanceProfile();
+  const shouldLoadGlass = perf.enableWebGL && !shouldReduceMotion && !perf.prefersReducedMotion;
+  const [canMountGlass, setCanMountGlass] = useState(false);
+
+  useEffect(() => {
+    if (!shouldLoadGlass) return undefined;
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setCanMountGlass(true);
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(activate, { timeout: 220 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+    const timer = window.setTimeout(activate, 100);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [shouldLoadGlass]);
 
   const glassConfig = useMemo(() => {
     if (isDark) {
@@ -118,21 +143,32 @@ export default function AuthShell({
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-app text-ink-primary flex flex-col items-center justify-center pt-24 sm:pt-28 pb-28 px-4 sm:px-6">
-      {/* Originkit WebGL Stained Glass Background styled with EventSphere Lando palette */}
-      <div className="absolute inset-0 z-0" aria-hidden="true">
-        <StainedGlass
-          palette={glassConfig.palette}
-          lead={glassConfig.lead}
-          lightColor={glassConfig.lightColor}
-          cellSize={14}
-          irregularity={18}
-          leadWidth={2}
-          backlight={glassConfig.backlight}
-          lightRadius={glassConfig.lightRadius}
-          contrast={glassConfig.contrast}
-          streaks={6}
-          speed={shouldReduceMotion ? 0 : 14}
-        />
+      {/* Instant CSS Stained-Glass Fallback + Lazy WebGL Stained Glass Background */}
+      <div
+        className="absolute inset-0 z-0"
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 22% 25%, rgba(210, 255, 0, 0.14), transparent 48%), radial-gradient(circle at 78% 72%, rgba(255, 107, 0, 0.12), transparent 52%)',
+        }}
+      >
+        {shouldLoadGlass && canMountGlass && (
+          <Suspense fallback={null}>
+            <StainedGlass
+              palette={glassConfig.palette}
+              lead={glassConfig.lead}
+              lightColor={glassConfig.lightColor}
+              cellSize={14}
+              irregularity={18}
+              leadWidth={2}
+              backlight={glassConfig.backlight}
+              lightRadius={glassConfig.lightRadius}
+              contrast={glassConfig.contrast}
+              streaks={6}
+              speed={shouldReduceMotion ? 0 : 14}
+            />
+          </Suspense>
+        )}
       </div>
 
       {/* Subtle readability scrim preserving fixed TopHeader contrast while letting stained glass lead light shine */}

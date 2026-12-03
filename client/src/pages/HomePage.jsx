@@ -1,6 +1,5 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BackgroundCubesGrid } from '../components/ui/background-cubes-grid';
 import { LayoutTextFlip } from '../components/ui/layout-text-flip';
 import { PointerHighlight } from '../components/ui/pointer-highlight';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -15,6 +14,12 @@ import { getDevicePerformanceProfile } from '../lib/performance';
 import { registerScrollSync } from '../lib/smoothScroll';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const BackgroundCubesGrid = lazy(() =>
+  import('../components/ui/background-cubes-grid').then((mod) => ({
+    default: mod.BackgroundCubesGrid,
+  }))
+);
 
 // Lazy-load heavy below-the-fold sections so the Hero renders & responds immediately on low-end hardware
 const TelemetryAndPartnersSection = lazy(() => import('../components/sections/TelemetryAndPartnersSection'));
@@ -42,6 +47,29 @@ export default function HomePage() {
   const heroTitleRef = useRef(null);
   const heroSubtitleRef = useRef(null);
   const heroCtaRef = useRef(null);
+  const perf = getDevicePerformanceProfile();
+  const shouldLoadCubes = perf.enableWebGL && !perf.prefersReducedMotion;
+  const [canMountWebGL, setCanMountWebGL] = useState(false);
+
+  useEffect(() => {
+    if (!shouldLoadCubes) return undefined;
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setCanMountWebGL(true);
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(activate, { timeout: 220 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+    const timer = window.setTimeout(activate, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [shouldLoadCubes]);
 
   // GSAP Entrance Timeline for the Hero Section (zero artificial blocking delay)
   useEffect(() => {
@@ -89,21 +117,37 @@ export default function HomePage() {
         ref={heroRef}
         className="relative w-full min-h-screen flex items-center justify-center overflow-hidden py-24 sm:py-0 px-3 sm:px-6"
       >
-            {/* Aceternity 3D Perspective Cubes Grid (Pitch Black base with Deep Moss ambient wave) */}
-            <BackgroundCubesGrid
-              variant="perspective"
-              cubeSize={0.36}
-              gridSize={76}
-              gap={0.04}
-              backgroundColor="var(--bg-app)"
-              baseColor="var(--bg-sidebar)"
-              waveColor="var(--color-salmon)"
-              glow={0.25}
-              amplitude={0.38}
-              tilt={0.65}
-              idleRipples={true}
-              className="z-0"
+            {/* Instant CSS-First Hero Grid Backdrop (zero JS blocking; swaps smoothly into WebGL on capable devices) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 z-0 overflow-hidden"
+              style={{
+                backgroundColor: 'var(--bg-app)',
+                backgroundImage:
+                  'radial-gradient(circle at 50% 42%, rgba(210, 255, 0, 0.14), transparent 60%), linear-gradient(to right, rgba(221, 225, 210, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(221, 225, 210, 0.05) 1px, transparent 1px)',
+                backgroundSize: '100% 100%, 44px 44px, 44px 44px',
+              }}
             />
+
+            {/* Aceternity 3D Perspective Cubes Grid (deferred & WebGL-gated so low-spec devices skip 547KB Three.js) */}
+            {shouldLoadCubes && canMountWebGL && (
+              <Suspense fallback={null}>
+                <BackgroundCubesGrid
+                  variant="perspective"
+                  cubeSize={0.36}
+                  gridSize={76}
+                  gap={0.04}
+                  backgroundColor="var(--bg-app)"
+                  baseColor="var(--bg-sidebar)"
+                  waveColor="var(--color-salmon)"
+                  glow={0.25}
+                  amplitude={0.38}
+                  tilt={0.65}
+                  idleRipples={true}
+                  className="z-0"
+                />
+              </Suspense>
+            )}
 
             {/* Soft Radial Ambient Vignette for visual depth */}
             <div className="absolute inset-0 bg-radial-gradient from-transparent via-app/40 to-app pointer-events-none z-10" />
