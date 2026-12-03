@@ -549,15 +549,14 @@ export default function AttendeeDashboard() {
     }
   };
 
-  const handleClaimOrUpgradePass = async () => {
-    if (claimingPass || submittingActionsRef.current.has('claim_pass')) return;
+  const handleClaimPass = async () => {
+    if (primaryRegistration || claimingPass || submittingActionsRef.current.has('claim_pass')) return;
     submittingActionsRef.current.add('claim_pass');
     setClaimingPass(true);
-    const nextPassType = primaryRegistration ? 'vip' : 'general';
     try {
       const res = await api.registrations.register({
-        expoId: primaryRegistration?.expoId || 'expo-robotics-2026',
-        passType: nextPassType,
+        expoId: 'expo-robotics-2026',
+        passType: 'general',
         fullName: attendeeName,
         organization: attendeeCompany,
       });
@@ -568,11 +567,7 @@ export default function AttendeeDashboard() {
       setPrimaryRegistration(res.data);
       if (res.data.passTierName) setActivePassTier(res.data.passTierName);
       if (res.data.dynamicQrSeed) setQrToken(res.data.dynamicQrSeed);
-      showToast(
-        nextPassType === 'vip'
-          ? 'Upgraded pass to VIP Platinum All-Access!'
-          : 'Official digital badge issued and cryptographically signed!'
-      );
+      showToast('Official expo digital pass issued and cryptographically signed!');
     } catch {
       showToast('Unable to reach registration service.');
     } finally {
@@ -848,7 +843,7 @@ export default function AttendeeDashboard() {
                   <span>{verifyingPass ? 'Verifying...' : 'Verify Gate'}</span>
                 </button>
 
-                {primaryRegistration?.passType === 'vip' ? (
+                {primaryRegistration ? (
                   <Link
                     to="/passports"
                     className="px-2.5 py-2 rounded-xl bg-brand/15 hover:bg-brand/25 border border-brand/40 text-[11px] font-semibold text-brand-deep flex items-center justify-center transition-colors"
@@ -859,17 +854,11 @@ export default function AttendeeDashboard() {
                   <button
                     type="button"
                     disabled={claimingPass}
-                    onClick={handleClaimOrUpgradePass}
+                    onClick={handleClaimPass}
                     className="px-2.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[11px] font-semibold text-on-brand flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-60"
                   >
                     <FontAwesomeIcon icon={faBolt} className="w-3 h-3" />
-                    <span>
-                      {claimingPass
-                        ? 'Issuing...'
-                        : primaryRegistration
-                        ? 'Upgrade VIP'
-                        : 'Claim Pass'}
-                    </span>
+                    <span>{claimingPass ? 'Issuing...' : 'Claim Pass'}</span>
                   </button>
                 )}
               </div>

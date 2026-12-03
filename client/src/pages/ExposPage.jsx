@@ -182,7 +182,7 @@ export default function ExposPage() {
   const [regForm, setRegForm] = useState({
     fullName: user?.name || '',
     organization: user?.company || '',
-    passType: 'vip',
+    passType: 'general',
   });
 
   const selectedExpo = regModal.state.target;
@@ -614,9 +614,11 @@ export default function ExposPage() {
                       onChange={(e) => setRegForm({ ...regForm, passType: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg bg-app border border-subtle text-sm text-ink-primary focus:outline-none focus:border-brand"
                     >
-                      <option value="vip">VIP All-Access</option>
-                      <option value="exhibitor">Exhibitor Delegate</option>
                       <option value="general">Standard Attendee</option>
+                      {(user?.role === 'exhibitor' || user?.role === 'admin') && (
+                        <option value="exhibitor">Exhibitor Delegate</option>
+                      )}
+                      {user?.role === 'admin' && <option value="vip">VIP All-Access</option>}
                     </select>
                   </div>
                 </div>

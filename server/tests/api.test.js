@@ -1572,4 +1572,20 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       assert.ok(Model.schema.indexes().length >= 2, `${Model.modelName} should define query indexes`);
     }
   });
+
+  it('prevents non-admin attendees from self-minting VIP passes directly', async () => {
+    const attendeeVipAttempt = await attendeeClient.request('/api/registrations', {
+      method: 'POST',
+      body: { expoId: 'expo-robotics-2026', passType: 'vip' },
+    });
+    assert.equal(attendeeVipAttempt.status, 201);
+    assert.equal(attendeeVipAttempt.data.data.passType, 'general');
+
+    const adminVipIssue = await adminClient.request('/api/registrations', {
+      method: 'POST',
+      body: { expoId: 'expo-robotics-2026', passType: 'vip' },
+    });
+    assert.equal(adminVipIssue.status, 201);
+    assert.equal(adminVipIssue.data.data.passType, 'vip');
+  });
 });

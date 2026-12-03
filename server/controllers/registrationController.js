@@ -62,8 +62,15 @@ export const getTelemetryLogs = async (req, res) => {
 export const registerPass = async (req, res, next) => {
   try {
     const safeFields = pickAllowedFields(req.body, ['expoId', 'passType', 'fullName', 'organization']);
-    const passType = ['vip', 'exhibitor', 'speaker', 'general'].includes(safeFields.passType)
+    const isAdmin = req.user?.role === 'admin';
+    const requestedType = ['vip', 'exhibitor', 'speaker', 'general'].includes(safeFields.passType)
       ? safeFields.passType
+      : 'general';
+    // Only Admins can mint privileged VIP/Speaker passes directly; public self-registration receives standard role passes
+    const passType = isAdmin
+      ? requestedType
+      : req.user?.role === 'exhibitor'
+      ? 'exhibitor'
       : 'general';
 
     const passNames = {
