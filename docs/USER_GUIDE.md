@@ -1,5 +1,8 @@
 # EventSphere Management OS — User Guide & Walkthrough Tutorials
 
+- **Live Primary App:** [https://eventspheremanagement-iota.vercel.app/](https://eventspheremanagement-iota.vercel.app/)
+- **Secondary Mirror:** [https://eventsphere-lime-mu.vercel.app/](https://eventsphere-lime-mu.vercel.app/)
+
 This guide covers end-to-end workflows for **Attendees**, **Exhibitors**, and **Organizers (Admins)** across EventSphere.
 
 ---

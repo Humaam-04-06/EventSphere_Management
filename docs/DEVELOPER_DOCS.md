@@ -2,25 +2,29 @@
 
 ## 1. System Architecture
 
-EventSphere is a monorepo MERN application (`MongoDB`, `Express`, `React`, `Node.js`) paired with `Socket.io` for real-time floor plan locking, schedule synchronization, and venue broadcasts.
+EventSphere is a monorepo MERN application (`MongoDB`, `Express`, `React 19`, `Node.js`) paired with `Socket.io` for real-time floor plan locking, schedule synchronization, AI concierge routing, and venue broadcasts.
 
-```
+**Live Primary Deployment:** [https://eventspheremanagement-iota.vercel.app/](https://eventspheremanagement-iota.vercel.app/)  
+**Secondary Deployment Mirror:** [https://eventsphere-lime-mu.vercel.app/](https://eventsphere-lime-mu.vercel.app/)
+
+```text
 EventSphareManagement/
 ├── client/                     # React 19 + Vite 8 + Tailwind CSS frontend
 │   ├── src/
-│   │   ├── components/         # UI primitives, auth shell, header/dock/sections
-│   │   ├── lib/                # api.js, auth.js, stateMachines.js, socket.js, theme.js
+│   │   ├── components/         # UI primitives, auth shell, charts, chat, skeletons, navigation & sections
+│   │   ├── lib/                # api.js, auth.js, stateMachines.js, socket.js, smoothScroll.js, performance.js, theme.js
 │   │   └── pages/              # Public pages + Organizer, Exhibitor, Attendee dashboards
 │   └── tests/                  # Frontend unit tests (node --test)
 └── server/                     # Node.js + Express + Mongoose + Socket.io backend
     ├── config/                 # db.js, security.js, stateMachines.js
-    ├── controllers/            # Business logic, validation & Socket emissions
+    ├── controllers/            # Business logic, Groq chat failover & Socket broadcasts
     ├── middleware/             # authMiddleware (JWT), roleMiddleware (RBAC), securityMiddleware, errorHandler
     ├── models/                 # Mongoose schemas (9 collections)
     ├── routes/                 # Express routers mounted under /api/*
     ├── scripts/                # backup.js (JSON snapshot retention)
-    ├── seed/                   # Baseline data seeder
+    ├── seed/                   # Baseline catalog & MongoDB seed utility
     ├── socket/                 # socketHandler.js (rooms + cookie auth)
+    ├── store/                  # Shared runtime memoryStore offline fallback
     └── tests/                  # Backend API, RBAC, security & concurrency suite (api.test.js)
 ```
 
@@ -59,6 +63,7 @@ When MongoDB is unavailable during local or automated runs, controllers transpar
 | `/api/leads` | `leadRoutes.js` | Exhibitor/Admin CRM lead listing, creation, and qualification updates. |
 | `/api/meetings` | `meetingRoutes.js` | Scoped meeting requests, creation, and exhibitor/attendee status transitions. |
 | `/api/tickets` | `ticketRoutes.js` | Scoped support/feedback/communication creation, listing, and Admin status updates. |
+| `/api/chat` | `chatRoutes.js` | EventSphere AI Concierge (`POST /api/chat`) powered by Groq API with automatic multi-key/model failover and offline deterministic fallback. |
 
 ---
 
@@ -76,10 +81,12 @@ When MongoDB is unavailable during local or automated runs, controllers transpar
 
 ## 5. Security & State Machines
 
-- **Session & CSRF:** Session JWTs are stored in `HttpOnly`, `SameSite` cookies (`eventsphere_session`). State-changing `/api` requests enforce double-submit CSRF tokens (`X-CSRF-Token` matching `eventsphere_csrf`).
+- **Session & CSRF:** Session JWTs default to `JWT_EXPIRE=30d` (configurable in `server/.env`) and are stored in `HttpOnly`, `SameSite` cookies (`eventsphere_session`) whose `maxAge` dynamically matches `JWT_EXPIRE`. State-changing `/api` requests enforce double-submit CSRF tokens (`X-CSRF-Token` matching `eventsphere_csrf`).
 - **Role & Ownership Enforcement:** `protect` + `authorize(...)` enforce RBAC; BOLA checks isolate tenant leads, tickets, meetings, and exhibitor contracts; public `admin` signup requires `ORGANIZER_INVITE_CODE` (timing-safe comparison) or explicit `ALLOW_ADMIN_SIGNUP=true`.
-- **Sanitization & Headers:** Helmet CSP/HSTS headers, Express `x-powered-by` disabled, NoSQL `$`/`.` operator stripping, and recursive HTML tag sanitization (`noSqlAndXssSanitizer`).
+- **Sanitization & Headers:** Helmet CSP/HSTS headers, Express `x-powered-by` disabled, NoSQL `$`/`.` operator stripping, recursive HTML tag sanitization (`noSqlAndXssSanitizer`), and gzip API compression (`>1KB` JSON payloads).
 - **Explicit Finite State Machines:** Server `server/config/stateMachines.js` and client `client/src/lib/stateMachines.js` mirror valid transitions across exhibitor statuses, expo lifecycle, tickets, meetings, booth holds/releases, and MFA setup.
+- **Adaptive Cross-Device Performance & Scroll Engine:** `client/src/lib/performance.js` classifies devices (`perf-high`, `perf-balanced`, `perf-low`, `perf-touch`) to scale WebGL (`maxDpr`, `cubeGridSize`) and compositor effects; `smoothScroll.js` pairs Lenis wheel smoothing with GSAP `ScrollTrigger` and reference-counted `documentElement` scroll locks for portaled modals.
+- **Vercel Multi-Service Routing (`vercel.json`):** Routes `/api` and `/api/(.*)` to Express (`server/server.js`) and all public SPA routes to the Vite client (`client/`).
 
 ---
 
