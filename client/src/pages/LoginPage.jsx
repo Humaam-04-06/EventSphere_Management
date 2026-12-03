@@ -22,6 +22,7 @@ import AuthShell, {
   BottomGradient,
   LabelInputContainer,
 } from '@/components/auth/AuthShell';
+import PortalModal from '@/components/common/PortalModal';
 import SocialAuthSection from '@/components/auth/SocialAuthSection';
 
 const AUTH_FSM_INITIAL = Object.freeze({
@@ -108,6 +109,11 @@ export default function LoginPage() {
   const [recoveryFsm, dispatchRecovery] = useReducer(recoveryFsmReducer, RECOVERY_FSM_INITIAL);
   const [resetEmail, setResetEmail] = useState('');
   const [issuedCodePreview, setIssuedCodePreview] = useState('');
+  const [recoveryDelivery, setRecoveryDelivery] = useState({
+    emailDispatched: false,
+    smtpConfigured: false,
+    message: '',
+  });
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -246,13 +252,14 @@ export default function LoginPage() {
     setResetEmail(email || '');
     setResetCode('');
     setIssuedCodePreview('');
+    setRecoveryDelivery({ emailDispatched: false, smtpConfigured: false, message: '' });
     setNewPassword('');
     setConfirmNewPassword('');
     dispatchRecovery({ type: 'OPEN' });
   };
 
   const handleRequestResetCode = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     const emailError = validateEmail(resetEmail);
     if (emailError) {
       dispatchRecovery({ type: 'SET_ERROR', error: emailError });
@@ -265,6 +272,11 @@ export default function LoginPage() {
       if (res && res.success) {
         const code = res.previewCode || '';
         setIssuedCodePreview(code);
+        setRecoveryDelivery({
+          emailDispatched: Boolean(res.emailDispatched),
+          smtpConfigured: Boolean(res.smtpConfigured),
+          message: res.message || '',
+        });
         if (code) setResetCode(code);
         dispatchRecovery({ type: 'CODE_SENT' });
       } else {
@@ -331,13 +343,17 @@ export default function LoginPage() {
       ? resolvedRole.charAt(0).toUpperCase() + resolvedRole.slice(1)
       : 'your';
 
-  const forgotPasswordModal = showForgotModal ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111112]/75 backdrop-blur-md">
-      <div className="relative w-full max-w-md rounded-2xl bg-sidebar/95 border border-subtle p-6 sm:p-8 shadow-2xl font-sans">
+  const forgotPasswordModal = (
+    <PortalModal
+      isOpen={showForgotModal}
+      onClose={() => dispatchRecovery({ type: 'CLOSE' })}
+      maxWidthClass="max-w-md"
+    >
+      <div className="font-sans">
         <button
           type="button"
           onClick={() => dispatchRecovery({ type: 'CLOSE' })}
-          className="absolute top-5 right-5 text-ink-secondary hover:text-ink-primary cursor-pointer"
+          className="absolute top-5 right-5 p-1.5 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
           aria-label="Close password recovery"
         >
           <IconX className="w-4 h-4" />
@@ -386,21 +402,36 @@ export default function LoginPage() {
 
         {resetStep === 2 && (
           <form onSubmit={handleConfirmResetPassword} className="space-y-4">
-            <div className="p-2.5 rounded-xl bg-app border border-subtle text-ink-secondary text-xs">
-              Code sent to {resetEmail}:{' '}
-              <strong className="font-mono text-brand-deep select-all">
-                {issuedCodePreview}
-              </strong>
-            </div>
+            {recoveryDelivery.emailDispatched ? (
+              <div className="p-3 rounded-xl bg-status-available/10 border border-status-available/30 text-ink-secondary text-xs leading-relaxed">
+                We emailed a 6-digit recovery code to{' '}
+                <strong className="text-brand-deep">{resetEmail}</strong>. Check your inbox or spam folder (expires in 15 min).
+              </div>
+            ) : issuedCodePreview ? (
+              <div className="p-2.5 rounded-xl bg-app border border-subtle text-ink-secondary text-xs">
+                Dev preview code for {resetEmail}:{' '}
+                <strong className="font-mono text-brand-deep select-all">
+                  {issuedCodePreview}
+                </strong>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-status-danger/10 border border-status-danger/30 text-coral-ink text-xs leading-relaxed">
+                {recoveryDelivery.message ||
+                  'SMTP email delivery is not configured on this server yet (SMTP_HOST / SMTP_USER / SMTP_PASS).'}
+              </div>
+            )}
 
             <LabelInputContainer>
               <Label htmlFor="reset-code">6-Digit Code</Label>
               <Input
                 id="reset-code"
                 type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="123456"
                 required
                 value={resetCode}
-                onChange={(e) => setResetCode(e.target.value)}
+                onChange={(e) => setResetCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               />
             </LabelInputContainer>
 
@@ -437,6 +468,24 @@ export default function LoginPage() {
             >
               {resetLoading ? 'Updating...' : 'Update Password →'}
             </button>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <button
+                type="button"
+                onClick={() => dispatchRecovery({ type: 'OPEN' })}
+                className="text-ink-secondary hover:text-ink-primary cursor-pointer"
+              >
+                ← Change email
+              </button>
+              <button
+                type="button"
+                disabled={resetLoading}
+                onClick={handleRequestResetCode}
+                className="text-brand-deep hover:underline font-medium cursor-pointer disabled:opacity-60"
+              >
+                Resend code
+              </button>
+            </div>
           </form>
         )}
 
@@ -461,8 +510,8 @@ export default function LoginPage() {
           </div>
         )}
       </div>
-    </div>
-  ) : null;
+    </PortalModal>
+  );
 
   return (
     <AuthShell
