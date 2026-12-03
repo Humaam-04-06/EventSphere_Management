@@ -155,15 +155,18 @@ export const createExhibitor = async (req, res, next) => {
       }
     }
 
-    let ownerUserId = req.body?.userId || req.user._id;
-    const targetEmail = String(safeFields.email || '').toLowerCase().trim();
-    if (!req.body?.userId && targetEmail) {
-      if (isDBConnected()) {
-        const linked = await User.findOne({ email: targetEmail }).select('_id').lean();
-        if (linked?._id) ownerUserId = linked._id;
-      } else {
-        const linked = getFallbackUserByEmail(targetEmail);
-        if (linked?._id) ownerUserId = linked._id;
+    let ownerUserId = req.user._id;
+    if (req.user.role === 'admin') {
+      ownerUserId = req.body?.userId || req.user._id;
+      const targetEmail = String(safeFields.email || '').toLowerCase().trim();
+      if (!req.body?.userId && targetEmail) {
+        if (isDBConnected()) {
+          const linked = await User.findOne({ email: targetEmail }).select('_id').lean();
+          if (linked?._id) ownerUserId = linked._id;
+        } else {
+          const linked = getFallbackUserByEmail(targetEmail);
+          if (linked?._id) ownerUserId = linked._id;
+        }
       }
     }
 

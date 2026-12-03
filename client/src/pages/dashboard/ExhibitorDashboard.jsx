@@ -24,6 +24,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import PortalModal from '../../components/common/PortalModal';
 
 const InteractivePieChart = lazy(() => import('../../components/charts/InteractivePieChart'));
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
@@ -384,7 +385,7 @@ export default function ExhibitorDashboard() {
 
         if (tktRes?.success && Array.isArray(tktRes.data)) {
           setInquiries(
-            tktRes.data.slice(0, 8).map((t) => ({
+            tktRes.data.map((t) => ({
               id: t._id || t.id,
               target: t.target || t.sender,
               subject: t.subject,
@@ -597,7 +598,31 @@ export default function ExhibitorDashboard() {
 
     try {
       if (!exhibitorRecordId) {
-        showToast('New exhibitor records can only be provisioned by an Administrator.');
+        const ticketRes = await api.tickets.create({
+          sender: `${payload.company} (${payload.email})`,
+          target: 'Organizer Command',
+          category: 'Exhibitor Provisioning Request',
+          priority: 'high',
+          subject: `Exhibitor Onboarding Application for ${payload.company} (${payload.expoTitle}) • Category: ${payload.category} • Tier: ${payload.tier} • City: ${payload.city || 'TBD'} • Products: ${payload.products.join(', ')} • Contact: ${payload.contact} (${payload.email})`,
+          status: 'open',
+        });
+        if (!ticketRes?.success || !ticketRes.data) {
+          showToast(ticketRes?.message || 'Unable to submit exhibitor provisioning request.');
+          return;
+        }
+        setInquiries((prev) => [
+          {
+            id: ticketRes.data._id || ticketRes.data.id || `req-${Date.now()}`,
+            target: 'Organizer Command',
+            subject: ticketRes.data.subject,
+            time: ticketRes.data.time || 'Just Now',
+            reply: 'Status: open (Pending Organizer Provisioning)',
+            status: ticketRes.data.status || 'open',
+          },
+          ...prev,
+        ]);
+        closeModal();
+        showToast('Expo application sent to Organizer Command for exhibitor provisioning!');
         return;
       }
       const res = await api.exhibitors.update(exhibitorRecordId, payload);
@@ -970,9 +995,16 @@ export default function ExhibitorDashboard() {
               Complete Your Expo Exhibitor Registration
             </h2>
             <p className="text-xs text-ink-secondary mt-0.5">
-              Use the <strong className="text-ink-primary">Apply to Expo</strong> action below to submit your company profile and documents for review.
+              Submit your company profile, showcased products, and compliance docs to Organizer Command for provisioning.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={openApplyModal}
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-xs text-on-brand font-semibold transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+          >
+            Apply to Expo →
+          </button>
         </div>
       )}
 
@@ -1782,434 +1814,422 @@ export default function ExhibitorDashboard() {
       )}
 
       {/* Modal: Edit Company Profile */}
-      {showProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold font-display text-ink-primary">Edit Company Profile</h3>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-3.5 text-xs font-sans">
-              <div className="grid grid-cols-4 gap-3">
-                <div className="col-span-3">
-                  <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={profile.company}
-                    onChange={(e) => setProfile({ ...profile, company: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-status-available focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Mark</label>
-                  <input
-                    type="text"
-                    maxLength={3}
-                    value={profile.logoText}
-                    onChange={(e) => setProfile({ ...profile, logoText: e.target.value.toUpperCase() })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary text-center font-mono font-bold focus:border-status-available focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Contact Email</label>
-                <input
-                  type="email"
-                  required
-                  value={profile.email}
-                  onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-status-available focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Showcase Tagline</label>
-                <textarea
-                  rows={3}
-                  value={profile.tagline}
-                  onChange={(e) => setProfile({ ...profile, tagline: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-status-available focus:outline-none resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold cursor-pointer"
-                >
-                  Save Profile
-                </button>
-              </div>
-            </form>
-          </div>
+      <PortalModal isOpen={showProfileModal} onClose={closeModal} maxWidthClass="max-w-md">
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="text-lg font-bold font-display text-ink-primary">Edit Company Profile</h3>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={closeModal}
+            className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleSaveProfile} className="space-y-3.5 text-xs font-sans">
+          <div className="grid grid-cols-4 gap-3">
+            <div className="col-span-3">
+              <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
+              <input
+                type="text"
+                required
+                value={profile.company}
+                onChange={(e) => setProfile({ ...profile, company: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-status-available focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Mark</label>
+              <input
+                type="text"
+                maxLength={3}
+                value={profile.logoText}
+                onChange={(e) => setProfile({ ...profile, logoText: e.target.value.toUpperCase() })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary text-center font-mono font-bold focus:border-status-available focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Contact Email</label>
+            <input
+              type="email"
+              required
+              value={profile.email}
+              onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-status-available focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Showcase Tagline</label>
+            <textarea
+              rows={3}
+              value={profile.tagline}
+              onChange={(e) => setProfile({ ...profile, tagline: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-status-available focus:outline-none resize-none"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold cursor-pointer"
+            >
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </PortalModal>
 
       {/* Modal: Issue New Staff Badge */}
-      {showAddStaffModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-sm rounded-3xl bg-sidebar border border-subtle p-6 shadow-2xl relative">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold font-display text-ink-primary">Issue Staff Badge</h3>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-sans">
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Staff Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Jordan Patel"
-                  value={newStaff.name}
-                  onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-sage focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Booth Role</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Hardware Demo Engineer"
-                  value={newStaff.role}
-                  onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-sage focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-subtle/70">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-3.5 py-2 rounded-xl bg-surface text-ink-secondary cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold cursor-pointer"
-                >
-                  Issue Pass
-                </button>
-              </div>
-            </form>
-          </div>
+      <PortalModal isOpen={showAddStaffModal} onClose={closeModal} maxWidthClass="max-w-sm">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-bold font-display text-ink-primary">Issue Staff Badge</h3>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={closeModal}
+            className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs font-sans">
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Staff Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Jordan Patel"
+              value={newStaff.name}
+              onChange={(e) => setNewStaff({ ...newStaff, name: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-sage focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Booth Role</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Hardware Demo Engineer"
+              value={newStaff.role}
+              onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-sage focus:outline-none"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-subtle/70">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="px-3.5 py-2 rounded-xl bg-surface text-ink-secondary cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold cursor-pointer"
+            >
+              Issue Pass
+            </button>
+          </div>
+        </form>
+      </PortalModal>
 
       {/* Modal: Add Walkup Lead */}
-      {showAddLeadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold font-display text-ink-primary">Capture Lead</h3>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddLeadSubmit} className="space-y-3.5 text-xs font-sans">
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Attendee Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Johnathan Mercer"
-                  value={newLead.name}
-                  onChange={(e) => setNewLead({ ...newLead, name: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Role</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Head of AI"
-                    value={newLead.role}
-                    onChange={(e) => setNewLead({ ...newLead, role: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Lead Score</label>
-                  <select
-                    value={newLead.score}
-                    onChange={(e) => setNewLead({ ...newLead, score: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-status-available focus:outline-none"
-                  >
-                    <option value="Hot">Hot (Immediate POC)</option>
-                    <option value="Warm">Warm (Follow-up)</option>
-                    <option value="Cold">Cold (Information)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Company</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Boston Robotics Ventures"
-                  value={newLead.company}
-                  onChange={(e) => setNewLead({ ...newLead, company: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Email</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="e.g. jmercer@bostonrobotics.com"
-                  value={newLead.email}
-                  onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Notes</label>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. Evaluating 50x Jetson Orin modules."
-                  value={newLead.notes}
-                  onChange={(e) => setNewLead({ ...newLead, notes: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none resize-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
-                >
-                  Save Lead
-                </button>
-              </div>
-            </form>
-          </div>
+      <PortalModal isOpen={showAddLeadModal} onClose={closeModal} maxWidthClass="max-w-md">
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="text-lg font-bold font-display text-ink-primary">Capture Lead</h3>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={closeModal}
+            className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleAddLeadSubmit} className="space-y-3.5 text-xs font-sans">
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Attendee Name</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Johnathan Mercer"
+              value={newLead.name}
+              onChange={(e) => setNewLead({ ...newLead, name: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Role</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Head of AI"
+                value={newLead.role}
+                onChange={(e) => setNewLead({ ...newLead, role: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Lead Score</label>
+              <select
+                value={newLead.score}
+                onChange={(e) => setNewLead({ ...newLead, score: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-status-available focus:outline-none"
+              >
+                <option value="Hot">Hot (Immediate POC)</option>
+                <option value="Warm">Warm (Follow-up)</option>
+                <option value="Cold">Cold (Information)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Company</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Boston Robotics Ventures"
+              value={newLead.company}
+              onChange={(e) => setNewLead({ ...newLead, company: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Email</label>
+            <input
+              type="email"
+              required
+              placeholder="e.g. jmercer@bostonrobotics.com"
+              value={newLead.email}
+              onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Notes</label>
+            <textarea
+              rows={2}
+              placeholder="e.g. Evaluating 50x Jetson Orin modules."
+              value={newLead.notes}
+              onChange={(e) => setNewLead({ ...newLead, notes: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2 text-ink-primary placeholder-ink-muted focus:border-status-available focus:outline-none resize-none"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
+            >
+              Save Lead
+            </button>
+          </div>
+        </form>
+      </PortalModal>
 
       {/* Modal: Apply to Expo */}
-      {showApplyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h3 className="text-lg font-bold font-display text-ink-primary">Apply to Expo Event</h3>
-                <p className="text-xs text-ink-secondary font-sans">
-                  Submit company details, showcase products, and required compliance docs.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleApplyToExpo} className="space-y-3.5 text-xs font-sans">
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Target Expo</label>
-                <select
-                  value={applyForm.expoId}
-                  onChange={(e) => setApplyForm({ ...applyForm, expoId: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
-                >
-                  {(exposCatalog.length > 0
-                    ? exposCatalog
-                    : [{ _id: 'expo-robotics-2026', title: 'World Robotics & Autonomous Systems Expo 2026' }]
-                  ).map((ex) => (
-                    <option key={ex._id || ex.id} value={ex._id || ex.id}>
-                      {ex.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={applyForm.company}
-                    onChange={(e) => setApplyForm({ ...applyForm, company: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Primary Contact</label>
-                  <input
-                    type="text"
-                    required
-                    value={applyForm.contact}
-                    onChange={(e) => setApplyForm({ ...applyForm, contact: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Work Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={applyForm.email}
-                    onChange={(e) => setApplyForm({ ...applyForm, email: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Industry Category</label>
-                  <select
-                    value={applyForm.category}
-                    onChange={(e) => setApplyForm({ ...applyForm, category: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                  >
-                    <option value="Humanoid & Quadruped Robotics">Humanoid & Quadruped Robotics</option>
-                    <option value="Autonomous AI Workers">Autonomous AI Workers</option>
-                    <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
-                    <option value="Heavy Industrial & Automotive">Heavy Industrial & Automotive</option>
-                    <option value="Warehouse Bipedal Systems">Warehouse Bipedal Systems</option>
-                    <option value="Robotics & AI">Robotics & AI</option>
-                    <option value="BioTech & Diagnostics">BioTech & Diagnostics</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Preferred Booth Tier</label>
-                  <select
-                    value={applyForm.tier}
-                    onChange={(e) => setApplyForm({ ...applyForm, tier: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                  >
-                    <option value="Standard Inline - 10x10">Standard Inline - 10x10</option>
-                    <option value="Corner Pavilion - 15x15">Corner Pavilion - 15x15</option>
-                    <option value="Island Pavilion - 20x20">Island Pavilion - 20x20</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Headquarters City</label>
-                  <input
-                    type="text"
-                    value={applyForm.city}
-                    onChange={(e) => setApplyForm({ ...applyForm, city: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">
-                  Products & Services Showcased (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Autonomous Arm V4, Vision Edge Controller"
-                  value={applyForm.productsText}
-                  onChange={(e) => setApplyForm({ ...applyForm, productsText: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-ink-secondary font-medium mb-1">Company Overview</label>
-                <textarea
-                  rows={2}
-                  required
-                  placeholder="Briefly describe what visitors will experience at your booth..."
-                  value={applyForm.tagline}
-                  onChange={(e) => setApplyForm({ ...applyForm, tagline: e.target.value })}
-                  className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none resize-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Liability Insurance File</label>
-                  <input
-                    type="text"
-                    value={applyForm.insuranceDoc}
-                    onChange={(e) => setApplyForm({ ...applyForm, insuranceDoc: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary font-mono focus:border-brand focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-ink-secondary font-medium mb-1">Safety / Rigging Spec File</label>
-                  <input
-                    type="text"
-                    value={applyForm.safetyDoc}
-                    onChange={(e) => setApplyForm({ ...applyForm, safetyDoc: e.target.value })}
-                    className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary font-mono focus:border-brand focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer"
-                >
-                  Submit Expo Application
-                </button>
-              </div>
-            </form>
+      <PortalModal isOpen={showApplyModal} onClose={closeModal} maxWidthClass="max-w-lg">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h3 className="text-lg font-bold font-display text-ink-primary">Apply to Expo Event</h3>
+            <p className="text-xs text-ink-secondary font-sans">
+              Submit company details, showcase products, and required compliance docs.
+            </p>
           </div>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={closeModal}
+            className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleApplyToExpo} className="space-y-3.5 text-xs font-sans">
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Target Expo</label>
+            <select
+              value={applyForm.expoId}
+              onChange={(e) => setApplyForm({ ...applyForm, expoId: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
+            >
+              {(exposCatalog.length > 0
+                ? exposCatalog
+                : [{ _id: 'expo-robotics-2026', title: 'World Robotics & Autonomous Systems Expo 2026' }]
+              ).map((ex) => (
+                <option key={ex._id || ex.id} value={ex._id || ex.id}>
+                  {ex.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Company Name</label>
+              <input
+                type="text"
+                required
+                value={applyForm.company}
+                onChange={(e) => setApplyForm({ ...applyForm, company: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Primary Contact</label>
+              <input
+                type="text"
+                required
+                value={applyForm.contact}
+                onChange={(e) => setApplyForm({ ...applyForm, contact: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Work Email</label>
+              <input
+                type="email"
+                required
+                value={applyForm.email}
+                onChange={(e) => setApplyForm({ ...applyForm, email: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Industry Category</label>
+              <select
+                value={applyForm.category}
+                onChange={(e) => setApplyForm({ ...applyForm, category: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+              >
+                <option value="Humanoid & Quadruped Robotics">Humanoid & Quadruped Robotics</option>
+                <option value="Autonomous AI Workers">Autonomous AI Workers</option>
+                <option value="Silicon & Spatial Computing">Silicon & Spatial Computing</option>
+                <option value="Heavy Industrial & Automotive">Heavy Industrial & Automotive</option>
+                <option value="Warehouse Bipedal Systems">Warehouse Bipedal Systems</option>
+                <option value="Robotics & AI">Robotics & AI</option>
+                <option value="BioTech & Diagnostics">BioTech & Diagnostics</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Preferred Booth Tier</label>
+              <select
+                value={applyForm.tier}
+                onChange={(e) => setApplyForm({ ...applyForm, tier: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+              >
+                <option value="Standard Inline - 10x10">Standard Inline - 10x10</option>
+                <option value="Corner Pavilion - 15x15">Corner Pavilion - 15x15</option>
+                <option value="Island Pavilion - 20x20">Island Pavilion - 20x20</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Headquarters City</label>
+              <input
+                type="text"
+                value={applyForm.city}
+                onChange={(e) => setApplyForm({ ...applyForm, city: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">
+              Products & Services Showcased (comma-separated)
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Autonomous Arm V4, Vision Edge Controller"
+              value={applyForm.productsText}
+              onChange={(e) => setApplyForm({ ...applyForm, productsText: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-ink-secondary font-medium mb-1">Company Overview</label>
+            <textarea
+              rows={2}
+              required
+              placeholder="Briefly describe what visitors will experience at your booth..."
+              value={applyForm.tagline}
+              onChange={(e) => setApplyForm({ ...applyForm, tagline: e.target.value })}
+              className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary focus:border-brand focus:outline-none resize-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Liability Insurance File</label>
+              <input
+                type="text"
+                value={applyForm.insuranceDoc}
+                onChange={(e) => setApplyForm({ ...applyForm, insuranceDoc: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary font-mono focus:border-brand focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-ink-secondary font-medium mb-1">Safety / Rigging Spec File</label>
+              <input
+                type="text"
+                value={applyForm.safetyDoc}
+                onChange={(e) => setApplyForm({ ...applyForm, safetyDoc: e.target.value })}
+                className="w-full rounded-xl bg-app border border-subtle px-3 py-2 text-ink-primary font-mono focus:border-brand focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-subtle/70">
+            <button
+              type="button"
+              onClick={closeModal}
+              className="px-4 py-2 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold cursor-pointer"
+            >
+              {exhibitorRecordId ? 'Update Expo Application' : 'Send Onboarding Application'}
+            </button>
+          </div>
+        </form>
+      </PortalModal>
     </DashboardLayout>
   );
 }
