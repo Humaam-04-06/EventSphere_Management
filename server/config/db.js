@@ -5,41 +5,62 @@ import { redactMongoUri } from './security.js';
 // Disable Mongoose command buffering when disconnected so offline fallback is instant (sub-2ms)
 mongoose.set('bufferCommands', false);
 
-let connectPromise = null;
+const inFlightConnections = new WeakMap();
+const seededClients = new WeakSet();
 
-export const connectDB = async () => {
-  if (mongoose.connection.readyState === 1) {
-    return mongoose.connection;
+/**
+ * Connects cleanly to MongoDB (deduplicating concurrent cold-start calls and
+ * re-connecting whenever a serverless idle socket drops back to readyState !== 1).
+ */
+export const connectDB = async ({
+  mongooseClient = mongoose,
+  seedFn = seedDatabase,
+} = {}) => {
+  if (mongooseClient.connection?.readyState === 1) {
+    return mongooseClient.connection;
   }
 
-  if (connectPromise) {
-    return connectPromise;
+  const existingPromise = inFlightConnections.get(mongooseClient);
+  if (existingPromise) {
+    return existingPromise;
   }
 
   const mongoURI = process.env.MONGO_URI || 'mongodb://localhost:27017/eventsphere';
 
-  connectPromise = (async () => {
+  const attemptPromise = (async () => {
     try {
-      const conn = await mongoose.connect(mongoURI, {
-        serverSelectionTimeoutMS: process.env.VERCEL ? 5000 : 2500,
+      const conn = await mongooseClient.connect(mongoURI, {
+        serverSelectionTimeoutMS: process.env.VERCEL ? 8000 : 2500,
+        maxPoolSize: process.env.VERCEL ? 5 : 10,
+        socketTimeoutMS: 20000,
       });
-      console.log(`[Database] MongoDB Connected: ${conn.connection.host}/${conn.connection.name}`);
+      const activeConn = conn?.connection || mongooseClient.connection;
+      console.log(
+        `[Database] MongoDB Connected: ${activeConn?.host || 'atlas'}/${activeConn?.name || 'eventsphere'}`
+      );
 
-      // Auto-seed initial records if database collections are completely empty
-      await seedDatabase(false).catch((seedErr) => {
-        console.warn('[Auto-Seed Warning]', seedErr.message);
-      });
+      // Auto-seed once per connected client lifecycle if collections are completely empty
+      if (!seededClients.has(mongooseClient)) {
+        try {
+          await seedFn(false);
+          seededClients.add(mongooseClient);
+        } catch (seedErr) {
+          console.warn('[Auto-Seed Warning]', seedErr.message);
+        }
+      }
 
-      return conn.connection;
+      return activeConn;
     } catch (error) {
-      connectPromise = null;
       console.warn(`[Database Warning] Could not connect to MongoDB at ${redactMongoUri(mongoURI)}`);
       console.log('[Database Info] Running in hybrid fallback mode with shared runtime memoryStore.');
       return null;
+    } finally {
+      inFlightConnections.delete(mongooseClient);
     }
   })();
 
-  return connectPromise;
+  inFlightConnections.set(mongooseClient, attemptPromise);
+  return attemptPromise;
 };
 
 export const isDBConnected = () => mongoose.connection.readyState === 1;

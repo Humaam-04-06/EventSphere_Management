@@ -9,6 +9,7 @@ const { server } = await import('../server.js');
 const { generateTotpToken, getWebhookSecret } = await import('../config/security.js');
 const { resetGroqKeyCooldowns, sendWithGroqFailover } = await import('../controllers/chatController.js');
 const { handleOAuthCallback } = await import('../controllers/authController.js');
+const { connectDB } = await import('../config/db.js');
 
 let baseUrl = '';
 
@@ -1501,5 +1502,52 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
       if (prevGithubSecret === undefined) delete process.env.GITHUB_CLIENT_SECRET;
       else process.env.GITHUB_CLIENT_SECRET = prevGithubSecret;
     }
+  });
+
+  it('deduplicates concurrent connectDB attempts and reconnects cleanly after idle disconnect', async () => {
+    let connectCalls = 0;
+    let seedCalls = 0;
+    let resolveConnect;
+
+    const mockMongoose = {
+      connection: { readyState: 0, host: 'mock-atlas', name: 'eventsphere' },
+      async connect() {
+        connectCalls += 1;
+        await new Promise((resolve) => {
+          resolveConnect = resolve;
+        });
+        mockMongoose.connection.readyState = 1;
+        return mockMongoose;
+      },
+    };
+    const mockSeed = async () => {
+      seedCalls += 1;
+    };
+
+    // Concurrent requests while disconnected should share one connect() call
+    const p1 = connectDB({ mongooseClient: mockMongoose, seedFn: mockSeed });
+    const p2 = connectDB({ mongooseClient: mockMongoose, seedFn: mockSeed });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(connectCalls, 1);
+    resolveConnect();
+
+    const [conn1, conn2] = await Promise.all([p1, p2]);
+    assert.equal(conn1.readyState, 1);
+    assert.equal(conn2.readyState, 1);
+    assert.equal(seedCalls, 1);
+
+    // Connected fast-path should not reconnect
+    await connectDB({ mongooseClient: mockMongoose, seedFn: mockSeed });
+    assert.equal(connectCalls, 1);
+
+    // Simulate serverless idle socket drop (readyState resets to 0) -> must reconnect cleanly
+    mockMongoose.connection.readyState = 0;
+    const p3 = connectDB({ mongooseClient: mockMongoose, seedFn: mockSeed });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(connectCalls, 2);
+    resolveConnect();
+    const conn3 = await p3;
+    assert.equal(conn3.readyState, 1);
+    assert.equal(seedCalls, 1);
   });
 });
