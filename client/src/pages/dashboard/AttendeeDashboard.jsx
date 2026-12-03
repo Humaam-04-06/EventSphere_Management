@@ -23,6 +23,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
+import PortalModal from '../../components/common/PortalModal';
 import TokenCountdownBar from '../../components/common/TokenCountdownBar';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
 import { buildQrMatrix, downloadPdfDocument } from '../../lib/downloads';
@@ -218,6 +219,7 @@ export default function AttendeeDashboard() {
   const [exhibitorQuery, setExhibitorQuery] = useState('');
   const [exhibitorCategory, setExhibitorCategory] = useState('All');
   const [inquiryExhibitor, setInquiryExhibitor] = useState(null);
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
   const [inquiryForm, setInquiryForm] = useState({
     time: 'Tomorrow • 01:30 PM - 02:00 PM',
     topic: '',
@@ -608,9 +610,14 @@ export default function AttendeeDashboard() {
 
   const handleSubmitInquiry = async (e) => {
     e.preventDefault();
-    if (!inquiryExhibitor || !inquiryForm.topic.trim()) return;
+    if (!inquiryExhibitor || inquirySubmitting) return;
+    if (!inquiryForm.topic.trim()) {
+      showToast('Please enter a meeting topic before sending your request.');
+      return;
+    }
     if (submittingActionsRef.current.has('inquiry')) return;
     submittingActionsRef.current.add('inquiry');
+    setInquirySubmitting(true);
 
     try {
       const res = await api.meetings.create({
@@ -645,13 +652,18 @@ export default function AttendeeDashboard() {
     } catch {
       showToast('Unable to reach server to submit inquiry.');
     } finally {
+      setInquirySubmitting(false);
       submittingActionsRef.current.delete('inquiry');
     }
   };
 
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
-    if (!feedbackNotes.trim() || feedbackSubmitting) return;
+    if (feedbackSubmitting) return;
+    if (!feedbackNotes.trim()) {
+      showToast('Please enter a feedback message before submitting.');
+      return;
+    }
     if (submittingActionsRef.current.has('feedback')) return;
     submittingActionsRef.current.add('feedback');
     setFeedbackSubmitting(true);
@@ -1394,6 +1406,7 @@ export default function AttendeeDashboard() {
                       <button
                         key={star}
                         type="button"
+                        aria-label={`Rate ${star} out of 5`}
                         onClick={() => setFeedbackRating(star)}
                         className={`text-sm cursor-pointer transition-colors ${
                           star <= feedbackRating ? 'text-coral-ink' : 'text-subtle'
@@ -1431,10 +1444,24 @@ export default function AttendeeDashboard() {
           </div>
 
           <div className="rounded-3xl bg-sidebar border border-subtle p-6 shadow-xl">
-            <h3 className="text-base font-bold font-display text-ink-primary mb-1">My Feedback</h3>
-            <p className="text-xs text-ink-secondary font-sans mb-4">
-              Recent submissions and organizer replies
-            </p>
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h3 className="text-base font-bold font-display text-ink-primary mb-1">My Feedback</h3>
+                <p className="text-xs text-ink-secondary font-sans">
+                  Recent submissions and organizer replies
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
+                <span className="px-2.5 py-1 rounded-full bg-surface border border-subtle text-ink-secondary">
+                  {submittedTickets.length} Logged
+                </span>
+                {submittedTickets.some((t) => t.reply) && (
+                  <span className="px-2.5 py-1 rounded-full bg-status-available/15 border border-status-available/30 text-brand-deep font-semibold">
+                    {submittedTickets.filter((t) => t.reply).length} Replied
+                  </span>
+                )}
+              </div>
+            </div>
 
             {submittedTickets.length === 0 ? (
               <div className="p-6 rounded-2xl bg-app border border-subtle text-center text-xs font-sans text-ink-secondary">
@@ -1482,9 +1509,15 @@ export default function AttendeeDashboard() {
       )}
 
       {/* Modal: Exhibitor Appointment & Inquiry */}
-      {inquiryExhibitor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171a15]/70 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl bg-sidebar border border-subtle p-6 sm:p-8 shadow-2xl relative">
+      <PortalModal
+        isOpen={Boolean(inquiryExhibitor)}
+        onClose={() => {
+          if (!inquirySubmitting) setInquiryExhibitor(null);
+        }}
+        maxWidthClass="max-w-md"
+      >
+        {inquiryExhibitor && (
+          <>
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-lg font-bold font-display text-ink-primary">
@@ -1496,6 +1529,7 @@ export default function AttendeeDashboard() {
               </div>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setInquiryExhibitor(null)}
                 className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary cursor-pointer"
               >
@@ -1538,16 +1572,17 @@ export default function AttendeeDashboard() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold cursor-pointer flex items-center gap-1.5"
+                  disabled={inquirySubmitting}
+                  className="px-5 py-2 rounded-xl bg-sage hover:bg-sage-hover text-on-sage font-semibold cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <FontAwesomeIcon icon={faPaperPlane} />
-                  <span>Send Request</span>
+                  <span>{inquirySubmitting ? 'Sending...' : 'Send Request'}</span>
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </PortalModal>
     </DashboardLayout>
   );
 }
