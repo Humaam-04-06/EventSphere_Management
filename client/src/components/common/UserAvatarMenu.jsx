@@ -31,8 +31,13 @@ const SIZE_CLASSES = {
 };
 
 export function UserAvatarBadge({ user, size = 'md', className }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const initials = getUserInitials(user?.name || user?.email);
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [user?.profileImage]);
 
   return (
     <div
@@ -42,10 +47,12 @@ export function UserAvatarBadge({ user, size = 'md', className }) {
         className
       )}
     >
-      {user?.profileImage ? (
+      {user?.profileImage && !imgFailed ? (
         <img
           src={user.profileImage}
           alt={user?.name ? `${user.name} avatar` : 'User avatar'}
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
           className="w-full h-full object-cover"
         />
       ) : (

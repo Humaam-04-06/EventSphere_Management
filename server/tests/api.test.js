@@ -1451,7 +1451,7 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
 
       const badRes = makeMockRes();
       await handleOAuthCallback(badReq, badRes);
-      assert.ok(badRes.redirectUrl.includes('/login?oauth_error='));
+      assert.ok(badRes.redirectUrl.includes('/?oauth_error='));
 
       // Valid Google callback provisions attendee user (never admin even if requested) & issues session cookie
       const validReq = {
@@ -1482,7 +1482,12 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
         },
       });
       assert.equal(validRes.statusCode, 302);
-      assert.ok(validRes.redirectUrl.startsWith('http://localhost:5173/dashboard/attendee'));
+      const validRedirect = new URL(validRes.redirectUrl);
+      assert.equal(validRedirect.origin, 'http://localhost:5173');
+      assert.equal(validRedirect.pathname, '/');
+      assert.equal(validRedirect.searchParams.get('oauth_next'), '/dashboard/attendee');
+      assert.equal(validRedirect.searchParams.get('oauth_avatar'), '1');
+      assert.equal(validRedirect.searchParams.get('oauth_provider'), 'google');
       assert.ok(validRes.cookies.eventsphere_session?.val);
       assert.ok(validRes.cookies.eventsphere_csrf?.val);
       assert.ok(!redirectedTo.includes('evil.attacker.test'));

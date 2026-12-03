@@ -50,9 +50,9 @@ export const clearAuthSession = async () => {
   notifyAuthChanged();
 };
 
-export const bootstrapAuthSession = async () => {
-  if (sessionState.status !== 'resolving') return sessionState.user;
-  if (!bootstrapPromise) {
+export const bootstrapAuthSession = async ({ force = false } = {}) => {
+  if (!force && sessionState.status !== 'resolving') return sessionState.user;
+  if (force || !bootstrapPromise) {
     bootstrapPromise = api.auth
       .getMe()
       .then((res) => {
@@ -60,9 +60,11 @@ export const bootstrapAuthSession = async () => {
           res?.success && res.user
             ? { status: 'authenticated', user: res.user }
             : { status: 'anonymous', user: null };
+        return sessionState.user;
       })
       .catch(() => {
         sessionState = { status: 'anonymous', user: null };
+        return null;
       })
       .finally(() => {
         bootstrapPromise = null;

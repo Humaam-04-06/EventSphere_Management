@@ -1,11 +1,12 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import TopHeader from './components/navigation/TopHeader';
 import DockNavbar from './components/navigation/DockNavbar';
 import ScrollToTop from './components/common/ScrollToTop';
 import ProtectedRoute from './components/common/ProtectedRoute';
-import { getDashboardPathForRole, useAuthSession } from './lib/auth';
+import OAuthAvatarChoiceModal from './components/auth/OAuthAvatarChoiceModal';
+import { bootstrapAuthSession, getDashboardPathForRole, useAuthSession } from './lib/auth';
 import { initLenisSmoothScroll } from './lib/smoothScroll';
 import { getDevicePerformanceProfile } from './lib/performance';
 
@@ -60,12 +61,54 @@ function DashboardRedirect() {
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuthSession();
   const isDashboard = location.pathname.startsWith('/dashboard');
   const perf = getDevicePerformanceProfile();
+  const [oauthAvatarPrompt, setOAuthAvatarPrompt] = useState({
+    open: false,
+    provider: 'google',
+  });
 
   useEffect(() => {
     return initLenisSmoothScroll();
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const oauthError = params.get('oauth_error');
+    const oauthMfa = params.get('oauth_mfa');
+    const mfaToken = params.get('mfaToken');
+    const oauthNext = params.get('oauth_next');
+    const oauthAvatar = params.get('oauth_avatar');
+    const oauthProvider = params.get('oauth_provider') || 'google';
+
+    if (location.pathname === '/' && oauthError) {
+      navigate(`/login?oauth_error=${encodeURIComponent(oauthError)}`, { replace: true });
+      return;
+    }
+
+    if (location.pathname === '/' && oauthMfa === '1' && mfaToken) {
+      navigate(`/login?oauth_mfa=1&mfaToken=${encodeURIComponent(mfaToken)}`, { replace: true });
+      return;
+    }
+
+    if (oauthNext) {
+      let active = true;
+      const safeTarget =
+        oauthNext.startsWith('/') && !oauthNext.startsWith('//') ? oauthNext : '/dashboard';
+      bootstrapAuthSession({ force: true }).finally(() => {
+        if (!active) return;
+        navigate(safeTarget, { replace: true });
+        if (oauthAvatar === '1') {
+          setOAuthAvatarPrompt({ open: true, provider: oauthProvider });
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+  }, [location.pathname, location.search, navigate]);
 
   return (
     <MotionConfig reducedMotion={perf.isLowSpec ? 'always' : 'user'}>
@@ -144,6 +187,14 @@ export default function App() {
         <Suspense fallback={null}>
           <EventSphereChatbot />
         </Suspense>
+
+        {/* 5. First-Time OAuth Profile Photo Choice Modal */}
+        <OAuthAvatarChoiceModal
+          open={oauthAvatarPrompt.open}
+          provider={oauthAvatarPrompt.provider}
+          user={user}
+          onClose={() => setOAuthAvatarPrompt((prev) => ({ ...prev, open: false }))}
+        />
       </div>
     </MotionConfig>
   );

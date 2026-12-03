@@ -551,6 +551,9 @@ const provisionOrSignInVerifiedOAuthUser = async ({
     return { ok: true };
   };
 
+  let isNewUser = false;
+  let promptAvatarChoice = false;
+
   if (isDBConnected()) {
     let user = await User.findOne({ email: normalizedEmail }).select('+mfaSecret');
     if (user) {
@@ -559,11 +562,14 @@ const provisionOrSignInVerifiedOAuthUser = async ({
       if (safeAvatar && !user.profileImage) {
         user.profileImage = safeAvatar;
         await user.save();
+        promptAvatarChoice = true;
       }
       if (user.mfaEnabled && user.mfaSecret) {
         return { ok: true, mfaRequired: true, mfaToken: generateToken(user, '5m', 'mfa_pending') };
       }
     } else {
+      isNewUser = true;
+      promptAvatarChoice = true;
       user = await User.create({
         name: displayName,
         email: normalizedEmail,
@@ -574,7 +580,7 @@ const provisionOrSignInVerifiedOAuthUser = async ({
         profileImage: safeAvatar,
       });
     }
-    return { ok: true, user };
+    return { ok: true, user, isNewUser, promptAvatarChoice };
   }
 
   let fallbackUser = fallbackUserStore.get(normalizedEmail);
@@ -583,6 +589,7 @@ const provisionOrSignInVerifiedOAuthUser = async ({
     if (!check.ok) return check;
     if (safeAvatar && !fallbackUser.profileImage) {
       fallbackUser.profileImage = safeAvatar;
+      promptAvatarChoice = true;
     }
     if (fallbackUser.mfaEnabled && fallbackUser.mfaSecret) {
       return {
@@ -592,6 +599,8 @@ const provisionOrSignInVerifiedOAuthUser = async ({
       };
     }
   } else {
+    isNewUser = true;
+    promptAvatarChoice = true;
     fallbackUser = {
       _id: `usr_oauth_${provider}_${Date.now()}`,
       name: displayName,
@@ -609,7 +618,7 @@ const provisionOrSignInVerifiedOAuthUser = async ({
     };
     fallbackUserStore.set(normalizedEmail, fallbackUser);
   }
-  return { ok: true, user: fallbackUser };
+  return { ok: true, user: fallbackUser, isNewUser, promptAvatarChoice };
 };
 
 // @desc    Initiate real Google / GitHub OAuth 2.0 Authorization Code flow
@@ -620,13 +629,13 @@ export const oauthStart = (req, res) => {
   const redirectOrigin = resolveSafeFrontendOrigin(req.query.origin, req);
 
   if (!['google', 'github'].includes(provider)) {
-    return res.redirect(`${redirectOrigin}/login?oauth_error=${encodeURIComponent('Unsupported OAuth provider.')}`);
+    return res.redirect(`${redirectOrigin}/?oauth_error=${encodeURIComponent('Unsupported OAuth provider.')}`);
   }
 
   const { clientId, clientSecret } = getOAuthConfig(provider);
   if (!clientId || !clientSecret) {
     return res.redirect(
-      `${redirectOrigin}/login?oauth_error=${encodeURIComponent(`${provider === 'github' ? 'GitHub' : 'Google'} OAuth is not configured on this server yet.`)}`
+      `${redirectOrigin}/?oauth_error=${encodeURIComponent(`${provider === 'github' ? 'GitHub' : 'Google'} OAuth is not configured on this server yet.`)}`
     );
   }
 
@@ -774,12 +783,13 @@ const exchangeOAuthCodeForProfile = async ({ provider, code, callbackUrl, fetchI
 // @route   GET /api/auth/oauth/:provider/callback
 // @access  Public
 export const handleOAuthCallback = async (req, res, { fetchImpl = fetch } = {}) => {
+  res.set?.('Cache-Control', 'no-store');
   const provider = String(req.params.provider || '').toLowerCase().trim();
   const fallbackOrigin = resolveSafeFrontendOrigin('', req);
 
   const redirectError = (origin, message) => {
     res.clearCookie(OAUTH_NONCE_COOKIE, getCookieBaseOptions(true));
-    return res.redirect(`${origin}/login?oauth_error=${encodeURIComponent(message)}`);
+    return res.redirect(`${origin}/?oauth_error=${encodeURIComponent(message)}`);
   };
 
   if (req.query.error) {
@@ -834,7 +844,7 @@ export const handleOAuthCallback = async (req, res, { fetchImpl = fetch } = {}) 
 
     if (result.mfaRequired && result.mfaToken) {
       return res.redirect(
-        `${safeOrigin}/login?oauth_mfa=1&mfaToken=${encodeURIComponent(result.mfaToken)}`
+        `${safeOrigin}/?oauth_mfa=1&mfaToken=${encodeURIComponent(result.mfaToken)}`
       );
     }
 
@@ -859,7 +869,13 @@ export const handleOAuthCallback = async (req, res, { fetchImpl = fetch } = {}) 
         ? decodedState.from
         : rolePath;
 
-    return res.redirect(302, `${safeOrigin}${fromPath}`);
+    const redirectParams = new URLSearchParams({
+      oauth_next: fromPath,
+      oauth_provider: provider,
+      ...(result.promptAvatarChoice ? { oauth_avatar: '1' } : {}),
+    });
+
+    return res.redirect(302, `${safeOrigin}/?${redirectParams.toString()}`);
   } catch (err) {
     return redirectError(safeOrigin, err.message || 'Social authentication failed.');
   }
@@ -1438,6 +1454,7 @@ export const resetPassword = async (req, res, next) => {
 // @route   GET /api/auth/me
 // @access  Private
 export const getMe = async (req, res) => {
+  res.set?.('Cache-Control', 'no-store');
   res.status(200).json({
     success: true,
     user: serializeUser(req.user),

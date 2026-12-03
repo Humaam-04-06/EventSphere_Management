@@ -186,7 +186,7 @@ export const api = {
         body: JSON.stringify(payload),
       }),
     logout: async () => requestJson('/auth/logout', { method: 'POST' }),
-    getMe: async () => requestJson('/auth/me'),
+    getMe: async () => requestJson('/auth/me', { skipCache: true, cache: 'no-store' }),
     updateProfile: async (payload) =>
       requestJson('/auth/profile', {
         method: 'PATCH',
