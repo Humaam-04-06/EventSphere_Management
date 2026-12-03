@@ -1354,11 +1354,13 @@ export const forgotPassword = async (req, res, next) => {
     const hashedToken = crypto.createHash('sha256').update(resetCode).digest('hex');
     const expireAt = new Date(Date.now() + 15 * 60 * 1000);
 
+    let accountExists = false;
     let dbUpdated = false;
     let recipientName = '';
     if (isDBConnected()) {
       const user = await User.findOne({ email: normalizedEmail });
       if (user) {
+        accountExists = true;
         recipientName = user.name || '';
         user.resetPasswordToken = hashedToken;
         user.resetPasswordExpire = expireAt;
@@ -1367,31 +1369,37 @@ export const forgotPassword = async (req, res, next) => {
       }
     } else {
       const fallbackUser = fallbackUserStore.get(normalizedEmail);
-      recipientName = fallbackUser?.name || '';
-      fallbackResetStore.set(normalizedEmail, {
-        hashedToken,
-        expireAt: expireAt.getTime(),
-      });
+      if (fallbackUser) {
+        accountExists = true;
+        recipientName = fallbackUser.name || '';
+        fallbackResetStore.set(normalizedEmail, {
+          hashedToken,
+          expireAt: expireAt.getTime(),
+        });
+      }
     }
 
     const smtpConfigured = isSmtpConfigured();
-    const emailDispatched = await dispatchSafeMail(
-      sendPasswordResetEmail({
-        to: normalizedEmail,
-        name: recipientName,
-        resetCode,
-      }),
-      'password recovery email'
-    );
+    const actualMailSent = accountExists
+      ? await dispatchSafeMail(
+          sendPasswordResetEmail({
+            to: normalizedEmail,
+            name: recipientName,
+            resetCode,
+          }),
+          'password recovery email'
+        )
+      : false;
 
-    const includePreview = !emailDispatched && process.env.NODE_ENV !== 'production';
+    const emailDispatched = smtpConfigured ? (accountExists ? actualMailSent : true) : false;
+    const includePreview = accountExists && !actualMailSent && process.env.NODE_ENV !== 'production';
 
     res.status(200).json({
       success: true,
       message: emailDispatched
-        ? 'Recovery code sent to your email address (valid for 15 minutes).'
+        ? 'If an account matches that email, a 6-digit recovery code has been sent (valid for 15 minutes).'
         : smtpConfigured
-        ? 'Recovery code created, but email delivery failed. Please retry shortly.'
+        ? 'Recovery request received, but email delivery failed. Please retry shortly.'
         : 'Verification recovery code generated (valid for 15 minutes).',
       ...(includePreview ? { previewCode: resetCode } : {}),
       emailDispatched,

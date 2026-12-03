@@ -545,6 +545,13 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
   });
 
   it('completes forgot-password and reset-password flow end-to-end', async () => {
+    const unknownForgot = await anonClient.request('/api/auth/forgot-password', {
+      method: 'POST',
+      body: { email: 'nonexistent.user@invalid.test' },
+    });
+    assert.equal(unknownForgot.status, 200);
+    assert.equal(unknownForgot.data.previewCode, undefined);
+
     const forgot = await anonClient.request('/api/auth/forgot-password', {
       method: 'POST',
       body: { email: 'test.attendee@eventsphere.test' },
