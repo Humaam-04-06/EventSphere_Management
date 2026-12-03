@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MotionValue, motion, useScroll, useTransform } from "motion/react";
 import { cn } from "@/lib/utils";
+import BrandLogoMark from "@/components/common/BrandLogo";
 import {
   IconBrightnessDown,
   IconBrightnessUp,
@@ -664,9 +665,5 @@ export const OptionKey = ({ className }: { className: string }) => {
 };
 
 const EventSphereLidLogo = () => {
-  return (
-    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-current font-mono text-[10px] font-bold leading-none">
-      E
-    </span>
-  );
+  return <BrandLogoMark className="h-5 w-5" showFrame={false} />;
 };

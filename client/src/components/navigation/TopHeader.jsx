@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import UserAvatarMenu from '../common/UserAvatarMenu';
+import BrandLogoMark from '../common/BrandLogo';
 import { useAuthSession } from '../../lib/auth';
 
 export default function TopHeader() {
@@ -13,8 +14,8 @@ export default function TopHeader() {
         to="/"
         className="flex items-center gap-2 sm:gap-3 pointer-events-auto cursor-pointer select-none group"
       >
-        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-surface border border-subtle flex items-center justify-center font-bold text-ink-primary shadow-md shadow-ink-primary/10 group-hover:border-brand transition-colors shrink-0">
-          <span className="text-brand-deep font-mono text-base sm:text-xl font-bold">E</span>
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shadow-md shadow-ink-primary/10 group-hover:scale-[1.03] transition-transform shrink-0 overflow-hidden">
+          <BrandLogoMark className="w-8 h-8 sm:w-10 sm:h-10" />
         </div>
         <div className="flex flex-col [text-shadow:0_1px_8px_rgba(17,17,18,0.85)]">
           <span className="text-base sm:text-xl md:text-2xl font-bold tracking-tight text-ink-primary flex items-center gap-1 font-display leading-tight">

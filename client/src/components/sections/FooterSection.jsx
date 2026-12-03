@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TextHoverEffect } from '@/components/ui/text-hover-effect';
+import BrandLogoMark from '@/components/common/BrandLogo';
 import api from '@/lib/api';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -10,7 +11,6 @@ import {
   faBolt,
   faArrowRight,
   faGlobe,
-  faLayerGroup,
   faBarcode,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -45,9 +45,7 @@ export default function FooterSection() {
           {/* Column 1: Brand & Enterprise Mission */}
           <div className="col-span-2 lg:col-span-2 pr-0 lg:pr-8">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
-              <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm border border-subtle">
-                <FontAwesomeIcon icon={faLayerGroup} className="w-4 h-4 text-on-brand" />
-              </div>
+              <BrandLogoMark className="w-9 h-9 shadow-sm group-hover:scale-[1.03] transition-transform" />
               <span className="text-lg font-bold font-display tracking-tight text-ink-primary group-hover:text-brand-deep transition-colors">
                 EventSphere
               </span>

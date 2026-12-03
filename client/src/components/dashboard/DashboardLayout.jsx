@@ -16,6 +16,7 @@ import { Sidebar, SidebarBody, SidebarLink } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import api from '../../lib/api';
 import UserAvatarMenu, { AvatarUploadModal, UserAvatarBadge } from '../common/UserAvatarMenu';
+import BrandLogoMark from '../common/BrandLogo';
 import { clearAuthSession, useAuthSession } from '../../lib/auth';
 import { getDevicePerformanceProfile } from '../../lib/performance';
 
@@ -391,11 +392,9 @@ const DashboardLogo = ({ onClick }) => {
         e.preventDefault();
         if (onClick) onClick();
       }}
-      className="relative z-20 flex items-center space-x-2.5 py-1 text-sm font-normal text-ink-primary cursor-pointer"
+      className="relative z-20 flex items-center space-x-2.5 py-1 text-sm font-normal text-ink-primary cursor-pointer group"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-sm">
-        E
-      </div>
+      <BrandLogoMark className="h-7 w-7 shrink-0 shadow-sm group-hover:scale-[1.04] transition-transform" />
       <motion.span
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -415,11 +414,9 @@ const DashboardLogoIcon = ({ onClick }) => {
         e.preventDefault();
         if (onClick) onClick();
       }}
-      className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-ink-primary cursor-pointer"
+      className="relative z-20 flex items-center space-x-2 py-1 text-sm font-normal text-ink-primary cursor-pointer group"
     >
-      <div className="h-6 w-6 shrink-0 rounded-tl-lg rounded-tr-sm rounded-br-lg rounded-bl-sm bg-brand flex items-center justify-center text-on-brand font-mono text-xs font-bold shadow-sm">
-        E
-      </div>
+      <BrandLogoMark className="h-7 w-7 shrink-0 shadow-sm group-hover:scale-[1.04] transition-transform" />
     </a>
   );
 };
