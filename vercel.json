@@ -3,7 +3,13 @@
   "services": {
     "client": {
       "root": "client/",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "server": {
       "root": "server/",
@@ -25,40 +31,9 @@
       }
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/(.*)",
       "destination": {
         "service": "client"
-      }
-    },
-    {
-      "source": "/images/(.*)",
-      "destination": {
-        "service": "client"
-      }
-    },
-    {
-      "source": "/icons/(.*)",
-      "destination": {
-        "service": "client"
-      }
-    },
-    {
-      "source": "/favicon.svg",
-      "destination": {
-        "service": "client"
-      }
-    },
-    {
-      "source": "/icons.svg",
-      "destination": {
-        "service": "client"
-      }
-    },
-    {
-      "source": "/((?!api/).*)",
-      "destination": {
-        "service": "client",
-        "path": "/index.html"
       }
     }
   ],
