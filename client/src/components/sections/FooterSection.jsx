@@ -115,7 +115,7 @@ export default function FooterSection() {
               </li>
               <li>
                 <Link to="/security" className="hover:text-brand-deep transition-colors">
-                  Conflict-Free Floor Booking
+                  Pass Verification &amp; Status
                 </Link>
               </li>
               <li>
@@ -189,19 +189,19 @@ export default function FooterSection() {
               <li>
                 <Link to="/security" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
                   <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep w-3 h-3" />
-                  <span>SOC 2 Type II Certified</span>
+                  <span>Account Security &amp; 2FA</span>
                 </Link>
               </li>
               <li>
                 <Link to="/floor-plan" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
                   <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-3 h-3" />
-                  <span>Zero Double-Booking SLA</span>
+                  <span>Conflict-Free Booth Booking</span>
                 </Link>
               </li>
               <li>
                 <Link to="/security" className="flex items-center gap-2 hover:text-brand-deep transition-colors">
                   <FontAwesomeIcon icon={faGlobe} className="text-bronze-ink w-3 h-3" />
-                  <span>GDPR & CCPA Compliant</span>
+                  <span>Privacy &amp; Data Protection</span>
                 </Link>
               </li>
               <li>

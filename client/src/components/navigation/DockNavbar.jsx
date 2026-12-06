@@ -14,7 +14,6 @@ import {
   faIdBadge,
   faStore,
   faClock,
-  faShieldHalved,
   faGaugeHigh,
 } from '@fortawesome/free-solid-svg-icons';
 import { getDashboardPathForRole, useAuthSession } from '@/lib/auth';
@@ -35,7 +34,6 @@ export default function DockNavbar() {
     { id: 'passports', label: 'Passports & Badges', icon: faIdBadge, path: '/passports' },
     { id: 'exhibitors', label: 'Exhibitor Hub', icon: faStore, path: '/exhibitors' },
     { id: 'schedule', label: 'Schedule', icon: faClock, path: '/schedule' },
-    { id: 'security', label: 'Security OS', icon: faShieldHalved, path: '/security' },
     {
       id: 'dashboards',
       label: authenticated ? 'My Dashboard' : 'Sign In / Portal',

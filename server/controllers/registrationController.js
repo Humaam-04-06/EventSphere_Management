@@ -65,13 +65,7 @@ const appendTelemetryLog = (entry) => {
   if (TELEMETRY_LOG_BUFFER.length > 40) TELEMETRY_LOG_BUFFER.pop();
 };
 
-const TELEMETRY_LOG_BUFFER = [
-  { time: '15:32:01.482', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-04 (North Concourse)', passId: '0x9E7F4A2B', ms: 14, status: 'AUTHORIZED' },
-  { time: '15:32:01.610', event: 'MUTEX_BOOTH_HOLD', booth: 'A-14 (Island Rig)', user: 'NVIDIA Robotics Labs', ms: 8, status: 'LOCKED_10MIN' },
-  { time: '15:32:02.102', event: 'REVOLVING_TOKEN_ROTATE', attendee: 'Delegate VIP', hash: '0x3F88B1CA', ms: 2, status: 'ROTATED' },
-  { time: '15:32:02.441', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-02 (VIP FastTrack)', passId: '0x1C9955E4', ms: 11, status: 'AUTHORIZED' },
-  { time: '15:32:03.018', event: 'ANTI_PASSBACK_BLOCK', gate: 'Gate-04', passId: '0x4A8188F2', reason: 'Cooldown in progress (84s remaining)', ms: 6, status: 'DENIED' },
-];
+const TELEMETRY_LOG_BUFFER = [];
 
 // @desc    List issued event passes / registrations
 // @route   GET /api/registrations
