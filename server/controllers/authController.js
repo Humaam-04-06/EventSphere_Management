@@ -108,12 +108,28 @@ export const getFallbackUserByBadgePassId = (badgePassId) => {
 export const isFallbackUserDeleted = (email) =>
   deletedFallbackEmails.has(String(email || '').toLowerCase().trim());
 
-export const syncFallbackUserRole = (email, nextRole) => {
+export const syncFallbackUserRole = (email, nextRole, companyName) => {
   const key = String(email || '').toLowerCase().trim();
   const entry = fallbackUserStore.get(key);
   if (entry && entry.role !== 'admin') {
     entry.role = nextRole;
+    if (companyName && !entry.company) entry.company = companyName;
+    return entry;
   }
+  return null;
+};
+
+export const syncFallbackUserRoleByIdOrEmail = (userId, email, nextRole, companyName) => {
+  for (const entry of fallbackUserStore.values()) {
+    const idMatches = userId && String(entry._id) === String(userId);
+    const emailMatches = email && String(entry.email).toLowerCase() === String(email).toLowerCase().trim();
+    if ((idMatches || emailMatches) && entry.role !== 'admin') {
+      entry.role = nextRole;
+      if (companyName && !entry.company) entry.company = companyName;
+      return entry;
+    }
+  }
+  return null;
 };
 
 export const removeFallbackUserByEmail = (email) => {

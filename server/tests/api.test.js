@@ -626,12 +626,22 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(fsmExCreate.status, 201);
     const fsmExId = fsmExCreate.data.data._id;
 
-    const rejectRes = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
+    const rejectWithoutReason = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
       method: 'PATCH',
       body: { status: 'rejected' },
     });
+    assert.equal(rejectWithoutReason.status, 400);
+
+    const rejectRes = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
+      method: 'PATCH',
+      body: {
+        status: 'rejected',
+        rejectionReason: 'Incomplete compliance documentation',
+      },
+    });
     assert.equal(rejectRes.status, 200);
     assert.equal(rejectRes.data.data.status, 'rejected');
+    assert.equal(rejectRes.data.data.rejectionReason, 'Incomplete compliance documentation');
 
     const invalidSkip = await adminClient.request(`/api/exhibitors/${fsmExId}`, {
       method: 'PATCH',
@@ -987,7 +997,10 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
 
     const rejectWithBooth = await adminClient.request(`/api/exhibitors/${syncExId}`, {
       method: 'PATCH',
-      body: { status: 'rejected' },
+      body: {
+        status: 'rejected',
+        rejectionReason: 'Floor allocation withdrawn during safety review',
+      },
     });
     assert.equal(rejectWithBooth.status, 200);
     assert.equal(rejectWithBooth.data.data.floorPlanId, 'TBD');
@@ -1693,7 +1706,7 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     });
     assert.equal(unauthCheckIn.status, 401);
 
-    // Non-owner exhibitor cannot check in someone else's VIP pass
+    // Non-owner exhibitor cannot check in someone else's VIP pass (returns 403)
     const otherCheckIn = await exhibitorClient.request('/api/registrations/verify-pass', {
       method: 'POST',
       body: { code: 'VIP-948210', checkIn: true, gate: 'Gate-01' },
@@ -1709,5 +1722,132 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(adminCheckIn.data.data.checkInStatus, true);
     assert.equal(adminCheckIn.data.data.gateUsed, 'Gate-02 (VIP East)');
     assert.ok(adminCheckIn.data.data.holderName);
+  });
+
+  it('supports signed-in attendee applying to become an exhibitor, mandatory admin rejection reason, resubmit, and role promotion on approval', async () => {
+    const applicantClient = createSessionClient();
+    const signupRes = await applicantClient.request('/api/auth/register', {
+      method: 'POST',
+      body: {
+        name: 'Tariq Mansoor',
+        email: `tariq.applicant.${Date.now()}@hyperion-ai.test`,
+        password: 'Password123!',
+        role: 'attendee',
+        company: 'Hyperion Autonomy Labs',
+      },
+    });
+    assert.equal(signupRes.status, 201);
+    assert.equal(signupRes.data.user.role, 'attendee');
+
+    // Unauthenticated call is blocked (401)
+    const unauthApply = await anonClient.request('/api/exhibitors/apply', {
+      method: 'POST',
+      body: { company: 'Ghost Robotics Co' },
+    });
+    assert.equal(unauthApply.status, 401);
+
+    // Incomplete compulsory application fails (400)
+    const missingFieldsRes = await applicantClient.request('/api/exhibitors/apply', {
+      method: 'POST',
+      body: { company: 'Hyperion Autonomy Labs', description: 'Too short' },
+    });
+    assert.equal(missingFieldsRes.status, 400);
+
+    // Valid compulsory application succeeds (201 pending)
+    const validApply = await applicantClient.request('/api/exhibitors/apply', {
+      method: 'POST',
+      body: {
+        company: 'Hyperion Autonomy Labs',
+        contact: 'Tariq Mansoor',
+        email: signupRes.data.user.email,
+        category: 'Autonomous Mobility',
+        hall: 'Hall B (Autonomous Mobility)',
+        tier: 'Gold Pavilion',
+        city: 'Austin, TX',
+        country: 'United States',
+        products: ['Hyperion AMR Fleet Controller', 'VisionDock LIDAR Array'],
+        description:
+          'We showcase autonomous warehouse fulfillment robots with real-time fleet orchestration and sub-cm spatial mapping.',
+        website: 'https://hyperion-ai.test',
+        complianceAccepted: true,
+      },
+    });
+    assert.equal(validApply.status, 201);
+    assert.equal(validApply.data.data.status, 'pending');
+    const appId = validApply.data.data._id;
+
+    // Duplicate pending submission from same user is blocked (409)
+    const dupApply = await applicantClient.request('/api/exhibitors/apply', {
+      method: 'POST',
+      body: {
+        company: 'Hyperion Autonomy Labs',
+        contact: 'Tariq Mansoor',
+        email: signupRes.data.user.email,
+        category: 'Autonomous Mobility',
+        hall: 'Hall B (Autonomous Mobility)',
+        tier: 'Gold Pavilion',
+        city: 'Austin, TX',
+        country: 'United States',
+        products: ['Hyperion AMR'],
+        description: 'Duplicate submission while pending review should be blocked cleanly.',
+      },
+    });
+    assert.equal(dupApply.status, 409);
+
+    // Admin rejection without a reason is rejected (400)
+    const rejectMissingReason = await adminClient.request(`/api/exhibitors/${appId}`, {
+      method: 'PATCH',
+      body: { status: 'rejected', rejectionReason: 'no' },
+    });
+    assert.equal(rejectMissingReason.status, 400);
+
+    // Admin rejection WITH reason succeeds (200) and applicant can read exact reason via /mine
+    const rejectWithReason = await adminClient.request(`/api/exhibitors/${appId}`, {
+      method: 'PATCH',
+      body: {
+        status: 'rejected',
+        rejectionReason: 'Please include NEMA safety certifications and updated booth power requirements.',
+      },
+    });
+    assert.equal(rejectWithReason.status, 200);
+    assert.equal(rejectWithReason.data.data.status, 'rejected');
+
+    const mineRejected = await applicantClient.request('/api/exhibitors/mine');
+    assert.equal(mineRejected.status, 200);
+    assert.equal(mineRejected.data.data.status, 'rejected');
+    assert.ok(mineRejected.data.data.rejectionReason.includes('NEMA safety certifications'));
+
+    // Applicant revises and resubmits (200 pending, clears rejectionReason)
+    const resubmitRes = await applicantClient.request('/api/exhibitors/apply', {
+      method: 'POST',
+      body: {
+        company: 'Hyperion Autonomy Labs',
+        contact: 'Tariq Mansoor',
+        email: signupRes.data.user.email,
+        category: 'Autonomous Mobility',
+        hall: 'Hall B (Autonomous Mobility)',
+        tier: 'Gold Pavilion',
+        city: 'Austin, TX',
+        country: 'United States',
+        products: ['Hyperion AMR Fleet Controller', 'NEMA-4X Certified LIDAR Pod'],
+        description:
+          'Updated showcase including UL-3100 and NEMA-4X certified industrial AMR robotics units for Hall B live demonstrations.',
+      },
+    });
+    assert.equal(resubmitRes.status, 200);
+    assert.equal(resubmitRes.data.data.status, 'pending');
+    assert.equal(resubmitRes.data.data.rejectionReason, '');
+
+    // Admin approves -> promotes user role from attendee to exhibitor automatically
+    const approveRes = await adminClient.request(`/api/exhibitors/${appId}`, {
+      method: 'PATCH',
+      body: { status: 'approved' },
+    });
+    assert.equal(approveRes.status, 200);
+    assert.equal(approveRes.data.data.status, 'approved');
+
+    const meAfterApprove = await applicantClient.request('/api/auth/me');
+    assert.equal(meAfterApprove.status, 200);
+    assert.equal(meAfterApprove.data.user.role, 'exhibitor');
   });
 });

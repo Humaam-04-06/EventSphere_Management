@@ -31,9 +31,13 @@ const exhibitorSchema = new mongoose.Schema(
     certifications: [{ type: String }],
     demoSlot: { type: String, default: 'TBD Daily' },
     specSheetFile: { type: String, default: 'Exhibitor-Spec-Sheet.pdf' },
+    website: { type: String, default: '', trim: true },
     leadStatus: { type: String, default: 'Instant 1-Tap NFC Lead Retrieval Active' },
     accent: { type: String, default: '#c86142' },
     logoText: { type: String, default: 'EX' },
+    rejectionReason: { type: String, default: '', trim: true },
+    reviewedAt: { type: Date, default: null },
+    reviewedBy: { type: String, default: '', trim: true },
     documents: [
       {
         name: String,
