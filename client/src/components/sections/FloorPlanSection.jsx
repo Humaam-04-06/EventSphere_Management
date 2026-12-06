@@ -210,6 +210,52 @@ const HALL_DATA = {
       },
     ],
   },
+  'hall-d': {
+    name: 'Hall D • Other Sectors',
+    queryHall: 'Hall D (Other)',
+    capacity: 'Open Sectors',
+    booths: [
+      {
+        id: 'D-03',
+        title: 'Gaming & XR Studio D-03',
+        dimensions: '15 x 15 ft',
+        sqft: 225,
+        tier: 'Corner Pavilion',
+        status: 'booked',
+        company: 'Unity Spatial Studio',
+        amenities: ['50A Clean Drop', 'Low-Latency Fiber'],
+      },
+      {
+        id: 'D-12',
+        title: 'CleanTech Island D-12',
+        dimensions: '20 x 20 ft',
+        sqft: 400,
+        tier: 'Grand Island',
+        status: 'booked',
+        company: 'QuantumBio Analytics',
+        amenities: ['100A Dual-Voltage', '10Gbps Fiber Uplink'],
+      },
+      {
+        id: 'D-04',
+        title: 'Open Custom Booth D-04',
+        dimensions: '10 x 10 ft',
+        sqft: 100,
+        tier: 'Standard Inline',
+        status: 'available',
+        amenities: ['30A Standard Drop', 'Dual GigE Ports'],
+      },
+      {
+        id: 'D-13',
+        title: 'XR Media Hold D-13',
+        dimensions: '20 x 20 ft',
+        sqft: 400,
+        tier: 'Grand Island',
+        status: 'held',
+        company: 'Horizon XR Media',
+        amenities: ['100A Dual-Voltage', 'East Arena Stage Front'],
+      },
+    ],
+  },
 };
 
 export default function FloorPlanSection() {
@@ -359,6 +405,7 @@ export default function FloorPlanSection() {
     { title: 'Hall A • Robotics', value: 'hall-a', badge: '88% Full' },
     { title: 'Hall B • Autonomous Mobility', value: 'hall-b', badge: '74% Full' },
     { title: 'Hall C • Edge AI', value: 'hall-c', badge: '62% Full' },
+    { title: 'Hall D • Other', value: 'hall-d', badge: 'Open Sectors' },
   ];
 
   const formatTimer = (secs) => {

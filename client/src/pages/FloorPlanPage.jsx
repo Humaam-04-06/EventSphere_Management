@@ -42,7 +42,7 @@ const HALL_KEYS = [
   'Hall A (Robotics)',
   'Hall B (Autonomous Mobility)',
   'Hall C (Edge AI)',
-  'Hall D (Innovation & Mixed Tech)',
+  'Hall D (Other)',
 ];
 
 const HALL_CONFIG = {
@@ -186,7 +186,7 @@ const HALL_CONFIG = {
       { phase: 'Network Failover Sign-off', time: 'Day -1 (18:30)', rules: 'NOC verification before keynote' },
     ],
   },
-  'Hall D (Innovation & Mixed Tech)': {
+  'Hall D (Other)': {
     prefix: 'D',
     concourse: 'Moscone Pavilion East • Multi-Sector & Custom Categories',
     northHeader: 'Multi-Sector Innovation Stage & Custom Showcase Arena (East)',

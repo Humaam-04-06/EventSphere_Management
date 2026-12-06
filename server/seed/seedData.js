@@ -56,7 +56,16 @@ const upgradeLegacyDuplicateHallBooths = async () => {
 };
 
 export const ensureMultiSectorHallSeeded = async () => {
-  const hallDName = 'Hall D (Innovation & Mixed Tech)';
+  const legacyName = 'Hall D (Innovation & Mixed Tech)';
+  const hallDName = 'Hall D (Other)';
+
+  const legacyCount = await Booth.countDocuments({ hall: legacyName });
+  if (legacyCount > 0) {
+    await Booth.updateMany({ hall: legacyName }, { $set: { hall: hallDName } });
+    await Exhibitor.updateMany({ hall: legacyName }, { $set: { hall: hallDName } });
+    await Expo.updateMany({ halls: legacyName }, { $set: { 'halls.$[el]': hallDName } }, { arrayFilters: [{ el: legacyName }] }).catch(() => {});
+  }
+
   const existingCount = await Booth.countDocuments({ hall: hallDName });
   if (existingCount > 0) return { seeded: false };
 

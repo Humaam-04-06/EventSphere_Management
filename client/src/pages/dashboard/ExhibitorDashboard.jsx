@@ -1424,7 +1424,7 @@ export default function ExhibitorDashboard() {
                           : boothHallFilter === 'Hall C'
                           ? 'Hall C (Edge AI)'
                           : boothHallFilter === 'Hall D'
-                          ? 'Hall D (Innovation & Mixed Tech)'
+                          ? 'Hall D (Other)'
                           : 'Hall A (Robotics)'
                       )}`
                     : ''

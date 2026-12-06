@@ -60,13 +60,18 @@ const EXHIBITOR_CATEGORIES = [
   'Autonomous Mobility',
   'Defense & Surgical',
   'Cloud Infrastructure',
+  'Gaming & Interactive Media',
+  'CleanTech & Energy',
+  'FinTech & Enterprise Software',
 ];
+
+const CUSTOM_EXHIBITOR_CATEGORY = '__custom__';
 
 const EXHIBITOR_HALLS = [
   'Hall A (Robotics)',
   'Hall B (Autonomous Mobility)',
   'Hall C (Edge AI)',
-  'Hall D (Innovation & Mixed Tech)',
+  'Hall D (Other)',
 ];
 
 const normalizeExhibitorRow = (ex) => ({
@@ -370,6 +375,7 @@ export default function OrganizerDashboard() {
     loginPassword: '',
     createLoginAccount: true,
     category: EXHIBITOR_CATEGORIES[0],
+    customCategory: '',
     tier: 'Standard Inline - 10x10',
     hall: EXHIBITOR_HALLS[0],
     pavilionId: PAVILION_OPTIONS[0].id,
@@ -816,6 +822,7 @@ export default function OrganizerDashboard() {
       loginPassword: '',
       createLoginAccount: true,
       category: EXHIBITOR_CATEGORIES[0],
+      customCategory: '',
       tier: 'Standard Inline - 10x10',
       hall: EXHIBITOR_HALLS[0],
       pavilionId: PAVILION_OPTIONS[0].id,
@@ -832,13 +839,16 @@ export default function OrganizerDashboard() {
     setExhibitorFormError('');
     const matchedPav =
       PAVILION_OPTIONS.find((p) => p.id === app.pavilionId || p.name === app.pavilionName) || PAVILION_OPTIONS[0];
+    const existingCat = app.category || EXHIBITOR_CATEGORIES[0];
+    const isCustomCat = existingCat && !EXHIBITOR_CATEGORIES.includes(existingCat);
     setExhibitorForm({
       company: app.company || '',
       contact: app.contact || '',
       email: app.email || '',
       loginPassword: '',
       createLoginAccount: false,
-      category: app.category || EXHIBITOR_CATEGORIES[0],
+      category: isCustomCat ? CUSTOM_EXHIBITOR_CATEGORY : existingCat,
+      customCategory: isCustomCat ? existingCat : '',
       tier: app.tier || 'Standard Inline - 10x10',
       hall: EXHIBITOR_HALLS.includes(app.hall) ? app.hall : EXHIBITOR_HALLS[0],
       pavilionId: matchedPav.id,
@@ -864,11 +874,21 @@ export default function OrganizerDashboard() {
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const resolvedCategory =
+      exhibitorForm.category === CUSTOM_EXHIBITOR_CATEGORY
+        ? exhibitorForm.customCategory.trim()
+        : exhibitorForm.category;
+    if (!resolvedCategory) {
+      setExhibitorFormError('Please specify an industry category.');
+      submittingActionsRef.current.delete(lockKey);
+      return;
+    }
+
     const payload = {
       company: exhibitorForm.company.trim(),
       contact: exhibitorForm.contact.trim(),
       email: exhibitorForm.email.trim(),
-      category: exhibitorForm.category,
+      category: resolvedCategory,
       tier: exhibitorForm.tier,
       hall: exhibitorForm.hall,
       pavilionId: pavObj.id,
@@ -1049,7 +1069,13 @@ export default function OrganizerDashboard() {
 
   const openCreateInventoryBoothModal = () => {
     const hallBooths = boothsCatalog.filter((b) => (b.hall || EXHIBITOR_HALLS[0]) === inventoryHall);
-    const prefix = inventoryHall.includes('Hall B') ? 'B' : inventoryHall.includes('Hall C') ? 'C' : 'A';
+    const prefix = inventoryHall.includes('Hall B')
+      ? 'B'
+      : inventoryHall.includes('Hall C')
+      ? 'C'
+      : inventoryHall.includes('Hall D')
+      ? 'D'
+      : 'A';
     const maxNum = hallBooths.reduce((acc, b) => {
       const m = String(b.boothNumber || '').match(/-(\d+)$/);
       return m ? Math.max(acc, Number(m[1])) : acc;
@@ -3508,7 +3534,17 @@ export default function OrganizerDashboard() {
                   <label className="block text-ink-secondary font-medium mb-1">Industry Category</label>
                   <select
                     value={exhibitorForm.category}
-                    onChange={(e) => setExhibitorForm({ ...exhibitorForm, category: e.target.value })}
+                    onChange={(e) => {
+                      const nextCat = e.target.value;
+                      const isOtherCat =
+                        nextCat === CUSTOM_EXHIBITOR_CATEGORY ||
+                        /gaming|cleantech|fintech/i.test(nextCat);
+                      setExhibitorForm({
+                        ...exhibitorForm,
+                        category: nextCat,
+                        hall: isOtherCat ? 'Hall D (Other)' : exhibitorForm.hall,
+                      });
+                    }}
                     className="w-full rounded-xl bg-app border border-subtle px-3 py-2.5 text-ink-primary focus:border-brand focus:outline-none"
                   >
                     {EXHIBITOR_CATEGORIES.map((c) => (
@@ -3516,10 +3552,22 @@ export default function OrganizerDashboard() {
                         {c}
                       </option>
                     ))}
-                    {exhibitorForm.category && !EXHIBITOR_CATEGORIES.includes(exhibitorForm.category) && (
-                      <option value={exhibitorForm.category}>{exhibitorForm.category}</option>
-                    )}
+                    <option value={CUSTOM_EXHIBITOR_CATEGORY}>
+                      Other / Custom Category (Hall D)...
+                    </option>
                   </select>
+                  {exhibitorForm.category === CUSTOM_EXHIBITOR_CATEGORY && (
+                    <input
+                      type="text"
+                      required
+                      placeholder="Enter custom category (e.g. Gaming, FinTech, Media)..."
+                      value={exhibitorForm.customCategory}
+                      onChange={(e) =>
+                        setExhibitorForm({ ...exhibitorForm, customCategory: e.target.value })
+                      }
+                      className="mt-2 w-full rounded-xl bg-app border border-brand/60 px-3 py-2 text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-ink-secondary font-medium mb-1">Concourse Hall</label>

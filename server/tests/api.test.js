@@ -1187,7 +1187,7 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     const hallA = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall A (Robotics)')}`);
     const hallB = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`);
     const hallC = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall C (Edge AI)')}`);
-    const hallD = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall D (Innovation & Mixed Tech)')}`);
+    const hallD = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall D (Other)')}`);
 
     assert.equal(hallA.status, 200);
     assert.equal(hallB.status, 200);

@@ -33,7 +33,7 @@ const HALL_OPTIONS = [
   'Hall A (Robotics)',
   'Hall B (Autonomous Mobility)',
   'Hall C (Edge AI)',
-  'Hall D (Innovation & Mixed Tech)',
+  'Hall D (Other)',
 ];
 
 const TIER_OPTIONS = [
@@ -697,7 +697,7 @@ export default function BecomeExhibitorPage() {
                         category: nextCat,
                         hall:
                           nextCat === CUSTOM_CATEGORY_OPTION
-                            ? 'Hall D (Innovation & Mixed Tech)'
+                            ? 'Hall D (Other)'
                             : p.hall,
                       }));
                     }}

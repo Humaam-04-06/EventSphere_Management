@@ -412,6 +412,9 @@ export default function ExhibitorsPage() {
     if (/hall\s*c|C-\d+/i.test(hallSrc)) {
       return `/floor-plan?hall=${encodeURIComponent('Hall C (Edge AI)')}`;
     }
+    if (/hall\s*d|D-\d+/i.test(hallSrc)) {
+      return `/floor-plan?hall=${encodeURIComponent('Hall D (Other)')}`;
+    }
     return `/floor-plan?hall=${encodeURIComponent('Hall A (Robotics)')}`;
   };
 

@@ -55,7 +55,7 @@ export const INITIAL_EXPOS = [
       'Hall A (Robotics)',
       'Hall B (Autonomous Mobility)',
       'Hall C (Edge AI)',
-      'Hall D (Innovation & Mixed Tech)',
+      'Hall D (Other)',
     ],
   },
   {
@@ -250,7 +250,7 @@ export const buildHallBooths = (expoId = 'expo-robotics-2026') => {
       },
     },
     {
-      hall: 'Hall D (Innovation & Mixed Tech)',
+      hall: 'Hall D (Other)',
       prefix: 'D',
       islands: new Set([12, 13, 36, 37]),
       corners: new Set([1, 8, 25, 32, 41, 48]),

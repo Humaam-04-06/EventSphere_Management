@@ -256,6 +256,7 @@ export default function ExposPage() {
     const firstHall = expo?.halls?.[0] || '';
     if (/hall\s*b/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`;
     if (/hall\s*c/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall C (Edge AI)')}`;
+    if (/hall\s*d/i.test(firstHall)) return `/floor-plan?hall=${encodeURIComponent('Hall D (Other)')}`;
     return `/floor-plan?hall=${encodeURIComponent('Hall A (Robotics)')}`;
   };
 
