@@ -123,7 +123,28 @@ export default function SecurityPage() {
     downloadPdfDocument({
       filename: 'EventSphere_Privacy_and_Data_Policy.pdf',
       title: 'EventSphere Privacy & Account Protection Policy',
-      subtitle: 'EventSphere Management OS • Attendee & Exhibitor Trust Summary',
+      subtitle: 'EventSphere Management OS | Attendee & Exhibitor Trust Summary',
+      category: 'TRUST & PRIVACY POLICY',
+      stats: [
+        { label: 'Password Hash', value: 'Bcrypt-12', sub: 'Encrypted at Rest', accent: 'lime' },
+        { label: 'Session Guard', value: 'HttpOnly + CSRF', sub: 'Cookie Isolation', accent: 'sage' },
+        { label: '2FA Security', value: 'TOTP App', sub: 'Authenticator Ready', accent: 'amber' },
+        { label: 'Pass Lookup', value: 'Public Safe', sub: 'Zero Private PII', accent: 'lime' },
+      ],
+      tables: [
+        {
+          title: 'Account & Venue Data Protection Controls',
+          headers: ['Protection Layer', 'Implementation Standard', 'Enforcement'],
+          colFractions: [0.28, 0.54, 0.18],
+          rows: [
+            ['Credential Storage', 'Bcrypt salted hashing (passwords never exposed in responses)', 'Active'],
+            ['Browser Sessions', 'HttpOnly JWT cookies paired with CSRF token header guard', 'Active'],
+            ['Two-Factor Auth', 'Optional QR TOTP authenticator app protection on sign-in', 'Available'],
+            ['Pass Verification', 'Public checks return badge status & zones only (no email PII)', 'Verified'],
+            ['Lead Capture Consent', 'Direct badge scans share contact info only with visited booths', 'Active'],
+          ],
+        },
+      ],
       lines: [
         '1. DATA COLLECTION & DIGITAL PASSES:',
         '   We collect only the profile details needed to issue your expo pass, manage session schedules,',
@@ -141,7 +162,7 @@ export default function SecurityPage() {
     });
 
     if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
-    setDownloadNotice('Downloaded EventSphere Privacy Policy (PDF)');
+    setDownloadNotice('Downloaded themed EventSphere Privacy Policy (PDF)');
     downloadTimerRef.current = setTimeout(() => setDownloadNotice(''), 3500);
   };
 

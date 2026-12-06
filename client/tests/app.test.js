@@ -210,6 +210,66 @@ describe('EventSphere Frontend State Machines, Theme & Auth Helpers', () => {
     assert.notDeepEqual(m1, m2);
   });
 
+  it('builds EventSphere-themed rich multi-page PDFs with stats, stacked/bar charts, tables, and QR badges', () => {
+    const manyRows = Array.from({ length: 34 }, (_, idx) => [
+      `Exhibitor Corp ${idx + 1}`,
+      `Hall ${(idx % 3) + 1} - B-${idx + 1}`,
+      'Autonomous Robotics',
+      idx % 2 === 0 ? 'Approved' : 'Pending',
+    ]);
+
+    const pdfBytes = buildValidPdfBytes({
+      title: 'EventSphere Executive Expo Analytics Report',
+      subtitle: 'Moscone North | Live Floor & Exhibitor Telemetry',
+      category: 'ORGANIZER EXECUTIVE REPORT',
+      qrToken: '0x9E7F4A2B',
+      stats: [
+        { label: 'Sessions', value: '1,240', sub: 'Registered', accent: 'lime' },
+        { label: 'Booths', value: '36 / 48', sub: '75% Occupied', accent: 'sage' },
+        { label: 'Exhibitors', value: '28 Approved', sub: '4 Pending', accent: 'amber' },
+      ],
+      charts: [
+        {
+          title: 'Floor Inventory Share',
+          type: 'stacked',
+          items: [
+            { label: 'Booked', value: 36, color: '#d2ff00' },
+            { label: 'Held', value: 4, color: '#ff6b00' },
+            { label: 'Available', value: 8, color: '#b2c73a' },
+          ],
+        },
+        {
+          title: 'Hall Capacity Utilization',
+          type: 'bar',
+          items: [
+            { label: 'Hall A (Robotics)', value: 14, max: 16, color: '#d2ff00' },
+            { label: 'Hall B (Mobility)', value: 12, max: 16, color: '#b2c73a' },
+          ],
+        },
+      ],
+      tables: [
+        {
+          title: 'Exhibitor Ledger',
+          headers: ['Company', 'Booth', 'Sector', 'Status'],
+          colFractions: [0.35, 0.25, 0.25, 0.15],
+          rows: manyRows,
+        },
+      ],
+      lines: ['OPERATIONAL SUMMARY:', '- Verified EventSphere themed PDF export.'],
+    });
+
+    const pdfText = new TextDecoder().decode(pdfBytes);
+    assert.ok(pdfText.startsWith('%PDF-1.4\n'));
+    assert.ok(pdfText.endsWith('%%EOF\n'));
+    // Must contain EventSphere electric lime (#d2ff00 -> 0.824 1.000 0.000) and multiple pages
+    assert.ok(pdfText.includes('0.824 1.000 0.000 rg'));
+    assert.ok(/\/Count\s+[2-9]/.test(pdfText));
+    const startXrefMatch = /startxref\n(\d+)\n%%EOF/.exec(pdfText);
+    assert.ok(startXrefMatch);
+    const xrefPos = Number(startXrefMatch[1]);
+    assert.equal(pdfText.slice(xrefPos, xrefPos + 4), 'xref');
+  });
+
   it('executes auth.login and CSRF token prefetch cleanly without undeclared variable errors', async () => {
     const originalFetch = globalThis.fetch;
     const calls = [];

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../lib/api';
+import { downloadPdfDocument } from '../../lib/downloads';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faStore,
@@ -14,6 +15,7 @@ import {
   faIdBadge,
   faWifi,
   faFileCsv,
+  faFilePdf,
   faPenToSquare,
   faLayerGroup,
   faPaperPlane,
@@ -545,6 +547,84 @@ export default function ExhibitorDashboard() {
     a.click();
     setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     showToast('Exported CSV of all captured exhibitor leads.');
+  };
+
+  const handleExportLeadsPdf = () => {
+    const hotCount = leads.filter((l) => l.score === 'Hot').length;
+    const warmCount = leads.filter((l) => l.score === 'Warm').length;
+    const coldCount = leads.filter((l) => l.score === 'Cold').length;
+    const assignedBooth = booths.find((b) => b.status === 'mine')?.id || 'Partner Rig';
+
+    downloadPdfDocument({
+      filename: `${profile.company.toLowerCase().replace(/\s+/g, '-')}-crm-report-${new Date().toISOString().split('T')[0]}.pdf`,
+      title: `${profile.company} - Exhibitor CRM & Booth Report`,
+      subtitle: `${profile.hall || 'Expo Floor'} | Booth ${assignedBooth} | Application: ${String(applicationStatus || 'Pending').toUpperCase()}`,
+      category: 'EXHIBITOR CRM REPORT',
+      stats: [
+        { label: 'Captured Leads', value: String(leads.length), sub: 'QR + NFC Scans', accent: 'lime' },
+        { label: 'Hot Prospects', value: String(hotCount), sub: `${warmCount} Warm | ${coldCount} Cold`, accent: 'amber' },
+        { label: 'B2B Meetings', value: String(meetings.length), sub: `${meetings.filter((m) => m.status === 'confirmed').length} Confirmed`, accent: 'sage' },
+        { label: 'Booth Team', value: String(staff.length), sub: `Rig ${assignedBooth}`, accent: 'lime' },
+      ],
+      charts: [
+        {
+          title: 'Lead Qualification Score Distribution',
+          subtitle: 'Real-time segmentation across captured booth prospects',
+          type: 'stacked',
+          items: [
+            { label: 'Hot Leads', value: hotCount, displayValue: `${hotCount} leads`, color: '#d2ff00' },
+            { label: 'Warm Leads', value: warmCount, displayValue: `${warmCount} leads`, color: '#b2c73a' },
+            { label: 'Cold Leads', value: coldCount, displayValue: `${coldCount} leads`, color: '#ff6b4a' },
+          ],
+        },
+        {
+          title: 'Booth Operations & Funnel Activity',
+          subtitle: 'Pipeline conversion and partner staffing volume',
+          type: 'bar',
+          items: [
+            { label: 'Hot Qualified Leads', value: hotCount, max: Math.max(1, leads.length), color: '#d2ff00' },
+            { label: 'Warm Follow-ups', value: warmCount, max: Math.max(1, leads.length), color: '#b2c73a' },
+            { label: 'B2B Meetings Booked', value: meetings.length, max: Math.max(1, leads.length, meetings.length), color: '#ff6b00' },
+            { label: 'Active Staff Credentials', value: staff.length, max: Math.max(1, staff.length, leads.length), color: '#ff8a33' },
+          ],
+        },
+      ],
+      tables: [
+        {
+          title: 'Captured Leads CRM Register',
+          headers: ['Attendee', 'Company', 'Badge ID', 'Score', 'Notes'],
+          colFractions: [0.22, 0.22, 0.16, 0.1, 0.3],
+          rows: leads.map((l) => [
+            l.name || 'Delegate',
+            l.company || '-',
+            l.badgeId || '-',
+            l.score || 'Warm',
+            l.notes || '-',
+          ]),
+        },
+        ...(meetings.length > 0
+          ? [
+              {
+                title: 'Scheduled B2B Appointments',
+                headers: ['Attendee', 'Organization', 'Time Window', 'Topic', 'Status'],
+                colFractions: [0.2, 0.2, 0.18, 0.28, 0.14],
+                rows: meetings.map((m) => [
+                  m.attendee || 'Guest',
+                  m.company || '-',
+                  m.time || 'TBD',
+                  m.topic || 'Product Briefing',
+                  String(m.status || 'pending').toUpperCase(),
+                ]),
+              },
+            ]
+          : []),
+      ],
+      lines: [
+        'BOOTH INFRASTRUCTURE & COMPLIANCE STATUS:',
+        ...documents.map((d) => `- ${d.name}: ${String(d.status).toUpperCase()} (${d.updated})`),
+      ],
+    });
+    showToast('Downloaded themed Exhibitor CRM & Booth Report PDF.');
   };
 
   // Profile & Products handlers
@@ -1214,6 +1294,15 @@ export default function ExhibitorDashboard() {
               >
                 <FontAwesomeIcon icon={faPlus} className="w-3 h-3" />
                 <span>Add Lead</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportLeadsPdf}
+                className="px-3.5 py-1.5 rounded-xl bg-brand/15 hover:bg-brand text-brand-deep hover:text-on-brand border border-brand/40 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faFilePdf} className="w-3 h-3" />
+                <span>Export PDF</span>
               </button>
 
               <button

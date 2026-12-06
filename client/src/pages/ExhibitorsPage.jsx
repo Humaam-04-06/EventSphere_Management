@@ -502,25 +502,59 @@ export default function ExhibitorsPage() {
   };
 
   const handleDownloadSpecSheet = (exhibitor) => {
+    const products = exhibitor.products || [];
+    const certs = exhibitor.certifications || ['ISO-14443A Lead Capture'];
     downloadPdfDocument({
       filename: exhibitor.specSheetFile || `${exhibitor.name.replace(/\s+/g, '_')}_SpecSheet.pdf`,
-      title: `EventSphere Exhibitor Technical Spec - ${exhibitor.name}`,
+      title: `Exhibitor Technical Spec - ${exhibitor.name}`,
       subtitle: `${exhibitor.booth || 'Booth TBD'} | ${exhibitor.pavilionName || 'Expo Delegation'} | ${exhibitor.tier || 'Exhibitor'}`,
-      lines: [
-        exhibitor.description || '',
-        '',
-        'PRODUCTS & HARDWARE SYSTEMS:',
-        ...(exhibitor.products || []).map((p, i) => `  ${i + 1}. ${p}`),
-        '',
-        'CERTIFICATIONS & COMPLIANCE:',
-        ...(exhibitor.certifications || []).map((c) => `  - ${c}`),
-        '',
-        `LIVE DEMO SCHEDULE: ${exhibitor.demoSlot || 'Daily Pavilion Demo'}`,
-        'LEAD RETRIEVAL: NFC ISO/IEC 14443 Type A | Revolving TOTP QR | Sub-180ms Handshake',
+      category: 'EXHIBITOR SPEC SHEET',
+      stats: [
+        { label: 'Booth Location', value: exhibitor.booth || 'TBD', sub: exhibitor.pavilionName || 'Main Hall', accent: 'lime' },
+        { label: 'Partner Tier', value: exhibitor.tier || 'Exhibitor', sub: exhibitor.category || 'Technology', accent: 'sage' },
+        { label: 'Hardware Lineup', value: `${products.length || 1} Systems`, sub: 'Live Demo Ready', accent: 'amber' },
+        { label: 'Compliance', value: `${certs.length} Standards`, sub: exhibitor.demoSlot || 'Daily Demo', accent: 'lime' },
       ],
+      charts: [
+        {
+          title: 'Technical Readiness & Booth Telemetry Profile',
+          subtitle: 'Verified venue infrastructure and hardware certification coverage',
+          type: 'bar',
+          maxValue: 100,
+          items: [
+            { label: 'NFC Lead Handshake', value: 98, displayValue: '98% (<180ms)', color: '#d2ff00' },
+            { label: 'Hardware Systems Catalog', value: Math.min(100, Math.max(40, products.length * 30)), displayValue: `${products.length} products`, color: '#b2c73a' },
+            { label: 'Safety & ISO Compliance', value: Math.min(100, Math.max(50, certs.length * 33)), displayValue: `${certs.length} certs`, color: '#ff6b00' },
+          ],
+        },
+      ],
+      tables: [
+        {
+          title: 'Showcased Products & Hardware Systems',
+          headers: ['#', 'Product / System Name', 'Sector', 'Booth Availability'],
+          colFractions: [0.08, 0.46, 0.26, 0.2],
+          rows: (products.length > 0 ? products : ['Flagship Demonstration Unit']).map((p, i) => [
+            String(i + 1).padStart(2, '0'),
+            p,
+            exhibitor.category || 'Robotics / AI',
+            'Active',
+          ]),
+        },
+        {
+          title: 'Certifications & Venue Operations',
+          headers: ['Compliance Standard / Spec', 'Details', 'Status'],
+          colFractions: [0.35, 0.47, 0.18],
+          rows: [
+            ...certs.map((c) => [c, 'Verified Exhibitor Technical Documentation', 'Verified']),
+            ['Lead Capture Hardware', 'NFC ISO/IEC 14443 Type A + Revolving TOTP QR', 'Active'],
+            ['Live Demo Window', exhibitor.demoSlot || 'Daily Pavilion Demo', 'Confirmed'],
+          ],
+        },
+      ],
+      lines: exhibitor.description ? ['COMPANY BRIEFING', exhibitor.description] : [],
     });
 
-    setDownloadSuccessMessage(`Downloaded official PDF spec sheet for ${exhibitor.name}`);
+    setDownloadSuccessMessage(`Downloaded themed PDF spec sheet for ${exhibitor.name}`);
     setTimeout(() => setDownloadSuccessMessage(''), 3500);
   };
 

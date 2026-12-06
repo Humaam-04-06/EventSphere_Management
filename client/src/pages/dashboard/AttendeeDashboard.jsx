@@ -576,11 +576,22 @@ export default function AttendeeDashboard() {
     }
   };
 
-  const handleDownloadFile = (fileName, title, lines = []) => {
+  const handleDownloadFile = (fileName, titleOrConfig, lines = []) => {
+    const config =
+      titleOrConfig && typeof titleOrConfig === 'object'
+        ? titleOrConfig
+        : { title: titleOrConfig || 'EventSphere Delegate Document', lines };
+
     downloadPdfDocument({
       filename: fileName,
-      title: title || 'EventSphere Delegate Document',
-      subtitle: `${attendeeName} (${activePassTier} • ${qrToken})`,
+      title: config.title || 'EventSphere Delegate Document',
+      subtitle:
+        config.subtitle || `${attendeeName} (${activePassTier} | ${qrToken})`,
+      category: config.category || 'DELEGATE CREDENTIAL',
+      qrToken: config.qrToken !== undefined ? config.qrToken : qrToken,
+      stats: config.stats || [],
+      charts: config.charts || [],
+      tables: config.tables || [],
       lines: [
         `Pass Holder: ${attendeeName}`,
         `Organization: ${attendeeCompany}`,
@@ -589,10 +600,10 @@ export default function AttendeeDashboard() {
         `Dynamic Token / Pass ID: ${qrToken}`,
         `NFC Credential: ${primaryRegistration?.nfcTagId || user?.badgePassId || 'Pending Issuance'}`,
         '',
-        ...lines,
+        ...(config.lines || []),
       ],
     });
-    showToast(`Downloaded PDF "${fileName}".`);
+    showToast(`Downloaded themed PDF "${fileName}".`);
   };
 
   const handleOpenInquiry = (ex) => {
@@ -905,18 +916,51 @@ export default function AttendeeDashboard() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-sans">
                 <button
                   type="button"
-                  onClick={() =>
-                    handleDownloadFile(
-                      'Official-Keynote-Deck-2026.pdf',
-                      'World Robotics 2026 - Keynote Abstracts & Agenda',
-                      [
-                        'SUMMIT SESSIONS & KEYNOTE BRIEF',
-                        ...[...sessions, ...workshopsCatalog]
-                          .slice(0, 8)
-                          .map((s) => `- [${s.day} | ${s.time}] ${s.title} (${s.speaker} @ ${s.stage})`),
-                      ]
-                    )
-                  }
+                  onClick={() => {
+                    const allSessions = [...sessions, ...workshopsCatalog];
+                    const trackCounts = allSessions.reduce((acc, s) => {
+                      const key = s.track || 'General Track';
+                      acc[key] = (acc[key] || 0) + 1;
+                      return acc;
+                    }, {});
+                    handleDownloadFile('Official-Keynote-Deck-2026.pdf', {
+                      title: 'World Robotics 2026 - Keynote Abstracts & Agenda',
+                      category: 'KEYNOTE & AGENDA',
+                      stats: [
+                        { label: 'Pass Holder', value: attendeeName, sub: activePassTier, accent: 'lime' },
+                        { label: 'Saved Agenda', value: String(sessions.length), sub: 'Bookmarked Sessions', accent: 'sage' },
+                        { label: 'Workshops', value: String(workshopsCatalog.length), sub: 'Technical Tracks', accent: 'amber' },
+                        { label: 'Badge Pass ID', value: primaryRegistration?.nfcTagId || user?.badgePassId || 'PASS-8492', sub: 'NFC Verified', accent: 'lime' },
+                      ],
+                      charts: [
+                        {
+                          title: 'Program Sessions by Technical Track',
+                          subtitle: 'Distribution across saved delegate sessions and expo workshops',
+                          type: 'bar',
+                          items: Object.entries(trackCounts).map(([track, count], idx) => ({
+                            label: track,
+                            value: count,
+                            displayValue: `${count} session${count === 1 ? '' : 's'}`,
+                            color: ['#d2ff00', '#b2c73a', '#ff6b00', '#ff8a33'][idx % 4],
+                          })),
+                        },
+                      ],
+                      tables: [
+                        {
+                          title: 'Summit Sessions & Keynote Schedule',
+                          headers: ['Day', 'Time', 'Session Title', 'Speaker', 'Stage'],
+                          colFractions: [0.12, 0.16, 0.34, 0.2, 0.18],
+                          rows: allSessions.slice(0, 12).map((s) => [
+                            s.day || 'Day 1',
+                            s.time || '09:00 AM',
+                            s.title || 'Keynote Session',
+                            s.speaker || 'Summit Panel',
+                            s.stage || s.location || 'Main Stage',
+                          ]),
+                        },
+                      ],
+                    });
+                  }}
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
                   <FontAwesomeIcon icon={faFilePdf} className="text-brand-deep mb-1.5 block" />
@@ -928,24 +972,52 @@ export default function AttendeeDashboard() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    handleDownloadFile(
-                      'Moscone-North-Concourse-Map.pdf',
-                      'Moscone North Concourse - Venue Wayfinding & Exhibitor Index',
-                      [
-                        `CLEARANCE LEVEL: ${
-                          /vip|platinum|executive/i.test(activePassTier)
-                            ? 'All Halls, VIP Lounge & Executive Suites'
-                            : 'Main Expo Concourse, Stages & Public Halls'
-                        }`,
-                        '',
-                        'EXHIBITOR BOOTH DIRECTORY',
-                        ...directoryExhibitors
-                          .slice(0, 12)
-                          .map((ex) => `- ${ex.name} | ${ex.booth} (${ex.category})`),
-                      ]
-                    )
-                  }
+                  onClick={() => {
+                    const catCounts = directoryExhibitors.reduce((acc, ex) => {
+                      const key = ex.category || 'Robotics';
+                      acc[key] = (acc[key] || 0) + 1;
+                      return acc;
+                    }, {});
+                    const clearanceLabel = /vip|platinum|executive/i.test(activePassTier)
+                      ? 'All Halls & VIP Suites'
+                      : 'Main Expo Concourse';
+                    handleDownloadFile('Moscone-North-Concourse-Map.pdf', {
+                      title: 'Moscone North Concourse - Venue Wayfinding & Exhibitor Index',
+                      category: 'VENUE WAYFINDING',
+                      stats: [
+                        { label: 'Clearance Zone', value: clearanceLabel, sub: activePassTier, accent: 'lime' },
+                        { label: 'Exhibitors', value: String(directoryExhibitors.length), sub: 'Verified Booths', accent: 'sage' },
+                        { label: 'B2B Briefings', value: String(meetings.length), sub: 'Scheduled Meetings', accent: 'amber' },
+                        { label: 'Check-In Gate', value: lastGateCheck?.gate || 'North Concourse', sub: lastGateCheck?.latency || 'Turnstile Ready', accent: 'lime' },
+                      ],
+                      charts: [
+                        {
+                          title: 'Exhibitor Footprint by Sector',
+                          subtitle: 'Active hardware and software pavilions mapped on floor',
+                          type: 'bar',
+                          items: Object.entries(catCounts).map(([cat, count], idx) => ({
+                            label: cat,
+                            value: count,
+                            displayValue: `${count} booth${count === 1 ? '' : 's'}`,
+                            color: ['#d2ff00', '#b2c73a', '#ff6b00', '#ff8a33'][idx % 4],
+                          })),
+                        },
+                      ],
+                      tables: [
+                        {
+                          title: 'Exhibitor Booth Directory',
+                          headers: ['Exhibitor', 'Booth', 'Sector', 'Partner Tier'],
+                          colFractions: [0.3, 0.22, 0.3, 0.18],
+                          rows: directoryExhibitors.slice(0, 14).map((ex) => [
+                            ex.name,
+                            ex.booth || 'Hall A',
+                            ex.category || 'Robotics',
+                            ex.tier || 'Exhibitor',
+                          ]),
+                        },
+                      ],
+                    });
+                  }}
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
                   <FontAwesomeIcon icon={faDownload} className="text-bronze-ink mb-1.5 block" />
@@ -957,25 +1029,37 @@ export default function AttendeeDashboard() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    handleDownloadFile(
-                      'EventSphere-Delegate-Confirmation.pdf',
-                      'Official EventSphere Delegate Pass Receipt',
-                      [
-                        `Expo ID: ${primaryRegistration?.expoId || 'expo-robotics-2026'}`,
-                        `Saved Agenda Count: ${sessions.length} Sessions`,
-                        `Scheduled B2B Meetings: ${meetings.length}`,
+                  onClick={() => {
+                    const zones = primaryRegistration?.clearanceZones?.length
+                      ? primaryRegistration.clearanceZones
+                      : ['Main Expo Concourse', 'Keynote Auditorium', 'Networking Lounge'];
+                    handleDownloadFile('EventSphere-Delegate-Confirmation.pdf', {
+                      title: 'Official EventSphere Delegate Pass Receipt',
+                      category: 'OFFICIAL PASS RECEIPT',
+                      stats: [
+                        { label: 'Pass Tier', value: activePassTier, sub: primaryRegistration?.expoId || 'expo-robotics-2026', accent: 'lime' },
+                        { label: 'Credential Status', value: primaryRegistration ? 'ACTIVE' : 'ISSUED', sub: 'HMAC Revolving QR', accent: 'sage' },
+                        { label: 'Agenda Count', value: `${sessions.length} Sessions`, sub: `${meetings.length} B2B Meetings`, accent: 'amber' },
+                        { label: 'Gate Check', value: lastGateCheck?.latency || '14ms SLA', sub: lastGateCheck?.gate || 'Concourse Ready', accent: 'lime' },
+                      ],
+                      tables: [
+                        {
+                          title: 'Authorized Access & Clearance Matrix',
+                          headers: ['Clearance Zone / Perk', 'Verification Method', 'Access Status'],
+                          colFractions: [0.48, 0.32, 0.2],
+                          rows: zones.map((zone) => [zone, 'NFC DESFire + 30s QR', 'Verified']),
+                        },
+                      ],
+                      lines: [
+                        `Expo Reference: ${primaryRegistration?.expoId || 'expo-robotics-2026'}`,
                         `Last Gate Verification: ${
                           lastGateCheck
                             ? `${lastGateCheck.gate} (${lastGateCheck.latency})`
                             : 'Ready at Concourse Turnstiles'
                         }`,
-                        ...(primaryRegistration?.clearanceZones?.length
-                          ? [`Clearance Zones: ${primaryRegistration.clearanceZones.join(', ')}`]
-                          : []),
-                      ]
-                    )
-                  }
+                      ],
+                    });
+                  }}
                   className="p-3 rounded-xl bg-app hover:bg-surface border border-subtle text-left transition-colors cursor-pointer group"
                 >
                   <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep mb-1.5 block" />

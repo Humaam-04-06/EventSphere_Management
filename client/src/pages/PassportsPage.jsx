@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import api from '../lib/api';
-import { buildQrMatrix, downloadJsonDocument } from '../lib/downloads';
+import { buildQrMatrix, downloadJsonDocument, downloadPdfDocument } from '../lib/downloads';
 import { TURNSTILE_GATE_INITIAL, turnstileGateReducer } from '../lib/stateMachines';
 import TokenCountdownBar from '../components/common/TokenCountdownBar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -12,6 +12,7 @@ import {
   faBolt,
   faRotate,
   faDownload,
+  faFilePdf,
   faPrint,
   faUserCheck,
   faBan,
@@ -230,6 +231,37 @@ export default function PassportsPage() {
     showToast(`Downloaded ${walletType} Credential Bundle for ${selectedTier.attendee}!`);
   };
 
+  const handlePassportPdfDownload = () => {
+    downloadPdfDocument({
+      filename: `EventSphere-${selectedTier.id}-Passport.pdf`,
+      title: `Smart Digital Passport - ${selectedTier.name}`,
+      subtitle: `${selectedTier.attendee} | ${selectedTier.role} (${selectedTier.badgeId})`,
+      category: 'SMART PASSPORT CREDENTIAL',
+      qrToken: currentToken,
+      stats: [
+        { label: 'Pass Holder', value: selectedTier.attendee, sub: selectedTier.badgeId, accent: 'lime' },
+        { label: 'NFC Hardware', value: 'DESFire EV3', sub: 'AES-GCM Encrypted', accent: 'sage' },
+        { label: 'Token Rotation', value: '30s TOTP', sub: currentToken, accent: 'amber' },
+        { label: 'FastTrack', value: biometricsOptIn ? 'ACTIVE' : 'OPTIONAL', sub: 'Face Check-In', accent: 'lime' },
+      ],
+      tables: [
+        {
+          title: 'Authorized Concourse & VIP Clearances',
+          headers: ['Clearance Zone / Benefit', 'Verification Mode', 'Status'],
+          colFractions: [0.54, 0.28, 0.18],
+          rows: selectedTier.zones.map((zone) => [zone, 'NFC + 30s QR Token', 'Active']),
+        },
+      ],
+      lines: [
+        'CREDENTIAL ARCHITECTURE NOTES:',
+        `- Organization / Base: ${selectedTier.company}`,
+        `- Hardware Spec: ${selectedTier.nfcSpec}`,
+        '- Gate offline resilience keeps local verification active even during ISP failover.',
+      ],
+    });
+    showToast(`Downloaded themed Passport PDF for ${selectedTier.attendee}.`);
+  };
+
   return (
     <div className="min-h-screen w-full bg-app text-ink-primary pt-24 pb-28 px-4 sm:px-6 lg:px-8">
       {/* Floating Toast Notification */}
@@ -372,6 +404,15 @@ export default function PassportsPage() {
                 >
                   <FontAwesomeIcon icon={faWifi} className="text-brand-deep" />
                   <span>{turnstileTesting ? 'Verifying...' : 'Simulate NFC Tap'}</span>
+                </button>
+
+                <button
+                  onClick={handlePassportPdfDownload}
+                  className="py-3 px-3.5 rounded-xl bg-status-available hover:bg-status-available-hover text-xs font-sans font-semibold text-on-status transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                  title="Download Branded Passport PDF"
+                >
+                  <FontAwesomeIcon icon={faFilePdf} />
+                  <span>PDF</span>
                 </button>
 
                 <button

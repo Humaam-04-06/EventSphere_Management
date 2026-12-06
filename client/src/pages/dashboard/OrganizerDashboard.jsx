@@ -19,6 +19,7 @@ import {
   faLocationDot,
   faChartBar,
   faFileCsv,
+  faFilePdf,
   faComments,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
@@ -30,6 +31,7 @@ import { usePageSkeleton } from '../../lib/skeleton';
 import { canExhibitorTransitionTo } from '../../lib/stateMachines';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
+import { downloadPdfDocument } from '../../lib/downloads';
 import { useAuthSession } from '../../lib/auth';
 import {
   onBoothBooked,
@@ -1568,6 +1570,131 @@ export default function OrganizerDashboard() {
     showToast('Generated & downloaded full EventSphere Analytics CSV report.');
   };
 
+  // Executive Themed Analytics PDF Export
+  const handleExportAnalyticsPdf = () => {
+    downloadPdfDocument({
+      filename: `eventsphere-executive-report-${new Date().toISOString().split('T')[0]}.pdf`,
+      title: `${primaryExpo?.title || 'EventSphere'} - Executive Analytics Report`,
+      subtitle: `${primaryExpo?.venue || 'Convention Venue'} | ${expos.length} Active Summits | Floor & Gate Telemetry`,
+      category: 'ORGANIZER EXECUTIVE REPORT',
+      stats: [
+        {
+          label: 'Session Engagement',
+          value: `${liveTotalRegistered.toLocaleString()} / ${liveTotalCapacity.toLocaleString()}`,
+          sub: 'Seats Filled Across Stages',
+          accent: 'lime',
+        },
+        {
+          label: 'Booth Inventory',
+          value: `${liveBookedBooths} / ${liveTotalBooths}`,
+          sub: `${boothOccupiedPct} Occupied`,
+          accent: 'sage',
+        },
+        {
+          label: 'Exhibitor Pipeline',
+          value: `${liveApprovedApps} Approved`,
+          sub: `${livePendingApps} Pending Review`,
+          accent: 'amber',
+        },
+        {
+          label: 'Passes & Support',
+          value: `${liveRegistrationCount} Passes`,
+          sub: `${liveOpenTickets} Open | ${liveResolvedTickets} Resolved`,
+          accent: 'lime',
+        },
+      ],
+      charts: [
+        {
+          title: 'Floor Booth Inventory Composition',
+          subtitle: 'Live allocation between booked pavilions, active mutex holds, and open inventory',
+          type: 'stacked',
+          items: boothPieData.map((b) => ({
+            label: b.name,
+            value: b.value,
+            displayValue: `${b.value} booths`,
+            color: b.color,
+          })),
+        },
+        {
+          title: 'Exhibitor Approval Pipeline Breakdown',
+          subtitle: 'Application distribution by operational vetting state',
+          type: 'stacked',
+          items: exhibitorStatusPieData.map((s) => ({
+            label: s.name,
+            value: s.value,
+            displayValue: `${s.value} apps`,
+            color: s.color,
+          })),
+        },
+        {
+          title: 'Hall Occupancy & Capacity Utilization',
+          subtitle: 'Booked booths versus total floor capacity per hall',
+          type: 'bar',
+          items: liveHallMetrics.map((h, idx) => ({
+            label: h.hall,
+            value: Number(h.visitorsToday) || 0,
+            max: Math.max(1, Number(h.totalBooths) || 12),
+            displayValue: `${h.visitorsToday}/${h.totalBooths} (${h.occupancyPct}%)`,
+            color: ['#d2ff00', '#b2c73a', '#ff6b00', '#ff8a33'][idx % 4],
+          })),
+        },
+        ...(sessionTrackPieData.length > 0
+          ? [
+              {
+                title: 'Session Attendance by Technical Track',
+                subtitle: 'Registered delegates aggregated across active agenda tracks',
+                type: 'bar',
+                items: sessionTrackPieData.map((t) => ({
+                  label: t.name,
+                  value: t.value,
+                  displayValue: `${t.value} registered`,
+                  color: t.color,
+                })),
+              },
+            ]
+          : []),
+      ],
+      tables: [
+        {
+          title: 'Hall Allocation & Floor Capacity Matrix',
+          headers: ['Hall / Concourse', 'Booked / Total', 'Held', 'Open Slots', 'Occupancy'],
+          colFractions: [0.36, 0.18, 0.12, 0.18, 0.16],
+          rows: liveHallMetrics.map((h) => [
+            h.hall,
+            `${h.visitorsToday} / ${h.totalBooths}`,
+            String(h.heldBooths ?? 0),
+            String(h.availableBooths ?? 0),
+            `${h.occupancyPct}%`,
+          ]),
+        },
+        {
+          title: 'Top Summit Sessions & Stage Capacity',
+          headers: ['Session Title', 'Track', 'Stage', 'Registered', 'Day'],
+          colFractions: [0.36, 0.18, 0.2, 0.15, 0.11],
+          rows: sessions.slice(0, 10).map((s) => [
+            s.title,
+            s.track || 'General',
+            s.location || 'Main Stage',
+            `${s.registered}/${s.capacity}`,
+            s.day || 'Day 1',
+          ]),
+        },
+        {
+          title: 'Exhibitor Applications Ledger',
+          headers: ['Company', 'Booth', 'Category / Tier', 'Status'],
+          colFractions: [0.34, 0.16, 0.32, 0.18],
+          rows: applications.slice(0, 12).map((a) => [
+            a.company,
+            a.booth || 'TBD',
+            a.category || a.tier || 'Standard',
+            String(a.status || 'pending').toUpperCase(),
+          ]),
+        },
+      ],
+    });
+    showToast('Downloaded themed EventSphere Executive Analytics PDF report.');
+  };
+
   const filteredApps =
     filterStatus === 'all'
       ? applications
@@ -1607,6 +1734,14 @@ export default function OrganizerDashboard() {
 
         {/* Top Header Export Action */}
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExportAnalyticsPdf}
+            className="px-3.5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold text-xs font-sans transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+          >
+            <FontAwesomeIcon icon={faFilePdf} className="w-3.5 h-3.5" />
+            <span>Export PDF</span>
+          </button>
           <button
             type="button"
             onClick={handleExportAnalyticsReport}
@@ -2500,14 +2635,24 @@ export default function OrganizerDashboard() {
                     Live booked booths and floor capacity per hall
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleExportAnalyticsReport}
-                  className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-xs font-sans font-medium text-ink-primary hover:text-on-brand transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <FontAwesomeIcon icon={faDownload} className="w-2.5" />
-                  <span>CSV</span>
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleExportAnalyticsPdf}
+                    className="px-2.5 py-1 rounded-lg bg-status-available hover:bg-status-available-hover text-xs font-sans font-semibold text-on-status transition-colors cursor-pointer flex items-center gap-1"
+                  >
+                    <FontAwesomeIcon icon={faFilePdf} className="w-2.5" />
+                    <span>PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportAnalyticsReport}
+                    className="px-2.5 py-1 rounded-lg bg-surface hover:bg-brand border border-subtle text-xs font-sans font-medium text-ink-primary hover:text-on-brand transition-colors cursor-pointer flex items-center gap-1"
+                  >
+                    <FontAwesomeIcon icon={faDownload} className="w-2.5" />
+                    <span>CSV</span>
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-4">
