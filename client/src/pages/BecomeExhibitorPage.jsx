@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -43,6 +43,8 @@ const TIER_OPTIONS = [
   'Grand Island (20x20)',
 ];
 
+const CUSTOM_EXPO_OPTION = '__custom__';
+
 export default function BecomeExhibitorPage() {
   const navigate = useNavigate();
   const { authenticated, resolved, user } = useAuthSession();
@@ -52,10 +54,12 @@ export default function BecomeExhibitorPage() {
   const [expos, setExpos] = useState([
     { id: 'expo-robotics-2026', title: 'World Robotics & Autonomous Systems Expo 2026' },
   ]);
+  const exposRef = useRef(expos);
   const [reviseMode, setReviseMode] = useState(false);
 
   const [form, setForm] = useState({
     expoId: 'expo-robotics-2026',
+    customExpoTitle: '',
     company: '',
     contact: '',
     email: '',
@@ -75,10 +79,16 @@ export default function BecomeExhibitorPage() {
   const [submitSuccess, setSubmitSuccess] = useState('');
 
   const populateFormFromRecord = useCallback(
-    (record) => {
+    (record, catalog = exposRef.current) => {
+      const matchedCatalogExpo = record?.expoId
+        ? catalog.find((ex) => (ex.id || ex._id) === record.expoId)
+        : null;
+      const isCustomStored = Boolean(record?.expoTitle && !matchedCatalogExpo);
+
       setForm((prev) => ({
         ...prev,
-        expoId: record?.expoId || prev.expoId,
+        expoId: isCustomStored ? CUSTOM_EXPO_OPTION : record?.expoId || prev.expoId,
+        customExpoTitle: isCustomStored ? record.expoTitle : prev.customExpoTitle,
         company: record?.company || user?.company || prev.company,
         contact: record?.contact || user?.name || prev.contact,
         email: record?.email || user?.email || prev.email,
@@ -104,12 +114,17 @@ export default function BecomeExhibitorPage() {
         api.exhibitors.getMine(),
         api.expos.getAll().catch(() => null),
       ]);
+      const loadedExpos =
+        expoRes?.success && Array.isArray(expoRes.data) && expoRes.data.length > 0
+          ? expoRes.data
+          : exposRef.current;
       if (expoRes?.success && Array.isArray(expoRes.data) && expoRes.data.length > 0) {
-        setExpos(expoRes.data);
+        exposRef.current = loadedExpos;
+        setExpos(loadedExpos);
       }
       if (mineRes?.success) {
         setMyApplication(mineRes.data || null);
-        populateFormFromRecord(mineRes.data || null);
+        populateFormFromRecord(mineRes.data || null, loadedExpos);
       }
     } catch {
       // Keep default form state if transient network failure occurs
@@ -148,6 +163,12 @@ export default function BecomeExhibitorPage() {
     setErrorMessage('');
     setSubmitSuccess('');
 
+    const isCustomExpo = form.expoId === CUSTOM_EXPO_OPTION;
+    const customExpoName = form.customExpoTitle.trim();
+    if (isCustomExpo && customExpoName.length < 3) {
+      setErrorMessage('Please enter your custom Expo or Summit name (at least 3 characters).');
+      return;
+    }
     if (form.company.trim().length < 2) {
       setErrorMessage('Please enter your company or organization name.');
       return;
@@ -177,12 +198,21 @@ export default function BecomeExhibitorPage() {
       return;
     }
 
-    const selectedExpo = expos.find((ex) => (ex.id || ex._id) === form.expoId) || expos[0];
+    const selectedExpo = isCustomExpo
+      ? null
+      : expos.find((ex) => (ex.id || ex._id) === form.expoId) || expos[0];
+    const resolvedExpoId = isCustomExpo
+      ? `custom-${customExpoName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'expo'}`
+      : selectedExpo?.id || selectedExpo?._id || form.expoId;
+    const resolvedExpoTitle = isCustomExpo
+      ? customExpoName
+      : selectedExpo?.title || 'World Robotics & Autonomous Systems Expo 2026';
+
     setSubmitting(true);
     try {
       const res = await api.exhibitors.apply({
-        expoId: selectedExpo?.id || selectedExpo?._id || form.expoId,
-        expoTitle: selectedExpo?.title || 'World Robotics & Autonomous Systems Expo 2026',
+        expoId: resolvedExpoId,
+        expoTitle: resolvedExpoTitle,
         company: form.company.trim(),
         contact: form.contact.trim(),
         email: form.email.trim(),
@@ -526,7 +556,26 @@ export default function BecomeExhibitorPage() {
                         </option>
                       );
                     })}
+                    <option value={CUSTOM_EXPO_OPTION}>
+                      Other / Write Custom Expo or Summit...
+                    </option>
                   </select>
+
+                  {form.expoId === CUSTOM_EXPO_OPTION && (
+                    <div className="mt-2.5">
+                      <label className="block text-ink-secondary font-medium mb-1">
+                        Custom Expo / Summit Name <span className="text-coral-ink">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.customExpoTitle}
+                        onChange={(e) => setForm((p) => ({ ...p, customExpoTitle: e.target.value }))}
+                        placeholder="e.g. Global CleanTech Innovation Expo 2027"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-app border border-brand/60 text-ink-primary focus:outline-none focus:border-brand"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>
