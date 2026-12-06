@@ -134,8 +134,12 @@ export default function FooterSection() {
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard/organizer" className="hover:text-brand-deep transition-colors">
-                  Organizer Command Center
+                <Link
+                  to="/become-exhibitor"
+                  className="text-brand-deep hover:underline font-medium inline-flex items-center gap-1.5"
+                >
+                  <span>Become an Exhibitor</span>
+                  <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
                 </Link>
               </li>
             </ul>

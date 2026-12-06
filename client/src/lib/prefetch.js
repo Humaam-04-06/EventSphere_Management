@@ -5,6 +5,7 @@ const ROUTE_CHUNK_LOADERS = {
   '/passports': () => import('../pages/PassportsPage.jsx'),
   '/schedule': () => import('../pages/SchedulePage.jsx'),
   '/exhibitors': () => import('../pages/ExhibitorsPage.jsx'),
+  '/become-exhibitor': () => import('../pages/BecomeExhibitorPage.jsx'),
   '/security': () => import('../pages/SecurityPage.jsx'),
   '/login': () => import('../pages/LoginPage.jsx'),
   '/register': () => import('../pages/RegisterPage.jsx'),

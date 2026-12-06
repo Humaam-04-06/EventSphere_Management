@@ -309,6 +309,12 @@ export const api = {
       const query = new URLSearchParams(params).toString();
       return requestJson(`/exhibitors${query ? `?${query}` : ''}`);
     },
+    getMine: async () => requestJson('/exhibitors/mine', { skipCache: true }),
+    apply: async (payload) =>
+      requestJson('/exhibitors/apply', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
     create: async (payload) =>
       requestJson('/exhibitors', {
         method: 'POST',

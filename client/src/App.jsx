@@ -18,6 +18,7 @@ const FloorPlanPage = lazy(() => import('./pages/FloorPlanPage'));
 const PassportsPage = lazy(() => import('./pages/PassportsPage'));
 const SchedulePage = lazy(() => import('./pages/SchedulePage'));
 const ExhibitorsPage = lazy(() => import('./pages/ExhibitorsPage'));
+const BecomeExhibitorPage = lazy(() => import('./pages/BecomeExhibitorPage'));
 const SecurityPage = lazy(() => import('./pages/SecurityPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
@@ -139,6 +140,7 @@ export default function App() {
               <Route path="/passports" element={<PassportsPage />} />
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/exhibitors" element={<ExhibitorsPage />} />
+              <Route path="/become-exhibitor" element={<BecomeExhibitorPage />} />
               <Route path="/security" element={<SecurityPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
