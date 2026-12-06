@@ -119,6 +119,8 @@ export const seedDatabase = async (resetExisting = false) => {
       expoId: primaryExpoId,
       passType: 'vip',
       passTierName: 'VIP Platinum All-Access',
+      dynamicQrSeed: '0x9E7F4A2B',
+      nfcTagId: 'NFC-424-DESFIRE-882410',
       clearanceZones: [
         'Main Stage Keynote Front Reserved Row 1-4',
         'VIP Founders & Institutional Investors Private Lounge',

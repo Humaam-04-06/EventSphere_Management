@@ -94,6 +94,17 @@ const deletedFallbackEmails = new Set();
 export const getFallbackUserByEmail = (email) =>
   fallbackUserStore.get(String(email || '').toLowerCase().trim()) || null;
 
+export const getFallbackUserByBadgePassId = (badgePassId) => {
+  const normalized = String(badgePassId || '').replace(/^#/, '').trim().toUpperCase();
+  if (!normalized) return null;
+  for (const user of fallbackUserStore.values()) {
+    if (String(user.badgePassId || '').replace(/^#/, '').trim().toUpperCase() === normalized) {
+      return user;
+    }
+  }
+  return null;
+};
+
 export const isFallbackUserDeleted = (email) =>
   deletedFallbackEmails.has(String(email || '').toLowerCase().trim());
 

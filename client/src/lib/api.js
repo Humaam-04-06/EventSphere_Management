@@ -372,6 +372,11 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(passData),
       }),
+    verifyPass: async (data) =>
+      requestJson('/registrations/verify-pass', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
     verifyTurnstile: async (data) =>
       requestJson('/registrations/verify-turnstile', {
         method: 'POST',

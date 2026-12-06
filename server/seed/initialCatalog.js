@@ -10,6 +10,7 @@ export const INITIAL_USERS = [
     password: process.env.SEED_ADMIN_PASSWORD || 'EsAdm!2026#Vault9xQ',
     role: 'admin',
     company: 'EventSphere Management Inc.',
+    badgePassId: 'ADM-100001',
   },
   {
     name: 'Marcus Sterling',
@@ -17,6 +18,7 @@ export const INITIAL_USERS = [
     password: process.env.SEED_EXHIBITOR_PASSWORD || 'EsExh!2026#Vault4kP',
     role: 'exhibitor',
     company: 'NVIDIA Robotics Labs',
+    badgePassId: 'EXH-772104',
   },
   {
     name: 'Dr. Elena Vance',
@@ -24,6 +26,7 @@ export const INITIAL_USERS = [
     password: process.env.SEED_ATTENDEE_PASSWORD || 'EsAtt!2026#Vault7mN',
     role: 'attendee',
     company: 'DeepTech Ventures',
+    badgePassId: 'VIP-948210',
   },
 ];
 

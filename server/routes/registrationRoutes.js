@@ -4,6 +4,7 @@ import {
   getRegistrations,
   getTelemetryLogs,
   registerPass,
+  verifyBadgePass,
   verifyTurnstile,
 } from '../controllers/registrationController.js';
 import { protect } from '../middleware/authMiddleware.js';
@@ -15,6 +16,7 @@ const router = express.Router();
 router.get('/', protect, getRegistrations);
 router.get('/telemetry', getTelemetryLogs);
 router.post('/', protect, registerPass);
+router.post('/verify-pass', telemetrySimLimiter, verifyBadgePass);
 router.post('/verify-turnstile', telemetrySimLimiter, verifyTurnstile);
 router.post('/broadcast', protect, authorize('admin'), broadcastAlert);
 

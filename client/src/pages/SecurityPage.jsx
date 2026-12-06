@@ -1,130 +1,153 @@
-import React, { useEffect, useReducer, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faShieldHalved,
   faServer,
   faBolt,
   faLock,
   faCircleCheck,
   faTerminal,
-  faTriangleExclamation,
-  faFingerprint,
-  faKey,
   faDownload,
   faRotate,
   faBan,
-  faBug,
   faFileContract,
-  faSignal,
-  faCertificate,
+  faIdBadge,
+  faQrcode,
+  faCompass,
+  faSearch,
+  faUserCheck,
+  faShieldHalved,
+  faKey,
+  faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
 import { downloadPdfDocument } from '../lib/downloads';
 import EntityModalCard from '../components/common/EntityModalCard';
 import { usePageSkeleton } from '../lib/skeleton';
-import { PIPELINE_INITIAL, pipelineReducer } from '../lib/stateMachines';
 import { SecurityPageSkeleton } from '../components/skeletons/PageSkeletons';
-import { onTurnstileIngress, onBoothLocked } from '../lib/socket';
+import {
+  getSocket,
+  onTurnstileIngress,
+  onBoothLocked,
+  onBoothBooked,
+  onBoothReleased,
+} from '../lib/socket';
+import { getDashboardPathForRole, useAuthSession } from '../lib/auth';
 
-const INITIAL_LOG_ENTRIES = [
-  { time: '15:32:01.482', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-04 (North Concourse)', passId: '0x9E7F4A2B', ms: 14, status: 'AUTHORIZED' },
-  { time: '15:32:01.610', event: 'MUTEX_BOOTH_HOLD', booth: 'A-14 (Island Rig)', user: 'Tesla Robotics', ms: 8, status: 'LOCKED_10MIN' },
-  { time: '15:32:02.102', event: 'REVOLVING_TOKEN_ROTATE', attendee: 'Elena Vance (VIP)', hash: '0x3F88B1CA', ms: 2, status: 'ROTATED' },
-  { time: '15:32:02.441', event: 'TURNSTILE_INGRESS_OK', gate: 'Gate-02 (VIP FastTrack)', passId: '0x1C9955E4', ms: 11, status: 'AUTHORIZED' },
-  { time: '15:32:03.018', event: 'ANTI_PASSBACK_BLOCK', gate: 'Gate-04', passId: '0x4A8188F2', reason: 'Cooldown in progress (84s remaining)', ms: 6, status: 'DENIED' },
+const ENTRANCE_GATES = [
+  'Gate-01 (Main Concourse)',
+  'Gate-02 (VIP East)',
+  'Gate-04 (Hall A Robotics)',
+  'Freight Gate 11 (Hall B)',
 ];
 
-const EDGE_NODES = [
-  { id: 'node-01', name: 'Edge Node Alpha', location: 'North Concourse', turnstiles: 4, ping: '1.2ms', load: '24%', status: 'HEALTHY' },
-  { id: 'node-02', name: 'Edge Node Beta', location: 'South Freight & Logistics', turnstiles: 6, ping: '0.9ms', load: '18%', status: 'HEALTHY' },
-  { id: 'node-03', name: 'Edge Node Gamma', location: 'Grand Arena Stage', turnstiles: 8, ping: '1.4ms', load: '62%', status: 'HEALTHY' },
-  { id: 'node-04', name: 'Edge Node Delta', location: 'VIP Mezzanine Lounge', turnstiles: 2, ping: '0.6ms', load: '12%', status: 'HEALTHY' },
-  { id: 'node-05', name: 'Edge Node Epsilon', location: 'East Trade Pavilions', turnstiles: 4, ping: '1.1ms', load: '38%', status: 'HEALTHY' },
-  { id: 'node-06', name: 'Core Vault Gateway', location: 'Central Cryptographic Datacenter', turnstiles: 0, ping: '0.4ms', load: '29%', status: 'HEALTHY' },
-];
-
-const COMPLIANCE_DOCS = [
+const SECURITY_ARCHITECTURE_DOCS = [
   {
-    title: 'EventSphere Platform Security Overview',
-    code: 'ES-SEC-OVERVIEW-2026',
-    auditor: 'Internal Application Security Specification',
-    pages: 'Summary Brief',
-    scope: 'Session cookie controls, CSRF verification, role-based access rules, and booth reservation locking.',
-    fileName: 'EventSphere_Platform_Security_Overview.pdf',
-  },
-  {
-    title: 'Access Control & Role Isolation Guide',
-    code: 'ES-RBAC-SPEC',
-    auditor: 'EventSphere Engineering Documentation',
+    title: 'Session, Cookie & CSRF Protection',
+    code: 'ES-AUTH-SESSION',
+    auditor: 'EventSphere Backend Security Spec',
     pages: 'Architecture Brief',
-    scope: 'Separation between Attendee, Exhibitor, and Organizer routes with object-level tenant authorization.',
-    fileName: 'EventSphere_Access_Control_Spec.pdf',
+    scope: 'HttpOnly SameSite session JWT cookies paired with double-submit X-CSRF-Token verification and Helmet CSP headers.',
+    fileName: 'EventSphere_Session_CSRF_Architecture.pdf',
+    controls: [
+      'Password hashes stored with bcryptjs (cost factor 12); hashes excluded from JSON responses.',
+      'Session JWTs stored in HttpOnly SameSite cookies dynamically aligned with JWT_EXPIRE.',
+      'All state-changing /api requests validate double-submit X-CSRF-Token against eventsphere_csrf.',
+      'Google & GitHub OAuth 2.0 flows enforce anti-CSRF state nonces before linking accounts.',
+    ],
   },
   {
-    title: 'Attendee Data Privacy & Retention Policy',
-    code: 'ES-PRIVACY-POLICY',
-    auditor: 'EventSphere Trust & Compliance Policy',
-    pages: 'Policy Brief',
-    scope: 'Data handling standards for digital badges, schedule registrations, and account security.',
-    fileName: 'EventSphere_Privacy_Retention_Policy.pdf',
+    title: 'RBAC & Tenant Ownership Isolation',
+    code: 'ES-RBAC-BOLA',
+    auditor: 'EventSphere Authorization Spec',
+    pages: 'Access Policy',
+    scope: 'Strict role separation (Attendee, Exhibitor, Organizer) and resource-level ownership checks across APIs.',
+    fileName: 'EventSphere_RBAC_Isolation_Spec.pdf',
+    controls: [
+      'protect & authorize() middleware restrict Admin CRUD, broadcasts, and account provisioning.',
+      'Public exhibitor & pass lookup routes redact private emails, phone numbers, and internal tokens.',
+      'Lead CRM, B2B meetings, tickets, and exhibitor records enforce tenant ownership before mutation.',
+      'Public admin signup blocked unless verified with timing-safe ORGANIZER_INVITE_CODE.',
+    ],
   },
   {
-    title: 'Turnstile & Booth Concurrency Architecture',
-    code: 'ES-LOCK-ENGINE',
-    auditor: 'EventSphere Floor Systems Spec',
-    pages: 'Technical Brief',
-    scope: 'Real-time Socket.IO room synchronization and exclusive booth hold handling across expo halls.',
-    fileName: 'EventSphere_Floor_Concurrency_Spec.pdf',
+    title: 'MongoDB Atomic Mutex Booth Locking',
+    code: 'ES-BOOTH-MUTEX',
+    auditor: 'EventSphere Floor Concurrency Spec',
+    pages: 'Concurrency Brief',
+    scope: 'Race-free 10-minute exclusive booth holds using conditional atomic findOneAndUpdate operations.',
+    fileName: 'EventSphere_Booth_Mutex_Spec.pdf',
+    controls: [
+      'Expired 10-minute holds automatically sweep back to available status before allocation checks.',
+      'Single conditional MongoDB findOneAndUpdate guarantees only one exhibitor locks a booth slot.',
+      'Booth state transitions validate strictly against shared client/server BOOTH_TRANSITIONS FSM.',
+      'Real-time booth_locked, booth_booked, and booth_released broadcasts sync all floor clients.',
+    ],
+  },
+  {
+    title: 'Input Sanitization & Rate Limiting',
+    code: 'ES-INPUT-HARDENING',
+    auditor: 'EventSphere Application Hardening Policy',
+    pages: 'Defense Spec',
+    scope: 'Request sanitization against NoSQL operators and stored XSS plus sliding-window API rate limits.',
+    fileName: 'EventSphere_Input_Hardening_Spec.pdf',
+    controls: [
+      'Express strips $ and dot-notation keys from request bodies/queries to prevent NoSQL injection.',
+      'HTML tags stripped recursively across user-submitted text fields and webhook payloads.',
+      'Auth, OTP recovery, and verification endpoints protected by express-rate-limit thresholds.',
+      'Turnstile webhook endpoint validates HMAC-SHA256 signatures and 5-minute replay windows.',
+    ],
   },
 ];
-
-const ATTACK_SIM_INITIAL = Object.freeze({ status: 'idle', type: null });
-
-const attackSimReducer = (state, action) => {
-  switch (action.type) {
-    case 'TRIGGER':
-      return state.status === 'idle' ? { status: 'active', type: action.attackType } : state;
-    case 'RESET':
-      return ATTACK_SIM_INITIAL;
-    default:
-      return state;
-  }
-};
 
 export default function SecurityPage() {
-  const [logs, setLogs] = useState(INITIAL_LOG_ENTRIES);
+  const { authenticated, user } = useAuthSession();
+  const [logs, setLogs] = useState([]);
   const [serverHealth, setServerHealth] = useState({ status: 'checking...', uptime: '0s' });
   const [heldBoothsCount, setHeldBoothsCount] = useState(0);
-  const [edgeLatencyMs, setEdgeLatencyMs] = useState(11.8);
+  const [bookedBoothsCount, setBookedBoothsCount] = useState(0);
+  const [activeExposCount, setActiveExposCount] = useState(0);
+  const [socketConnected, setSocketConnected] = useState(() => Boolean(getSocket()?.connected));
+  const [edgeLatencyMs, setEdgeLatencyMs] = useState(0);
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [isPaused, setIsPaused] = useState(false);
   const [downloadNotice, setDownloadNotice] = useState('');
 
-  // Explicit Pipeline Handshake FSM ('idle' | 'nfc_tap' | 'crypto_challenge' | 'mutex_check' | 'turnstile_actuate')
-  const [pipeline, dispatchPipeline] = useReducer(pipelineReducer, PIPELINE_INITIAL);
-  const pipelineTimersRef = useRef([]);
-  const attackTimerRef = useRef(null);
-  const downloadTimerRef = useRef(null);
+  // Real Badge & QR Pass Verifier state
+  const [passCodeInput, setPassCodeInput] = useState('');
+  const [selectedGate, setSelectedGate] = useState(ENTRANCE_GATES[0]);
+  const [verifyingPass, setVerifyingPass] = useState(false);
+  const [checkingInPass, setCheckingInPass] = useState(false);
+  const [passResult, setPassResult] = useState(null);
+  const [passError, setPassError] = useState('');
 
-  // Explicit Attack Simulator FSM ('idle' | 'active')
-  const [attackState, dispatchAttack] = useReducer(attackSimReducer, ATTACK_SIM_INITIAL);
+  const downloadTimerRef = useRef(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
 
-  const isSimulatingPipeline = pipeline.phase !== 'idle';
-  const simStep = pipeline.stepIndex;
-  const simLatency = pipeline.latencies;
-  const attackActive = attackState.type;
+  const hasCsrfCookie =
+    typeof document !== 'undefined' && document.cookie.includes('eventsphere_csrf=');
 
   useEffect(() => {
     return () => {
-      pipelineTimersRef.current.forEach(clearTimeout);
-      if (attackTimerRef.current) clearTimeout(attackTimerRef.current);
       if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
     };
   }, []);
 
-  // Query Backend Server Health, Booth Mutex Locks & Initial Telemetry Audit Logs
+  // Track real Socket.IO transport state
+  useEffect(() => {
+    const s = getSocket();
+    const syncConnected = () => setSocketConnected(Boolean(s?.connected));
+    syncConnected();
+    s?.on?.('connect', syncConnected);
+    s?.on?.('disconnect', syncConnected);
+    return () => {
+      s?.off?.('connect', syncConnected);
+      s?.off?.('disconnect', syncConnected);
+    };
+  }, []);
+
+  // Query Backend Server Health, Booth Mutex Locks, Expos & Telemetry Logs
   useEffect(() => {
     let isMounted = true;
     const checkStatus = async () => {
@@ -144,9 +167,10 @@ export default function SecurityPage() {
     };
     const loadTelemetry = async () => {
       try {
-        const [res, boothRes] = await Promise.all([
+        const [res, boothRes, expoRes] = await Promise.all([
           api.registrations.getTelemetry(),
           api.booths.getAll(),
+          api.expos.getAll(),
         ]);
         if (!isMounted) return;
         if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
@@ -154,6 +178,10 @@ export default function SecurityPage() {
         }
         if (boothRes?.success && Array.isArray(boothRes.data)) {
           setHeldBoothsCount(boothRes.data.filter((b) => b.status === 'held').length);
+          setBookedBoothsCount(boothRes.data.filter((b) => b.status === 'booked').length);
+        }
+        if (expoRes?.success && Array.isArray(expoRes.data)) {
+          setActiveExposCount(expoRes.data.length);
         }
       } catch {}
     };
@@ -167,153 +195,135 @@ export default function SecurityPage() {
     };
   }, []);
 
-  // Listen for live Turnstile and Mutex events via WebSocket
+  // Listen for real-time Pass Check-In, Emergency Broadcast & Booth Floor events via Socket.IO
   useEffect(() => {
-    const unsubTurnstile = onTurnstileIngress((data) => {
+    const appendLiveLog = (entry) => {
       if (isPaused) return;
-      const newLog = {
+      setLogs((prev) => [entry, ...prev.slice(0, 39)]);
+    };
+
+    const unsubTurnstile = onTurnstileIngress((data) => {
+      const isEmergency = data.gate === 'EMERGENCY_BROADCAST';
+      appendLiveLog({
         time: data.time || new Date().toLocaleTimeString(),
-        event: 'TURNSTILE_INGRESS_OK',
-        gate: data.gate || 'Gate-Edge',
-        passId: data.passId || '0x7C9A4B',
-        ms: data.latencyMs || 12,
+        event: isEmergency ? 'EMERGENCY_BROADCAST' : 'TURNSTILE_INGRESS_OK',
+        gate: data.gate || 'Main Concourse Gate',
+        passId: data.passId || 'Verified Pass',
+        reason: data.message || '',
+        ms: data.latencyMs || 10,
         status: 'AUTHORIZED',
-      };
-      setLogs((prev) => [newLog, ...prev.slice(0, 39)]);
+      });
     });
 
-    const unsubBooth = onBoothLocked((data) => {
-      if (isPaused) return;
-      const newLog = {
+    const unsubBoothLock = onBoothLocked((data) => {
+      appendLiveLog({
         time: new Date().toLocaleTimeString(),
-        event: 'MUTEX_BOOTH_HOLD',
-        booth: data.boothNumber,
-        user: data.heldBy,
-        ms: 7,
+        event: 'BOOTH_MUTEX_HOLD',
+        booth: `Booth ${data.boothNumber || 'Slot'} (${data.heldBy || 'Held'})`,
+        ms: 6,
         status: 'LOCKED_10MIN',
-      };
-      setLogs((prev) => [newLog, ...prev.slice(0, 39)]);
+      });
+    });
+
+    const unsubBoothBooked = onBoothBooked((data) => {
+      appendLiveLog({
+        time: new Date().toLocaleTimeString(),
+        event: 'BOOTH_RESERVED',
+        booth: `Booth ${data.boothNumber || 'Slot'} (${data.bookedCompany || 'Confirmed'})`,
+        ms: 8,
+        status: 'AUTHORIZED',
+      });
+    });
+
+    const unsubBoothReleased = onBoothReleased((data) => {
+      appendLiveLog({
+        time: new Date().toLocaleTimeString(),
+        event: 'BOOTH_RELEASED',
+        booth: `Booth ${data.boothNumber || 'Slot'} returned to available`,
+        ms: 5,
+        status: 'AUTHORIZED',
+      });
     });
 
     return () => {
       unsubTurnstile();
-      unsubBooth();
+      unsubBoothLock();
+      unsubBoothBooked();
+      unsubBoothReleased();
     };
   }, [isPaused]);
 
-  // Run Handshake Pipeline Step Simulation using Explicit Pipeline FSM
-  const handleRunPipelineSimulation = () => {
-    if (pipeline.phase !== 'idle') return;
-    pipelineTimersRef.current.forEach(clearTimeout);
-    pipelineTimersRef.current = [];
-
-    const s1 = Math.floor(Math.random() * 6 + 10); // 10-15ms
-    const s2 = Math.floor(Math.random() * 3 + 3);  // 3-5ms
-    const s3 = Math.floor(Math.random() * 4 + 5);  // 5-8ms
-    const s4 = Math.floor(Math.random() * 6 + 14); // 14-19ms
-    const tot = s1 + s2 + s3 + s4;
-
-    dispatchPipeline({
-      type: 'START',
-      latencies: { stage1: s1, stage2: s2, stage3: s3, stage4: s4, total: tot },
-    });
-
-    const stageDelays = [450, 850, 1300, 2300];
-    pipelineTimersRef.current = stageDelays.map((delayMs, idx) =>
-      setTimeout(() => {
-        dispatchPipeline({ type: 'ADVANCE' });
-        if (idx === stageDelays.length - 1) {
-          const now = new Date();
-          const timeStr =
-            now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
-          const simLog = {
-            time: timeStr,
-            event: 'PIPELINE_HANDSHAKE_BENCHMARK',
-            gate: `Gate-01 (Speed-Test Bench: Total ${tot}ms / SLA 180ms)`,
-            passId: '0xBENCHMARK-PASS',
-            ms: tot,
-            status: 'AUTHORIZED',
-          };
-          setLogs((prev) => [simLog, ...prev.slice(0, 39)]);
-        }
-      }, delayMs)
-    );
-  };
-
-  // Run Anomaly Attack Simulation (persisted & broadcast to backend telemetry)
-  const handleTriggerAttack = async (attackType) => {
-    if (attackState.status !== 'idle') return;
-    if (attackTimerRef.current) clearTimeout(attackTimerRef.current);
-    dispatchAttack({ type: 'TRIGGER', attackType });
-    const now = new Date();
-    const timeStr = now.toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
-
-    try {
-      await api.registrations.verifyTurnstile({
-        passId: '0xCLONED-TEST',
-        gate: 'Gate-02 (Security Sandbox)',
-        simulateAttack: attackType,
-      });
-    } catch {}
-
-    let attackLog;
-    if (attackType === 'REPLAY') {
-      attackLog = {
-        time: timeStr,
-        event: 'ANOMALY_ATTACK_INTERCEPTED',
-        gate: 'Gate-02 (VIP Turnstile)',
-        passId: '0xCLONED-HASH-01',
-        reason: 'EXPIRED_TOTP_REPLAY: Token reused outside 30s epoch window',
-        ms: 4,
-        status: 'SECURITY_ALERT',
-      };
-    } else if (attackType === 'ANTI_PASSBACK') {
-      attackLog = {
-        time: timeStr,
-        event: 'ANTI_PASSBACK_BLOCK',
-        gate: 'Gate-04 (North)',
-        passId: '0xBADGE-SHARING-99',
-        reason: 'CONCURRENT_INGRESS_ATTEMPT: Badge currently logged inside Arena',
-        ms: 5,
-        status: 'SECURITY_ALERT',
-      };
-    } else {
-      attackLog = {
-        time: timeStr,
-        event: 'MUTEX_RACE_CONDITION_BLOCK',
-        gate: 'Redis Distributed Mutex',
-        passId: '0xRACE-ATTACKER',
-        reason: 'MUTEX_CONFLICT: Atomic Lock 0xBOOTH-A14 rejected simultaneous write',
-        ms: 3,
-        status: 'SECURITY_ALERT',
-      };
+  // Verify Badge ID, QR Token, or NFC Tag against real Registrations & Users
+  const handleVerifyPass = async (overrideCode, shouldCheckIn = false) => {
+    const codeToVerify = String(overrideCode ?? passCodeInput).trim();
+    if (!codeToVerify) {
+      setPassError('Enter a Badge Pass ID, QR seed, or NFC tag to verify.');
+      setPassResult(null);
+      return;
+    }
+    if (overrideCode !== undefined) {
+      setPassCodeInput(codeToVerify);
     }
 
-    setLogs((prev) => [attackLog, ...prev.slice(0, 39)]);
+    if (shouldCheckIn) setCheckingInPass(true);
+    else setVerifyingPass(true);
+    setPassError('');
 
-    attackTimerRef.current = setTimeout(() => {
-      dispatchAttack({ type: 'RESET' });
-    }, 3200);
+    try {
+      const res = await api.registrations.verifyPass({
+        code: codeToVerify,
+        checkIn: shouldCheckIn,
+        gate: selectedGate,
+      });
+
+      if (!res?.success || !res?.valid || !res?.data) {
+        setPassResult(null);
+        setPassError(res?.message || 'No active pass or registration matches that credential.');
+        return;
+      }
+
+      setPassResult(res.data);
+      if (shouldCheckIn) {
+        if (!socketConnected && !isPaused) {
+          setLogs((prev) => [
+            {
+              time: new Date().toLocaleTimeString(),
+              event: 'PASS_CHECKIN_VERIFIED',
+              gate: selectedGate,
+              passId: res.data.passCode,
+              ms: 12,
+              status: 'AUTHORIZED',
+            },
+            ...prev.slice(0, 39),
+          ]);
+        }
+        setDownloadNotice(`Checked in ${res.data.passCode} at ${selectedGate}`);
+        if (downloadTimerRef.current) clearTimeout(downloadTimerRef.current);
+        downloadTimerRef.current = setTimeout(() => setDownloadNotice(''), 3500);
+      }
+    } catch {
+      setPassResult(null);
+      setPassError('Unable to reach pass verification service right now.');
+    } finally {
+      setVerifyingPass(false);
+      setCheckingInPass(false);
+    }
   };
 
-  // Download Compliance Spec Handler
+  // Download Accurate Architecture Spec PDF Handler
   const handleDownloadComplianceDoc = (doc) => {
     downloadPdfDocument({
       filename: doc.fileName,
-      title: `EventSphere Compliance Attestation - ${doc.title}`,
-      subtitle: `Reference: ${doc.code} | Auditor: ${doc.auditor} | ${doc.pages}`,
+      title: `EventSphere Security Specification - ${doc.title}`,
+      subtitle: `Reference: ${doc.code} | Owner: ${doc.auditor} | ${doc.pages}`,
       lines: [
-        'REGULATORY SCOPE & AUDIT ASSURANCE:',
+        'OVERVIEW:',
         doc.scope,
         '',
-        'CRYPTOGRAPHIC BOUNDARY VERIFICATION:',
-        '  - AES-256-GCM authenticated payload encryption across all edge nodes.',
-        '  - SHA-256 HMAC for anti-tamper message authentication.',
-        '  - RSA-4096 / Ed25519 asymmetric root key pair inside hardware enclave.',
-        '  - Zero PII written to persistent edge disk (ephemeral memory scrubbing).',
-        '  - FIPS 140-3 Level 3 hardware security boundary compliant.',
+        'IMPLEMENTED CONTROLS IN THIS CODEBASE:',
+        ...(doc.controls || []).map((c) => `  - ${c}`),
         '',
-        'STATUS: FULLY ATTESTED & IN COMPLIANCE WITH ENTERPRISE REGULATIONS.',
+        'DOCUMENT STATUS: CURRENT FOR EVENTSPHERE MANAGEMENT OS PRODUCTION BUILD.',
       ],
     });
 
@@ -323,10 +333,17 @@ export default function SecurityPage() {
   };
 
   const filteredLogs = logs.filter((l) => {
+    const evt = String(l.event || '');
     if (activeFilter === 'ALL') return true;
-    if (activeFilter === 'INGRESS') return l.event.includes('TURNSTILE');
-    if (activeFilter === 'MUTEX') return l.event.includes('MUTEX');
-    if (activeFilter === 'ALERTS') return l.status === 'DENIED' || l.status === 'SECURITY_ALERT';
+    if (activeFilter === 'PASSES') {
+      return evt.includes('TURNSTILE') || evt.includes('PASS') || evt.includes('BROADCAST');
+    }
+    if (activeFilter === 'BOOTHS') {
+      return evt.includes('BOOTH') || evt.includes('MUTEX');
+    }
+    if (activeFilter === 'ALERTS') {
+      return l.status === 'DENIED' || l.status === 'SECURITY_ALERT' || evt.includes('BROADCAST');
+    }
     return true;
   });
 
@@ -365,14 +382,14 @@ export default function SecurityPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-ink-primary tracking-tight">
-            Security &amp;{' '}
+            System Status &amp;{' '}
             <span className="text-brand-deep">
-              Access Telemetry
+              Pass Verification
             </span>
           </h1>
 
           <p className="mt-3 text-sm md:text-base text-ink-secondary max-w-xl mx-auto font-sans leading-relaxed">
-            Real-time audit stream, gate verification checks, and session security controls.
+            Live backend telemetry, floor lock counts, and credential verification for attendees, exhibitors, and organizers.
           </p>
         </div>
 
@@ -383,17 +400,21 @@ export default function SecurityPage() {
               <span>API Response</span>
               <FontAwesomeIcon icon={faBolt} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{edgeLatencyMs} ms</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">Measured Ping</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
+              {edgeLatencyMs > 0 ? `${edgeLatencyMs} ms` : 'Checking'}
+            </span>
+            <span className="block text-xs font-sans text-brand-deep mt-1">Measured /api/health Ping</span>
           </div>
 
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Booth Holds</span>
+              <span>Floor Inventory</span>
               <FontAwesomeIcon icon={faLock} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">{heldBoothsCount} Held</span>
-            <span className="block text-xs font-sans text-ink-secondary mt-1">Active Floor Locks</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
+              {bookedBoothsCount} / {heldBoothsCount}
+            </span>
+            <span className="block text-xs font-sans text-ink-secondary mt-1">Booked / Active 10m Holds</span>
           </div>
 
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
@@ -401,283 +422,295 @@ export default function SecurityPage() {
               <span>Live Sync</span>
               <FontAwesomeIcon icon={faServer} className="text-bronze-ink" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">Socket.IO</span>
-            <span className="block text-xs font-sans text-brand-deep mt-1">Hall &amp; Gate Events</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
+              {socketConnected ? 'Socket.IO' : 'REST Sync'}
+            </span>
+            <span className={`block text-xs font-sans mt-1 ${socketConnected ? 'text-brand-deep' : 'text-ink-secondary'}`}>
+              {socketConnected ? 'WebSocket Connected' : 'HTTP Polling Fallback'}
+            </span>
           </div>
 
           <div className="p-4 rounded-xl bg-sidebar border border-subtle/70 flex flex-col justify-between">
             <div className="flex items-center justify-between text-ink-secondary text-xs font-sans font-medium mb-1">
-              <span>Auth Controls</span>
-              <FontAwesomeIcon icon={faCertificate} className="text-coral-ink" />
+              <span>Active Expos</span>
+              <FontAwesomeIcon icon={faCompass} className="text-brand-deep" />
             </div>
-            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">RBAC + MFA</span>
-            <span className="block text-xs font-sans text-bronze-ink mt-1">Encrypted Sessions</span>
+            <span className="text-2xl sm:text-3xl font-bold font-mono text-ink-primary">
+              {activeExposCount} Live
+            </span>
+            <span className="block text-xs font-sans text-bronze-ink mt-1">Database Catalog Count</span>
           </div>
         </div>
 
-        {/* Interactive Sub-180ms Handshake Verification Pipeline */}
+        {/* Real Badge & QR Credential Verifier */}
         <div className="mb-8 p-6 rounded-2xl bg-sidebar/90 border border-subtle shadow-xl backdrop-blur-md">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-subtle/60">
             <div>
               <div className="flex items-center gap-2">
-                <FontAwesomeIcon icon={faFingerprint} className="text-brand-deep text-sm" />
+                <FontAwesomeIcon icon={faQrcode} className="text-brand-deep text-sm" />
                 <h3 className="text-lg font-bold font-display text-ink-primary">
-                  Gate Verification Pipeline
+                  Badge &amp; QR Pass Verifier
                 </h3>
               </div>
               <p className="text-xs sm:text-sm text-ink-secondary mt-0.5 font-sans">
-                Four-step handshake from NFC scan to gate unlock.
+                Check whether an EventSphere Badge ID, rotating QR seed, or NFC tag is valid and view its clearance zones.
               </p>
             </div>
+            {authenticated && user?.badgePassId && (
+              <button
+                type="button"
+                onClick={() => handleVerifyPass(user.badgePassId, false)}
+                className="px-3.5 py-2 rounded-xl bg-app hover:bg-surface border border-brand/40 text-brand-deep text-xs font-mono font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0"
+              >
+                <FontAwesomeIcon icon={faIdBadge} className="w-3.5 h-3.5" />
+                <span>Verify My Badge ({user.badgePassId})</span>
+              </button>
+            )}
+          </div>
 
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleVerifyPass();
+            }}
+            className="flex flex-col sm:flex-row gap-3"
+          >
+            <div className="relative flex-1">
+              <FontAwesomeIcon
+                icon={faSearch}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted w-3.5 h-3.5"
+              />
+              <input
+                type="text"
+                value={passCodeInput}
+                onChange={(e) => setPassCodeInput(e.target.value)}
+                placeholder="Enter Badge ID (PASS-XXXXXX, VIP-948210), QR token (0x9E7F4A2B), or NFC tag..."
+                aria-label="Badge Pass ID or QR token"
+                className="w-full h-11 pl-10 pr-4 rounded-xl bg-app border border-subtle text-sm font-mono text-ink-primary placeholder-ink-muted focus:border-brand focus:outline-none"
+              />
+            </div>
             <button
-              onClick={handleRunPipelineSimulation}
-              disabled={isSimulatingPipeline}
-              className={`px-4 py-2 rounded-xl font-sans text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
-                isSimulatingPipeline
-                  ? 'bg-surface text-ink-secondary border border-subtle/75'
-                  : 'bg-brand hover:bg-brand-hover text-on-brand font-semibold shadow-sm'
-              }`}
+              type="submit"
+              disabled={verifyingPass || checkingInPass}
+              className="h-11 px-5 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2 shrink-0"
             >
-              <FontAwesomeIcon icon={isSimulatingPipeline ? faRotate : faBolt} className={isSimulatingPipeline ? 'animate-spin' : ''} />
-              <span>{isSimulatingPipeline ? 'Running Handshake...' : 'Test Gate Handshake'}</span>
+              <FontAwesomeIcon icon={verifyingPass ? faRotate : faCircleCheck} className={verifyingPass ? 'animate-spin' : ''} />
+              <span>{verifyingPass ? 'Checking Database...' : 'Verify Credential'}</span>
             </button>
+          </form>
+
+          {/* Quick Sample Credential Pills */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-sans text-ink-secondary">
+            <span>Try sample pass IDs:</span>
+            {['VIP-948210', 'EXH-772104', '0x9E7F4A2B'].map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => handleVerifyPass(sample, false)}
+                className="px-2.5 py-1 rounded-lg bg-app hover:bg-surface border border-subtle text-ink-primary font-mono text-[11px] transition-colors cursor-pointer"
+              >
+                {sample}
+              </button>
+            ))}
           </div>
 
-          {/* 4 Pipeline Stages */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {/* Stage 1 */}
-            <div className={`p-4 rounded-xl border transition-all ${
-              simStep === 1
-                ? 'bg-surface border-brand ring-2 ring-brand/50 scale-[1.02]'
-                : 'bg-app border-subtle/60'
-            }`}>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-sans font-medium text-ink-secondary uppercase">Step 1</span>
-                <span className="text-xs font-mono font-bold text-brand-deep">
-                  {simLatency.stage1 ? `${simLatency.stage1}ms` : '~12ms'}
-                </span>
-              </div>
-              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faSignal} className="text-brand-deep text-xs" />
-                <span>NFC / QR Read</span>
-              </div>
-              <p className="text-xs font-sans text-ink-secondary leading-snug">
-                Reads encrypted badge ID at 13.56 MHz.
-              </p>
+          {passError && (
+            <div className="mt-4 p-3.5 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-sans flex items-center gap-2.5">
+              <FontAwesomeIcon icon={faBan} className="w-4 h-4 shrink-0" />
+              <span>{passError}</span>
             </div>
+          )}
 
-            {/* Stage 2 */}
-            <div className={`p-4 rounded-xl border transition-all ${
-              simStep === 2
-                ? 'bg-surface border-sage ring-2 ring-sage/50 scale-[1.02]'
-                : 'bg-app border-subtle/60'
-            }`}>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-sans font-medium text-ink-secondary uppercase">Step 2</span>
-                <span className="text-xs font-mono font-bold text-bronze-ink">
-                  {simLatency.stage2 ? `${simLatency.stage2}ms` : '~4ms'}
-                </span>
-              </div>
-              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faKey} className="text-bronze-ink text-xs" />
-                <span>Token Check</span>
-              </div>
-              <p className="text-xs font-sans text-ink-secondary leading-snug">
-                Validates 30s rotating HMAC signature.
-              </p>
-            </div>
+          {passResult && (
+            <div className="mt-5 p-4 sm:p-5 rounded-xl bg-app border border-status-available/45 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-subtle/60">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="px-2 py-0.5 rounded bg-status-available/20 text-brand-deep font-mono text-[10px] font-bold">
+                      VALID CREDENTIAL
+                    </span>
+                    <span className="text-xs font-mono text-ink-secondary">{passResult.passCode}</span>
+                  </div>
+                  <h4 className="text-base font-bold font-display text-ink-primary">
+                    {passResult.passTierName}
+                  </h4>
+                  <p className="text-xs font-sans text-ink-secondary">
+                    {passResult.holderName ? `${passResult.holderName} • ` : ''}
+                    {passResult.holderOrg}
+                  </p>
+                </div>
 
-            {/* Stage 3 */}
-            <div className={`p-4 rounded-xl border transition-all ${
-              simStep === 3
-                ? 'bg-surface border-camel ring-2 ring-camel/50 scale-[1.02]'
-                : 'bg-app border-subtle/60'
-            }`}>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-sans font-medium text-ink-secondary uppercase">Step 3</span>
-                <span className="text-xs font-mono font-bold text-coral-ink">
-                  {simLatency.stage3 ? `${simLatency.stage3}ms` : '~6ms'}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-mono font-semibold border ${
+                      passResult.checkInStatus
+                        ? 'bg-status-available/15 text-brand-deep border-status-available/40'
+                        : 'bg-camel/15 text-bronze-ink border-camel/40'
+                    }`}
+                  >
+                    {passResult.checkInStatus
+                      ? `Checked In (${passResult.gateUsed || 'Verified Gate'})`
+                      : 'Active • Not Checked In Yet'}
+                  </span>
+                </div>
               </div>
-              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faLock} className="text-coral-ink text-xs" />
-                <span>Passback Guard</span>
-              </div>
-              <p className="text-xs font-sans text-ink-secondary leading-snug">
-                Blocks duplicate scans within 300 seconds.
-              </p>
-            </div>
 
-            {/* Stage 4 */}
-            <div className={`p-4 rounded-xl border transition-all ${
-              simStep === 4
-                ? 'bg-surface border-status-available ring-2 ring-status-available/50 scale-[1.02]'
-                : 'bg-app border-subtle/60'
-            }`}>
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-sans font-medium text-ink-secondary uppercase">Step 4</span>
-                <span className="text-xs font-mono font-bold text-brand-deep">
-                  {simLatency.stage4 ? `${simLatency.stage4}ms` : '~16ms'}
-                </span>
-              </div>
-              <div className="text-sm font-bold text-ink-primary font-display mb-1 flex items-center gap-2">
-                <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep text-xs" />
-                <span>Gate Release</span>
-              </div>
-              <p className="text-xs font-sans text-ink-secondary leading-snug">
-                Unlocks turnstile solenoid and logs entry.
-              </p>
-            </div>
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <div>
+                  <span className="block text-[11px] font-sans uppercase tracking-wider text-ink-secondary mb-2">
+                    Authorized Clearance Zones
+                  </span>
+                  <ul className="space-y-1.5 text-xs font-sans text-ink-primary">
+                    {(passResult.clearanceZones || []).map((zone) => (
+                      <li key={zone} className="flex items-center gap-2">
+                        <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-3 h-3 shrink-0" />
+                        <span>{zone}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-          {/* Benchmark Total Banner */}
-          {simLatency.total > 0 && (
-            <div className="mt-5 p-3 rounded-xl bg-app border border-status-available/50 flex items-center justify-between text-xs font-sans">
-              <span className="text-ink-secondary">
-                Round-Trip Complete: <strong className="font-mono text-ink-primary">{simLatency.total}ms</strong>
-              </span>
-              <span className="text-brand-deep font-semibold">
-                Within 180ms SLA
-              </span>
+                <div className="p-3.5 rounded-xl bg-sidebar border border-subtle/75 space-y-2.5">
+                  <span className="block text-[11px] font-sans uppercase tracking-wider text-ink-secondary">
+                    Gate Check-In Action
+                  </span>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={selectedGate}
+                      onChange={(e) => setSelectedGate(e.target.value)}
+                      aria-label="Select entrance gate"
+                      className="flex-1 h-9 px-3 rounded-lg bg-app border border-subtle text-xs font-mono text-ink-primary focus:border-brand focus:outline-none"
+                    >
+                      {ENTRANCE_GATES.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={checkingInPass || !authenticated}
+                      onClick={() => handleVerifyPass(passResult.passCode, true)}
+                      className="h-9 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-sans text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                      <FontAwesomeIcon icon={faUserCheck} className="w-3.5 h-3.5" />
+                      <span>{checkingInPass ? 'Saving...' : 'Check In Pass'}</span>
+                    </button>
+                  </div>
+                  <p className="text-[11px] font-sans text-ink-muted">
+                    {authenticated
+                      ? 'Organizers and pass holders can record gate check-ins directly to the database.'
+                      : 'Sign in as an Organizer or the pass owner to mark gate check-in.'}
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Anomaly Attack & Red-Team Simulator */}
+        {/* Session & Account Security Controls */}
         <div className="mb-8 p-6 rounded-2xl bg-sidebar/90 border border-subtle shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between mb-3 pb-3 border-b border-subtle/60">
-            <div className="flex items-center gap-2">
-              <FontAwesomeIcon icon={faBug} className="text-brand-deep text-sm" />
-              <h3 className="text-lg font-bold font-display text-ink-primary">
-                Threat Simulation
-              </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-subtle/60">
+            <div>
+              <div className="flex items-center gap-2">
+                <FontAwesomeIcon icon={faShieldHalved} className="text-brand-deep text-sm" />
+                <h3 className="text-lg font-bold font-display text-ink-primary">
+                  Session &amp; Account Security
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-ink-secondary mt-0.5 font-sans">
+                Live session protections, CSRF enforcement, and two-factor authentication status for your current browser session.
+              </p>
             </div>
-            <span className="text-xs font-sans font-medium text-brand-deep flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
-              Nominal Mode
-            </span>
+
+            {authenticated ? (
+              <Link
+                to={getDashboardPathForRole(user?.role)}
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans text-xs font-semibold transition-colors inline-flex items-center gap-2 shrink-0"
+              >
+                <span>Open Dashboard &amp; MFA</span>
+                <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
+              </Link>
+            ) : (
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  to="/login"
+                  className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans text-xs font-semibold transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-3.5 py-2 rounded-xl bg-app hover:bg-surface border border-subtle text-ink-primary font-sans text-xs font-semibold transition-colors"
+                >
+                  Create Account
+                </Link>
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-            <button
-              onClick={() => handleTriggerAttack('REPLAY')}
-              disabled={attackActive !== null}
-              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                attackActive === 'REPLAY'
-                  ? 'bg-status-danger/15 border-status-danger text-ink-primary ring-1 ring-status-danger/40'
-                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
-              }`}
-            >
-              <div className="flex items-center justify-between text-sm font-bold font-display text-ink-primary mb-1">
-                <span>Test Replay Attack</span>
-                <FontAwesomeIcon icon={faBan} className="text-coral-ink text-xs" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="p-4 rounded-xl bg-app border border-subtle/70">
+              <div className="text-[11px] font-sans text-ink-secondary uppercase mb-1">Active Identity</div>
+              <div className="text-sm font-bold font-display text-ink-primary truncate">
+                {authenticated ? user?.name || user?.email : 'Guest Visitor'}
               </div>
-              <div className="text-xs font-sans text-ink-secondary">
-                Submit expired 30s QR code.
+              <div className="text-xs font-mono text-brand-deep mt-1 uppercase">
+                {authenticated ? `${user?.role || 'attendee'} RBAC` : 'Public Read Access'}
               </div>
-            </button>
+            </div>
 
-            <button
-              onClick={() => handleTriggerAttack('ANTI_PASSBACK')}
-              disabled={attackActive !== null}
-              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                attackActive === 'ANTI_PASSBACK'
-                  ? 'bg-status-danger/15 border-status-danger text-ink-primary ring-1 ring-status-danger/40'
-                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
-              }`}
-            >
-              <div className="flex items-center justify-between text-sm font-bold font-display text-ink-primary mb-1">
-                <span>Test Double-Tap</span>
-                <FontAwesomeIcon icon={faTriangleExclamation} className="text-coral-ink text-xs" />
+            <div className="p-4 rounded-xl bg-app border border-subtle/70">
+              <div className="text-[11px] font-sans text-ink-secondary uppercase mb-1">Cookie &amp; CSRF Guard</div>
+              <div className="text-sm font-bold font-display text-ink-primary">
+                HttpOnly JWT + CSRF
               </div>
-              <div className="text-xs font-sans text-ink-secondary">
-                Scan same badge at two gates.
+              <div className={`text-xs font-mono mt-1 ${hasCsrfCookie ? 'text-brand-deep' : 'text-bronze-ink'}`}>
+                {hasCsrfCookie ? 'X-CSRF-Token Active' : 'Pending Initial Prefetch'}
               </div>
-            </button>
+            </div>
 
-            <button
-              onClick={() => handleTriggerAttack('MUTEX_RACE')}
-              disabled={attackActive !== null}
-              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                attackActive === 'MUTEX_RACE'
-                  ? 'bg-status-danger/15 border-status-danger text-ink-primary ring-1 ring-status-danger/40'
-                  : 'bg-app border-subtle/70 hover:border-brand text-ink-secondary hover:text-ink-primary'
-              }`}
-            >
-              <div className="flex items-center justify-between text-sm font-bold font-display text-ink-primary mb-1">
-                <span>Test Lock Collision</span>
-                <FontAwesomeIcon icon={faLock} className="text-bronze-ink text-xs" />
+            <div className="p-4 rounded-xl bg-app border border-subtle/70">
+              <div className="text-[11px] font-sans text-ink-secondary uppercase mb-1 flex items-center gap-1.5">
+                <FontAwesomeIcon icon={faKey} className="w-3 h-3 text-brand-deep" />
+                <span>2FA (TOTP Authenticator)</span>
               </div>
-              <div className="text-xs font-sans text-ink-secondary">
-                Attempt parallel lock on A-14.
+              <div className="text-sm font-bold font-display text-ink-primary">
+                {authenticated ? (user?.mfaEnabled ? 'Enabled (RFC-6238)' : 'Not Enabled') : 'Sign In Required'}
               </div>
-            </button>
-          </div>
-        </div>
+              <div className="text-xs font-sans text-ink-secondary mt-1">
+                {authenticated
+                  ? user?.mfaEnabled
+                    ? 'Protected by authenticator code'
+                    : 'Manage via avatar menu in header'
+                  : 'Protect your account with QR TOTP'}
+              </div>
+            </div>
 
-        {/* Distributed Venue Edge Nodes Matrix */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-sans font-semibold uppercase tracking-wider text-ink-secondary flex items-center gap-2">
-              <FontAwesomeIcon icon={faServer} className="text-brand-deep" />
-              Venue Edge Nodes (6 Enclaves)
-            </span>
-            <span className="text-xs font-sans font-medium text-brand-deep flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-status-available animate-pulse" />
-              All Operational
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {EDGE_NODES.map((node) => (
-              <EntityModalCard
-                key={node.id}
-                title={node.name}
-                indicatorClassName="bg-status-available animate-pulse"
-                cardClassName="bg-sidebar border-subtle/80 hover:border-brand/50"
-                renderContent={() => (
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-lg font-bold font-display text-ink-primary">{node.name}</h3>
-                      <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-status-available/15 text-brand-deep border border-status-available/30">
-                        {node.status}
-                      </span>
-                    </div>
-                    <p className="text-xs font-sans text-brand-deep mb-4">{node.location}</p>
-                    <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-app border border-subtle text-xs font-mono text-ink-secondary">
-                      <div>
-                        <span className="block text-[11px] font-sans text-ink-secondary/75 mb-1">Gates</span>
-                        <strong className="text-ink-primary text-sm">{node.turnstiles}</strong>
-                      </div>
-                      <div>
-                        <span className="block text-[11px] font-sans text-ink-secondary/75 mb-1">Ping</span>
-                        <strong className="text-brand-deep text-sm">{node.ping}</strong>
-                      </div>
-                      <div>
-                        <span className="block text-[11px] font-sans text-ink-secondary/75 mb-1">Load</span>
-                        <strong className="text-ink-primary text-sm">{node.load}</strong>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              />
-            ))}
+            <div className="p-4 rounded-xl bg-app border border-subtle/70">
+              <div className="text-[11px] font-sans text-ink-secondary uppercase mb-1">Sign-In Method</div>
+              <div className="text-sm font-bold font-display text-ink-primary capitalize">
+                {authenticated ? `${user?.authProvider || 'local'} Auth` : 'OAuth 2.0 / Local'}
+              </div>
+              <div className="text-xs font-sans text-ink-secondary mt-1">
+                Google, GitHub &amp; Bcrypt-12 Supported
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Live Streaming Security Terminal */}
+        {/* Live Floor & Gate Activity Log */}
         <div className="rounded-2xl bg-surface-deep border border-subtle shadow-2xl p-6 font-mono mb-10">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-subtle/50 mb-4">
             <div className="flex items-center gap-2 text-xs font-mono text-ink-secondary">
               <FontAwesomeIcon icon={faTerminal} className="text-brand-deep" />
-              <span>REAL-TIME SECURITY AUDIT LOG</span>
+              <span>LIVE FLOOR &amp; PASS ACTIVITY STREAM</span>
             </div>
 
             {/* Filter buttons & Controls */}
             <div className="flex items-center gap-2 flex-wrap">
               <div className="flex items-center gap-1 bg-app p-1 rounded-lg border border-subtle">
-                {['ALL', 'INGRESS', 'MUTEX', 'ALERTS'].map((filter) => (
+                {['ALL', 'PASSES', 'BOOTHS', 'ALERTS'].map((filter) => (
                   <button
                     key={filter}
                     onClick={() => setActiveFilter(filter)}
@@ -733,7 +766,7 @@ export default function SecurityPage() {
                     {log.event}
                   </span>
                   <span className="text-ink-primary truncate max-w-xs sm:max-w-md font-mono">
-                    {log.gate || log.booth || log.attendee} {log.reason ? `— ${log.reason}` : ''}
+                    {log.gate || log.booth || log.attendee || log.passId} {log.reason ? `— ${log.reason}` : ''}
                   </span>
                 </div>
                 <span className="text-ink-secondary text-[10px] shrink-0 font-mono">{log.ms}ms</span>
@@ -742,26 +775,26 @@ export default function SecurityPage() {
 
             {filteredLogs.length === 0 && (
               <div className="py-8 text-center text-ink-secondary text-xs font-mono">
-                No logs recorded matching filter '{activeFilter}'.
+                No live pass check-ins or booth holds captured yet for filter &apos;{activeFilter}&apos;.
               </div>
             )}
           </div>
         </div>
 
-        {/* Compliance Whitepapers & Security Certifications */}
+        {/* Platform Security Architecture & Policies */}
         <div className="p-6 sm:p-8 rounded-2xl bg-sidebar/90 border border-subtle shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-subtle/60">
             <div className="flex items-center gap-2">
               <FontAwesomeIcon icon={faFileContract} className="text-brand-deep text-sm" />
               <h3 className="text-lg font-bold font-display text-ink-primary">
-                Compliance & Audits
+                Security Architecture &amp; Policies
               </h3>
             </div>
-            <span className="text-xs font-sans text-ink-secondary">Verified Reports</span>
+            <span className="text-xs font-sans text-ink-secondary">Platform Specifications</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {COMPLIANCE_DOCS.map((doc, idx) => (
+            {SECURITY_ARCHITECTURE_DOCS.map((doc, idx) => (
               <EntityModalCard
                 key={idx}
                 title={doc.title}
@@ -776,6 +809,14 @@ export default function SecurityPage() {
                     </div>
                     <div className="text-xs font-sans text-brand-deep font-medium">{doc.auditor}</div>
                     <p className="text-xs font-sans text-ink-secondary leading-relaxed">{doc.scope}</p>
+                    <ul className="space-y-1.5 text-xs font-sans text-ink-primary">
+                      {doc.controls.map((ctrl) => (
+                        <li key={ctrl} className="flex items-start gap-2">
+                          <FontAwesomeIcon icon={faCircleCheck} className="text-brand-deep w-3 h-3 mt-1 shrink-0" />
+                          <span>{ctrl}</span>
+                        </li>
+                      ))}
+                    </ul>
                     <div className="pt-2 border-t border-subtle/75 flex items-center justify-between text-[11px] font-mono text-ink-secondary">
                       <span>Document ID</span>
                       <span>{doc.code}</span>

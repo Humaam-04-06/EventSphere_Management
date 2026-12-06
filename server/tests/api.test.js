@@ -1656,4 +1656,58 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.ok(sent[1].subject.includes('Password Reset'));
     assert.ok(sent[2].subject.includes('Password Updated'));
   });
+
+  it('verifies real badge passes without leaking PII and restricts check-in mutations', async () => {
+    // Public lookup of existing seeded QR seed returns pass metadata without private name/email
+    const publicLookup = await anonClient.request('/api/registrations/verify-pass', {
+      method: 'POST',
+      body: { code: '0x9E7F4A2B' },
+    });
+    assert.equal(publicLookup.status, 200);
+    assert.equal(publicLookup.data.valid, true);
+    assert.equal(publicLookup.data.data.passType, 'vip');
+    assert.equal(publicLookup.data.data.holderName, undefined);
+    assert.equal(publicLookup.data.data.email, undefined);
+
+    // Public lookup of demo exhibitor badgePassId works cleanly (# prefix normalized)
+    const badgeLookup = await anonClient.request('/api/registrations/verify-pass', {
+      method: 'POST',
+      body: { code: '#EXH-772104' },
+    });
+    assert.equal(badgeLookup.status, 200);
+    assert.equal(badgeLookup.data.valid, true);
+    assert.equal(badgeLookup.data.data.passType, 'exhibitor');
+
+    // Unknown code returns 404
+    const missingLookup = await anonClient.request('/api/registrations/verify-pass', {
+      method: 'POST',
+      body: { code: 'DOES-NOT-EXIST-999' },
+    });
+    assert.equal(missingLookup.status, 404);
+    assert.equal(missingLookup.data.valid, false);
+
+    // Unauthenticated check-in mutation is rejected with 401
+    const unauthCheckIn = await anonClient.request('/api/registrations/verify-pass', {
+      method: 'POST',
+      body: { code: 'EXH-772104', checkIn: true, gate: 'Gate-01' },
+    });
+    assert.equal(unauthCheckIn.status, 401);
+
+    // Non-owner exhibitor cannot check in someone else's VIP pass
+    const otherCheckIn = await exhibitorClient.request('/api/registrations/verify-pass', {
+      method: 'POST',
+      body: { code: 'VIP-948210', checkIn: true, gate: 'Gate-01' },
+    });
+    assert.equal(otherCheckIn.status, 403);
+
+    // Admin/Organizer can check in a pass and persist status + gateUsed
+    const adminCheckIn = await adminClient.request('/api/registrations/verify-pass', {
+      method: 'POST',
+      body: { code: 'EXH-772104', checkIn: true, gate: 'Gate-02 (VIP East)' },
+    });
+    assert.equal(adminCheckIn.status, 200);
+    assert.equal(adminCheckIn.data.data.checkInStatus, true);
+    assert.equal(adminCheckIn.data.data.gateUsed, 'Gate-02 (VIP East)');
+    assert.ok(adminCheckIn.data.data.holderName);
+  });
 });

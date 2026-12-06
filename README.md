@@ -247,5 +247,6 @@ When deploying to Vercel, ensure all production secrets (`MONGO_URI`, `JWT_SECRE
 
 ## Additional Documentation
 
+- **Design Guide (Word DOCX, PDF & Markdown):** [docs/EventSphere_Design_Guide.docx](docs/EventSphere_Design_Guide.docx) | [docs/EventSphere_Design_Guide.pdf](docs/EventSphere_Design_Guide.pdf) | [docs/DESIGN_GUIDE.md](docs/DESIGN_GUIDE.md)
+- **Developer Guide (Word DOCX, PDF & Markdown):** [docs/EventSphere_Developer_Guide.docx](docs/EventSphere_Developer_Guide.docx) | [docs/EventSphere_Developer_Guide.pdf](docs/EventSphere_Developer_Guide.pdf) | [docs/DEVELOPER_DOCS.md](docs/DEVELOPER_DOCS.md)
 - **User Guide & Walkthroughs:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-- **Developer Architecture & API Reference:** [docs/DEVELOPER_DOCS.md](docs/DEVELOPER_DOCS.md)
