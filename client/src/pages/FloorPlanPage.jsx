@@ -5,7 +5,6 @@ import { useAuthSession } from '../lib/auth';
 import { useRequestModalMachine } from '../lib/stateMachines';
 import {
   faLayerGroup,
-  faLock,
   faCircleCheck,
   faClock,
   faShieldHalved,
@@ -24,6 +23,8 @@ import {
   faPlus,
   faPenToSquare,
   faTrashCan,
+  faStore,
+  faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
 import api from '../lib/api';
 import {
@@ -262,7 +263,22 @@ const UTILITY_ADDONS = [
   { id: 'furniture-pack', name: 'Executive Furniture Pack', price: 1200, default: false },
 ];
 
+function formatCompactCompany(name) {
+  const clean = String(name || '')
+    .replace(/\b(Inc\.|Corporation|Corp\.|LLC|Labs|Robotics|Systems|AG|AI)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const base = clean || String(name || 'Booked');
+  return base.length > 9 ? `${base.slice(0, 8)}..` : base;
+}
+
 export default function FloorPlanPage() {
+  const navigate = useNavigate();
+  const { authenticated, user } = useAuthSession();
+  const isAdmin = user?.role === 'admin';
+  const canBookBooths = user?.role === 'exhibitor' || user?.role === 'admin';
+  const activeCompanyName = user?.company || user?.name || 'Your Company';
+
   const [searchParams] = useSearchParams();
   const initialHallParam = searchParams.get('hall');
   const startingHall = HALL_KEYS.includes(initialHallParam) ? initialHallParam : HALL_KEYS[0];
@@ -273,7 +289,11 @@ export default function FloorPlanPage() {
     [activeHall]
   );
   const [booths, setBooths] = useState(() => buildFallbackBooths(startingHall));
-  const [selectedBooth, setSelectedBooth] = useState(() => buildFallbackBooths(startingHall)[0]);
+  const [selectedBooth, setSelectedBooth] = useState(() => {
+    const initial = buildFallbackBooths(startingHall);
+    return canBookBooths ? initial[0] : initial.find((b) => b.status === 'booked') || initial[0];
+  });
+  const [exhibitorsList, setExhibitorsList] = useState([]);
   const [filterType, setFilterType] = useState('all');
   const bookingModal = useRequestModalMachine();
   const bookingTimerRef = useRef(null);
@@ -287,7 +307,9 @@ export default function FloorPlanPage() {
     setActiveHall(hall);
     setFilterType('all');
     setBooths(nextFallback);
-    setSelectedBooth(nextFallback[0]);
+    setSelectedBooth(
+      canBookBooths ? nextFallback[0] : nextFallback.find((b) => b.status === 'booked') || nextFallback[0]
+    );
   };
 
   const bookingModalOpen = bookingModal.state.status !== 'closed';
@@ -331,11 +353,23 @@ export default function FloorPlanPage() {
     let isMounted = true;
     const fetchBooths = async () => {
       try {
-        const res = await api.booths.getAll({ hall: activeHall });
-        if (res && res.success && Array.isArray(res.data) && res.data.length > 0 && isMounted) {
-          const mapped = res.data.map((b) => mapApiBooth(b, activeHall));
+        const [boothRes, exhRes] = await Promise.all([
+          api.booths.getAll({ hall: activeHall }),
+          api.exhibitors.getAll().catch(() => null),
+        ]);
+        if (exhRes?.success && Array.isArray(exhRes.data) && isMounted) {
+          setExhibitorsList(exhRes.data);
+        }
+        if (boothRes && boothRes.success && Array.isArray(boothRes.data) && boothRes.data.length > 0 && isMounted) {
+          const mapped = boothRes.data.map((b) => mapApiBooth(b, activeHall));
           setBooths(mapped);
-          setSelectedBooth((prev) => mapped.find((m) => m.id === prev?.id) || mapped[0]);
+          setSelectedBooth((prev) => {
+            const existing = prev ? mapped.find((m) => m.id === prev.id) : null;
+            if (existing) return existing;
+            return canBookBooths
+              ? mapped[0]
+              : mapped.find((m) => m.status === 'booked') || mapped[0];
+          });
         }
       } catch {
         // Keeps current hall fallback booths if backend unreachable
@@ -347,7 +381,7 @@ export default function FloorPlanPage() {
     return () => {
       isMounted = false;
     };
-  }, [activeHall]);
+  }, [activeHall, canBookBooths]);
 
   // Connect to live WebSocket room for current hall
   useEffect(() => {
@@ -427,11 +461,6 @@ export default function FloorPlanPage() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  const navigate = useNavigate();
-  const { authenticated, user } = useAuthSession();
-  const isAdmin = user?.role === 'admin';
-  const activeCompanyName = user?.company || user?.name || 'Your Company';
 
   // Admin booth CRUD modal state
   const [showBoothEditor, setShowBoothEditor] = useState(false);
@@ -596,6 +625,10 @@ export default function FloorPlanPage() {
   });
 
   const openBookingModal = (booth) => {
+    if (!canBookBooths) {
+      showToast('Booth reservations require a verified Exhibitor or Organizer account.');
+      return;
+    }
     setBookingContact({
       company: user?.company || user?.name || '',
       email: user?.email || '',
@@ -605,9 +638,9 @@ export default function FloorPlanPage() {
 
   const handleHoldBooth = async (booth) => {
     if (booth.status !== 'available') return;
-    if (!authenticated) {
-      showToast('Sign in as an Exhibitor or Organizer to hold a booth.');
-      navigate('/login', { state: { from: '/floor-plan' } });
+    if (!authenticated || !canBookBooths) {
+      showToast('Booth holds are restricted to verified Exhibitor accounts.');
+      if (!authenticated) navigate('/login', { state: { from: '/floor-plan' } });
       return;
     }
 
@@ -696,12 +729,30 @@ export default function FloorPlanPage() {
 
   // Filter booths
   const filteredBooths = booths.filter((b) => {
+    if (filterType === 'booked') return b.status === 'booked';
     if (filterType === 'available') return b.status === 'available';
     if (filterType === 'island') return b.type.includes('Island');
     if (filterType === 'corner') return b.type.includes('Corner');
     if (filterType === 'inline') return b.type.includes('Inline');
     return true;
   });
+
+  const bookedBoothsInHall = useMemo(
+    () => booths.filter((b) => b.status === 'booked' && b.bookedCompany),
+    [booths]
+  );
+
+  const matchedExhibitor = useMemo(() => {
+    if (!selectedBooth?.bookedCompany) return null;
+    const target = selectedBooth.bookedCompany.toLowerCase();
+    return (
+      exhibitorsList.find(
+        (ex) =>
+          String(ex.company || ex.name || '').toLowerCase() === target ||
+          String(ex.booth || '').toLowerCase().includes(String(selectedBooth.number || '').toLowerCase())
+      ) || null
+    );
+  }, [selectedBooth, exhibitorsList]);
 
   if (showSkeleton) {
     return <FloorPlanPageSkeleton />;
@@ -723,7 +774,11 @@ export default function FloorPlanPage() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-subtle text-xs font-sans font-medium text-ink-secondary mb-3">
               <FontAwesomeIcon icon={faLayerGroup} className="text-brand-deep" />
-              <span>Live Floor Plan • 10-Min Hold</span>
+              <span>
+                {canBookBooths
+                  ? 'Live Floor Plan • 10-Min Hold'
+                  : 'Interactive Venue Map • Exhibitor Locator'}
+              </span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-ink-primary">
               {activeHall}
@@ -805,6 +860,7 @@ export default function FloorPlanPage() {
           <div className="flex items-center gap-1.5 bg-app p-1 rounded-xl border border-subtle">
             {[
               { id: 'all', label: `All ${booths.length}` },
+              { id: 'booked', label: 'Exhibitors' },
               { id: 'available', label: 'Available' },
               { id: 'island', label: 'Island' },
               { id: 'corner', label: 'Corner' },
@@ -848,26 +904,55 @@ export default function FloorPlanPage() {
               <div className="grid grid-cols-6 sm:grid-cols-8 gap-3 select-none">
                 {filteredBooths.map((booth) => {
                   const isSelected = selectedBooth?.id === booth.id;
-                  let bgClass = 'bg-status-available/15 border-status-available/40 text-brand-deep hover:border-status-available';
+                  let bgClass =
+                    'bg-status-available/15 border-status-available/40 text-brand-deep hover:border-status-available';
                   if (booth.status === 'held') {
-                    bgClass = 'bg-status-pending/20 border-status-pending/60 text-coral-ink hover:border-status-pending animate-pulse';
+                    bgClass =
+                      'bg-status-pending/20 border-status-pending/60 text-coral-ink hover:border-status-pending animate-pulse';
                   } else if (booth.status === 'booked') {
-                    bgClass = 'bg-surface border-subtle text-ink-muted cursor-not-allowed';
+                    bgClass =
+                      'bg-surface border-subtle hover:border-brand/60 text-ink-primary';
                   }
 
                   if (isSelected) {
                     bgClass += ' ring-2 ring-brand ring-offset-2 ring-offset-surface-deep';
                   }
 
+                  const tileSublabel =
+                    booth.status === 'booked'
+                      ? formatCompactCompany(booth.bookedCompany)
+                      : booth.status === 'held'
+                      ? 'Held'
+                      : canBookBooths
+                      ? `$${booth.price / 1000}k`
+                      : booth.rawType === 'island'
+                      ? 'Island'
+                      : booth.rawType === 'corner'
+                      ? 'Corner'
+                      : 'Open';
+
+                  const tileTitle =
+                    booth.status === 'booked' && booth.bookedCompany
+                      ? `${booth.number} — Reserved by ${booth.bookedCompany}`
+                      : booth.status === 'held' && booth.heldBy
+                      ? `${booth.number} — Held by ${booth.heldBy}`
+                      : `${booth.number} — ${booth.type}`;
+
                   return (
                     <button
                       key={booth.id}
+                      type="button"
+                      title={tileTitle}
                       onClick={() => setSelectedBooth(booth)}
                       className={`h-16 sm:h-20 rounded-xl border flex flex-col items-center justify-center p-1 transition-all cursor-pointer relative ${bgClass}`}
                     >
                       <span className="text-xs sm:text-sm font-bold font-mono">{booth.number}</span>
-                      <span className="text-[9px] font-mono opacity-80 truncate max-w-full">
-                        {booth.status === 'booked' ? 'Booked' : booth.status === 'held' ? 'Held' : `$${booth.price / 1000}k`}
+                      <span
+                        className={`text-[9px] font-mono truncate max-w-full px-0.5 ${
+                          booth.status === 'booked' ? 'text-brand-deep font-semibold opacity-95' : 'opacity-80'
+                        }`}
+                      >
+                        {tileSublabel}
                       </span>
                       {booth.status === 'held' && (
                         <span className="absolute bottom-1 text-[8px] font-mono text-coral-ink">
@@ -900,35 +985,88 @@ export default function FloorPlanPage() {
                   </h3>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-xl font-bold font-mono text-brand-deep">
-                    ${selectedBooth.price.toLocaleString()}
+                {canBookBooths ? (
+                  <div className="text-right">
+                    <span className="text-xl font-bold font-mono text-brand-deep">
+                      ${selectedBooth.price.toLocaleString()}
+                    </span>
+                    <span className="block text-[11px] font-sans text-ink-secondary">Base fee</span>
+                  </div>
+                ) : (
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-sans font-semibold border ${
+                      selectedBooth.status === 'booked'
+                        ? 'bg-brand/15 border-brand/40 text-brand-deep'
+                        : selectedBooth.status === 'held'
+                        ? 'bg-status-pending/15 border-status-pending/40 text-coral-ink'
+                        : 'bg-surface border-subtle text-ink-secondary'
+                    }`}
+                  >
+                    {selectedBooth.status === 'booked'
+                      ? 'Exhibitor Pavilion'
+                      : selectedBooth.status === 'held'
+                      ? 'Pending Hold'
+                      : 'Open Floor Slot'}
                   </span>
-                  <span className="block text-[11px] font-sans text-ink-secondary">Base fee</span>
-                </div>
+                )}
               </div>
 
-              {/* Status Pill */}
+              {/* Status / Reserved Company Box */}
               <div className="mb-4">
                 {selectedBooth.status === 'available' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-available/15 text-brand-deep text-xs font-sans font-semibold border border-status-available/30">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-status-available/15 text-brand-deep text-xs font-sans font-semibold border border-status-available/30">
                     <FontAwesomeIcon icon={faCircleCheck} />
-                    <span>Available</span>
+                    <span>{canBookBooths ? 'Available for Booking' : 'Unassigned Open Space'}</span>
                   </div>
                 )}
                 {selectedBooth.status === 'held' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-status-pending/15 text-coral-ink text-xs font-sans font-semibold border border-status-pending/30">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-status-pending/15 text-coral-ink text-xs font-sans font-semibold border border-status-pending/30">
                     <FontAwesomeIcon icon={faClock} />
                     <span>
-                      Held (<span className="font-mono">{Math.floor(selectedBooth.holdRemainingSeconds / 60)}:
-                      {(selectedBooth.holdRemainingSeconds % 60).toString().padStart(2, '0')}</span> left)
+                      Held{selectedBooth.heldBy ? ` by ${selectedBooth.heldBy}` : ''} (
+                      <span className="font-mono">
+                        {Math.floor(selectedBooth.holdRemainingSeconds / 60)}:
+                        {(selectedBooth.holdRemainingSeconds % 60).toString().padStart(2, '0')}
+                      </span>{' '}
+                      left)
                     </span>
                   </div>
                 )}
                 {selectedBooth.status === 'booked' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface text-ink-secondary text-xs font-sans border border-subtle">
-                    <FontAwesomeIcon icon={faLock} />
-                    <span>Booked by {selectedBooth.bookedCompany}</span>
+                  <div className="p-3.5 rounded-xl bg-app border border-brand/35">
+                    <div className="flex items-center gap-2 text-[11px] font-sans uppercase tracking-wider text-brand-deep font-semibold mb-1">
+                      <FontAwesomeIcon icon={faStore} />
+                      <span>Reserved Company</span>
+                    </div>
+                    <p className="text-base font-bold font-display text-ink-primary">
+                      {selectedBooth.bookedCompany || 'Verified Exhibitor'}
+                    </p>
+                    {matchedExhibitor && (
+                      <div className="mt-2 pt-2 border-t border-subtle/50 space-y-1.5 text-xs font-sans">
+                        {matchedExhibitor.category && (
+                          <p className="text-ink-secondary">
+                            Sector: <span className="text-ink-primary font-medium">{matchedExhibitor.category}</span>
+                          </p>
+                        )}
+                        {matchedExhibitor.demoSlot && (
+                          <p className="text-ink-secondary">
+                            Live Demo: <span className="text-brand-deep font-mono">{matchedExhibitor.demoSlot}</span>
+                          </p>
+                        )}
+                        {Array.isArray(matchedExhibitor.products) && matchedExhibitor.products.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {matchedExhibitor.products.slice(0, 3).map((prod, idx) => (
+                              <span
+                                key={idx}
+                                className="px-2 py-0.5 rounded-md bg-surface border border-subtle text-[11px] text-ink-secondary"
+                              >
+                                {prod}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -943,99 +1081,159 @@ export default function FloorPlanPage() {
                   <span className="text-ink-secondary">Size</span>
                   <span className="text-ink-primary font-mono font-medium text-right">{selectedBooth.dimensions}</span>
                 </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-ink-secondary">Power Feed</span>
-                  <span className="text-ink-primary font-mono font-medium text-right">{selectedBooth.power}</span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-ink-secondary">Floor Load</span>
-                  <span className="text-brand-deep font-mono font-medium text-right">{currentHallConfig.floorLoad}</span>
-                </div>
+                {canBookBooths ? (
+                  <>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-ink-secondary">Power Feed</span>
+                      <span className="text-ink-primary font-mono font-medium text-right">{selectedBooth.power}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-ink-secondary">Floor Load</span>
+                      <span className="text-brand-deep font-mono font-medium text-right">{currentHallConfig.floorLoad}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-ink-secondary">Hall Zone</span>
+                    <span className="text-ink-primary font-medium text-right">{activeHall}</span>
+                  </div>
+                )}
               </div>
 
-              {/* 4. Technical Utility Add-On Configurator */}
-              <div>
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-xs font-sans font-bold text-ink-primary flex items-center gap-1.5">
-                    <FontAwesomeIcon icon={faSliders} className="text-brand-deep" />
-                    <span>Utilities & Add-ons</span>
-                  </span>
-                  <span className="text-[11px] font-sans text-ink-secondary">Optional</span>
-                </div>
+              {canBookBooths ? (
+                <>
+                  {/* 4. Technical Utility Add-On Configurator (Exhibitor / Admin Only) */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <span className="text-xs font-sans font-bold text-ink-primary flex items-center gap-1.5">
+                        <FontAwesomeIcon icon={faSliders} className="text-brand-deep" />
+                        <span>Utilities & Add-ons</span>
+                      </span>
+                      <span className="text-[11px] font-sans text-ink-secondary">Optional</span>
+                    </div>
 
-                <div className="space-y-2">
-                  {UTILITY_ADDONS.map((addon) => {
-                    const isChecked = selectedAddons.includes(addon.id);
-                    return (
-                      <label
-                        key={addon.id}
-                        onClick={() => toggleAddon(addon.id)}
-                        className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-sans cursor-pointer transition-all ${
-                          isChecked
-                            ? 'bg-surface border-brand text-ink-primary'
-                            : 'bg-app border-subtle text-ink-secondary hover:text-ink-primary'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => {}}
-                            className="accent-brand"
-                          />
-                          <span className="text-xs font-medium">{addon.name}</span>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-brand-deep">
-                          +${addon.price}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
+                    <div className="space-y-2">
+                      {UTILITY_ADDONS.map((addon) => {
+                        const isChecked = selectedAddons.includes(addon.id);
+                        return (
+                          <label
+                            key={addon.id}
+                            onClick={() => toggleAddon(addon.id)}
+                            className={`p-2.5 rounded-xl border flex items-center justify-between text-xs font-sans cursor-pointer transition-all ${
+                              isChecked
+                                ? 'bg-surface border-brand text-ink-primary'
+                                : 'bg-app border-subtle text-ink-secondary hover:text-ink-primary'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() => {}}
+                                className="accent-brand"
+                              />
+                              <span className="text-xs font-medium">{addon.name}</span>
+                            </div>
+                            <span className="text-xs font-mono font-bold text-brand-deep">
+                              +${addon.price}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
 
-              {/* Dynamic Investment Total */}
-              <div className="mt-4 p-3 rounded-xl bg-app border border-subtle flex items-center justify-between text-xs font-sans">
-                <span className="text-ink-secondary font-medium">Total</span>
-                <span className="text-base font-bold font-mono text-ink-primary">${calculatedTotal.toLocaleString()}</span>
-              </div>
+                  {/* Dynamic Investment Total */}
+                  <div className="mt-4 p-3 rounded-xl bg-app border border-subtle flex items-center justify-between text-xs font-sans">
+                    <span className="text-ink-secondary font-medium">Total</span>
+                    <span className="text-base font-bold font-mono text-ink-primary">${calculatedTotal.toLocaleString()}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-app border border-subtle/80 text-xs font-sans text-ink-secondary leading-relaxed">
+                  {selectedBooth.status === 'booked' ? (
+                    <span>
+                      Visit <strong className="text-ink-primary">{selectedBooth.bookedCompany}</strong> on the concourse floor or open the Exhibitor Directory to request a 1:1 meeting.
+                    </span>
+                  ) : (
+                    <span>
+                      This booth space is currently unassigned. Commercial pricing and booth reservations are shown to verified Exhibitor accounts.
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Actions */}
             <div className="mt-6 space-y-2.5">
-              {selectedBooth.status === 'available' && (
+              {canBookBooths ? (
                 <>
-                  <button
-                    onClick={() => handleHoldBooth(selectedBooth)}
-                    className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans text-ink-primary font-semibold transition-all cursor-pointer"
-                  >
-                    Hold for 10 Min
-                  </button>
-                  <button
-                    onClick={() => openBookingModal(selectedBooth)}
-                    className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm active:scale-95 cursor-pointer"
-                  >
-                    Reserve {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
-                  </button>
+                  {selectedBooth.status === 'available' && (
+                    <>
+                      <button
+                        onClick={() => handleHoldBooth(selectedBooth)}
+                        className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans text-ink-primary font-semibold transition-all cursor-pointer"
+                      >
+                        Hold for 10 Min
+                      </button>
+                      <button
+                        onClick={() => openBookingModal(selectedBooth)}
+                        className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm active:scale-95 cursor-pointer"
+                      >
+                        Reserve {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
+                      </button>
+                    </>
+                  )}
+
+                  {selectedBooth.status === 'held' && (
+                    <button
+                      onClick={() => openBookingModal(selectedBooth)}
+                      className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-on-camel font-sans font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
+                    >
+                      Checkout Booth ({selectedBooth.number}) →
+                    </button>
+                  )}
+
+                  {selectedBooth.status === 'booked' && (
+                    <button
+                      disabled
+                      className="w-full py-3 rounded-xl bg-surface border border-subtle text-xs font-sans text-ink-muted cursor-not-allowed"
+                    >
+                      Booked by {selectedBooth.bookedCompany}
+                    </button>
+                  )}
                 </>
-              )}
-
-              {selectedBooth.status === 'held' && (
-                <button
-                  onClick={() => openBookingModal(selectedBooth)}
-                  className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-on-camel font-sans font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
-                >
-                  Checkout Booth ({selectedBooth.number}) →
-                </button>
-              )}
-
-              {selectedBooth.status === 'booked' && (
-                <button
-                  disabled
-                  className="w-full py-3 rounded-xl bg-surface border border-subtle text-xs font-sans text-ink-muted cursor-not-allowed"
-                >
-                  Booth Reserved
-                </button>
+              ) : (
+                <>
+                  {selectedBooth.status === 'booked' ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/exhibitors')}
+                      className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>View Exhibitor Directory</span>
+                      <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
+                    </button>
+                  ) : !authenticated ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/login', { state: { from: '/floor-plan' } })}
+                      className="w-full py-3 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-sans font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>Exhibitor? Sign In to Reserve Booths</span>
+                      <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-brand-deep" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setFilterType('booked')}
+                      className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>Show Booked Exhibitors on Map</span>
+                      <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
+                    </button>
+                  )}
+                </>
               )}
 
               {isAdmin && (
@@ -1079,41 +1277,82 @@ export default function FloorPlanPage() {
           </div>
         </div>
 
-        {/* 5. Move-in Schedule (Collapsible for clean viewport) */}
-        <div className="rounded-2xl bg-sidebar border border-subtle p-5 sm:p-6 shadow-xl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold font-display text-ink-primary">
-                Freight & Move-in Schedule
-              </h2>
-              <p className="text-xs text-ink-secondary font-sans mt-0.5">
-                Max floor load: <span className="font-mono text-ink-primary font-medium">{currentHallConfig.floorLoad}</span> • Marshalling via <span className="text-bronze-ink font-medium">{currentHallConfig.marshallingGate}</span>
-              </p>
+        {/* 5. Role-Specific Hall Footer: Move-in Schedule (Exhibitor/Admin) OR Quick Exhibitor Locator (Attendee/Visitor) */}
+        {canBookBooths ? (
+          <div className="rounded-2xl bg-sidebar border border-subtle p-5 sm:p-6 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold font-display text-ink-primary">
+                  Freight & Move-in Schedule
+                </h2>
+                <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                  Max floor load: <span className="font-mono text-ink-primary font-medium">{currentHallConfig.floorLoad}</span> • Marshalling via <span className="text-bronze-ink font-medium">{currentHallConfig.marshallingGate}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMoveIn((prev) => !prev)}
+                className="px-3.5 py-1.5 rounded-xl bg-app hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary cursor-pointer w-fit"
+              >
+                {showMoveIn ? 'Hide Schedule' : 'View Move-in Schedule'}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowMoveIn((prev) => !prev)}
-              className="px-3.5 py-1.5 rounded-xl bg-app hover:bg-surface-hover border border-subtle text-xs font-sans font-medium text-ink-primary cursor-pointer w-fit"
-            >
-              {showMoveIn ? 'Hide Schedule' : 'View Move-in Schedule'}
-            </button>
-          </div>
 
-          {showMoveIn && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 pt-5 border-t border-subtle/50">
-              {currentHallConfig.moveInSchedule.map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-app border border-subtle">
-                  <div className="flex items-center gap-2 text-xs font-mono text-brand-deep mb-1.5 font-bold">
-                    <FontAwesomeIcon icon={faClock} />
-                    <span>{item.time}</span>
+            {showMoveIn && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 pt-5 border-t border-subtle/50">
+                {currentHallConfig.moveInSchedule.map((item, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-app border border-subtle">
+                    <div className="flex items-center gap-2 text-xs font-mono text-brand-deep mb-1.5 font-bold">
+                      <FontAwesomeIcon icon={faClock} />
+                      <span>{item.time}</span>
+                    </div>
+                    <h3 className="text-sm font-bold font-display text-ink-primary mb-1">{item.phase}</h3>
+                    <p className="text-xs font-sans text-ink-secondary">{item.rules}</p>
                   </div>
-                  <h3 className="text-sm font-bold font-display text-ink-primary mb-1">{item.phase}</h3>
-                  <p className="text-xs font-sans text-ink-secondary">{item.rules}</p>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-sidebar border border-subtle p-5 sm:p-6 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-lg font-bold font-display text-ink-primary">
+                  Exhibitors in {activeHall}
+                </h2>
+                <p className="text-xs text-ink-secondary font-sans mt-0.5">
+                  Select a company below to highlight its booth location on the floor map
+                </p>
+              </div>
+              <span className="text-xs font-mono text-brand-deep">
+                {bookedBoothsInHall.length} Reserved Booths
+              </span>
             </div>
-          )}
-        </div>
+
+            <div className="flex flex-wrap gap-2">
+              {bookedBoothsInHall.map((b) => {
+                const isActive = selectedBooth?.id === b.id;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setSelectedBooth(b)}
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-sans transition-all cursor-pointer flex items-center gap-2 ${
+                      isActive
+                        ? 'bg-brand text-on-brand border-brand font-semibold shadow-sm'
+                        : 'bg-app hover:bg-surface border-subtle text-ink-primary'
+                    }`}
+                  >
+                    <span className={`font-mono font-bold ${isActive ? 'text-on-brand' : 'text-brand-deep'}`}>
+                      {b.number}
+                    </span>
+                    <span>{b.bookedCompany}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Booking Checkout Modal */}
