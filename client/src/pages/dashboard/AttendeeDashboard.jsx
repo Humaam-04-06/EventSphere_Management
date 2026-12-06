@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faClock,
@@ -20,6 +20,8 @@ import {
   faXmark,
   faPlus,
   faShieldHalved,
+  faTriangleExclamation,
+  faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
@@ -27,7 +29,7 @@ import PortalModal from '../../components/common/PortalModal';
 import TokenCountdownBar from '../../components/common/TokenCountdownBar';
 import { UserAvatarBadge } from '../../components/common/UserAvatarMenu';
 import { buildQrMatrix, downloadPdfDocument } from '../../lib/downloads';
-import { useAuthSession } from '../../lib/auth';
+import { bootstrapAuthSession, useAuthSession } from '../../lib/auth';
 import { usePageSkeleton } from '../../lib/skeleton';
 import { DashboardPageSkeleton } from '../../components/skeletons/PageSkeletons';
 import api from '../../lib/api';
@@ -188,7 +190,9 @@ const WORKSPACE_TABS = [
 ];
 
 export default function AttendeeDashboard() {
+  const navigate = useNavigate();
   const { user } = useAuthSession();
+  const [myExhibitorApp, setMyExhibitorApp] = useState(null);
   const attendeeEmail = user?.email || 'elena.vance@deeptech.io';
   const attendeeName = user?.name || 'Registered Delegate';
   const attendeeCompany = user?.company || 'Independent Delegate';
@@ -260,15 +264,20 @@ export default function AttendeeDashboard() {
     let mounted = true;
     const loadAttendeePortalData = async () => {
       try {
-        const [schedRes, exhRes, regRes, meetRes, tktRes] = await Promise.all([
+        const [schedRes, exhRes, regRes, meetRes, tktRes, mineAppRes] = await Promise.all([
           api.schedules.getAll(),
           api.exhibitors.getAll(),
           api.registrations.getAll(),
           api.meetings.getAll(),
           api.tickets.getAll(),
+          api.exhibitors.getMine().catch(() => null),
         ]);
 
         if (!mounted) return;
+
+        if (mineAppRes?.success) {
+          setMyExhibitorApp(mineAppRes.data || null);
+        }
 
         if (regRes?.success && Array.isArray(regRes.data) && regRes.data.length > 0) {
           const primaryReg = regRes.data[0];
@@ -748,6 +757,78 @@ export default function AttendeeDashboard() {
           >
             <FontAwesomeIcon icon={faXmark} />
           </button>
+        </div>
+      )}
+
+      {/* Exhibitor Onboarding Application Status Banner */}
+      {myExhibitorApp && (
+        <div
+          className={`mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-sans ${
+            myExhibitorApp.status === 'rejected'
+              ? 'bg-status-danger/10 border-status-danger/40'
+              : myExhibitorApp.status === 'approved'
+              ? 'bg-status-available/10 border-status-available/40'
+              : 'bg-sidebar border-subtle'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <FontAwesomeIcon
+              icon={
+                myExhibitorApp.status === 'rejected'
+                  ? faTriangleExclamation
+                  : myExhibitorApp.status === 'approved'
+                  ? faCircleCheck
+                  : faClock
+              }
+              className={`w-4 h-4 mt-0.5 shrink-0 ${
+                myExhibitorApp.status === 'rejected'
+                  ? 'text-coral-ink'
+                  : myExhibitorApp.status === 'approved'
+                  ? 'text-brand-deep'
+                  : 'text-bronze-ink'
+              }`}
+            />
+            <div>
+              <p className="font-bold text-ink-primary">
+                {myExhibitorApp.status === 'approved'
+                  ? `Exhibitor Request Approved (${myExhibitorApp.company})`
+                  : myExhibitorApp.status === 'rejected'
+                  ? `Exhibitor Application Declined (${myExhibitorApp.company})`
+                  : `Exhibitor Application Pending Review (${myExhibitorApp.company})`}
+              </p>
+              <p className="text-ink-secondary mt-0.5 leading-relaxed">
+                {myExhibitorApp.status === 'rejected'
+                  ? `Reason: ${myExhibitorApp.rejectionReason || 'Please check details and resubmit.'}`
+                  : myExhibitorApp.status === 'approved'
+                  ? 'Your account has been upgraded to Exhibitor access. Open the Exhibitor Portal to manage your booth & leads.'
+                  : `${myExhibitorApp.hall} • ${myExhibitorApp.tier} — Waiting on organizer approval.`}
+              </p>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            {myExhibitorApp.status === 'approved' ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  await bootstrapAuthSession({ force: true }).catch(() => {});
+                  navigate('/dashboard/exhibitor');
+                }}
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>Open Exhibitor Portal</span>
+                <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
+              </button>
+            ) : (
+              <Link
+                to="/become-exhibitor"
+                className="px-4 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-semibold inline-flex items-center gap-1.5"
+              >
+                <span>{myExhibitorApp.status === 'rejected' ? 'Revise & Resubmit' : 'View Application'}</span>
+                <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-brand-deep" />
+              </Link>
+            )}
+          </div>
         </div>
       )}
 

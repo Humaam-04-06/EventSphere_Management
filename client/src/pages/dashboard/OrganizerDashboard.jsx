@@ -21,6 +21,7 @@ import {
   faFileCsv,
   faFilePdf,
   faComments,
+  faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import EntityModalCard from '../../components/common/EntityModalCard';
@@ -412,6 +413,9 @@ export default function OrganizerDashboard() {
   const editingBoothId = activeModal.type === 'booth' && activeModal.mode === 'edit' ? activeModal.boothId : null;
   const showAccountModal = activeModal.type === 'account';
   const assignBoothApp = activeModal.type === 'assign_booth' ? activeModal.app : null;
+  const rejectTarget = activeModal.type === 'reject_exhibitor' ? activeModal.app : null;
+  const [rejectReason, setRejectReason] = useState('');
+  const [rejectError, setRejectError] = useState('');
   const closeActiveModal = () => setActiveModal({ type: 'none' });
 
   const [dataLoaded, setDataLoaded] = useState(false);
@@ -744,12 +748,56 @@ export default function OrganizerDashboard() {
   const handleApprove = (id) =>
     handleTransitionExhibitor(id, 'approved', 'Contract approved! Status synced to database.');
 
-  const handleReject = (id) =>
-    handleTransitionExhibitor(
-      id,
-      'rejected',
-      'Application rejected. Assigned booth space released to inventory.'
-    );
+  const openRejectModal = (app) => {
+    setRejectReason('');
+    setRejectError('');
+    setActiveModal({ type: 'reject_exhibitor', app });
+  };
+
+  const handleConfirmReject = async (e) => {
+    e.preventDefault();
+    if (!rejectTarget) return;
+    const cleanReason = rejectReason.trim();
+    if (cleanReason.length < 5) {
+      setRejectError('Please provide a clear rejection reason (at least 5 characters).');
+      return;
+    }
+
+    const lockKey = `exh_${rejectTarget.id}`;
+    if (submittingActionsRef.current.has(lockKey)) return;
+    submittingActionsRef.current.add(lockKey);
+    setRejectError('');
+
+    try {
+      const res = await api.exhibitors.update(rejectTarget.id, {
+        status: 'rejected',
+        rejectionReason: cleanReason,
+      });
+      if (!res || res.success === false) {
+        setRejectError(res?.message || 'Unable to reject exhibitor application.');
+        return;
+      }
+      setApplications((prev) =>
+        prev.map((app) =>
+          app.id === rejectTarget.id
+            ? {
+                ...app,
+                status: 'rejected',
+                rejectionReason: cleanReason,
+                booth: 'TBD',
+                floorPlanId: 'TBD',
+              }
+            : app
+        )
+      );
+      closeActiveModal();
+      showToast(`Application for ${rejectTarget.company} rejected with documented reason.`);
+    } catch {
+      setRejectError('Unable to reach server to submit rejection.');
+    } finally {
+      submittingActionsRef.current.delete(lockKey);
+    }
+  };
 
   const handleReopen = (id) =>
     handleTransitionExhibitor(
@@ -2058,6 +2106,14 @@ export default function OrganizerDashboard() {
                       >
                         {app.status}
                       </span>
+                      {app.status === 'rejected' && app.rejectionReason && (
+                        <span
+                          title={app.rejectionReason}
+                          className="block text-[11px] text-coral-ink mt-1 max-w-[180px] truncate font-sans"
+                        >
+                          {app.rejectionReason}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -2102,9 +2158,9 @@ export default function OrganizerDashboard() {
                         {app.status !== 'rejected' && canExhibitorTransitionTo(app.status, 'rejected') && (
                           <button
                             type="button"
-                            onClick={() => handleReject(app.id)}
+                            onClick={() => openRejectModal(app)}
                             className="px-2.5 py-1 rounded-lg bg-surface hover:bg-status-danger/20 text-ink-secondary hover:text-coral-ink border border-subtle text-xs transition-colors cursor-pointer"
-                            title="Reject Application"
+                            title="Reject Application with Reason"
                           >
                             <FontAwesomeIcon icon={faXmark} className="w-2.5 h-2.5" />
                           </button>
@@ -3266,6 +3322,95 @@ export default function OrganizerDashboard() {
                   className="px-5 py-2.5 rounded-xl bg-status-available hover:bg-status-available-hover text-on-status font-semibold shadow-sm transition-all cursor-pointer"
                 >
                   Confirm & Lock Booth
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </PortalModal>
+
+      {/* Modal: Reject Exhibitor Application (Mandatory Reason) */}
+      <PortalModal isOpen={Boolean(rejectTarget)} onClose={closeActiveModal} maxWidthClass="max-w-md">
+        {rejectTarget && (
+          <>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-coral-ink">
+                <FontAwesomeIcon icon={faTriangleExclamation} className="w-4 h-4" />
+                <h3 className="text-lg font-bold font-display text-ink-primary">
+                  Reject Exhibitor Request
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={closeActiveModal}
+                className="p-2 rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-surface transition-colors cursor-pointer"
+              >
+                <FontAwesomeIcon icon={faXmark} className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs font-sans text-ink-secondary mb-4 leading-relaxed">
+              Provide a clear reason for rejecting <strong className="text-ink-primary">{rejectTarget.company}</strong>. This message will be visible to the applicant so they can revise and reapply.
+            </p>
+
+            {rejectError && (
+              <div className="mb-3 p-2.5 rounded-xl bg-status-danger/15 border border-status-danger/40 text-coral-ink text-xs font-sans">
+                {rejectError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {[
+                'Incomplete product or safety compliance documentation.',
+                'Selected pavilion category has reached hall capacity.',
+                'Unable to verify company business credentials.',
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setRejectReason(preset);
+                    setRejectError('');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-app hover:bg-surface border border-subtle text-[11px] font-sans text-ink-secondary hover:text-ink-primary transition-colors cursor-pointer text-left"
+                >
+                  + {preset.slice(0, 42)}...
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleConfirmReject} className="space-y-4 text-xs font-sans">
+              <div>
+                <label className="block text-ink-secondary font-medium mb-1.5">
+                  Rejection Reason <span className="text-coral-ink">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={rejectReason}
+                  onChange={(e) => {
+                    setRejectReason(e.target.value);
+                    if (rejectError) setRejectError('');
+                  }}
+                  placeholder="Explain what needs to be fixed or why this application was declined..."
+                  className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary focus:border-status-danger focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-subtle/70">
+                <button
+                  type="button"
+                  onClick={closeActiveModal}
+                  className="px-4 py-2.5 rounded-xl bg-surface text-ink-secondary hover:text-ink-primary border border-subtle transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={rejectReason.trim().length < 5}
+                  className="px-5 py-2.5 rounded-xl bg-status-danger/90 hover:bg-status-danger disabled:opacity-40 text-white font-semibold shadow-sm transition-all cursor-pointer"
+                >
+                  Confirm Rejection
                 </button>
               </div>
             </form>
