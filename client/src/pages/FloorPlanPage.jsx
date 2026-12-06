@@ -318,27 +318,23 @@ function formatCompactCompany(name) {
   return base.length > 9 ? `${base.slice(0, 8)}..` : base;
 }
 
+const normalizeHallKey = (rawHall) => {
+  if (!rawHall) return '';
+  if (HALL_KEYS.includes(rawHall)) return rawHall;
+  if (/hall\s*d/i.test(rawHall)) return 'Hall D (Other)';
+  return '';
+};
+
 export default function FloorPlanPage() {
   const navigate = useNavigate();
   const { authenticated, user } = useAuthSession();
   const isAdmin = user?.role === 'admin';
   const canBookBooths = user?.role === 'exhibitor' || user?.role === 'admin';
-  const assignedHall = user?.role === 'exhibitor' ? exhibitorAssignment?.hall || '' : '';
-  const isOtherHallLocked = Boolean(assignedHall && activeHall !== assignedHall);
-  const allocatedBoothCode =
-    user?.role === 'exhibitor' &&
-    exhibitorAssignment?.floorPlanId &&
-    exhibitorAssignment.floorPlanId !== 'TBD'
-      ? exhibitorAssignment.floorPlanId
-      : '';
-  const isSecondBoothLocked = Boolean(
-    allocatedBoothCode && allocatedBoothCode !== selectedBooth?.number
-  );
   const activeCompanyName = user?.company || user?.name || 'Your Company';
 
   const [searchParams] = useSearchParams();
-  const initialHallParam = searchParams.get('hall');
-  const startingHall = HALL_KEYS.includes(initialHallParam) ? initialHallParam : HALL_KEYS[0];
+  const initialHallParam = normalizeHallKey(searchParams.get('hall'));
+  const startingHall = initialHallParam || HALL_KEYS[0];
 
   const [activeHall, setActiveHall] = useState(startingHall);
   const currentHallConfig = useMemo(
@@ -354,6 +350,19 @@ export default function FloorPlanPage() {
   const [exhibitorAssignment, setExhibitorAssignment] = useState(null);
   const autoSwitchedHallRef = useRef(Boolean(initialHallParam));
   const [filterType, setFilterType] = useState('all');
+
+  const assignedHall =
+    user?.role === 'exhibitor' ? normalizeHallKey(exhibitorAssignment?.hall) : '';
+  const isOtherHallLocked = Boolean(assignedHall && activeHall !== assignedHall);
+  const allocatedBoothCode =
+    user?.role === 'exhibitor' &&
+    exhibitorAssignment?.floorPlanId &&
+    exhibitorAssignment.floorPlanId !== 'TBD'
+      ? exhibitorAssignment.floorPlanId
+      : '';
+  const isSecondBoothLocked = Boolean(
+    allocatedBoothCode && allocatedBoothCode !== selectedBooth?.number
+  );
   const bookingModal = useRequestModalMachine();
   const bookingTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
@@ -417,10 +426,11 @@ export default function FloorPlanPage() {
         if (!mounted || !res?.success || !res?.data) return;
         const mine = res.data;
         setExhibitorAssignment(mine);
-        if (!autoSwitchedHallRef.current && mine.hall && HALL_KEYS.includes(mine.hall)) {
+        const normalizedMineHall = normalizeHallKey(mine.hall);
+        if (!autoSwitchedHallRef.current && normalizedMineHall) {
           autoSwitchedHallRef.current = true;
-          const nextFallback = buildFallbackBooths(mine.hall);
-          setActiveHall(mine.hall);
+          const nextFallback = buildFallbackBooths(normalizedMineHall);
+          setActiveHall(normalizedMineHall);
           setFilterType('all');
           setBooths(nextFallback);
           setSelectedBooth(nextFallback[0]);
