@@ -44,6 +44,7 @@ const TIER_OPTIONS = [
 ];
 
 const CUSTOM_EXPO_OPTION = '__custom__';
+const CUSTOM_CATEGORY_OPTION = '__custom_category__';
 
 export default function BecomeExhibitorPage() {
   const navigate = useNavigate();
@@ -67,6 +68,7 @@ export default function BecomeExhibitorPage() {
     country: '',
     website: '',
     category: INDUSTRY_CATEGORIES[0],
+    customCategory: '',
     hall: HALL_OPTIONS[0],
     tier: TIER_OPTIONS[3],
     productsText: '',
@@ -84,6 +86,9 @@ export default function BecomeExhibitorPage() {
         ? catalog.find((ex) => (ex.id || ex._id) === record.expoId)
         : null;
       const isCustomStored = Boolean(record?.expoTitle && !matchedCatalogExpo);
+      const isCustomCat = Boolean(
+        record?.category && !INDUSTRY_CATEGORIES.includes(record.category)
+      );
 
       setForm((prev) => ({
         ...prev,
@@ -95,7 +100,8 @@ export default function BecomeExhibitorPage() {
         city: record?.city || prev.city,
         country: record?.country || prev.country,
         website: record?.website || prev.website,
-        category: record?.category || prev.category,
+        category: isCustomCat ? CUSTOM_CATEGORY_OPTION : record?.category || prev.category,
+        customCategory: isCustomCat ? record.category : prev.customCategory,
         hall: record?.hall || prev.hall,
         tier: record?.tier || prev.tier,
         productsText: Array.isArray(record?.products)
@@ -169,6 +175,12 @@ export default function BecomeExhibitorPage() {
       setErrorMessage('Please enter your custom Expo or Summit name (at least 3 characters).');
       return;
     }
+    const isCustomCategory = form.category === CUSTOM_CATEGORY_OPTION;
+    const customCategoryName = form.customCategory.trim();
+    if (isCustomCategory && customCategoryName.length < 2) {
+      setErrorMessage('Please enter your custom Industry Sector (at least 2 characters).');
+      return;
+    }
     if (form.company.trim().length < 2) {
       setErrorMessage('Please enter your company or organization name.');
       return;
@@ -219,7 +231,7 @@ export default function BecomeExhibitorPage() {
         city: form.city.trim(),
         country: form.country.trim(),
         website: form.website.trim(),
-        category: form.category,
+        category: isCustomCategory ? customCategoryName : form.category,
         hall: form.hall,
         tier: form.tier,
         products: parsedProducts,
@@ -685,7 +697,26 @@ export default function BecomeExhibitorPage() {
                         {cat}
                       </option>
                     ))}
+                    <option value={CUSTOM_CATEGORY_OPTION}>
+                      Other / Custom Sector...
+                    </option>
                   </select>
+
+                  {form.category === CUSTOM_CATEGORY_OPTION && (
+                    <div className="mt-2.5">
+                      <label className="block text-ink-secondary font-medium mb-1">
+                        Custom Industry Sector <span className="text-coral-ink">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.customCategory}
+                        onChange={(e) => setForm((p) => ({ ...p, customCategory: e.target.value }))}
+                        placeholder="e.g. CleanTech & Energy Systems"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-app border border-brand/60 text-ink-primary focus:outline-none focus:border-brand"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>
