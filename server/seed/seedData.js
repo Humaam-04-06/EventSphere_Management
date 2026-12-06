@@ -59,15 +59,79 @@ export const ensureMultiSectorHallSeeded = async () => {
   const legacyName = 'Hall D (Innovation & Mixed Tech)';
   const hallDName = 'Hall D (Other)';
 
-  const legacyCount = await Booth.countDocuments({ hall: legacyName });
-  if (legacyCount > 0) {
-    await Booth.updateMany({ hall: legacyName }, { $set: { hall: hallDName } });
-    await Exhibitor.updateMany({ hall: legacyName }, { $set: { hall: hallDName } });
-    await Expo.updateMany({ halls: legacyName }, { $set: { 'halls.$[el]': hallDName } }, { arrayFilters: [{ el: legacyName }] }).catch(() => {});
+  // 1. Migrate legacy Hall D strings on Exhibitors & Expos cleanly
+  const legacyExhs = await Exhibitor.find({ hall: /^hall\s*d\b/i });
+  for (const ex of legacyExhs) {
+    let changed = false;
+    if (ex.hall !== hallDName) {
+      ex.hall = hallDName;
+      changed = true;
+    }
+    if (typeof ex.booth === 'string' && ex.booth.includes(legacyName)) {
+      ex.booth = ex.booth.replace(legacyName, hallDName);
+      changed = true;
+    }
+    if (changed) await ex.save();
   }
+  await Expo.updateMany(
+    { halls: legacyName },
+    { $set: { 'halls.$[el]': hallDName } },
+    { arrayFilters: [{ el: legacyName }] }
+  ).catch(() => {});
 
-  const existingCount = await Booth.countDocuments({ hall: hallDName });
-  if (existingCount > 0) return { seeded: false };
+  // 2. Deduplicate and canonicalize Hall D booths (keeping booked > held > available)
+  const allHallDBooths = await Booth.find({ hall: /^hall\s*d\b/i });
+  if (allHallDBooths.length > 0) {
+    const rank = { booked: 3, held: 2, available: 1 };
+    const byNumber = new Map();
+    const toDeleteIds = [];
+
+    for (const b of allHallDBooths) {
+      const existing = byNumber.get(b.boothNumber);
+      if (!existing) {
+        byNumber.set(b.boothNumber, b);
+        continue;
+      }
+      const bScore = (rank[b.status] || 0) * 10 + (b.hall === hallDName ? 1 : 0);
+      const exScore = (rank[existing.status] || 0) * 10 + (existing.hall === hallDName ? 1 : 0);
+      if (bScore > exScore) {
+        toDeleteIds.push(existing._id);
+        byNumber.set(b.boothNumber, b);
+      } else {
+        toDeleteIds.push(b._id);
+      }
+    }
+
+    if (toDeleteIds.length > 0) {
+      await Booth.deleteMany({ _id: { $in: toDeleteIds } });
+    }
+    for (const keeper of byNumber.values()) {
+      if (keeper.hall !== hallDName) {
+        keeper.hall = hallDName;
+        await keeper.save();
+      }
+    }
+
+    // Reconcile any approved/active Hall D exhibitor whose floorPlanId isn't booked yet
+    const hallDExhibitors = await Exhibitor.find({
+      hall: hallDName,
+      floorPlanId: { $exists: true, $nin: ['', 'TBD'] },
+      status: { $ne: 'rejected' },
+    }).lean();
+    for (const ex of hallDExhibitors) {
+      const bDoc = byNumber.get(ex.floorPlanId);
+      if (bDoc && bDoc.status === 'available') {
+        bDoc.status = 'booked';
+        bDoc.bookedCompany = ex.company;
+        if (ex.userId) bDoc.bookedBy = ex.userId;
+        bDoc.heldBy = null;
+        bDoc.heldCompanyName = null;
+        bDoc.holdExpiresAt = null;
+        await bDoc.save();
+      }
+    }
+    return { seeded: false, deduplicated: toDeleteIds.length };
+  }
 
   const primaryExpo = await Expo.findOne({}).sort({ createdAt: 1 });
   const targetExpoId = primaryExpo?._id || 'expo-robotics-2026';

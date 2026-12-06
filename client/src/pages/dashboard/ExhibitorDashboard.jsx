@@ -292,7 +292,9 @@ export default function ExhibitorDashboard() {
             setExhibitorRecordId(mine._id || mine.id);
             setApplicationStatus(mine.status || 'pending');
             const cleanFloorId = mine.floorPlanId && mine.floorPlanId !== 'TBD' ? mine.floorPlanId : '';
-            const cleanHall = mine.hall || '';
+            const cleanHall = /^hall\s*d\b/i.test(mine.hall || '')
+              ? 'Hall D (Other)'
+              : mine.hall || '';
             setAssignedHallFull(cleanHall);
             if (cleanHall) {
               setBoothHallFilter(cleanHall.split(' (')[0]);
@@ -359,8 +361,19 @@ export default function ExhibitorDashboard() {
         }
 
         if (boothRes?.success && Array.isArray(boothRes.data) && boothRes.data.length > 0) {
+          const mineFloorRef =
+            exhRes?.success && Array.isArray(exhRes.data)
+              ? exhRes.data.find(
+                  (e) =>
+                    (user?.id && e.userId && String(e.userId) === String(user.id)) ||
+                    (userEmail && e.email && e.email.toLowerCase() === userEmail.toLowerCase()) ||
+                    (userCompany && e.company && e.company.toLowerCase() === userCompany.toLowerCase())
+                )?.floorPlanId || ''
+              : '';
           const mappedBooths = boothRes.data.map((b) => {
+            const canonRawHall = /^hall\s*d\b/i.test(b.hall || '') ? 'Hall D (Other)' : b.hall || '';
             const isMine =
+              (mineFloorRef && mineFloorRef !== 'TBD' && b.boothNumber === mineFloorRef) ||
               (b.bookedCompany && userCompany && b.bookedCompany.toLowerCase() === userCompany.toLowerCase()) ||
               (isDemoExhibitor && b.boothNumber === 'A-14' && !b.bookedCompany);
             let mappedStatus = 'available';
@@ -370,17 +383,28 @@ export default function ExhibitorDashboard() {
             return {
               id: b.boothNumber,
               backendId: b._id,
-              rawHall: b.hall || '',
+              rawHall: canonRawHall,
               size: (b.dimensions || '').split(' (')[0] || 'Standard',
-              hall: (b.hall || 'Hall A').split(' (')[0],
+              hall: (canonRawHall || 'Hall A').split(' (')[0],
               price: `$${Number(b.price || 4200).toLocaleString()}`,
               power: (b.power || '30A').split(' +')[0],
               status: mappedStatus,
             };
           });
           const statusPriority = { mine: 0, available: 1, held: 2, occupied: 3 };
-          mappedBooths.sort((a, b) => statusPriority[a.status] - statusPriority[b.status]);
-          setBooths(mappedBooths);
+          const dedupedByKey = new Map();
+          const rankDedup = { mine: 4, occupied: 3, held: 2, available: 1 };
+          for (const item of mappedBooths) {
+            const key = `${item.hall}|${item.id}`;
+            const existingItem = dedupedByKey.get(key);
+            if (!existingItem || rankDedup[item.status] > rankDedup[existingItem.status]) {
+              dedupedByKey.set(key, item);
+            }
+          }
+          const uniqueBooths = Array.from(dedupedByKey.values()).sort(
+            (a, b) => statusPriority[a.status] - statusPriority[b.status]
+          );
+          setBooths(uniqueBooths);
         }
 
         if (meetRes?.success && Array.isArray(meetRes.data)) {

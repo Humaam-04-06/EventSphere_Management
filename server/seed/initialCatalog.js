@@ -3,6 +3,19 @@
  * Used by both MongoDB seeding (seedData.js / auto-seed) and fallback in-memory store.
  */
 
+/**
+ * Normalizes any legacy or alias hall label to the canonical expo hall key.
+ */
+export const canonicalHallName = (rawHall) => {
+  const val = String(rawHall || '').trim();
+  if (!val) return '';
+  if (/^hall\s*a\b/i.test(val)) return 'Hall A (Robotics)';
+  if (/^hall\s*b\b/i.test(val)) return 'Hall B (Autonomous Mobility)';
+  if (/^hall\s*c\b/i.test(val)) return 'Hall C (Edge AI)';
+  if (/^hall\s*d\b/i.test(val)) return 'Hall D (Other)';
+  return val;
+};
+
 export const INITIAL_USERS = [
   {
     name: 'EventSphere Admin',

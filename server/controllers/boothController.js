@@ -4,6 +4,7 @@ import Exhibitor from '../models/Exhibitor.js';
 import { isDBConnected } from '../config/db.js';
 import { escapeRegex, ownsTenantResource } from '../config/security.js';
 import { ensureMultiSectorHallSeeded } from '../seed/seedData.js';
+import { canonicalHallName } from '../seed/initialCatalog.js';
 import {
   BOOTH_TRANSITIONS,
   getEffectiveBoothStatus,
@@ -164,11 +165,13 @@ const enforceExhibitorBoothPolicy = async (
       };
     }
 
-    if (exhibitor.hall && targetBooth?.hall && exhibitor.hall.trim() !== targetBooth.hall.trim()) {
+    const targetCanonHall = canonicalHallName(targetBooth?.hall);
+    const exhibitorCanonHall = canonicalHallName(exhibitor.hall);
+    if (exhibitorCanonHall && targetCanonHall && exhibitorCanonHall !== targetCanonHall) {
       return {
         allowed: false,
         statusCode: 403,
-        message: `Your organization is assigned to ${exhibitor.hall}. You cannot hold or reserve booths in ${targetBooth.hall}.`,
+        message: `Your organization is assigned to ${exhibitorCanonHall}. You cannot hold or reserve booths in ${targetCanonHall}.`,
       };
     }
 
@@ -253,28 +256,49 @@ const syncExhibitorOnBoothCommit = async (user, booth, finalCompany, isAdmin, io
   }
 };
 
+const deduplicateBoothRows = (rows) => {
+  const rank = { booked: 3, held: 2, available: 1 };
+  const byKey = new Map();
+  for (const row of rows) {
+    const canonHall = canonicalHallName(row.hall);
+    const key = `${canonHall}|${row.boothNumber}`;
+    const normalized = canonHall !== row.hall ? { ...row, hall: canonHall } : row;
+    const prev = byKey.get(key);
+    if (!prev || (rank[normalized.status] || 0) > (rank[prev.status] || 0)) {
+      byKey.set(key, normalized);
+    }
+  }
+  return Array.from(byKey.values()).sort((a, b) =>
+    String(a.boothNumber).localeCompare(String(b.boothNumber))
+  );
+};
+
 // @desc    Get all booths for an expo / hall (with live mutex expiry sweep)
 // @route   GET /api/booths
 // @access  Public
 export const getBooths = async (req, res, next) => {
   try {
     const { expoId, hall } = req.query;
+    const requestedHall = hall ? canonicalHallName(hall) : '';
 
     if (isDBConnected()) {
       await ensureHallDPresent();
       await sweepExpiredDbHolds();
       const query = {};
       if (expoId && expoId !== 'default') query.expoId = expoId;
-      if (hall) query.hall = hall;
-      const booths = await Booth.find(query).sort({ boothNumber: 1 }).lean();
+      if (requestedHall) {
+        query.hall = requestedHall === 'Hall D (Other)' ? /^hall\s*d\b/i : requestedHall;
+      }
+      const rawBooths = await Booth.find(query).sort({ boothNumber: 1 }).lean();
+      const booths = deduplicateBoothRows(rawBooths);
       return res.status(200).json({ success: true, count: booths.length, data: booths });
     }
 
     sweepExpiredMemoryHolds();
-    const booths = memoryStore.booths
-      .filter((b) => !hall || b.hall === hall)
-      .slice()
-      .sort((a, b) => String(a.boothNumber).localeCompare(String(b.boothNumber)));
+    const rawBooths = memoryStore.booths.filter(
+      (b) => !requestedHall || canonicalHallName(b.hall) === requestedHall
+    );
+    const booths = deduplicateBoothRows(rawBooths);
     res.status(200).json({ success: true, count: booths.length, data: booths });
   } catch (err) {
     next(err);
@@ -294,14 +318,15 @@ export const holdBooth = async (req, res, next) => {
       req.user.role === 'admin'
         ? req.body.company || req.user.company || 'Organizer Hold'
         : req.user.company || req.user.name || 'Verified Exhibitor';
-    const hall = typeof req.body.hall === 'string' ? req.body.hall : undefined;
+    const hall = typeof req.body.hall === 'string' ? canonicalHallName(req.body.hall) : undefined;
 
     let booth = null;
     if (isDBConnected()) {
       await sweepExpiredDbHolds();
+      const hallQuery = hall === 'Hall D (Other)' ? /^hall\s*d\b/i : hall;
       booth =
         (await Booth.findById(boothId).catch(() => null)) ||
-        (await Booth.findOne({ boothNumber: boothId, ...(hall ? { hall } : {}) }));
+        (await Booth.findOne({ boothNumber: boothId, ...(hall ? { hall: hallQuery } : {}) }));
 
       if (!booth) {
         return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
@@ -414,7 +439,8 @@ export const holdBooth = async (req, res, next) => {
 export const reserveBooth = async (req, res, next) => {
   try {
     const boothId = req.params.id;
-    const { companyName, company, hall } = req.body;
+    const { companyName, company } = req.body;
+    const hall = typeof req.body.hall === 'string' ? canonicalHallName(req.body.hall) : undefined;
     const finalCompany =
       req.user.role === 'admin'
         ? companyName || company || req.user.company || 'Verified Exhibitor'
@@ -425,9 +451,10 @@ export const reserveBooth = async (req, res, next) => {
 
     if (isDBConnected()) {
       await sweepExpiredDbHolds();
+      const hallQuery = hall === 'Hall D (Other)' ? /^hall\s*d\b/i : hall;
       booth =
         (await Booth.findById(boothId).catch(() => null)) ||
-        (await Booth.findOne({ boothNumber: boothId, ...(hall ? { hall } : {}) }));
+        (await Booth.findOne({ boothNumber: boothId, ...(hall ? { hall: hallQuery } : {}) }));
 
       if (!booth) {
         return res.status(404).json({ success: false, message: 'Booth not found.' });
@@ -564,7 +591,8 @@ export const reserveBooth = async (req, res, next) => {
 export const assignBooth = async (req, res, next) => {
   try {
     const boothId = req.params.id;
-    const { companyName, releasePreviousBoothNumber, hall } = req.body;
+    const { companyName, releasePreviousBoothNumber } = req.body;
+    const hall = typeof req.body?.hall === 'string' ? canonicalHallName(req.body.hall) : undefined;
     const isAdmin = req.user.role === 'admin';
     const userId = String(req.user._id || '');
     const userCompany = req.user.company || req.user.name || '';
@@ -574,9 +602,10 @@ export const assignBooth = async (req, res, next) => {
 
     if (isDBConnected()) {
       await sweepExpiredDbHolds();
+      const hallQuery = hall === 'Hall D (Other)' ? /^hall\s*d\b/i : hall;
       const targetBooth =
         (await Booth.findById(boothId).catch(() => null)) ||
-        (await Booth.findOne({ boothNumber: boothId, ...(typeof hall === 'string' ? { hall } : {}) }));
+        (await Booth.findOne({ boothNumber: boothId, ...(hall ? { hall: hallQuery } : {}) }));
 
       if (!targetBooth) {
         return res.status(404).json({ success: false, message: 'Target booth not found.' });
@@ -638,10 +667,13 @@ export const assignBooth = async (req, res, next) => {
         }
       }
 
+      const assignedOwnerExh = isAdmin
+        ? await findExhibitorForUserOrCompany(null, finalCompany)
+        : null;
       const wasNewlyBooked = effectiveStatus !== 'booked';
       targetBooth.status = 'booked';
       targetBooth.bookedCompany = finalCompany;
-      targetBooth.bookedBy = req.user._id;
+      targetBooth.bookedBy = assignedOwnerExh?.userId || req.user._id;
       Object.assign(targetBooth, clearHoldFields());
       await targetBooth.save();
 

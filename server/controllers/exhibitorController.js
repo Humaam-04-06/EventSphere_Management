@@ -8,6 +8,7 @@ import { EXHIBITOR_TRANSITIONS, validateStateTransition } from '../config/stateM
 import { extractAuthToken, verifySessionToken } from '../middleware/authMiddleware.js';
 import { getFallbackUserByEmail, removeFallbackUserByEmail, syncFallbackUserRole, syncFallbackUserRoleByIdOrEmail } from './authController.js';
 import { memoryStore } from '../store/memoryStore.js';
+import { canonicalHallName } from '../seed/initialCatalog.js';
 
 const EXHIBITOR_CREATE_FIELDS = [
   'expoId',
@@ -63,7 +64,7 @@ const toPublicDirectoryView = (ex) => ({
   tier: ex.tier,
   pavilionId: ex.pavilionId,
   pavilionName: ex.pavilionName,
-  hall: ex.hall,
+  hall: canonicalHallName(ex.hall),
   booth: ex.booth,
   floorPlanId: ex.floorPlanId,
   power: ex.power,
@@ -130,7 +131,10 @@ export const getExhibitors = async (req, res, next) => {
       .filter((ex) => isAdmin || ownsExhibitorRecord(ex, viewer) || ex.status !== 'rejected')
       .map((ex) => (isAdmin || ownsExhibitorRecord(ex, viewer) ? ex : toPublicDirectoryView(ex)));
 
-    res.status(200).json({ success: true, count: list.length, data: list });
+      const ownerList = list.map((item) =>
+        item.hall ? { ...item, hall: canonicalHallName(item.hall) } : item
+      );
+    res.status(200).json({ success: true, count: ownerList.length, data: ownerList });
   } catch (err) {
     next(err);
   }
@@ -159,6 +163,9 @@ export const getMyExhibitorApplication = async (req, res, next) => {
         ) || null;
     }
 
+    if (application && application.hall) {
+      application = { ...application, hall: canonicalHallName(application.hall) };
+    }
     res.status(200).json({ success: true, data: application });
   } catch (err) {
     next(err);
@@ -184,7 +191,7 @@ const validateExhibitorApplication = (body, user) => {
   const contact = String(safe.contact || user?.name || '').trim();
   const email = String(safe.email || user?.email || '').toLowerCase().trim();
   const category = String(safe.category || '').trim();
-  const hall = String(safe.hall || '').trim();
+  const hall = canonicalHallName(safe.hall);
   const tier = String(safe.tier || '').trim();
   const city = String(safe.city || '').trim();
   const country = String(safe.country || '').trim();
@@ -514,6 +521,9 @@ export const updateExhibitor = async (req, res, next) => {
       req.body,
       isAdmin ? EXHIBITOR_ADMIN_FIELDS : EXHIBITOR_CREATE_FIELDS
     );
+    if (patch.hall) {
+      patch.hall = canonicalHallName(patch.hall);
+    }
 
     if (isAdmin && patch.status === 'rejected') {
       const reason = String(req.body?.rejectionReason ?? '').trim();
