@@ -2,7 +2,8 @@ import Booth from '../models/Booth.js';
 import Expo from '../models/Expo.js';
 import Exhibitor from '../models/Exhibitor.js';
 import { isDBConnected } from '../config/db.js';
-import { ownsTenantResource } from '../config/security.js';
+import { escapeRegex, ownsTenantResource } from '../config/security.js';
+import { ensureMultiSectorHallSeeded } from '../seed/seedData.js';
 import {
   BOOTH_TRANSITIONS,
   getEffectiveBoothStatus,
@@ -111,6 +112,147 @@ const matchesBoothOwner = (booth, user) => {
   );
 };
 
+let hallDSeedVerified = false;
+const ensureHallDPresent = async () => {
+  if (hallDSeedVerified) return;
+  try {
+    await ensureMultiSectorHallSeeded();
+    hallDSeedVerified = true;
+  } catch {
+    // Retry on next request if startup check failed transiently
+  }
+};
+
+const findExhibitorForUserOrCompany = async (user, companyName = '') => {
+  const emailLower = String(user?.email || '').toLowerCase().trim();
+  const cleanCompany = String(companyName || user?.company || '').trim();
+
+  if (isDBConnected()) {
+    const orClauses = [];
+    if (user?._id) orClauses.push({ userId: user._id });
+    if (emailLower) orClauses.push({ email: new RegExp(`^${escapeRegex(emailLower)}$`, 'i') });
+    if (cleanCompany) orClauses.push({ company: new RegExp(`^${escapeRegex(cleanCompany)}$`, 'i') });
+    if (orClauses.length === 0) return null;
+    return Exhibitor.findOne({ $or: orClauses }).sort({ createdAt: -1 });
+  }
+
+  return (
+    memoryStore.exhibitors.find(
+      (ex) =>
+        (user?._id && ex.userId && String(ex.userId) === String(user._id)) ||
+        (emailLower && ex.email && String(ex.email).toLowerCase().trim() === emailLower) ||
+        (cleanCompany && ex.company && String(ex.company).toLowerCase().trim() === cleanCompany.toLowerCase())
+    ) || null
+  );
+};
+
+const enforceExhibitorBoothPolicy = async (
+  user,
+  targetBooth,
+  companyName,
+  { allowRelocationFrom = null } = {}
+) => {
+  if (!user || user.role === 'admin') return { allowed: true };
+
+  const exhibitor = await findExhibitorForUserOrCompany(user, companyName);
+  if (exhibitor) {
+    if (exhibitor.status === 'rejected' || exhibitor.status === 'flagged') {
+      return {
+        allowed: false,
+        statusCode: 403,
+        message: 'Your exhibitor application is not approved for booth reservations.',
+      };
+    }
+
+    if (exhibitor.hall && targetBooth?.hall && exhibitor.hall.trim() !== targetBooth.hall.trim()) {
+      return {
+        allowed: false,
+        statusCode: 403,
+        message: `Your organization is assigned to ${exhibitor.hall}. You cannot hold or reserve booths in ${targetBooth.hall}.`,
+      };
+    }
+
+    const assignedCode =
+      exhibitor.floorPlanId && exhibitor.floorPlanId !== 'TBD' ? String(exhibitor.floorPlanId).trim() : '';
+    if (
+      assignedCode &&
+      assignedCode !== targetBooth.boothNumber &&
+      assignedCode !== allowRelocationFrom
+    ) {
+      return {
+        allowed: false,
+        statusCode: 409,
+        message: `Your organization is already allocated Booth ${assignedCode}. Contact an organizer to relocate or release your booth.`,
+      };
+    }
+  }
+
+  const cleanCompany = String(companyName || user.company || '').trim();
+  if (isDBConnected()) {
+    const existingBooked = await Booth.findOne({
+      status: 'booked',
+      _id: { $ne: targetBooth._id },
+      $or: [
+        { bookedBy: user._id },
+        ...(cleanCompany ? [{ bookedCompany: new RegExp(`^${escapeRegex(cleanCompany)}$`, 'i') }] : []),
+      ],
+    }).lean();
+    if (existingBooked && existingBooked.boothNumber !== allowRelocationFrom) {
+      return {
+        allowed: false,
+        statusCode: 409,
+        message: `Your organization is already booked into Booth ${existingBooked.boothNumber} (${existingBooked.hall}).`,
+      };
+    }
+  } else {
+    const existingBooked = memoryStore.booths.find(
+      (b) =>
+        b.status === 'booked' &&
+        String(b._id) !== String(targetBooth._id) &&
+        b.boothNumber !== allowRelocationFrom &&
+        ((b.bookedBy && String(b.bookedBy) === String(user._id)) ||
+          (cleanCompany && b.bookedCompany && b.bookedCompany.toLowerCase() === cleanCompany.toLowerCase()))
+    );
+    if (existingBooked) {
+      return {
+        allowed: false,
+        statusCode: 409,
+        message: `Your organization is already booked into Booth ${existingBooked.boothNumber} (${existingBooked.hall}).`,
+      };
+    }
+  }
+
+  return { allowed: true };
+};
+
+const syncExhibitorOnBoothCommit = async (user, booth, finalCompany, isAdmin, io) => {
+  const targetExhibitor = await findExhibitorForUserOrCompany(isAdmin ? null : user, finalCompany);
+  if (!targetExhibitor) return;
+
+  const formattedBooth = `${booth.hall} • Booth ${booth.boothNumber}`;
+  if (isDBConnected()) {
+    targetExhibitor.floorPlanId = booth.boothNumber;
+    targetExhibitor.booth = formattedBooth;
+    targetExhibitor.hall = booth.hall;
+    await targetExhibitor.save().catch(() => {});
+  } else {
+    targetExhibitor.floorPlanId = booth.boothNumber;
+    targetExhibitor.booth = formattedBooth;
+    targetExhibitor.hall = booth.hall;
+  }
+  if (io) {
+    io.emit('exhibitor_updated', {
+      _id: targetExhibitor._id,
+      id: targetExhibitor.id,
+      company: targetExhibitor.company,
+      hall: targetExhibitor.hall,
+      booth: targetExhibitor.booth,
+      floorPlanId: targetExhibitor.floorPlanId,
+      status: targetExhibitor.status,
+    });
+  }
+};
+
 // @desc    Get all booths for an expo / hall (with live mutex expiry sweep)
 // @route   GET /api/booths
 // @access  Public
@@ -119,6 +261,7 @@ export const getBooths = async (req, res, next) => {
     const { expoId, hall } = req.query;
 
     if (isDBConnected()) {
+      await ensureHallDPresent();
       await sweepExpiredDbHolds();
       const query = {};
       if (expoId && expoId !== 'default') query.expoId = expoId;
@@ -162,6 +305,11 @@ export const holdBooth = async (req, res, next) => {
 
       if (!booth) {
         return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
+      }
+
+      const policy = await enforceExhibitorBoothPolicy(req.user, booth, companyName);
+      if (!policy.allowed) {
+        return res.status(policy.statusCode).json({ success: false, message: policy.message });
       }
 
       const effectiveStatus = getEffectiveBoothStatus(booth);
@@ -212,6 +360,11 @@ export const holdBooth = async (req, res, next) => {
         return res.status(404).json({ success: false, message: `Booth ${boothId} not found.` });
       }
       const existing = memoryStore.booths[idx];
+      const policy = await enforceExhibitorBoothPolicy(req.user, existing, companyName);
+      if (!policy.allowed) {
+        return res.status(policy.statusCode).json({ success: false, message: policy.message });
+      }
+
       const effectiveStatus = getEffectiveBoothStatus(existing);
       const check = validateStateTransition(BOOTH_TRANSITIONS, effectiveStatus, 'held', 'Booth');
       if (!check.valid) {
@@ -280,6 +433,11 @@ export const reserveBooth = async (req, res, next) => {
         return res.status(404).json({ success: false, message: 'Booth not found.' });
       }
 
+      const policy = await enforceExhibitorBoothPolicy(req.user, booth, finalCompany);
+      if (!policy.allowed) {
+        return res.status(policy.statusCode).json({ success: false, message: policy.message });
+      }
+
       const effectiveStatus = getEffectiveBoothStatus(booth);
       if (effectiveStatus === 'booked') {
         return res.status(409).json({
@@ -338,6 +496,11 @@ export const reserveBooth = async (req, res, next) => {
         return res.status(404).json({ success: false, message: 'Booth not found.' });
       }
       const existingBooth = memoryStore.booths[idx];
+      const policy = await enforceExhibitorBoothPolicy(req.user, existingBooth, finalCompany);
+      if (!policy.allowed) {
+        return res.status(policy.statusCode).json({ success: false, message: policy.message });
+      }
+
       const effectiveStatus = getEffectiveBoothStatus(existingBooth);
       if (effectiveStatus === 'booked') {
         return res.status(409).json({ success: false, message: 'Booth already booked.' });
@@ -367,6 +530,14 @@ export const reserveBooth = async (req, res, next) => {
       };
       booth = memoryStore.booths[idx];
     }
+
+    await syncExhibitorOnBoothCommit(
+      req.user,
+      booth,
+      finalCompany,
+      req.user.role === 'admin',
+      req.app.get('io')
+    );
 
     if (req.app.get('io')) {
       req.app.get('io').emit('booth_booked', {
@@ -409,6 +580,13 @@ export const assignBooth = async (req, res, next) => {
 
       if (!targetBooth) {
         return res.status(404).json({ success: false, message: 'Target booth not found.' });
+      }
+
+      const policy = await enforceExhibitorBoothPolicy(req.user, targetBooth, finalCompany, {
+        allowRelocationFrom: releasePreviousBoothNumber || null,
+      });
+      if (!policy.allowed) {
+        return res.status(policy.statusCode).json({ success: false, message: policy.message });
       }
 
       const effectiveStatus = getEffectiveBoothStatus(targetBooth);
@@ -471,6 +649,14 @@ export const assignBooth = async (req, res, next) => {
         await syncExpoAllocationDelta(targetBooth.expoId, 1);
       }
 
+      await syncExhibitorOnBoothCommit(
+        req.user,
+        targetBooth,
+        finalCompany,
+        isAdmin,
+        req.app.get('io')
+      );
+
       if (req.app.get('io')) {
         req.app.get('io').emit('booth_booked', {
           boothId: targetBooth._id,
@@ -489,6 +675,13 @@ export const assignBooth = async (req, res, next) => {
     }
 
     const existingTarget = memoryStore.booths[idx];
+    const policy = await enforceExhibitorBoothPolicy(req.user, existingTarget, finalCompany, {
+      allowRelocationFrom: releasePreviousBoothNumber || null,
+    });
+    if (!policy.allowed) {
+      return res.status(policy.statusCode).json({ success: false, message: policy.message });
+    }
+
     const effectiveStatus = getEffectiveBoothStatus(existingTarget);
     const transitionCheck = validateStateTransition(BOOTH_TRANSITIONS, effectiveStatus, 'booked', 'Booth');
     if (!transitionCheck.valid) {
@@ -526,6 +719,14 @@ export const assignBooth = async (req, res, next) => {
       ...clearHoldFields(),
     };
     const updatedBooth = memoryStore.booths[idx];
+
+    await syncExhibitorOnBoothCommit(
+      req.user,
+      updatedBooth,
+      finalCompany,
+      isAdmin,
+      req.app.get('io')
+    );
 
     if (req.app.get('io')) {
       req.app.get('io').emit('booth_booked', {

@@ -33,6 +33,7 @@ const HALL_OPTIONS = [
   'Hall A (Robotics)',
   'Hall B (Autonomous Mobility)',
   'Hall C (Edge AI)',
+  'Hall D (Innovation & Mixed Tech)',
 ];
 
 const TIER_OPTIONS = [
@@ -689,7 +690,17 @@ export default function BecomeExhibitorPage() {
                   </label>
                   <select
                     value={form.category}
-                    onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+                    onChange={(e) => {
+                      const nextCat = e.target.value;
+                      setForm((p) => ({
+                        ...p,
+                        category: nextCat,
+                        hall:
+                          nextCat === CUSTOM_CATEGORY_OPTION
+                            ? 'Hall D (Innovation & Mixed Tech)'
+                            : p.hall,
+                      }));
+                    }}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-app border border-subtle text-ink-primary focus:outline-none focus:border-brand"
                   >
                     {INDUSTRY_CATEGORIES.map((cat) => (

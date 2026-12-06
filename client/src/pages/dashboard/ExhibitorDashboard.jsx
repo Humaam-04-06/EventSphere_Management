@@ -197,6 +197,7 @@ export default function ExhibitorDashboard() {
   const [staff, setStaff] = useState(isDemoExhibitor ? INITIAL_STAFF : []);
   const [meetings, setMeetings] = useState(isDemoExhibitor ? INITIAL_MEETINGS : []);
   const [booths, setBooths] = useState(INITIAL_BOOTHS);
+  const [assignedHallFull, setAssignedHallFull] = useState('');
   const [boothHallFilter, setBoothHallFilter] = useState('All');
   const [documents, setDocuments] = useState(INITIAL_DOCUMENTS);
   const [neighbors, setNeighbors] = useState(NEIGHBORS);
@@ -290,12 +291,22 @@ export default function ExhibitorDashboard() {
           if (mine) {
             setExhibitorRecordId(mine._id || mine.id);
             setApplicationStatus(mine.status || 'pending');
+            const cleanFloorId = mine.floorPlanId && mine.floorPlanId !== 'TBD' ? mine.floorPlanId : '';
+            const cleanHall = mine.hall || '';
+            setAssignedHallFull(cleanHall);
+            if (cleanHall) {
+              setBoothHallFilter(cleanHall.split(' (')[0]);
+            }
             setProfile((prev) => ({
               ...prev,
               company: mine.company || prev.company,
               tagline: mine.tagline || mine.description || prev.tagline,
-              hall: mine.booth ? `${mine.hall || 'Assigned Hall'} • ${mine.booth}` : prev.hall,
-              assignedFloorId: mine.floorPlanId && mine.floorPlanId !== 'TBD' ? mine.floorPlanId : '',
+              hall: cleanFloorId
+                ? `${cleanHall || 'Assigned Hall'} • Booth ${cleanFloorId}`
+                : cleanHall
+                ? `${cleanHall} • Booth Pending Allocation`
+                : prev.hall,
+              assignedFloorId: cleanFloorId,
               email: mine.email || prev.email,
               logoText: mine.logoText || (mine.company || prev.company).slice(0, 2).toUpperCase(),
               products: Array.isArray(mine.products) ? mine.products : prev.products,
@@ -828,6 +839,14 @@ export default function ExhibitorDashboard() {
       if (targetBooth.status === 'held') {
         showToast(`Booth ${targetBooth.id} currently has an active hold by another exhibitor.`);
       }
+      return;
+    }
+    if (assignedHallFull && targetBooth.rawHall && targetBooth.rawHall !== assignedHallFull) {
+      showToast(`Your company is assigned to ${assignedHallFull}. Booth booking is locked to that hall.`);
+      return;
+    }
+    if (profile.assignedFloorId && profile.assignedFloorId !== targetBooth.id) {
+      showToast(`Your organization is already assigned Booth ${profile.assignedFloorId}. Contact an organizer to relocate.`);
       return;
     }
     if (submittingActionsRef.current.has('select_booth')) return;
@@ -1389,17 +1408,23 @@ export default function ExhibitorDashboard() {
                   <span>Booth Selection</span>
                 </h3>
                 <p className="text-xs text-ink-secondary font-sans">
-                  Switch halls or reserve an open booth directly.
+                  {assignedHallFull
+                    ? `Scoped to your assigned hall: ${assignedHallFull}`
+                    : 'Switch halls or reserve an open booth directly.'}
                 </p>
               </div>
               <Link
                 to={`/floor-plan${
-                  boothHallFilter !== 'All'
+                  assignedHallFull
+                    ? `?hall=${encodeURIComponent(assignedHallFull)}`
+                    : boothHallFilter !== 'All'
                     ? `?hall=${encodeURIComponent(
                         boothHallFilter === 'Hall B'
                           ? 'Hall B (Autonomous Mobility)'
                           : boothHallFilter === 'Hall C'
                           ? 'Hall C (Edge AI)'
+                          : boothHallFilter === 'Hall D'
+                          ? 'Hall D (Innovation & Mixed Tech)'
                           : 'Hall A (Robotics)'
                       )}`
                     : ''
@@ -1410,27 +1435,40 @@ export default function ExhibitorDashboard() {
               </Link>
             </div>
 
-            {/* Hall Switcher Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 mb-4 bg-app p-1 rounded-xl border border-subtle w-fit">
-              {['All', 'Hall A', 'Hall B', 'Hall C'].map((hallKey) => (
-                <button
-                  key={hallKey}
-                  type="button"
-                  onClick={() => setBoothHallFilter(hallKey)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-sans font-medium transition-all cursor-pointer ${
-                    boothHallFilter === hallKey
-                      ? 'bg-brand text-on-brand font-semibold shadow-sm'
-                      : 'text-ink-secondary hover:text-ink-primary'
-                  }`}
-                >
-                  {hallKey}
-                </button>
-              ))}
-            </div>
+            {/* Hall Switcher Pills (Locked to Assigned Hall when organizer allocated) */}
+            {assignedHallFull ? (
+              <div className="mb-4 px-3 py-1.5 rounded-xl bg-app border border-brand/40 text-xs font-sans text-brand-deep inline-flex items-center gap-2">
+                <span>Assigned Hall: <strong>{assignedHallFull}</strong></span>
+                {profile.assignedFloorId && (
+                  <span className="font-mono text-ink-primary">• Booth {profile.assignedFloorId}</span>
+                )}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5 mb-4 bg-app p-1 rounded-xl border border-subtle w-fit">
+                {['All', 'Hall A', 'Hall B', 'Hall C', 'Hall D'].map((hallKey) => (
+                  <button
+                    key={hallKey}
+                    type="button"
+                    onClick={() => setBoothHallFilter(hallKey)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-sans font-medium transition-all cursor-pointer ${
+                      boothHallFilter === hallKey
+                        ? 'bg-brand text-on-brand font-semibold shadow-sm'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    {hallKey}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {booths
-                .filter((b) => boothHallFilter === 'All' || b.hall === boothHallFilter)
+                .filter((b) => {
+                  const lockedShort = assignedHallFull ? assignedHallFull.split(' (')[0] : '';
+                  if (lockedShort) return b.hall === lockedShort;
+                  return boothHallFilter === 'All' || b.hall === boothHallFilter;
+                })
                 .slice(0, 8)
                 .map((b) => (
                 <EntityModalCard
@@ -1486,7 +1524,7 @@ export default function ExhibitorDashboard() {
                   )}
                   renderFooter={(close) => (
                     <>
-                      {b.status === 'available' && (
+                      {b.status === 'available' && !profile.assignedFloorId && (
                         <button
                           type="button"
                           onClick={() => {

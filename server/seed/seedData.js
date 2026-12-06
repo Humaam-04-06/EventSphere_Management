@@ -55,6 +55,29 @@ const upgradeLegacyDuplicateHallBooths = async () => {
   }
 };
 
+export const ensureMultiSectorHallSeeded = async () => {
+  const hallDName = 'Hall D (Innovation & Mixed Tech)';
+  const existingCount = await Booth.countDocuments({ hall: hallDName });
+  if (existingCount > 0) return { seeded: false };
+
+  const primaryExpo = await Expo.findOne({}).sort({ createdAt: 1 });
+  const targetExpoId = primaryExpo?._id || 'expo-robotics-2026';
+  const hallDBooths = buildHallBooths(targetExpoId).filter((b) => b.hall === hallDName);
+  if (hallDBooths.length > 0) {
+    await Booth.insertMany(hallDBooths);
+    if (primaryExpo && Array.isArray(primaryExpo.halls) && !primaryExpo.halls.includes(hallDName)) {
+      primaryExpo.halls.push(hallDName);
+      primaryExpo.totalBooths = (primaryExpo.totalBooths || 0) + hallDBooths.length;
+      primaryExpo.availableBooths =
+        (primaryExpo.availableBooths || 0) +
+        hallDBooths.filter((b) => b.status === 'available').length;
+      await primaryExpo.save();
+    }
+    console.log(`[Seed] Added ${hallDBooths.length} booths for ${hallDName}`);
+  }
+  return { seeded: true, count: hallDBooths.length };
+};
+
 /**
  * Populates MongoDB with complete EventSphere baseline records.
  * @param {boolean} resetExisting - When true, clears collections before seeding.
@@ -78,6 +101,7 @@ export const seedDatabase = async (resetExisting = false) => {
     const existingUsers = await User.countDocuments();
     if (existingExpos > 0 && existingUsers > 0) {
       await upgradeLegacyDuplicateHallBooths();
+      await ensureMultiSectorHallSeeded();
       return { skipped: true };
     }
   }

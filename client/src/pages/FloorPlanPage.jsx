@@ -42,6 +42,7 @@ const HALL_KEYS = [
   'Hall A (Robotics)',
   'Hall B (Autonomous Mobility)',
   'Hall C (Edge AI)',
+  'Hall D (Innovation & Mixed Tech)',
 ];
 
 const HALL_CONFIG = {
@@ -185,6 +186,51 @@ const HALL_CONFIG = {
       { phase: 'Network Failover Sign-off', time: 'Day -1 (18:30)', rules: 'NOC verification before keynote' },
     ],
   },
+  'Hall D (Innovation & Mixed Tech)': {
+    prefix: 'D',
+    concourse: 'Moscone Pavilion East • Multi-Sector & Custom Categories',
+    northHeader: 'Multi-Sector Innovation Stage & Custom Showcase Arena (East)',
+    stageBanner: '▲ Gaming, CleanTech, XR & Open Partner Arena ▲',
+    southDock: '▼ East Freight Entrance & Modular Crate Bays D1-D4 ▼',
+    floorLoad: '300 lbs/sq ft',
+    marshallingGate: 'East Gate 07',
+    islands: [12, 13, 36, 37],
+    corners: [1, 8, 25, 32, 41, 48],
+    prices: { island: 10500, corner: 5800, standard: 3500 },
+    power: {
+      island: '100A Dual-Voltage + 10Gbps Fiber',
+      corner: '50A Clean Drop + Fiber',
+      standard: '30A Standard + Dual GigE',
+    },
+    booked: {
+      3: 'Unity Spatial Studio',
+      9: 'Solaris CleanTech Grid',
+      12: 'QuantumBio Analytics',
+      20: 'Aether AR Displays',
+      28: 'NovaGrid Storage',
+      37: 'Nexus Cyber Enclave',
+    },
+    held: {
+      13: 'Horizon XR Media',
+      31: 'Orbital SaaS',
+    },
+    amenities: [
+      { icon: faLayerGroup, name: 'Innovation Stage D', desc: 'Gaming, XR & Partner Keynotes', color: 'var(--color-primary)' },
+      { icon: faMicrochip, name: 'XR & Interactive Lab', desc: 'Low-Latency Display & VR Bays', color: 'var(--color-sage)' },
+      { icon: faMugHot, name: 'Partner Creator Lounge', desc: 'Custom Category Networking Bar', color: 'var(--color-camel)' },
+      { icon: faBolt, name: 'CleanTech Power Spine', desc: 'Modular 50A & 100A Feeds', color: 'var(--status-available)' },
+      { icon: faUtensils, name: 'East Garden Cafe', desc: 'All-Day Street Market Seating', color: 'var(--status-available)' },
+      { icon: faHeartPulse, name: 'Medical & Safety Desk', desc: 'East Atrium First Aid Post', color: 'var(--status-danger)' },
+      { icon: faElevator, name: 'East Freight Lifts', desc: 'Pallet & Demo Crate Lift', color: 'var(--text-secondary)' },
+      { icon: faRestroom, name: 'East Pavilion Restrooms', desc: 'Accessible Atrium Facilities', color: 'var(--text-secondary)' },
+    ],
+    moveInSchedule: [
+      { phase: 'Modular Booth Freight Drop', time: 'Day -3 (08:00 - 19:00)', rules: 'Pallet & crate drop via East Gate 07' },
+      { phase: 'AV & Rigging Setup', time: 'Day -2 (08:00 - 21:00)', rules: 'Lighting & multi-screen LED check' },
+      { phase: 'Demo Station Testing', time: 'Day -1 (09:00 - 18:00)', rules: 'Bandwidth & interactive demo verification' },
+      { phase: 'Floor Walkthrough', time: 'Day -1 (18:30)', rules: 'Final fire lane clearance check' },
+    ],
+  },
 };
 
 function formatBoothTypeLabel(rawType) {
@@ -277,6 +323,17 @@ export default function FloorPlanPage() {
   const { authenticated, user } = useAuthSession();
   const isAdmin = user?.role === 'admin';
   const canBookBooths = user?.role === 'exhibitor' || user?.role === 'admin';
+  const assignedHall = user?.role === 'exhibitor' ? exhibitorAssignment?.hall || '' : '';
+  const isOtherHallLocked = Boolean(assignedHall && activeHall !== assignedHall);
+  const allocatedBoothCode =
+    user?.role === 'exhibitor' &&
+    exhibitorAssignment?.floorPlanId &&
+    exhibitorAssignment.floorPlanId !== 'TBD'
+      ? exhibitorAssignment.floorPlanId
+      : '';
+  const isSecondBoothLocked = Boolean(
+    allocatedBoothCode && allocatedBoothCode !== selectedBooth?.number
+  );
   const activeCompanyName = user?.company || user?.name || 'Your Company';
 
   const [searchParams] = useSearchParams();
@@ -294,6 +351,8 @@ export default function FloorPlanPage() {
     return canBookBooths ? initial[0] : initial.find((b) => b.status === 'booked') || initial[0];
   });
   const [exhibitorsList, setExhibitorsList] = useState([]);
+  const [exhibitorAssignment, setExhibitorAssignment] = useState(null);
+  const autoSwitchedHallRef = useRef(Boolean(initialHallParam));
   const [filterType, setFilterType] = useState('all');
   const bookingModal = useRequestModalMachine();
   const bookingTimerRef = useRef(null);
@@ -347,6 +406,31 @@ export default function FloorPlanPage() {
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const showSkeleton = usePageSkeleton(dataLoaded, 420);
+
+  // Load current exhibitor's assigned hall/booth when signed in as Exhibitor
+  useEffect(() => {
+    if (!authenticated || user?.role !== 'exhibitor') return;
+    let mounted = true;
+    api.exhibitors
+      .getMine()
+      .then((res) => {
+        if (!mounted || !res?.success || !res?.data) return;
+        const mine = res.data;
+        setExhibitorAssignment(mine);
+        if (!autoSwitchedHallRef.current && mine.hall && HALL_KEYS.includes(mine.hall)) {
+          autoSwitchedHallRef.current = true;
+          const nextFallback = buildFallbackBooths(mine.hall);
+          setActiveHall(mine.hall);
+          setFilterType('all');
+          setBooths(nextFallback);
+          setSelectedBooth(nextFallback[0]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [authenticated, user?.role]);
 
   // Initial load from backend API (MongoDB / Shared Runtime Store)
   useEffect(() => {
@@ -1168,39 +1252,60 @@ export default function FloorPlanPage() {
             <div className="mt-6 space-y-2.5">
               {canBookBooths ? (
                 <>
-                  {selectedBooth.status === 'available' && (
+                  {isOtherHallLocked ? (
+                    <div className="space-y-2.5">
+                      <div className="p-3 rounded-xl bg-status-danger/10 border border-status-danger/35 text-xs font-sans text-coral-ink leading-relaxed">
+                        Your organization is assigned to <strong>{assignedHall}</strong>. You cannot reserve booths in {activeHall}.
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectHall(assignedHall)}
+                        className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all cursor-pointer"
+                      >
+                        Go to Assigned Hall ({assignedHall.split(' (')[0]}) →
+                      </button>
+                    </div>
+                  ) : isSecondBoothLocked ? (
+                    <div className="p-3 rounded-xl bg-app border border-brand/40 text-xs font-sans text-ink-secondary leading-relaxed">
+                      Your organization is already allocated <strong className="text-brand-deep font-mono">Booth {allocatedBoothCode}</strong>. Contact an organizer to relocate your assigned booth.
+                    </div>
+                  ) : (
                     <>
-                      <button
-                        onClick={() => handleHoldBooth(selectedBooth)}
-                        className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans text-ink-primary font-semibold transition-all cursor-pointer"
-                      >
-                        Hold for 10 Min
-                      </button>
-                      <button
-                        onClick={() => openBookingModal(selectedBooth)}
-                        className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm active:scale-95 cursor-pointer"
-                      >
-                        Reserve {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
-                      </button>
+                      {selectedBooth.status === 'available' && (
+                        <>
+                          <button
+                            onClick={() => handleHoldBooth(selectedBooth)}
+                            className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-xs font-sans text-ink-primary font-semibold transition-all cursor-pointer"
+                          >
+                            Hold for 10 Min
+                          </button>
+                          <button
+                            onClick={() => openBookingModal(selectedBooth)}
+                            className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm active:scale-95 cursor-pointer"
+                          >
+                            Reserve {selectedBooth.number} (${calculatedTotal.toLocaleString()}) →
+                          </button>
+                        </>
+                      )}
+
+                      {selectedBooth.status === 'held' && (
+                        <button
+                          onClick={() => openBookingModal(selectedBooth)}
+                          className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-on-camel font-sans font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
+                        >
+                          Checkout Booth ({selectedBooth.number}) →
+                        </button>
+                      )}
+
+                      {selectedBooth.status === 'booked' && (
+                        <button
+                          disabled
+                          className="w-full py-3 rounded-xl bg-surface border border-subtle text-xs font-sans text-ink-muted cursor-not-allowed"
+                        >
+                          Booked by {selectedBooth.bookedCompany}
+                        </button>
+                      )}
                     </>
-                  )}
-
-                  {selectedBooth.status === 'held' && (
-                    <button
-                      onClick={() => openBookingModal(selectedBooth)}
-                      className="w-full py-3.5 rounded-xl bg-camel hover:bg-camel text-on-camel font-sans font-semibold text-xs transition-all shadow-xl shadow-camel/25 active:scale-95 cursor-pointer"
-                    >
-                      Checkout Booth ({selectedBooth.number}) →
-                    </button>
-                  )}
-
-                  {selectedBooth.status === 'booked' && (
-                    <button
-                      disabled
-                      className="w-full py-3 rounded-xl bg-surface border border-subtle text-xs font-sans text-ink-muted cursor-not-allowed"
-                    >
-                      Booked by {selectedBooth.bookedCompany}
-                    </button>
                   )}
                 </>
               ) : (

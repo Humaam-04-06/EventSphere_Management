@@ -51,7 +51,12 @@ export const INITIAL_EXPOS = [
     status: 'active',
     description:
       'The premier international trade summit for humanoid robotics, warehouse automation, generative spatial AI, and industrial quadrupeds.',
-    halls: ['Hall A (Robotics)', 'Hall B (Autonomous Mobility)', 'Hall C (Edge AI)'],
+    halls: [
+      'Hall A (Robotics)',
+      'Hall B (Autonomous Mobility)',
+      'Hall C (Edge AI)',
+      'Hall D (Innovation & Mixed Tech)',
+    ],
   },
   {
     id: 'expo-frontier-ai-2026',
@@ -242,6 +247,30 @@ export const buildHallBooths = (expoId = 'expo-robotics-2026') => {
         10: { email: 'silicon@sifive.com', company: 'SiFive Compute' },
         22: { email: 'edge@sambanova.ai', company: 'SambaNova Edge' },
         39: { email: 'optics@d-matrix.ai', company: 'd-Matrix Photonics' },
+      },
+    },
+    {
+      hall: 'Hall D (Innovation & Mixed Tech)',
+      prefix: 'D',
+      islands: new Set([12, 13, 36, 37]),
+      corners: new Set([1, 8, 25, 32, 41, 48]),
+      prices: { island: 10500, corner: 5800, standard: 3500 },
+      power: {
+        island: '100A Dual-Voltage + 10Gbps Fiber',
+        corner: '50A Clean Drop + Fiber',
+        standard: '30A Standard + Dual GigE',
+      },
+      bookedCompanies: {
+        3: 'Unity Spatial Studio',
+        9: 'Solaris CleanTech Grid',
+        12: 'QuantumBio Analytics',
+        20: 'Aether AR Displays',
+        28: 'NovaGrid Storage',
+        37: 'Nexus Cyber Enclave',
+      },
+      heldCompanies: {
+        13: { email: 'ops@horizon-media.test', company: 'Horizon XR Media' },
+        31: { email: 'demo@orbital-saas.test', company: 'Orbital SaaS' },
       },
     },
   ];

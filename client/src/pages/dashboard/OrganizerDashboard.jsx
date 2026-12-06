@@ -66,6 +66,7 @@ const EXHIBITOR_HALLS = [
   'Hall A (Robotics)',
   'Hall B (Autonomous Mobility)',
   'Hall C (Edge AI)',
+  'Hall D (Innovation & Mixed Tech)',
 ];
 
 const normalizeExhibitorRow = (ex) => ({
@@ -1201,27 +1202,45 @@ export default function OrganizerDashboard() {
 
   const liveAssignableBooths =
     boothsCatalog.length > 0
-      ? boothsCatalog.filter(
-          (b) =>
-            b.status === 'available' ||
-            (assignBoothApp &&
-              b.bookedCompany &&
-              b.bookedCompany.toLowerCase() === assignBoothApp.company?.toLowerCase())
-        )
+      ? boothsCatalog
+          .filter(
+            (b) =>
+              b.status === 'available' ||
+              (assignBoothApp &&
+                b.bookedCompany &&
+                b.bookedCompany.toLowerCase() === assignBoothApp.company?.toLowerCase())
+          )
+          .slice()
+          .sort((a, b) => {
+            const targetHall = assignBoothApp?.hall || '';
+            const aInHall = targetHall && a.hall === targetHall ? 0 : 1;
+            const bInHall = targetHall && b.hall === targetHall ? 0 : 1;
+            if (aInHall !== bInHall) return aInHall - bInHall;
+            return String(a.boothNumber).localeCompare(String(b.boothNumber));
+          })
       : [];
 
   const openBoothAssignment = (app) => {
     const assignable =
       boothsCatalog.length > 0
-        ? boothsCatalog.filter(
-            (b) =>
-              b.status === 'available' ||
-              (b.bookedCompany && b.bookedCompany.toLowerCase() === app.company?.toLowerCase())
-          )
+        ? boothsCatalog
+            .filter(
+              (b) =>
+                b.status === 'available' ||
+                (b.bookedCompany && b.bookedCompany.toLowerCase() === app.company?.toLowerCase())
+            )
+            .slice()
+            .sort((a, b) => {
+              const targetHall = app?.hall || '';
+              const aInHall = targetHall && a.hall === targetHall ? 0 : 1;
+              const bInHall = targetHall && b.hall === targetHall ? 0 : 1;
+              if (aInHall !== bInHall) return aInHall - bInHall;
+              return String(a.boothNumber).localeCompare(String(b.boothNumber));
+            })
         : [];
     if (assignable.length > 0) {
       const first = assignable[0];
-      setSelectedNewBooth(`${first.boothNumber} (${getBoothTierLabel(first)})`);
+      setSelectedNewBooth(`${first.boothNumber} (${getBoothTierLabel(first)} - ${first.hall})`);
     } else {
       setSelectedNewBooth(AVAILABLE_BOOTH_SLOTS[0]);
     }
@@ -1240,7 +1259,10 @@ export default function OrganizerDashboard() {
     const tierLabel =
       firstParenIdx === -1 ? '' : selectedNewBooth.slice(firstParenIdx + 2, -1);
     const matchedBooth = boothsCatalog.find((b) => b.boothNumber === boothCode);
-    const cleanedTier = tierLabel || getBoothTierLabel(matchedBooth) || assignBoothApp.tier;
+    const cleanedTier =
+      (tierLabel ? tierLabel.split(' - Hall ')[0].trim() : '') ||
+      getBoothTierLabel(matchedBooth) ||
+      assignBoothApp.tier;
     const nextStatus = canExhibitorTransitionTo(assignBoothApp.status, 'approved')
       ? 'approved'
       : assignBoothApp.status;
@@ -1263,8 +1285,9 @@ export default function OrganizerDashboard() {
 
       // 2. Sync the Exhibitor contract & floor reference only after booth lock commits
       const exRes = await api.exhibitors.update(assignBoothApp.id, {
-        booth: `${matchedBooth?.hall || 'Hall A'} • Booth ${boothCode} (${cleanedTier})`,
+        booth: `${matchedBooth?.hall || assignBoothApp.hall || 'Hall A'} • Booth ${boothCode} (${cleanedTier})`,
         floorPlanId: boothCode,
+        hall: matchedBooth?.hall || assignBoothApp.hall,
         tier: cleanedTier,
         ...(nextStatus !== assignBoothApp.status ? { status: nextStatus } : {}),
       });
@@ -3299,7 +3322,7 @@ export default function OrganizerDashboard() {
                   className="w-full rounded-xl bg-app border border-subtle px-3.5 py-2.5 text-ink-primary font-mono focus:border-sage focus:outline-none"
                 >
                   {(liveAssignableBooths.length > 0
-                    ? liveAssignableBooths.map((b) => `${b.boothNumber} (${getBoothTierLabel(b)})`)
+                    ? liveAssignableBooths.map((b) => `${b.boothNumber} (${getBoothTierLabel(b)} - ${b.hall})`)
                     : AVAILABLE_BOOTH_SLOTS
                   ).map((slot) => (
                     <option key={slot} value={slot}>
@@ -3493,6 +3516,9 @@ export default function OrganizerDashboard() {
                         {c}
                       </option>
                     ))}
+                    {exhibitorForm.category && !EXHIBITOR_CATEGORIES.includes(exhibitorForm.category) && (
+                      <option value={exhibitorForm.category}>{exhibitorForm.category}</option>
+                    )}
                   </select>
                 </div>
                 <div>

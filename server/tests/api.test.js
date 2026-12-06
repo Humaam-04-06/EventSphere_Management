@@ -1183,21 +1183,25 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     assert.equal(staleCoAdminMe.status, 401);
   });
 
-  it('serves distinct floor plans, prefixes, pricing, and bookings across Halls A, B, and C', async () => {
+  it('serves distinct floor plans, prefixes, pricing, and bookings across Halls A, B, C, and D', async () => {
     const hallA = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall A (Robotics)')}`);
     const hallB = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`);
     const hallC = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall C (Edge AI)')}`);
+    const hallD = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall D (Innovation & Mixed Tech)')}`);
 
     assert.equal(hallA.status, 200);
     assert.equal(hallB.status, 200);
     assert.equal(hallC.status, 200);
+    assert.equal(hallD.status, 200);
     assert.equal(hallA.data.count, 48);
     assert.equal(hallB.data.count, 48);
     assert.equal(hallC.data.count, 48);
+    assert.equal(hallD.data.count, 48);
 
     assert.ok(hallA.data.data.every((b) => b.boothNumber.startsWith('A-')));
     assert.ok(hallB.data.data.every((b) => b.boothNumber.startsWith('B-')));
     assert.ok(hallC.data.data.every((b) => b.boothNumber.startsWith('C-')));
+    assert.ok(hallD.data.data.every((b) => b.boothNumber.startsWith('D-')));
 
     const b04 = hallB.data.data.find((b) => b.boothNumber === 'B-04');
     const c02 = hallC.data.data.find((b) => b.boothNumber === 'C-02');
@@ -1849,5 +1853,40 @@ describe('EventSphere Management OS API, RBAC & Security Suite', () => {
     const meAfterApprove = await applicantClient.request('/api/auth/me');
     assert.equal(meAfterApprove.status, 200);
     assert.equal(meAfterApprove.data.user.role, 'exhibitor');
+
+    // Enforces hall lock: applicant approved for Hall B cannot hold or reserve in Hall A or Hall D
+    const hallABooths = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall A (Robotics)')}`);
+    const openHallA = hallABooths.data.data.find((b) => b.status === 'available');
+    assert.ok(openHallA);
+
+    const wrongHallHold = await applicantClient.request(`/api/booths/${openHallA._id}/hold`, {
+      method: 'POST',
+      body: { hall: 'Hall A (Robotics)' },
+    });
+    assert.equal(wrongHallHold.status, 403);
+
+    const wrongHallReserve = await applicantClient.request(`/api/booths/${openHallA._id}/reserve`, {
+      method: 'POST',
+      body: { hall: 'Hall A (Robotics)' },
+    });
+    assert.equal(wrongHallReserve.status, 403);
+
+    // Allowed to reserve an available booth inside their assigned hall (Hall B)
+    const hallBBooths = await anonClient.request(`/api/booths?hall=${encodeURIComponent('Hall B (Autonomous Mobility)')}`);
+    const openHallB = hallBBooths.data.data.filter((b) => b.status === 'available');
+    assert.ok(openHallB.length >= 2);
+
+    const rightHallReserve = await applicantClient.request(`/api/booths/${openHallB[0]._id}/reserve`, {
+      method: 'POST',
+      body: { hall: 'Hall B (Autonomous Mobility)' },
+    });
+    assert.equal(rightHallReserve.status, 200);
+
+    // Blocked from reserving a second booth once allocated
+    const secondBoothAttempt = await applicantClient.request(`/api/booths/${openHallB[1]._id}/reserve`, {
+      method: 'POST',
+      body: { hall: 'Hall B (Autonomous Mobility)' },
+    });
+    assert.equal(secondBoothAttempt.status, 409);
   });
 });
