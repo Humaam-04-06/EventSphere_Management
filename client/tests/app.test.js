@@ -554,4 +554,39 @@ describe('adaptive device performance profiling', () => {
       }
     }
   });
+
+  it('wires exhibitor onboarding API helpers and role dashboard redirect cleanly', async () => {
+    assert.equal(getDashboardPathForRole('exhibitor'), '/dashboard/exhibitor');
+    assert.equal(normalizePrefetchPath('/become-exhibitor/'), '/become-exhibitor');
+
+    const originalFetch = globalThis.fetch;
+    const calls = [];
+    globalThis.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method || 'GET', body: init.body || null });
+      if (String(url).endsWith('/auth/csrf-token')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ success: true, csrfToken: 'csrf-exh-123' }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ success: true, data: { status: 'pending', company: 'Hyperion AI' } }),
+      };
+    };
+
+    try {
+      const mine = await api.exhibitors.getMine();
+      assert.equal(mine.success, true);
+
+      const applied = await api.exhibitors.apply({ company: 'Hyperion AI' });
+      assert.equal(applied.success, true);
+      assert.ok(calls.some((c) => c.url.endsWith('/exhibitors/mine') && c.method === 'GET'));
+      assert.ok(calls.some((c) => c.url.endsWith('/exhibitors/apply') && c.method === 'POST'));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

@@ -8,6 +8,7 @@ import SitePreloader from './components/common/SitePreloader';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import OAuthAvatarChoiceModal from './components/auth/OAuthAvatarChoiceModal';
 import { bootstrapAuthSession, getDashboardPathForRole, useAuthSession } from './lib/auth';
+import { onUsersChanged } from './lib/socket';
 import { initLenisSmoothScroll } from './lib/smoothScroll';
 import { getDevicePerformanceProfile } from './lib/performance';
 
@@ -75,6 +76,19 @@ export default function App() {
   useEffect(() => {
     return initLenisSmoothScroll();
   }, []);
+
+  useEffect(() => {
+    if (!user?.email || user.role !== 'attendee') return;
+    const unsub = onUsersChanged((data) => {
+      if (
+        !data?.email ||
+        String(data.email).toLowerCase() === String(user.email).toLowerCase()
+      ) {
+        bootstrapAuthSession({ force: true }).catch(() => {});
+      }
+    });
+    return () => unsub();
+  }, [user?.email, user?.role]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);

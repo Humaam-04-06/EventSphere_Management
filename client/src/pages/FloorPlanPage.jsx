@@ -1224,14 +1224,23 @@ export default function FloorPlanPage() {
                       <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3 text-brand-deep" />
                     </button>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => setFilterType('booked')}
-                      className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <span>Show Booked Exhibitors on Map</span>
-                      <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setFilterType('booked')}
+                        className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-on-brand font-sans font-semibold text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <span>Show Booked Exhibitors on Map</span>
+                        <FontAwesomeIcon icon={faArrowRight} className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/become-exhibitor')}
+                        className="w-full py-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-subtle text-ink-primary font-sans font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <span>Want to exhibit? Apply Here →</span>
+                      </button>
+                    </>
                   )}
                 </>
               )}
